@@ -67,13 +67,13 @@ class InitFullOp : public GP::InitializationOp
 public:
 
 	//! GP::InitFullOp allocator type.
-	typedef AllocatorT<InitFullOp, InitializationOp::Alloc>
+	typedef AllocatorT<InitFullOp, Beagle::GP::InitializationOp::Alloc>
 		Alloc;
 	//! GP::InitFullOp handle type.
-	typedef PointerT<InitFullOp, InitializationOp::Handle>
+	typedef PointerT<InitFullOp, Beagle::GP::InitializationOp::Handle>
 		Handle;
 	//! GP::InitFullOp bag type.
-	typedef ContainerT<InitFullOp, InitializationOp::Bag>
+	typedef ContainerT<InitFullOp, Beagle::GP::InitializationOp::Bag>
 		Bag;
 
 	explicit InitFullOp(std::string inReproProbaName = "ec.repro.prob",

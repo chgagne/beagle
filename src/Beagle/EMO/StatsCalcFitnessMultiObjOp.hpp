@@ -72,11 +72,11 @@ class StatsCalcFitnessMultiObjOp : public EC::StatsCalculateOp
 public:
 
 	//! StatsCalcFitnessMultiObjOp allocator type
-	typedef AllocatorT<StatsCalcFitnessMultiObjOp, StatsCalculateOp::Alloc> Alloc;
+	typedef AllocatorT<StatsCalcFitnessMultiObjOp, Beagle::EC::StatsCalculateOp::Alloc> Alloc;
 	//! StatsCalcFitnessMultiObjOp handle type.
-	typedef PointerT<StatsCalcFitnessMultiObjOp, StatsCalculateOp::Handle> Handle;
+	typedef PointerT<StatsCalcFitnessMultiObjOp, Beagle::EC::StatsCalculateOp::Handle> Handle;
 	//! StatsCalcFitnessMultiObjOp bag type.
-	typedef ContainerT<StatsCalcFitnessMultiObjOp, StatsCalculateOp::Bag> Bag;
+	typedef ContainerT<StatsCalcFitnessMultiObjOp, Beagle::EC::StatsCalculateOp::Bag> Bag;
 
 	explicit StatsCalcFitnessMultiObjOp(std::string inName = "StatsCalcFitnessMultiObjOp");
 	virtual ~StatsCalcFitnessMultiObjOp()

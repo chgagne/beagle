@@ -63,7 +63,7 @@ namespace Beagle
  *  \ingroup Core
  *  \ingroup Pop
  */
-class Deme : public Individual::Bag
+class Deme : public Beagle::Individual::Bag
 {
 
 public:

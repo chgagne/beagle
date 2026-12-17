@@ -64,15 +64,15 @@ class System;
  *  \ingroup Core
  *  \ingroup Pop
  */
-class Individual : public Genotype::Bag
+class Individual : public Beagle::Genotype::Bag
 {
 
 public:
 
 	//! Individual allocator type.
-	typedef AllocatorT<Individual, Genotype::Bag::Alloc> Alloc;
+	typedef AllocatorT<Individual, Beagle::Genotype::Bag::Alloc> Alloc;
 	//! Individual handle type.
-	typedef PointerT<Individual, Genotype::Bag::Handle> Handle;
+	typedef PointerT<Individual, Beagle::Genotype::Bag::Handle> Handle;
 	//! Individual bag type.
 	typedef IndividualBag Bag;
 

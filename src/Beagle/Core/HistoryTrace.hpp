@@ -61,17 +61,17 @@ namespace Beagle
  *  \ingroup Sys
  *  \ingroup History
  */
-class HistoryTrace : public HistoryEntry::Bag
+class HistoryTrace : public Beagle::HistoryEntry::Bag
 {
 
 public:
 
 	//! HistoryTrace allocator type.
-	typedef AllocatorT<HistoryTrace, HistoryEntry::Bag::Alloc> Alloc;
+	typedef AllocatorT<HistoryTrace, Beagle::HistoryEntry::Bag::Alloc> Alloc;
 	//! HistoryTrace handle type.
-	typedef PointerT<HistoryTrace, HistoryEntry::Bag::Handle> Handle;
+	typedef PointerT<HistoryTrace, Beagle::HistoryEntry::Bag::Handle> Handle;
 	//! HistoryTrace bag type.
-	typedef ContainerT<HistoryTrace, HistoryEntry::Bag::Bag> Bag;
+	typedef ContainerT<HistoryTrace, Beagle::HistoryEntry::Bag::Bag> Bag;
 
 	explicit HistoryTrace(unsigned int inN = 0, HistoryEntry::Handle inModel = NULL);
 	virtual ~HistoryTrace()

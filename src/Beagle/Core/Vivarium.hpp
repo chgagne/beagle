@@ -83,17 +83,17 @@ namespace Beagle
  *  \ingroup Core
  *  \ingroup Pop
  */
-class Vivarium : public Deme::Bag
+class Vivarium : public Beagle::Deme::Bag
 {
 
 public:
 
 	//! Vivarium allocator type.
-	typedef AllocatorT<Vivarium, Deme::Bag::Alloc> Alloc;
+	typedef AllocatorT<Vivarium, Beagle::Deme::Bag::Alloc> Alloc;
 	//! Vivarium handle type.
-	typedef PointerT<Vivarium, Deme::Bag::Handle> Handle;
+	typedef PointerT<Vivarium, Beagle::Deme::Bag::Handle> Handle;
 	//! Vivarium bag type.
-	typedef ContainerT<Vivarium, Deme::Bag::Bag> Bag;
+	typedef ContainerT<Vivarium, Beagle::Deme::Bag::Bag> Bag;
 
 	explicit Vivarium(unsigned int inN = 0, Deme::Handle inModel = NULL);
 	virtual ~Vivarium()

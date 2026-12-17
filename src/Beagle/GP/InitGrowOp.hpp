@@ -66,13 +66,13 @@ class InitGrowOp : public GP::InitializationOp
 public:
 
 	//! GP::InitGrowOp allocator type.
-	typedef AllocatorT<InitGrowOp, InitializationOp::Alloc>
+	typedef AllocatorT<InitGrowOp, Beagle::GP::InitializationOp::Alloc>
 		Alloc;
 	//! GP::InitGrowOp handle type.
-	typedef PointerT<InitGrowOp, InitializationOp::Handle>
+	typedef PointerT<InitGrowOp, Beagle::GP::InitializationOp::Handle>
 		Handle;
 	//! GP::InitGrowOp bag type.
-	typedef ContainerT<InitGrowOp, InitializationOp::Bag>
+	typedef ContainerT<InitGrowOp, Beagle::GP::InitializationOp::Bag>
 		Bag;
 
 	explicit InitGrowOp(std::string inReproProbaName = "ec.repro.prob",

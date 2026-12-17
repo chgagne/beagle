@@ -66,13 +66,13 @@ class InitHalfConstrainedOp : public GP::InitializationOp
 public:
 
 	//! GP::InitHalfConstrainedOp allocator type.
-	typedef AllocatorT<InitHalfConstrainedOp, InitializationOp::Alloc>
+	typedef AllocatorT<InitHalfConstrainedOp, Beagle::GP::InitializationOp::Alloc>
 		Alloc;
 	//! GP::InitHalfConstrainedOp handle type.
-	typedef PointerT<InitHalfConstrainedOp, InitializationOp::Handle>
+	typedef PointerT<InitHalfConstrainedOp, Beagle::GP::InitializationOp::Handle>
 		Handle;
 	//! GP::InitGrowOp bag type.
-	typedef ContainerT<InitHalfConstrainedOp, InitializationOp::Bag>
+	typedef ContainerT<InitHalfConstrainedOp, Beagle::GP::InitializationOp::Bag>
 		Bag;
 
 	explicit InitHalfConstrainedOp(std::string inReproProbaName = "ec.repro.prob",
