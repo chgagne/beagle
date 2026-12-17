@@ -221,6 +221,43 @@ TEST_CASE("sle-03: STGP::CrossoverConstrainedOp limits the depth with the condit
 	}
 }
 
+TEST_CASE("R3-4: STGP::MutationStandardConstrainedOp fails on a node deeper than the maximum tree depth")
+{
+	// NOT(NOT(NOT(NOT(A)))) has depth 5 > gp.tree.maxdepth = 3 (a tree made deeper by
+	// another operator, such as GP-ModuleExpandOp). A mutation at depth 1 to 3 gives a
+	// tree of depth 3 at most; at depth 4 or 5 it fails and leaves the tree as it was.
+	// Before R3-4, depth 4 gave a maximum subtree depth of 0 (initTree asserts, a Release
+	// build crashed) and depth 5 wrapped around (a subtree of the regeneration depth).
+	Beagle::System::Handle                      lSystem = makeGPSystem(makeBoolSet());
+	Beagle::STGP::MutationStandardConstrainedOp lMutationOp;
+	initSystem(*lSystem, {&lMutationOp}, [](Beagle::Register& ioRegister) {
+		entry<Beagle::UInt>(ioRegister, "gp.tree.maxdepth").getWrappedValue() = 3;
+	});
+	const Beagle::GP::PrimitiveSet& lSet = firstSet(*lSystem);
+	unsigned int                    lNbMutated = 0, lNbFailed = 0;
+	for(unsigned int i = 0; i < 100; ++i) {
+		Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+		lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lSet.getPrimitiveByName("NOT"), 5), Beagle::GP::Node(lSet.getPrimitiveByName("NOT"), 4), Beagle::GP::Node(lSet.getPrimitiveByName("NOT"), 3), Beagle::GP::Node(lSet.getPrimitiveByName("NOT"), 2), Beagle::GP::Node(lSet.getPrimitiveByName("A"), 1)}));
+		Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+		lContext->setGenotypeHandle((*lIndividual)[0]);
+		lContext->setGenotypeIndex(0);
+		const Beagle::GP::Tree::Handle lOriginal = (*lIndividual)[0];
+		if(lMutationOp.mutate(*lIndividual, *lContext)) {
+			++lNbMutated;
+			CHECK((*lIndividual)[0]->getTreeDepth() <= 3);
+		} else {
+			++lNbFailed;
+			CHECK((*lIndividual)[0] == lOriginal);
+			CHECK(lOriginal->size() == 5);
+		}
+		// The context is given back as it was.
+		CHECK(lContext->getGenotypeIndex() == 0);
+		CHECK(lContext->getGenotypeHandle() == lOriginal);
+	}
+	CHECK(lNbMutated > 0);
+	CHECK(lNbFailed > 0);
+}
+
 TEST_CASE("gp-12: GP::ModuleCompressOp gives the reserved module slot back when it skips an individual")
 {
 	// One module slot (gp.ema.maxmodules=1), compression probability 1, and five
