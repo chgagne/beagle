@@ -215,3 +215,75 @@ TEST_CASE("ES 1/5th rule: each period adapts sigma from that period's success ra
 	CHECK(lSigma[0] == 0.5);
 	CHECK(lCount.getWrappedValue() == 0);
 }
+
+TEST_CASE("SA-ES mutation: the step uses a N(0,1) draw independent of the strategy update")
+{
+	// es-emo-03: the same draw N_i multiplied the strategy and made the step.
+	// Schwefel's self-adaptation: s'_i = s_i exp(t' N + t N_i), x'_i = x_i + s'_i Z_i,
+	// with N, N_i and Z_i independent.
+	Beagle::System::Handle   lSystem = makeSAESSystem(3);
+	Beagle::SAES::MutationOp lOp;
+	lOp.registerParams(*lSystem);
+	lSystem->getRandomizer().seed(11);
+	Beagle::Randomizer lReplay;
+	lReplay.setState(lSystem->getRandomizer().getState());
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+
+	const std::vector<std::pair<double, double>> lStart = {{1.0, 0.5}, {-2.0, 1.0}, {0.5, 2.0}};
+	Beagle::Individual::Handle                   lIndividual = makePairIndividual(lStart, 0.0);
+	CHECK(lOp.mutate(*lIndividual, lContext));
+	const Beagle::SAES::PairVector& lVector = Beagle::castObjectT<const Beagle::SAES::PairVector&>(*(*lIndividual)[0]);
+
+	const double lT = 1.0 / std::sqrt(2.0 * std::sqrt(3.0));
+	const double lTPrime = 1.0 / std::sqrt(2.0 * 3.0);
+	const double lN = lReplay.rollGaussian(0.0, 1.0);
+	for(unsigned int j = 0; j < 3; ++j) {
+		CAPTURE(j);
+		const double lNi = lReplay.rollGaussian(0.0, 1.0);
+		const double lZi = lReplay.rollGaussian(0.0, 1.0);
+		const double lStrategy = lStart[j].second * std::exp((lTPrime * lN) + (lT * lNi));
+		CHECK(lVector[j].mStrategy == doctest::Approx(lStrategy));
+		CHECK(lVector[j].mValue == doctest::Approx(lStart[j].first + (lStrategy * lZi)));
+	}
+}
+
+TEST_CASE("SA-ES quasi-random mutation: 2n + 1 quasi-random components, the step independent of the strategy update")
+{
+	// es-emo-03, quasi-random variant: components 0..n-1 go to the strategy
+	// updates, component n to the global factor, components n+1..2n to the steps.
+	Beagle::System::Handle         lSystem = makeSAESSystem(3);
+	Beagle::SAES::InitializationOp lInit;
+	lInit.registerParams(*lSystem);
+	Beagle::Object::Handle lSize = lSystem->getRegister()["saes.init.vectorsize"];
+	Beagle::castHandleT<Beagle::UInt>(lSize)->getWrappedValue() = 3;
+	Beagle::SAES::MutationQROp lOp;
+	lOp.registerParams(*lSystem);
+	lSystem->getRandomizer().seed(13);
+	Beagle::Randomizer lReplayRandomizer;
+	lReplayRandomizer.setState(lSystem->getRandomizer().getState());
+	lOp.init(*lSystem);
+	Beagle::QuasiRandom::Handle lQR =
+		Beagle::castHandleT<Beagle::QuasiRandom>(lSystem->getComponent("QuasiRandom"));
+	CHECK(lQR->getDimensionality() == 7);
+	Beagle::QuasiRandom lReplay;
+	lReplay.reset(7, lReplayRandomizer);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+
+	const std::vector<std::pair<double, double>> lStart = {{1.0, 0.5}, {-2.0, 1.0}, {0.5, 2.0}};
+	Beagle::Individual::Handle                   lIndividual = makePairIndividual(lStart, 0.0);
+	CHECK(lOp.mutate(*lIndividual, lContext));
+	const Beagle::SAES::PairVector& lVector = Beagle::castObjectT<const Beagle::SAES::PairVector&>(*(*lIndividual)[0]);
+
+	Eigen::VectorXd lG(7);
+	lReplay.getGaussianVector(lG);
+	const double lT = 1.0 / std::sqrt(2.0 * std::sqrt(3.0));
+	const double lTPrime = 1.0 / std::sqrt(2.0 * 3.0);
+	for(unsigned int j = 0; j < 3; ++j) {
+		CAPTURE(j);
+		const double lStrategy = lStart[j].second * std::exp((lTPrime * lG[3]) + (lT * lG[j]));
+		CHECK(lVector[j].mStrategy == doctest::Approx(lStrategy));
+		CHECK(lVector[j].mValue == doctest::Approx(lStart[j].first + (lStrategy * lG[4 + j])));
+	}
+}
