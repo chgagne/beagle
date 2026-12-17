@@ -68,10 +68,11 @@ void GP::ModuleExpandOp::registerParams(Beagle::System& ioSystem)
 	}
 	{
 		std::ostringstream lOSS;
-		lOSS << "Probability of an individual being expanded. Expansion randomly selects a ";
-		lOSS << "module primitive and inserts it back into the tree.";
+		lOSS << "Probability of each module call being expanded. Expansion replaces the ";
+		lOSS << "call by the module's tree, with the call's arguments in place of the ";
+		lOSS << "module's arguments.";
 		Register::Description lDescription(
-			"Probability of an individual being expanded",
+			"Probability of a module call being expanded",
 			"Float",
 			"0.2",
 			lOSS.str());

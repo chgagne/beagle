@@ -141,11 +141,9 @@ namespace GP
  *  |---|---|---|---|
  *  | `gp.ema.modulename` | String | MODULE | Name of the module primitive in the primitive sets. |
  *  | `gp.ema.maxmodules` | UInt | 25 | Maximum number of slots in the module vector. |
- *  | `gp.ema.maxargs` | UInt | 4 | Maximum number of arguments of a new module; should be > 0 (not validated: with 0, a Debug build asserts and a Release build draws a huge count and takes arguments until no node is left to choose). |
+ *  | `gp.ema.maxargs` | UInt | 4 | Maximum number of arguments of a new module; must be > 0 (checked by operate() when `gp.ema.compresspb` is not 0). |
  *  | `gp.ema.compresspb` | Float | 0.2 | Probability that an individual of the deme is compressed. |
- *  `gp.ema.modulename` is shared with Beagle::GP::ModuleExpandOp. The register
- *  description of `gp.ema.compresspb` speaks of "Expansion": it describes
- *  compression.
+ *  `gp.ema.modulename` is shared with Beagle::GP::ModuleExpandOp.
  *
  *  \par XML
  *  The element has the operator's name and no attribute:

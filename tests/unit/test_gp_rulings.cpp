@@ -354,3 +354,32 @@ TEST_CASE("gp-16: the GP package registers GP-MutationEphemeralDoubleOp in the f
 		CHECK(lOp->getName() == "GP-MutationEphemeralDoubleOp");
 	}
 }
+
+TEST_CASE("GP-3: GP::ModuleCompressOp rejects gp.ema.maxargs=0")
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+	lSet->insert(new Beagle::GP::Module);
+	lSet->insert(new Beagle::GP::ArgumentT<Beagle::Bool>);
+	Beagle::System::Handle       lSystem = makeGPSystem(lSet);
+	Beagle::GP::ModuleCompressOp lCompressOp;
+	initSystem(*lSystem, {&lCompressOp}, [](Beagle::Register& ioRegister) {
+		entry<Beagle::UInt>(ioRegister, "gp.ema.maxargs").getWrappedValue() = 0;
+		entry<Beagle::Float>(ioRegister, "gp.ema.compresspb").getWrappedValue() = 1.0f;
+	});
+	const Beagle::GP::Node         lA(lSet->getPrimitiveByName("A"), 1);
+	const Beagle::GP::Node         lB(lSet->getPrimitiveByName("B"), 1);
+	Beagle::Deme::Handle           lDeme = new Beagle::Deme;
+	Beagle::GP::Individual::Handle lCompressible = new Beagle::GP::Individual;
+	lCompressible->push_back(makeTree(0, {Beagle::GP::Node(lSet->getPrimitiveByName("AND"), 6), Beagle::GP::Node(lSet->getPrimitiveByName("OR"), 3), lA, lB, Beagle::GP::Node(lSet->getPrimitiveByName("NOT"), 2), lB}));
+	lDeme->push_back(lCompressible);
+	Beagle::GP::Context::Handle lContext = makeContext(lSystem, lCompressible);
+	lContext->setDemeHandle(lDeme);
+	lContext->setDemeIndex(1);
+	std::string lMessage;
+	try {
+		lCompressOp.operate(*lDeme, *lContext);
+	} catch(Beagle::ValidationException& inException) {
+		lMessage = inException.getMessage();
+	}
+	CHECK(lMessage == "The parameter gp.ema.maxargs is invalid (>0).");
+}
