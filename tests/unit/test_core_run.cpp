@@ -162,3 +162,83 @@ TEST_CASE("GP::Primitive::getChildrenNodeIndex on a terminal asserts in Debug bu
 	CHECK_THROWS_AS(lTerminal.getChildrenNodeIndex(0, lContext), Beagle::AssertException);
 }
 #endif
+
+#if defined(BEAGLE_USE_OMP_R)
+#include <omp.h>
+
+#include <vector>
+
+namespace
+{
+
+// A randomizer of a user subclass.
+class UserRandomizer : public Beagle::Randomizer
+{ };
+
+// Restores the OpenMP thread count when it goes out of scope.
+struct OmpThreadsGuard
+{
+	int mSaved;
+	OmpThreadsGuard() :
+		mSaved(omp_get_max_threads())
+	{ }
+	~OmpThreadsGuard() { omp_set_num_threads(mSaved); }
+	OmpThreadsGuard(const OmpThreadsGuard&) = delete;
+	OmpThreadsGuard& operator=(const OmpThreadsGuard&) = delete;
+};
+
+// Initializes ioSystem with inThreads threads and seed 5.
+void initWithThreads(Beagle::System& ioSystem, unsigned int inThreads)
+{
+	omp_set_num_threads(int(inThreads));
+	std::vector<std::string> lArgs = {"test_core_run", "-OBlg.console.level=0", "-OBlg.file.name=",
+	                                  "-OBec.rand.seed=5", "-OBec.omp.threads=" + std::to_string(inThreads)};
+	std::vector<char*>       lArgv;
+	for(std::string& lArg : lArgs) lArgv.push_back(&lArg[0]);
+	ioSystem.initialize(int(lArgv.size()), &lArgv[0]);
+}
+
+}
+
+TEST_CASE("RandomizerMulti::init refuses a bag of user randomizers of another size")
+{
+	OmpThreadsGuard                 lGuard;
+	Beagle::Randomizer::Bag::Handle lBag = new Beagle::Randomizer::Bag(1);
+	(*lBag)[0] = new UserRandomizer;
+	Beagle::System::Handle lSystem = new Beagle::System(new Beagle::Factory,
+	                                                    new Beagle::LoggerXML,
+	                                                    new Beagle::RandomizerMulti(lBag),
+	                                                    new Beagle::OpenMP,
+	                                                    new Beagle::Register);
+	lSystem->addPackage(new Beagle::Package);
+	CHECK_THROWS_AS(initWithThreads(*lSystem, 2), Beagle::RunTimeException);
+}
+
+TEST_CASE("RandomizerMulti::readWithSystem skips the comments of its element")
+{
+	OmpThreadsGuard        lGuard;
+	Beagle::System::Handle lFirst = new Beagle::System;
+	lFirst->addPackage(new Beagle::Package);
+	initWithThreads(*lFirst, 2);
+	std::string lXML = lFirst->getComponent("RandomizerMulti")->serialize();
+	// A comment before each randomizer, as a hand-edited milestone may hold.
+	std::string::size_type lPos = 0;
+	unsigned int           lInserted = 0;
+	while((lPos = lXML.find("<Randomizer ", lPos)) != std::string::npos) {
+		lXML.insert(lPos, "<!-- thread -->");
+		lPos += std::string("<!-- thread --><Randomizer ").size();
+		++lInserted;
+	}
+	REQUIRE(lInserted == 2);
+	CAPTURE(lXML);
+
+	Beagle::System::Handle lSecond = new Beagle::System;
+	lSecond->addPackage(new Beagle::Package);
+	initWithThreads(*lSecond, 2);
+	std::istringstream        lStream(lXML);
+	Beagle::XML::Document     lDocument(lStream);
+	Beagle::Component::Handle lMulti = lSecond->getComponent("RandomizerMulti");
+	REQUIRE_NOTHROW(lMulti->readWithSystem(lDocument.getFirstDataTag(), *lSecond));
+	CHECK(lMulti->serialize() == lFirst->getComponent("RandomizerMulti")->serialize());
+}
+#endif
