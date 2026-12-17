@@ -28,7 +28,7 @@
 
 /*!
  *  \file   Beagle/Core/NamedObject.cpp
- *  \brief  Source code of class NamedObject.
+ *  \brief  Source code of the class NamedObject.
  *  \author Matthew Walker
  *  \author Christian Gagne
  */
@@ -39,8 +39,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Constructor with arguments of a named object.
- *  \param inName Name of the object.
+ *  \brief Constructs a named object.
+ *  \param inName Name of the object; "Unnamed Object" by default.
  */
 NamedObject::NamedObject(const std::string& inName) :
 	mName(inName)
@@ -48,7 +48,8 @@ NamedObject::NamedObject(const std::string& inName) :
 
 
 /*!
- *  \brief Returns the name of the object
+ *  \brief Returns the name of the object.
+ *  \return The name given at construction or by the last call to setName().
  */
 const std::string& NamedObject::getName() const
 {
@@ -59,8 +60,11 @@ const std::string& NamedObject::getName() const
 
 
 /*!
- *  \brief Sets the name of the object
- *  \param inName Name of the object
+ *  \brief Changes the name of the object.
+ *  \param inName New name.
+ *
+ *  For a component or an operator already inserted in a map under its name, the
+ *  map key is not changed.
  */
 void NamedObject::setName(const std::string& inName)
 {

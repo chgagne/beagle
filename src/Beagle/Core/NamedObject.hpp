@@ -28,9 +28,11 @@
 
 /*!
  *  \file   Beagle/Core/NamedObject.hpp
- *  \brief  Class NamedObject declaration.
+ *  \brief  Definition of the class NamedObject.
  *  \author Matthew Walker
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::NamedObject, an object that stores a name that can be changed.
  */
 
 
@@ -55,10 +57,19 @@ namespace Beagle
 
 /*!
  *  \class NamedObject Beagle/Core/NamedObject.hpp "Beagle/Core/NamedObject.hpp"
- *  \brief An Object with a name.
+ *  \brief An object that stores its name, set at construction and changeable with setName().
  *  \ingroup Core
  *  \author Matthew Walker
  *  \author Christian Gagne
+ *
+ *  Beagle::Object::getName() returns a fixed text ("Non-named Object");
+ *  NamedObject overrides it to return a name held by each instance. It is the
+ *  base of Beagle::Component (the name is the component's key in its
+ *  Beagle::System, such as `Register` or `Logger`), Beagle::Operator (the name is
+ *  the operator's XML tag and factory name, such as `SelectTournamentOp`),
+ *  Beagle::Algorithm and Beagle::PackageAbstract. The algorithms call setName()
+ *  to give the operators they build the names under which the configuration
+ *  refers to them (for example Beagle::EMO::AlgoNSGA2).
  */
 class NamedObject : public Object
 {
@@ -84,7 +95,7 @@ public:
 
 private:
 
-	std::string mName;  //!< Name of Object
+	std::string mName;  //!< Name returned by getName().
 };
 
 }

@@ -28,8 +28,11 @@
 
 /*!
  *  \file   Beagle/Core/Member.hpp
- *  \brief  Definition of class Member.
+ *  \brief  Definition of the class Member.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::Member, the abstract base of the parts of individuals, demes
+ *  and vivaria that are copied, read and written with them.
  */
 
 #ifndef Beagle_Core_Member_hpp
@@ -58,9 +61,44 @@ class System;
 
 /*!
  *  \class Member Beagle/Core/Member.hpp "Beagle/Core/Member.hpp"
- *  \brief Population member base class.
+ *  \brief Abstract base of the named parts of the population: fitness, genotypes, statistics, hall of fame.
  *  \ingroup Core
  *  \ingroup Sys
+ *
+ *  A member is an object that belongs to the population structure and travels
+ *  with it: Beagle::Fitness and Beagle::Genotype inside an individual,
+ *  Beagle::Stats, Beagle::HallOfFame, Beagle::EC::MigrationBuffer and
+ *  Beagle::HistoryID held by name in the Beagle::MemberMap of a deme, a vivarium
+ *  or an individual. A member has two names:
+ *  - getName(), the role it plays, which is the key in the member map and the
+ *    XML tag (for example `HallOfFame` or `Stats`);
+ *  - getType(), the exact class, as known to the Beagle::Factory (for example
+ *    `FitnessSimple` for a member named `Fitness`), written as the `type`
+ *    attribute.
+ *
+ *  \par Copy and reading protocol
+ *  Members are copied and read through the system, because their exact type and
+ *  their parameters are only known there. A container copying its members
+ *  (Beagle::Deme::copy(), Beagle::Vivarium::copy()) asks the factory for the
+ *  allocator of the original's getType(), allocates an empty member and calls its
+ *  copy() with the original. A container reading its members from XML allocates
+ *  each one from its `type` attribute (or, when the attribute is missing, from
+ *  the factory concept named after the tag) and calls readWithContext().
+ *  Member::read() throws; a subclass that can be read without a context overrides
+ *  it (Beagle::Fitness does).
+ *
+ *  \par XML
+ *  write() writes an element named getName() with a `type` attribute, and the
+ *  content given by writeContent(), for example in a milestone:
+ *  \code{.xml}
+ *  <HallOfFame type="HallOfFame" size="1">
+ *    ...
+ *  </HallOfFame>
+ *  \endcode
+ *  Subclasses override writeContent() for the content and readWithContext() to
+ *  read it, after the checks done by Member::readWithContext().
+ *
+ *  \sa Beagle::MemberMap, Beagle::Individual, Beagle::Deme, Beagle::Vivarium
  */
 class Member : public Object
 {
@@ -74,27 +112,29 @@ public:
 	//! Member bag type.
 	typedef ContainerT<Member, Object::Bag> Bag;
 
+	//! Constructs a member.
 	Member()
 	{ }
 	virtual ~Member()
 	{ }
 
 	/*!
-	 *  \brief Copy member into current.
-	 *  \param inOriginal Member to copy.
-	 *  \param ioSystem Evolutionary system to use for making the copy.
+	 *  \brief Makes this member a deep copy of another member of the same type.
+	 *  \param inOriginal Member to copy; it has the same getType() as this one.
+	 *  \param ioSystem Evolutionary system, whose factory allocates the parts that
+	 *    the copy needs (for example the individuals of a hall of fame).
 	 */
 	virtual void copy(const Member& inOriginal, System& ioSystem) = 0;
 
 	/*!
-	 *  \brief Get the name of the member (as held in the member map).
-	 *  \return Name of the member.
+	 *  \brief Returns the name of the member: its key in a member map and its XML tag.
+	 *  \return Name of the member, such as "HallOfFame" or "Stats".
 	 */
 	virtual const std::string& getName() const = 0;
 
 	/*!
-	 *  \brief Get exact type of the member.
-	 *  \return Exact type of the member.
+	 *  \brief Returns the exact type of the member, as registered in the factory.
+	 *  \return Type name, written as the `type` attribute and used to allocate copies.
 	 */
 	virtual const std::string& getType() const = 0;
 

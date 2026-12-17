@@ -28,9 +28,12 @@
 
 /*!
  *  \file   Beagle/Core/IsMorePointerPredicate.hpp
- *  \brief  Definition of class IsLessPointerPredicate.
+ *  \brief  Definition of the class IsMorePointerPredicate.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::IsMorePointerPredicate, the "greater than" order on the
+ *  objects that two smart pointers point to.
  */
 
 #ifndef Beagle_Core_IsMorePointerPredicate_hpp
@@ -48,12 +51,23 @@ namespace Beagle
 /*!
  *  \class IsMorePointerPredicate Beagle/Core/IsMorePointerPredicate.hpp
  *    "Beagle/Core/IsMorePointerPredicate.hpp"
- *  \brief Binary predicate functor that test the ordering of two pointed Objects.
+ *  \brief Binary predicate: orders smart pointers by the objects they point to, largest first.
  *  \ingroup Core
  *  \ingroup Utils
- *  \par Note:
- *    The IsMorePointerPredicate is compliant with the STL BinaryPredicate functor.
- *    See http://www.sgi.com/tech/stl/BinaryPredicate.html
+ *
+ *  The reverse of Beagle::IsLessPointerPredicate: the left object is "more" than
+ *  the right one when the right one's Beagle::Object::isLess() says it is less.
+ *  For individuals, this sorts the best first: std::sort() with it gives a deme in
+ *  decreasing order of fitness, as Beagle::CMA::MuWCommaLambdaCMAFltVecOp and
+ *  Beagle::SAES::RecombinationWeightedOp do before weighting the best parents, and
+ *  std::make_heap() with it puts the worst individual at the front
+ *  (Beagle::EC::HierarchicalFairCompetitionOp).
+ *
+ *  As with IsLessPointerPredicate, the predicate returns false when either pointer
+ *  is null, so a range that mixes null and set pointers is not strictly weakly
+ *  ordered by it.
+ *
+ *  \sa Beagle::IsLessPointerPredicate
  */
 class IsMorePointerPredicate
 {
@@ -65,9 +79,11 @@ public:
 	{ }
 
 	/*!
-	 *  \brief Test the ordering of two pointed Objects.
-	 *  \param inLeftPtr Pointer to the left object to compare.
-	 *  \param inRightPtr Pointer to the right object to compare.
+	 *  \brief Tests whether the left object is greater than the right one.
+	 *  \param inLeftPtr Pointer to the left object; may be null.
+	 *  \param inRightPtr Pointer to the right object; may be null.
+	 *  \return False if either pointer is null; otherwise the right object's
+	 *    Beagle::Object::isLess() applied to the left object.
 	 */
 	inline bool operator()(const Pointer& inLeftPtr, const Pointer& inRightPtr) const
 	{

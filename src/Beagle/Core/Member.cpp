@@ -28,7 +28,7 @@
 
 /*!
  *  \file   Beagle/Core/Member.cpp
- *  \brief  Source code of class Member.
+ *  \brief  Source code of the class Member.
  *  \author Christian Gagne
  */
 
@@ -38,7 +38,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Reading a member with method read() is undefined. Use readWithContext() instead.
+ *  \brief Throws: a member is read with readWithContext(), unless a subclass overrides this method.
+ *  \param inIter XML iterator; not used.
+ *  \throw Beagle::InternalException Always, naming the member's getType().
  */
 void Member::read(Beagle::XML::ConstIterator /*inIter*/)
 {
@@ -49,9 +51,15 @@ void Member::read(Beagle::XML::ConstIterator /*inIter*/)
 
 
 /*!
- *  \brief Read the member instance.
- *  \param inIter Iterator to XML node to read component from.
- *  \param ioContext Evolutionary context.
+ *  \brief Checks that an XML element is the one of this member.
+ *  \param inIter XML iterator on the member's element.
+ *  \param ioContext Evolutionary context; not used here, available to subclasses.
+ *  \throw Beagle::IOException If the element's tag is not getName(), or if it has
+ *    a `type` attribute different from getType().
+ *
+ *  Reads no content: subclasses that hold data override this method, call it (or
+ *  make the same checks) and then read their content. A missing `type` attribute
+ *  is accepted.
  */
 void Member::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
@@ -74,9 +82,11 @@ void Member::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioCon
 
 
 /*!
- *  \brief Write the member instance.
- *  \param ioStreamer XML streamer used to write member into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the member as an element named getName() with a `type` attribute.
+ *  \param ioStreamer XML streamer to write the member into.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  The content of the element is written by writeContent().
  */
 void Member::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -90,9 +100,12 @@ void Member::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 
 
 /*!
- *  \brief Write content of the member instance.
- *  \param ioStreamer XML streamer used to write member into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the content of the member's element; writes nothing here.
+ *  \param ioStreamer XML streamer to write the content into.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  Subclasses override it to write their attributes and children; write() calls it
+ *  after opening the element and writing the `type` attribute.
  */
 void Member::writeContent(Beagle::XML::Streamer& /*ioStreamer*/, bool /*inIndent*/) const
 { }

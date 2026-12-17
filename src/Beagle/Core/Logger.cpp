@@ -28,7 +28,7 @@
 
 /*!
  *  \file   Beagle/Core/Logger.cpp
- *  \brief  Implementation of class Logger.
+ *  \brief  Source code of the class Logger.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -66,13 +66,15 @@ std::string currentTimeString(const char* inFormat)
 
 
 /*!
- *  \brief Add a message in the log buffer, required to log before the logger gets initialized.
+ *  \brief Buffers a message until the logger is initialized, or logs it if it already is.
+ *  \param inMessage Message text.
+ *  \param inLevel Level of the message.
+ *  \param inFile Source file that logged the message.
+ *  \param inFunction Function that logged the message.
  *
- *  Once the logger is initialized, the message is logged directly instead.
- *  \param inMessage Message to log.
- *  \param inLevel Log level used for message.
- *  \param inFile Filename where message is created.
- *  \param inFunction Function name of message.
+ *  Before init(), the message is appended to the buffer, which init() empties
+ *  through logMessage(); after, it is passed to logMessage() at once, which
+ *  filters it by level. See the class description.
  */
 void Logger::addToBuffer(std::string  inMessage,
                          unsigned int inLevel,
@@ -90,8 +92,12 @@ void Logger::addToBuffer(std::string  inMessage,
 
 
 /*!
- *  \brief Copy messages buffer.
- *  \param inLogger Logger containing message buffer to copy.
+ *  \brief Replaces this logger's buffer by a copy of another logger's buffer.
+ *  \param inLogger Logger whose buffered messages are copied.
+ *
+ *  Beagle::System calls it when it replaces its initial LoggerXML by the logger
+ *  of the factory's `Logger` concept, so that the messages logged so far are
+ *  not lost.
  */
 void Logger::copyBuffer(const Logger& inLogger)
 {
@@ -102,8 +108,15 @@ void Logger::copyBuffer(const Logger& inLogger)
 
 
 /*!
- *  \brief Initialize this logger.
- *  \param ioSystem System reference.
+ *  \brief Marks the logger initialized, logs its settings, then the buffered messages.
+ *  \param ioSystem System that owns the logger; not used here.
+ *
+ *  Subclasses open their devices first and call this method last. It sets the
+ *  initialized flag, so that logMessage() writes instead of buffering, logs at
+ *  level basic the version of Open BEAGLE and the device settings ("Setting
+ *  console log level 2", "Logging to file 'beagle.log'", or that a device is
+ *  disabled), then passes every buffered message to logMessage(), in order, and
+ *  empties the buffer.
  */
 void Logger::init(System& /*ioSystem*/)
 {
@@ -138,8 +151,12 @@ void Logger::init(System& /*ioSystem*/)
 
 
 /*!
- *  \brief Log current time if log level is equal to than the level associated.
- *  \param inLevel Log level of the message.
+ *  \brief Logs the local date and time, as "Current date and time: 08:28:52 17 Dec 2026".
+ *  \param inLevel Level of the message.
+ *
+ *  The time is formatted with std::strftime and the format "%X %d %b %Y", in the
+ *  C locale unless the program changed it. Beagle::Evolver logs it at level
+ *  basic at the start and the end of a run.
  */
 void Logger::logCurrentTime(unsigned int inLevel)
 {
@@ -150,17 +167,12 @@ void Logger::logCurrentTime(unsigned int inLevel)
 }
 
 /*!
- *  \brief register the parameters of this logger.
- *  \param ioSystem Reference to the system to use for initialization.
+ *  \brief Registers the logger's parameters and keeps handles on their values.
+ *  \param ioSystem System whose register receives the parameters.
  *
- * This method registers the following parameters:
- *   - lg.console.level
- *   - lg.file.level
- *   - lg.file.name
- *   - lg.show.level
- *   - lg.show.file
- *   - lg.show.function
- *   - lg.show.time
+ *  Registers `lg.console.level`, `lg.file.level`, `lg.file.name`,
+ *  `lg.show.level`, `lg.show.file`, `lg.show.function` and `lg.show.time`, with
+ *  the types and defaults of the table in the class description.
  */
 void Logger::registerParams(System& ioSystem)
 {

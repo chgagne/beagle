@@ -28,9 +28,12 @@
 
 /*!
  *  \file   Beagle/Core/Map.hpp
- *  \brief  Definition of class Map.
+ *  \brief  Definition of the class Map.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Map, a string-keyed map of object handles that is itself a
+ *  Beagle::Object.
  */
 
 #ifndef Beagle_Core_Map_hpp
@@ -63,10 +66,39 @@ namespace Beagle
 
 /*!
  *  \class Map Beagle/Core/Map.hpp "Beagle/Core/Map.hpp"
- *  \brief Associative container using a string as key accessors to the
- *    Object::Handle instances.
+ *  \brief Map from strings to object handles, with the Beagle::Object interface.
  *  \ingroup Core
  *  \ingroup DataStruct
+ *
+ *  Map is both a Beagle::Object (so it can be compared, read, written and held by
+ *  a handle) and a standard associative container from `std::string` keys to
+ *  Beagle::Object::Handle values, whose whole interface (find(), operator[](),
+ *  insert(), iteration) it inherits. It is the base of Beagle::MemberMap (the
+ *  members of individuals and vivaria), Beagle::ComponentMap (the components of
+ *  a Beagle::System, keyed by name), Beagle::OperatorMap and
+ *  Beagle::GP::PrimitiveMap.
+ *
+ *  The base container is chosen by configuration macros: a hash map when
+ *  `BEAGLE_HAVE_STDTR1_UNORDEREDMAP` or `BEAGLE_HAVE_STD_UNORDEREDMAP` is defined,
+ *  `std::map<std::string, Object::Handle>` otherwise. `Beagle/config.hpp` defines
+ *  neither (it defines `BEAGLE_HAVE_UNORDERED_MAP`), so the map is always a
+ *  `std::map`, iterated in increasing key order. isLess() and write() sort the
+ *  entries by key themselves in the hash-map branches, so that their results do
+ *  not depend on the base container.
+ *
+ *  \par XML
+ *  A `Map` element holds one `Entry` element per key, whose content is the value
+ *  as written by the value's own write():
+ *  \code{.xml}
+ *  <Map>
+ *    <Entry key="a">...</Entry>
+ *    <Entry key="b">...</Entry>
+ *  </Map>
+ *  \endcode
+ *  read() does not create entries: it reads each `Entry` into the object already
+ *  held under that key (see read()).
+ *
+ *  \sa Beagle::MemberMap, Beagle::IsEqualMapPairPredicate, Beagle::IsLessMapPairPredicate
  */
 
 #if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP)
@@ -87,6 +119,7 @@ public:
 	//! Map bag type.
 	typedef ContainerT<Map, Object::Bag> Bag;
 
+	//! Constructs an empty map.
 	Map()
 	{ }
 	virtual ~Map()

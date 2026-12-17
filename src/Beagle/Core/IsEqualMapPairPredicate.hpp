@@ -28,9 +28,12 @@
 
 /*!
  *  \file   Beagle/Core/IsEqualMapPairPredicate.hpp
- *  \brief  Definition of class IsEqualMapPairPredicate.
+ *  \brief  Definition of the class IsEqualMapPairPredicate.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::IsEqualMapPairPredicate, the equality test on the entries of
+ *  a Beagle::Map.
  */
 
 #ifndef Beagle_Core_IsEqualMapPairPredicate_hpp
@@ -51,13 +54,17 @@ namespace Beagle
 /*!
  *  \class IsEqualMapPairPredicate Beagle/Core/IsEqualMapPairPredicate.hpp
  *    "Beagle/Core/IsEqualMapPairPredicate.hpp"
- *  \brief Binary predicate functor that test if two std::pair<string,Object::Handle> are
- *    equals.
+ *  \brief Binary predicate: two (key, object handle) pairs are equal when their keys and objects are.
  *  \ingroup Core
  *  \ingroup Utils
- *  \par Note:
- *    The IsEqualMapPairPredicate is compliant with the STL BinaryPredicate functor.
- *    See http://www.sgi.com/tech/stl/BinaryPredicate.html
+ *
+ *  Compares the entries of a Beagle::Map, which are
+ *  `std::pair<std::string, Object::Handle>`. Two entries are equal when their keys
+ *  are equal and either both handles are null, or both are set and the objects are
+ *  equal by Beagle::Object::isEqual(). An entry with a null handle never equals
+ *  one with a set handle. Beagle::Map::isEqual() passes it to std::equal().
+ *
+ *  \sa Beagle::IsLessMapPairPredicate, Beagle::IsEqualPointerPredicate
  */
 class IsEqualMapPairPredicate
 {
@@ -69,9 +76,11 @@ public:
 	{ }
 
 	/*!
-	 *  \brief Test if the pairs are equal.
-	 *  \param inLeftPair Left map pair object to compare.
-	 *  \param inRightPair Right map pair to compare.
+	 *  \brief Tests whether two map entries are equal.
+	 *  \param inLeftPair Left entry.
+	 *  \param inRightPair Right entry.
+	 *  \return True if the keys are equal and the objects are both null or equal
+	 *    by Beagle::Object::isEqual(), false otherwise.
 	 */
 	inline bool operator()(const std::pair<std::string, Object::Handle>& inLeftPair,
 	                       const std::pair<std::string, Object::Handle>& inRightPair) const

@@ -31,6 +31,10 @@
  *  \brief  Definition of the class Logger.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Logger, the abstract message logger of a system, its log line
+ *  Beagle::Logger::Entry with the `<<` operators that fill it, and the
+ *  Beagle_Log*M macros through which the library and the programs log.
  */
 
 #ifndef Beagle_Core_Logger_hpp
@@ -54,11 +58,17 @@
 
 /*!
  *  \def Beagle_LogM
- *  \brief Log given message for a given log level.
- *  \param ioLogger Logger to log message into.
- *  \param inLevel inLogLevel of message.
- *  \param inLog Message to log.
+ *  \brief Logs a message at a level given as an argument.
+ *  \param ioLogger Logger to log into (a Beagle::Logger, not a handle).
+ *  \param inLevel Level of the message, a Beagle::Logger::LogLevel.
+ *  \param inLog Message: one value, or several joined with `<<`.
  *  \ingroup Sys
+ *
+ *  Builds a Beagle::Logger::Entry, streams the message into it with `<<` (so
+ *  that \p inLog can chain several values, as in `"Size " << lSize`), and lets the
+ *  entry write the line when it goes out of scope at the end of the macro's
+ *  block. Before the logger is initialized the message is buffered; see
+ *  Beagle::Logger.
  */
 #define Beagle_LogM(ioLogger, inLevel, inLog) \
 	{ \
@@ -68,11 +78,17 @@
 
 /*!
  *  \def Beagle_AddToLogBufferM
- *  \brief Log given message for a given log level.
- *  \param ioLogger Logger to log message into.
- *  \param inLevel inLogLevel of message.
- *  \param inMessage Message to log.
+ *  \brief Logs a message through Beagle::Logger::addToBuffer(), with the current file and function.
+ *  \param ioLogger Logger to log into (a Beagle::Logger, not a handle).
+ *  \param inLevel Level of the message.
+ *  \param inMessage Message, as one std::string (no `<<` chaining).
  *  \ingroup Sys
+ *
+ *  Before the logger is initialized, the message is added to the buffer; after,
+ *  it is logged directly. Unlike the Beagle_Log*M macros, it builds no
+ *  Logger::Entry, reads no level, and is compiled in every build; it is used on
+ *  the paths that run while the system is being set up (parameter registration,
+ *  command-line parsing, component initialization).
  */
 #define Beagle_AddToLogBufferM(ioLogger, inLevel, inMessage) \
 	{ \
@@ -81,10 +97,12 @@
 
 /*!
  *  \def Beagle_LogBasicM
- *  \brief Log given message if log level is equal to or more than "Basic (1)".
- *  \param ioLogger Logger to log message into.
- *  \param inLog Message to log.
+ *  \brief Logs a message at level Beagle::Logger::eBasic, shown when a device's level is 1 or more.
+ *  \param ioLogger Logger to log into (a Beagle::Logger, not a handle).
+ *  \param inLog Message: one value, or several joined with `<<`.
  *  \ingroup Sys
+ *
+ *  Works as Beagle_LogM at this level.
  */
 #define Beagle_LogBasicM(ioLogger, inLog) \
 	{ \
@@ -94,10 +112,12 @@
 
 /*!
  *  \def Beagle_LogStatsM
- *  \brief Log given message if log level is equal to or more than "Stats (2)".
- *  \param ioLogger Logger to log message into.
- *  \param inLog Message to log.
+ *  \brief Logs a message at level Beagle::Logger::eStats, shown when a device's level is 2 or more.
+ *  \param ioLogger Logger to log into (a Beagle::Logger, not a handle).
+ *  \param inLog Message: one value, or several joined with `<<`.
  *  \ingroup Sys
+ *
+ *  Works as Beagle_LogM at this level.
  */
 #define Beagle_LogStatsM(ioLogger, inLog) \
 	{ \
@@ -107,10 +127,12 @@
 
 /*!
  *  \def Beagle_LogInfoM
- *  \brief Log given message if log level is equal to or more than "Info (3)".
- *  \param ioLogger Logger to log message into.
- *  \param inLog Message to log.
+ *  \brief Logs a message at level Beagle::Logger::eInfo, shown when a device's level is 3 or more.
+ *  \param ioLogger Logger to log into (a Beagle::Logger, not a handle).
+ *  \param inLog Message: one value, or several joined with `<<`.
  *  \ingroup Sys
+ *
+ *  Works as Beagle_LogM at this level.
  */
 #define Beagle_LogInfoM(ioLogger, inLog) \
 	{ \
@@ -120,10 +142,12 @@
 
 /*!
  *  \def Beagle_LogDetailedM
- *  \brief Log given message if log level is equal to or more than "Detailed (4)".
- *  \param ioLogger Logger to log message into.
- *  \param inLog Message to log.
+ *  \brief Logs a message at level Beagle::Logger::eDetailed, shown when a device's level is 4 or more.
+ *  \param ioLogger Logger to log into (a Beagle::Logger, not a handle).
+ *  \param inLog Message: one value, or several joined with `<<`.
  *  \ingroup Sys
+ *
+ *  Works as Beagle_LogM at this level.
  */
 #define Beagle_LogDetailedM(ioLogger, inLog) \
 	{ \
@@ -133,10 +157,12 @@
 
 /*!
  *  \def Beagle_LogTraceM
- *  \brief Log given message if log level is equal to or more than "Trace (5)".
- *  \param ioLogger Logger to log message into.
- *  \param inLog Message to log.
+ *  \brief Logs a message at level Beagle::Logger::eTrace, shown when a device's level is 5 or more.
+ *  \param ioLogger Logger to log into (a Beagle::Logger, not a handle).
+ *  \param inLog Message: one value, or several joined with `<<`.
  *  \ingroup Sys
+ *
+ *  Works as Beagle_LogM at this level.
  */
 #define Beagle_LogTraceM(ioLogger, inLog) \
 	{ \
@@ -146,11 +172,14 @@
 
 /*!
  *  \def Beagle_LogVerboseM
- *  \brief Log given message if log level is equal to or more than "Verbose (6)".
- *    Executed only when the framework is compiled with optimisation mode off.
- *  \param ioLogger Logger to log message into.
- *  \param inLog Message to log.
+ *  \brief Logs a message at level Beagle::Logger::eVerbose (6); compiled out unless BEAGLE_NDEBUG is undefined.
+ *  \param ioLogger Logger to log into (a Beagle::Logger, not a handle).
+ *  \param inLog Message: one value, or several joined with `<<`.
  *  \ingroup Sys
+ *
+ *  `BEAGLE_NDEBUG` is defined for every build type but Debug, so in Release
+ *  builds the macro expands to nothing and \p inLog is not evaluated. In a Debug
+ *  build it works as Beagle_LogM at level eVerbose.
  */
 #ifndef BEAGLE_NDEBUG
 #define Beagle_LogVerboseM(ioLogger, inLog) \
@@ -164,12 +193,15 @@
 
 /*!
  *  \def Beagle_LogDebugM
- *  \brief Log given message if log level is equal to or more than "Debug (7)".
- *    Executed only when the framework is compiled with full debug mode activated,
- *    and optimisation mode off.
- *  \param ioLogger Logger to log message into.
- *  \param inLog Message to log.
+ *  \brief Logs a message at level Beagle::Logger::eDebug (7); compiled only in Debug builds with BEAGLE_FULL_DEBUG.
+ *  \param ioLogger Logger to log into (a Beagle::Logger, not a handle).
+ *  \param inLog Message: one value, or several joined with `<<`.
  *  \ingroup Sys
+ *
+ *  The macro expands to nothing, and \p inLog is not evaluated, unless
+ *  `BEAGLE_FULL_DEBUG` is defined (CMake option of the same name) and
+ *  `BEAGLE_NDEBUG` is not (Debug build). Operators use it to trace each random
+ *  draw and decision.
  */
 #if defined(BEAGLE_FULL_DEBUG) && !defined(BEAGLE_NDEBUG)
 #define Beagle_LogDebugM(ioLogger, inLog) \
@@ -190,29 +222,78 @@ class System;
 
 /*!
  *  \class Logger Beagle/Core/Logger.hpp "Beagle/Core/Logger.hpp"
- *  \brief Message logger.
+ *  \brief Abstract message logger of a system: two devices, a console and a file, each with its level.
  *  \ingroup Core
  *  \ingroup Sys
  *
- *  This abstract class is for logging messages that summarize the internal
- *  processes of Beagle. Two output devices are supported: console and log
- *  file. For each device, a distinct user modifiable log level is
- *  implemented through the Register. Parameters \c lg.console.level and
- *  \c lg.file.level define the log levels associated with the console and
- *  file devices, respectively. Messages are written to the output device
- *  only if their log level is equal or high than the log level of the device.
+ *  Every Beagle::System has one logger, the component named `Logger`
+ *  (Beagle::System::getLogger()). The library and the programs log through the
+ *  Beagle_Log*M macros, which give each message a level; the logger writes the
+ *  message on the console (standard output) if the console level
+ *  (`lg.console.level`) is at least the message's level, and in the log file if
+ *  the file level (`lg.file.level`) is at least the message's level and a file
+ *  name (`lg.file.name`) is set. Logger itself only holds the parameters and the
+ *  buffer; a subclass writes the messages in a format. The one shipped is
+ *  Beagle::LoggerXML, the default `Logger` concept of the factory; another
+ *  logger is chosen by setting that concept, and Beagle::System replaces its
+ *  initial LoggerXML by it before initialization, copying the buffer.
  *
- *  Virtual pure methods \c Logger::logMessage and \c Logger::logObject
- *  should be overridden in a derived class to physically write messages in a
- *  specific format. Also, method Logger::terminate must be overridden to
- *  terminate the logging process. For an example, see LoggerXML.
+ *  \par Levels
+ *  A level includes all the lower ones: a device at level 3 shows the messages
+ *  of levels 1, 2 and 3.
+ *  | Level | Name | Macro | Content |
+ *  |---|---|---|---|
+ *  | 0 | eNothing | | Device off. |
+ *  | 1 | eBasic | Beagle_LogBasicM | Version, seed, start and end of the run, warnings. |
+ *  | 2 | eStats | Beagle_LogStatsM | Statistics of each generation (default console level). |
+ *  | 3 | eInfo | Beagle_LogInfoM | Steps of the run: operator sets applied to each deme, termination, hall of fame (default file level). |
+ *  | 4 | eDetailed | Beagle_LogDetailedM | Details of operations: deme sizes, parameter changes, components initialized. |
+ *  | 5 | eTrace | Beagle_LogTraceM | Trace of the algorithms: each mating, each decimation. |
+ *  | 6 | eVerbose | Beagle_LogVerboseM | Everything else; the macro is compiled in Debug builds only. |
+ *  | 7 | eDebug | Beagle_LogDebugM | Each random draw and decision; compiled only with `BEAGLE_FULL_DEBUG` in a Debug build. |
  *
- *  The derived class should override method \c Logger::registerParams if it
- *  needs to add any parameters in the Register. But this method should always
- *  call the method of its base class first. It should also override method
- *  method \c Logger::init to initialize the physical device. This method
- *  should itself call the method of its base class after it has finished
- *  making its own initializations.
+ *  \par Messages before initialization
+ *  The levels are register parameters, known only once the configuration has
+ *  been read, and the devices are opened by init(). Messages logged before
+ *  (during parameter registration, command-line parsing or the reading of the
+ *  configuration) go to a buffer: a Logger::Entry built before init() writes its
+ *  text with addToBuffer() (an object is buffered in serialized form). init()
+ *  then logs the buffered messages in order, through logMessage(), so that they
+ *  are filtered by the levels read from the configuration. After init(),
+ *  addToBuffer() logs directly.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `lg.console.level` | UInt | 2 | Level of the console device; 0 turns it off. |
+ *  | `lg.file.level` | UInt | 3 | Level of the file device. |
+ *  | `lg.file.name` | String | `beagle.log` | Name of the log file; an empty string turns the file device off. |
+ *  | `lg.show.level` | Bool | 0 | Writes the level of each message. |
+ *  | `lg.show.file` | Bool | 0 | Writes the source file that logged each message. |
+ *  | `lg.show.function` | Bool | 0 | Writes the function that logged each message. |
+ *  | `lg.show.time` | Bool | 0 | Writes the local time of each message. |
+ *  The logger keeps handles on these values: a level changed during the run
+ *  (for example by Beagle::EC::RegisterReadOp) applies from the next message.
+ *
+ *  \par Writing a logger
+ *  A subclass implements logMessage(), logObject() and terminate(). The log
+ *  methods are called for any message that at least one device might show (and
+ *  directly by logCurrentTime() and init()), so they filter each message against
+ *  getConsoleLevel() and getFileLevel() per device; before the logger is
+ *  initialized they should add the message to the buffer, as LoggerXML does. A
+ *  subclass that needs more parameters overrides registerParams() and calls the
+ *  base method first. Its init() opens the devices, then calls Logger::init(),
+ *  which marks the logger initialized and flushes the buffer through
+ *  logMessage().
+ *
+ *  \par Threading and life cycle
+ *  Beagle::System::initComponents() initializes the logger first, before the
+ *  randomizer and the other components. The buffer is not protected: messages
+ *  are buffered only during setup, which is single-threaded. After init(),
+ *  messages can come from several OpenMP threads; Beagle::LoggerXML serializes
+ *  its writes with one critical section per device.
+ *
+ *  \sa Beagle::LoggerXML, Beagle::Logger::Entry, Beagle::System
  */
 class Logger : public Component
 {
@@ -220,18 +301,20 @@ class Logger : public Component
 public:
 
 	/*!
-	 *  \brief Available log levels (a level imply all previous levels).
+	 *  \brief Log levels; a device at a level shows the messages of that level and all lower ones.
+	 *
+	 *  See the table in the class description.
 	 */
 	enum LogLevel
 	{
-		eNothing = 0,   //!< Nothing.
-		eBasic = 1,     //!< Essential informations.
-		eStats = 2,     //!< eBasic    + evolution statistics.
-		eInfo = 3,      //!< eStats    + general informations.
-		eDetailed = 4,  //!< eInfo     + detailed operations.
+		eNothing = 0,   //!< Nothing: as a device level, turns the device off.
+		eBasic = 1,     //!< Essential information: version, seed, start and end, warnings.
+		eStats = 2,     //!< eBasic    + statistics of each generation.
+		eInfo = 3,      //!< eStats    + steps of the evolution.
+		eDetailed = 4,  //!< eInfo     + details of operations.
 		eTrace = 5,     //!< eDetailed + trace of algorithms.
-		eVerbose = 6,   //!< eTrace    + details on everything (disabled in optimization mode).
-		eDebug = 7      //!< Debug (enabled only in full debug mode).
+		eVerbose = 6,   //!< eTrace    + details on everything (Beagle_LogVerboseM: Debug builds only).
+		eDebug = 7      //!< eVerbose  + each draw and decision (Beagle_LogDebugM: BEAGLE_FULL_DEBUG Debug builds only).
 	};
 
 	// Forward declaration of class Logger::Entry
@@ -245,7 +328,7 @@ public:
 	//! Logger bag type.
 	typedef ContainerT<Logger, Component::Bag> Bag;
 
-	//! Construct default logger.
+	//! Constructs a logger named `Logger`; its parameters are set by registerParams().
 	Logger(void) :
 		Component("Logger")
 	{ }
@@ -253,14 +336,15 @@ public:
 	{ }
 
 	/*!
-	 *  \brief Log message to console and file devices.
-	 *  \param inMessage Message to log.
-	 *  \param inLevel Log level of message.
-	 *  \param inFile Source file where message is produced.
-	 *  \param inFunction Function name where message is produced.
+	 *  \brief Writes a text message on the devices whose level is at least \p inLevel.
+	 *  \param inMessage Message text.
+	 *  \param inLevel Level of the message.
+	 *  \param inFile Source file that logged the message (`__FILE__`).
+	 *  \param inFunction Function that logged the message (`__PRETTY_FUNCTION__`).
 	 *
-	 *  This method must be overridden in a subclass for writing the message in a
-	 *  specific format.
+	 *  Implemented by the subclass, which chooses the format, filters by level and
+	 *  buffers the message if the logger is not initialized yet (see the class
+	 *  description).
 	 */
 	virtual void logMessage(const std::string& inMessage,
 	                        unsigned int       inLevel,
@@ -268,14 +352,15 @@ public:
 	                        const std::string& inFunction) = 0;
 
 	/*!
-	 *  \brief Log object to console and file devices.
-	 *  \param inObject Object to log.
-	 *  \param inLevel Log level of message.
-	 *  \param inFile Source file where message is produced.
-	 *  \param inFunction Function name where message is produced.
+	 *  \brief Writes an object on the devices whose level is at least \p inLevel.
+	 *  \param inObject Object to log, written with its own write() method.
+	 *  \param inLevel Level of the message.
+	 *  \param inFile Source file that logged the object.
+	 *  \param inFunction Function that logged the object.
 	 *
-	 *  This method must be overridden in a subclass for serializing the object
-	 *  in a specific format.
+	 *  Called when an object is the whole content of a log line (see
+	 *  Logger::Entry). Implemented by the subclass, with the same duties as
+	 *  logMessage().
 	 */
 	virtual void logObject(const Object&      inObject,
 	                       unsigned int       inLevel,
@@ -283,15 +368,17 @@ public:
 	                       const std::string& inFunction) = 0;
 
 	/*!
-	 *  \brief Terminate logging process.
+	 *  \brief Ends the logging: completes the output and closes the devices.
 	 *
-	 *  This method must overridden in a subclass for terminating the logging
-	 *  process. For instance, it should close any openned files.
+	 *  Implemented by the subclass, for example to close the documents and the
+	 *  file. The library does not call it during a run; Beagle::LoggerXML calls it
+	 *  from its destructor, when the system is destroyed.
 	 */
 	virtual void terminate() = 0;
 
 	/*!
-	 *  \return Log level used for the console.
+	 *  \brief Returns the console level, `lg.console.level`.
+	 *  \return Level of the console device; valid only after registerParams().
 	 */
 	inline unsigned int getConsoleLevel() const
 	{
@@ -301,7 +388,8 @@ public:
 	}
 
 	/*!
-	 *  \return Log level used for the file.
+	 *  \brief Returns the file level, `lg.file.level`.
+	 *  \return Level of the file device; valid only after registerParams().
 	 */
 	inline unsigned int getFileLevel() const
 	{
@@ -321,13 +409,23 @@ public:
 
 protected:
 
+	/*!
+	 *  \brief A message kept in the buffer until the logger is initialized.
+	 */
 	struct Message
 	{
-		std::string  mMessage;
-		unsigned int mLevel;
-		std::string  mFile;
-		std::string  mFunction;
+		std::string  mMessage;   //!< Message text (an object is kept serialized).
+		unsigned int mLevel;     //!< Level of the message.
+		std::string  mFile;      //!< Source file that logged the message.
+		std::string  mFunction;  //!< Function that logged the message.
 
+		/*!
+		 *  \brief Constructs a buffered message.
+		 *  \param inMessage Message text.
+		 *  \param inLevel Level of the message.
+		 *  \param inFile Source file that logged the message.
+		 *  \param inFunction Function that logged the message.
+		 */
 		Message(const std::string& inMessage,
 		        unsigned int       inLevel,
 		        const std::string& inFile,
@@ -339,14 +437,14 @@ protected:
 		{ }
 	};
 
-	UInt::Handle       mConsoleLevel;     //!< Console log level.
-	UInt::Handle       mFileLevel;        //!< File log level.
-	String::Handle     mFileName;         //!< File name.
-	Bool::Handle       mShowLevel;        //!< Show log level in messages.
-	Bool::Handle       mShowFile;         //!< Show source filename of messages.
-	Bool::Handle       mShowFunction;     //!< Show source function that produce messages.
-	Bool::Handle       mShowTime;         //!< Show messages log time.
-	std::list<Message> mBuffer;           //!< Messages buffer.
+	UInt::Handle       mConsoleLevel;     //!< Console level, `lg.console.level`.
+	UInt::Handle       mFileLevel;        //!< File level, `lg.file.level`.
+	String::Handle     mFileName;         //!< Log file name, `lg.file.name`; empty for no file.
+	Bool::Handle       mShowLevel;        //!< Whether messages show their level, `lg.show.level`.
+	Bool::Handle       mShowFile;         //!< Whether messages show their source file, `lg.show.file`.
+	Bool::Handle       mShowFunction;     //!< Whether messages show their function, `lg.show.function`.
+	Bool::Handle       mShowTime;         //!< Whether messages show their time, `lg.show.time`.
+	std::list<Message> mBuffer;           //!< Messages logged before init(), in order.
 };
 
 }
@@ -371,12 +469,45 @@ namespace Beagle
 {
 
 /*!
- *  \brief Internal logger class, for management and printing of log messages.
+ *  \brief One log line: a string stream that sends its content to the logger when it is destroyed.
+ *  \ingroup Sys
  *
- *  Before the logger is initialized, the log levels are unknown (they are
- *  registered parameters) and the output devices are not open: the message is
- *  then added to the log buffer, as with Beagle_AddToLogBufferM, and emitted in
- *  order by Logger::init, which filters it by level.
+ *  The Beagle_Log*M macros build an Entry in a block of their own, stream the
+ *  message into it with the `<<` operators declared in this file, and let it go
+ *  out of scope, which writes the line:
+ *  \code
+ *  {
+ *    Beagle::Logger::Entry lEntry(ioLogger, Beagle::Logger::eInfo, __FILE__, __PRETTY_FUNCTION__);
+ *    lEntry << "Deme size " << lSize;
+ *  }  // ~Entry() calls ioLogger.logMessage("Deme size 100", eInfo, ...)
+ *  \endcode
+ *
+ *  \par Skipping
+ *  When the logger is initialized and neither device shows the entry's level,
+ *  the entry is marked to skip: the `<<` operators return at once, without
+ *  formatting their argument (an object is not serialized), and the destructor
+ *  writes nothing. The expressions written in the macro's argument are still
+ *  evaluated. Before initialization nothing is skipped, since the levels are not
+ *  known yet.
+ *
+ *  \par Text and objects
+ *  An entry is either a text line or one object. When an object is streamed into
+ *  an empty entry, the entry only remembers it; if nothing else follows, the
+ *  destructor calls Beagle::Logger::logObject(), and the object is written as
+ *  XML with its own write() method (a `Stats` or an individual, for example).
+ *  When text follows the object, the object is first serialized into the text,
+ *  and the line is written with logMessage(). An object streamed after some text
+ *  is serialized into the text at once. The object is referred to, not copied:
+ *  it must outlive the entry, which the macros ensure.
+ *
+ *  \par Before initialization
+ *  The destructor adds the line, or the serialized object, to the logger's
+ *  buffer with Beagle::Logger::addToBuffer(); Logger::init() emits it later,
+ *  filtered by level.
+ *
+ *  \par Errors
+ *  The destructor does not throw: if the logger throws (a failing device, a full
+ *  disk), the destructor writes one line to std::cerr and the program goes on.
  */
 class Logger::Entry : public std::ostringstream
 {
@@ -384,11 +515,14 @@ class Logger::Entry : public std::ostringstream
 public:
 
 	/*!
-	 *  \brief Construct a Logger::Entry object.
-	 *  \param inLogger Logger in which logging is done.
-	 *  \param inLevel Level of logging.
-	 *  \param inFile Name of file in which log is produced.
-	 *  \param inFunction Name of function in which log is produced.
+	 *  \brief Starts a log line.
+	 *  \param inLogger Logger that receives the line; it must outlive the entry.
+	 *  \param inLevel Level of the line.
+	 *  \param inFile Source file that logs the line.
+	 *  \param inFunction Function that logs the line.
+	 *
+	 *  Decides at once whether the line is skipped: it is when \p inLogger is
+	 *  initialized and both its console and file levels are below \p inLevel.
 	 */
 	Entry(Logger& inLogger, Logger::LogLevel inLevel, std::string inFile, std::string inFunction) :
 		mLogger(inLogger),
@@ -401,11 +535,13 @@ public:
 	{ }
 
 	/*!
-	 *  \brief Close a log line by emptying it.
+	 *  \brief Writes the line to the logger, unless it is skipped.
 	 *
-	 *  A destructor is noexcept: a failure of the logging call (a full disk, a
-	 *  failing sink) is reported with one line on std::cerr instead of terminating
-	 *  the program.
+	 *  Before the logger is initialized, adds the text (or the serialized object)
+	 *  to the buffer. After, calls Beagle::Logger::logObject() if the entry holds
+	 *  only an object, Beagle::Logger::logMessage() otherwise. A destructor is
+	 *  noexcept: a failure of the logging call (a full disk, a failing sink) is
+	 *  reported with one line on std::cerr instead of terminating the program.
 	 */
 	~Entry()
 	{
@@ -449,22 +585,25 @@ private:
 		} catch(...) { }
 	}
 
-	Logger&               mLogger;    //!< Logger in which logging is made.
-	Logger::LogLevel      mLevel;     //!< Level used for the message.
-	std::string           mFile;      //!< File in which message is produced.
-	std::string           mFunction;  //!< Exact function in which message is produced.
-	Beagle::Object const* mObject;    //!< Object logged.
-	bool                  mSkip;      //!< Whether we should not log anything.
+	Logger&               mLogger;    //!< Logger that receives the line.
+	Logger::LogLevel      mLevel;     //!< Level of the line.
+	std::string           mFile;      //!< Source file that logs the line.
+	std::string           mFunction;  //!< Function that logs the line.
+	Beagle::Object const* mObject;    //!< Object streamed into the empty entry and not yet serialized, or NULL.
+	bool                  mSkip;      //!< True if no device shows the line: nothing is formatted or written.
 };
 
 }
 
 
 /*!
- *  \brief Insert a bool in the log line.
- *  \param ioEntry Log line used.
- *  \param inValue Value to log.
- *  \return A reference to log line objet.
+ *  \brief Appends a bool to the log line.
+ *  \param ioEntry Log line.
+ *  \param inValue Value appended, formatted as by std::ostream.
+ *  \return \p ioEntry, so that insertions can be chained.
+ *
+ *  Does nothing if the line is skipped. If the line holds only an object so far,
+ *  the object is first serialized into the text (see Beagle::Logger::Entry).
  */
 inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, bool inValue)
 {
@@ -482,10 +621,13 @@ inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, bool in
 
 
 /*!
- *  \brief Insert a short in the log line.
- *  \param ioEntry Log line used.
- *  \param inValue Value to log.
- *  \return A reference to log line objet.
+ *  \brief Appends a short to the log line.
+ *  \param ioEntry Log line.
+ *  \param inValue Value appended, formatted as by std::ostream.
+ *  \return \p ioEntry, so that insertions can be chained.
+ *
+ *  Does nothing if the line is skipped. If the line holds only an object so far,
+ *  the object is first serialized into the text (see Beagle::Logger::Entry).
  */
 inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, short inValue)
 {
@@ -503,10 +645,13 @@ inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, short i
 
 
 /*!
- *  \brief Insert an unsigned short in the log line.
- *  \param ioEntry Log line used.
- *  \param inValue Value to log.
- *  \return A reference to log line objet.
+ *  \brief Appends an unsigned short to the log line.
+ *  \param ioEntry Log line.
+ *  \param inValue Value appended, formatted as by std::ostream.
+ *  \return \p ioEntry, so that insertions can be chained.
+ *
+ *  Does nothing if the line is skipped. If the line holds only an object so far,
+ *  the object is first serialized into the text (see Beagle::Logger::Entry).
  */
 inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, unsigned short inValue)
 {
@@ -524,10 +669,13 @@ inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, unsigne
 
 
 /*!
- *  \brief Insert an int in the log line.
- *  \param ioEntry Log line used.
- *  \param inValue Value to log.
- *  \return A reference to log line objet.
+ *  \brief Appends an int to the log line.
+ *  \param ioEntry Log line.
+ *  \param inValue Value appended, formatted as by std::ostream.
+ *  \return \p ioEntry, so that insertions can be chained.
+ *
+ *  Does nothing if the line is skipped. If the line holds only an object so far,
+ *  the object is first serialized into the text (see Beagle::Logger::Entry).
  */
 inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, int inValue)
 {
@@ -545,10 +693,13 @@ inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, int inV
 
 
 /*!
- *  \brief Insert an unsigned int in the log line.
- *  \param ioEntry Log line used.
- *  \param inValue Value to log.
- *  \return A reference to log line objet.
+ *  \brief Appends an unsigned int to the log line.
+ *  \param ioEntry Log line.
+ *  \param inValue Value appended, formatted as by std::ostream.
+ *  \return \p ioEntry, so that insertions can be chained.
+ *
+ *  Does nothing if the line is skipped. If the line holds only an object so far,
+ *  the object is first serialized into the text (see Beagle::Logger::Entry).
  */
 inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, unsigned int inValue)
 {
@@ -566,10 +717,13 @@ inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, unsigne
 
 
 /*!
- *  \brief Insert a long in the log line.
- *  \param ioEntry Log line used.
- *  \param inValue Value to log.
- *  \return A reference to log line objet.
+ *  \brief Appends a long to the log line.
+ *  \param ioEntry Log line.
+ *  \param inValue Value appended, formatted as by std::ostream.
+ *  \return \p ioEntry, so that insertions can be chained.
+ *
+ *  Does nothing if the line is skipped. If the line holds only an object so far,
+ *  the object is first serialized into the text (see Beagle::Logger::Entry).
  */
 inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, long inValue)
 {
@@ -587,10 +741,13 @@ inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, long in
 
 
 /*!
- *  \brief Insert an unsigned long in the log line.
- *  \param ioEntry Log line used.
- *  \param inValue Value to log.
- *  \return A reference to log line objet.
+ *  \brief Appends an unsigned long to the log line.
+ *  \param ioEntry Log line.
+ *  \param inValue Value appended, formatted as by std::ostream.
+ *  \return \p ioEntry, so that insertions can be chained.
+ *
+ *  Does nothing if the line is skipped. If the line holds only an object so far,
+ *  the object is first serialized into the text (see Beagle::Logger::Entry).
  */
 inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, unsigned long inValue)
 {
@@ -608,10 +765,13 @@ inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, unsigne
 
 
 /*!
- *  \brief Insert a float in the log line.
- *  \param ioEntry Log line used.
- *  \param inValue Value to log.
- *  \return A reference to log line objet.
+ *  \brief Appends a float to the log line.
+ *  \param ioEntry Log line.
+ *  \param inValue Value appended, formatted as by std::ostream.
+ *  \return \p ioEntry, so that insertions can be chained.
+ *
+ *  Does nothing if the line is skipped. If the line holds only an object so far,
+ *  the object is first serialized into the text (see Beagle::Logger::Entry).
  */
 inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, float inValue)
 {
@@ -629,10 +789,13 @@ inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, float i
 
 
 /*!
- *  \brief Insert a double in the log line.
- *  \param ioEntry Log line used.
- *  \param inValue Value to log.
- *  \return A reference to log line objet.
+ *  \brief Appends a double to the log line.
+ *  \param ioEntry Log line.
+ *  \param inValue Value appended, formatted as by std::ostream.
+ *  \return \p ioEntry, so that insertions can be chained.
+ *
+ *  Does nothing if the line is skipped. If the line holds only an object so far,
+ *  the object is first serialized into the text (see Beagle::Logger::Entry).
  */
 inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, double inValue)
 {
@@ -650,10 +813,13 @@ inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, double 
 
 
 /*!
- *  \brief Insert a char* in the log line.
- *  \param ioEntry Log line used.
- *  \param inValue Value to log.
- *  \return A reference to log line objet.
+ *  \brief Appends a C string to the log line.
+ *  \param ioEntry Log line.
+ *  \param inValue Value appended, formatted as by std::ostream.
+ *  \return \p ioEntry, so that insertions can be chained.
+ *
+ *  Does nothing if the line is skipped. If the line holds only an object so far,
+ *  the object is first serialized into the text (see Beagle::Logger::Entry).
  */
 inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, const char* inValue)
 {
@@ -671,10 +837,13 @@ inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, const c
 
 
 /*!
- *  \brief Insert a std::string in the log line.
- *  \param ioEntry Log line used.
- *  \param inValue Value to log.
- *  \return A reference to log line objet.
+ *  \brief Appends a std::string to the log line.
+ *  \param ioEntry Log line.
+ *  \param inValue Value appended, formatted as by std::ostream.
+ *  \return \p ioEntry, so that insertions can be chained.
+ *
+ *  Does nothing if the line is skipped. If the line holds only an object so far,
+ *  the object is first serialized into the text (see Beagle::Logger::Entry).
  */
 inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, std::string inValue)
 {
@@ -692,10 +861,16 @@ inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, std::st
 
 
 /*!
- *  \brief Insert a Beagle::Object in the log line.
- *  \param ioEntry Log line used.
- *  \param inObject Beagle Object to log.
- *  \return A reference to log line objet.
+ *  \brief Appends a Beagle::Object to the log line.
+ *  \param ioEntry Log line.
+ *  \param inObject Object to log; it must outlive the line.
+ *  \return \p ioEntry, so that insertions can be chained.
+ *
+ *  Does nothing if the line is skipped. If the line's text is empty, the entry
+ *  remembers the object, to be logged as XML by Beagle::Logger::logObject() if
+ *  nothing else follows; otherwise the object's serialize() text is appended. A
+ *  second object streamed into a line that holds only an object replaces it: the
+ *  first one is not logged.
  */
 inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, const Beagle::Object& inObject)
 {
