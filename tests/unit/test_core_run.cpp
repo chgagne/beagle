@@ -66,3 +66,20 @@ TEST_CASE("QuasiRandom: the counters restart after a base power nears LONG_MAX")
 	REQUIRE(lB.size() == 1);
 	CHECK(lA[0] == lB[0]);
 }
+
+TEST_CASE("System: a Logger or Randomizer concept naming an alias keeps the component")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::Package);
+	lSystem->getFactory().setConcept("Logger", "Beagle::LoggerXML");
+	lSystem->getFactory().setConcept("Randomizer", "Beagle::Randomizer");
+	const Beagle::Logger*     lLogger = &lSystem->getLogger();
+	const Beagle::Randomizer* lRandomizer = &lSystem->getRandomizer();
+	lSystem->replaceComponentsByConcepts();
+	CHECK(&lSystem->getLogger() == lLogger);
+#if !defined(BEAGLE_USE_OMP_NR) && !defined(BEAGLE_USE_OMP_R)
+	CHECK(&lSystem->getRandomizer() == lRandomizer);
+#else
+	(void)lRandomizer;
+#endif
+}

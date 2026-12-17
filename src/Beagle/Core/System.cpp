@@ -163,10 +163,12 @@ std::string noConceptAllocator(const std::string& inConcept, const std::string& 
  *    type (no package added).
  *
  *  Step 2 of the life cycle (see the class description). If the factory's
- *  `Logger` concept names another type than `LoggerXML`, a logger of that type is
- *  allocated, receives the messages buffered so far, and replaces the logger
- *  component. Likewise, if the `Randomizer` concept names another type than
- *  `Randomizer`, a new randomizer of that type replaces the randomizer component;
+ *  `Logger` concept names another type than `LoggerXML` (a name whose allocator
+ *  is not the one of `LoggerXML`, so that an alias such as `Beagle::LoggerXML`
+ *  keeps the logger), a logger of that type is allocated, receives the messages
+ *  buffered so far, and replaces the logger component. Likewise, if the
+ *  `Randomizer` concept names another type than `Randomizer` (same test), a new
+ *  randomizer of that type replaces the randomizer component;
  *  in an OpenMP build the randomizer is never replaced. The factory and register
  *  components are not replaced, whatever their concepts say. Call it before
  *  registerComponentParams(): a replaced component has not registered its
@@ -179,19 +181,25 @@ void System::replaceComponentsByConcepts(void)
 	if(lLoggerName != "LoggerXML") {
 		Logger::Alloc::Handle lLoggerAlloc = castHandleT<Logger::Alloc>(mFactory->getAllocator(lLoggerName));
 		if(!lLoggerAlloc) throw Beagle_RunTimeExceptionM(noConceptAllocator("Logger", lLoggerName));
-		Logger::Handle lNewLogger = castHandleT<Logger>(lLoggerAlloc->allocate());
-		lNewLogger->copyBuffer(*mLogger);
-		mLogger = lNewLogger;
-		(*this)["Logger"] = mLogger;
+		// An alias of LoggerXML (same allocator) keeps the logger.
+		if(lLoggerAlloc.getPointer() != mFactory->getAllocator("LoggerXML").getPointer()) {
+			Logger::Handle lNewLogger = castHandleT<Logger>(lLoggerAlloc->allocate());
+			lNewLogger->copyBuffer(*mLogger);
+			mLogger = lNewLogger;
+			(*this)["Logger"] = mLogger;
+		}
 	}
 #if !defined(BEAGLE_USE_OMP_NR) && !defined(BEAGLE_USE_OMP_R)
 	const std::string& lRandomizerName = mFactory->getConceptTypeName("Randomizer");
 	if(lRandomizerName != "Randomizer") {
 		Randomizer::Alloc::Handle lRandomizerAlloc = castHandleT<Randomizer::Alloc>(mFactory->getAllocator(lRandomizerName));
 		if(!lRandomizerAlloc) throw Beagle_RunTimeExceptionM(noConceptAllocator("Randomizer", lRandomizerName));
-		Randomizer::Handle lNewRandomizer = castHandleT<Randomizer>(lRandomizerAlloc->allocate());
-		mRandomizer = lNewRandomizer;
-		(*this)["Randomizer"] = mRandomizer;
+		// An alias of Randomizer (same allocator) keeps the randomizer.
+		if(lRandomizerAlloc.getPointer() != mFactory->getAllocator("Randomizer").getPointer()) {
+			Randomizer::Handle lNewRandomizer = castHandleT<Randomizer>(lRandomizerAlloc->allocate());
+			mRandomizer = lNewRandomizer;
+			(*this)["Randomizer"] = mRandomizer;
+		}
 	}
 #endif
 	Beagle_StackTraceEndM();
