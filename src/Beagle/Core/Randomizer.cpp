@@ -118,8 +118,9 @@ private:
 
 
 /*!
- *  \brief Construct a randomizer.
- *  \param inSeed Random number generator seed, can be overwritten by the registered seed.
+ *  \brief Constructs a randomizer, named "Randomizer", seeded with \p inSeed.
+ *  \param inSeed Seed of the generator until init() reseeds it; 0 is used as is
+ *    here (it means "draw a seed" only as a register value).
  *
  *  As in the 2017 code, the seed member starts as the first word of MTRand's state after
  *  seeding (not \c inSeed); init() replaces it with the registered or a random seed.
@@ -136,7 +137,7 @@ Randomizer::Randomizer(unsigned long inSeed) :
 
 
 /*!
- *  \brief Seed the generator, as MTRand::seed(uint32) (MTRand.hpp lines 235-240).
+ *  \brief Seeds the generator, as MTRand::seed(uint32) (MTRand.hpp lines 235-240).
  *  \param inSeed Seed; only its low 32 bits are used, as in MTRand::initialize().
  *
  *  MTRand runs the standard MT19937 initialization, then reloads: its state holds the
@@ -156,7 +157,9 @@ void Randomizer::seed(unsigned long inSeed)
 
 
 /*!
- *  \brief Draw MTRand's next block of 624 words (MTRand::reload(), MTRand.hpp lines 321-334).
+ *  \brief Draws MTRand's next block of 624 words (MTRand::reload(), MTRand.hpp lines 321-334).
+ *
+ *  Fills mBlock with the next 624 outputs of the engine and sets mLeft to 624.
  */
 void Randomizer::reload()
 {
@@ -166,10 +169,10 @@ void Randomizer::reload()
 
 
 /*!
- *  \brief Return the state of the generator, in the text format of PACC::Randomizer.
- *
- *  The 624 untempered words of MTRand's current block, then the number of them not yet
- *  drawn, separated by commas (PACC/Util/Randomizer.cpp, Randomizer::getState()).
+ *  \brief Returns the state of the generator, in the text format of PACC::Randomizer.
+ *  \return The 624 untempered words of MTRand's current block, then the number of
+ *    them not yet drawn, separated by commas (PACC/Util/Randomizer.cpp,
+ *    Randomizer::getState()). setState() restores it.
  */
 string Randomizer::getState() const
 {
@@ -181,11 +184,15 @@ string Randomizer::getState() const
 
 
 /*!
- *  \brief Set the state of the generator from the text format of PACC::Randomizer.
+ *  \brief Sets the state of the generator from the text format of PACC::Randomizer.
  *  \param inState State text, as getState() and the 2017 code write it.
+ *  \throw Beagle::RunTimeException If the text cannot be parsed or the count of
+ *    words not yet drawn exceeds 624.
  *
  *  Parsed as PACC::Randomizer::setState() did: each word followed by one separator
- *  character, then the count of words not yet drawn.
+ *  character, then the count of words not yet drawn. The words are tempered
+ *  into mBlock and given to the engine as its last 624 outputs (see the class
+ *  description). The seed is not changed.
  */
 void Randomizer::setState(const string& inState)
 {
@@ -213,7 +220,11 @@ void Randomizer::setState(const string& inState)
 
 
 /*!
- *  \brief Get a seed from a time and a clock value (MTRand::hash(), MTRand.hpp lines 337-360).
+ *  \brief Makes a seed from a time and a clock value (MTRand::hash(), MTRand.hpp lines 337-360).
+ *  \param t Calendar time, from time().
+ *  \param c Processor time, from clock().
+ *  \return A hash of the bytes of \p t and \p c, plus a process-wide counter
+ *    incremented at each call, so that two calls in the same clock tick differ.
  */
 unsigned long Randomizer::hash(std::time_t t, std::clock_t c)
 {
@@ -240,8 +251,14 @@ unsigned long Randomizer::hash(std::time_t t, std::clock_t c)
 
 
 /*!
- *  \brief Draw a seed from /dev/urandom or, where it is not available, from the time.
- *  \return The seed drawn, never 0 (a 0 draw is repeated, a failed read falls back to the time).
+ *  \brief Draws a seed from /dev/urandom or, where it is not available, from the time.
+ *  \return The seed drawn, never 0.
+ *
+ *  With \c BEAGLE_HAVE_DEV_URANDOM, reads a whole \c unsigned \c long from
+ *  /dev/urandom, up to 8 times while it reads 0; if the device cannot be read,
+ *  or gives 0 eight times, the seed is made by hash() from the time and the
+ *  clock, again until it is not 0. The value may exceed 32 bits; seed() uses
+ *  its low 32 bits.
  */
 unsigned long Randomizer::drawSeed()
 {
@@ -268,12 +285,22 @@ unsigned long Randomizer::drawSeed()
 
 
 /*!
- *  \brief Initialize this randomizer from the registered seed ec.rand.seed.
- *  \param ioSystem Evolutionary system.
+ *  \brief Seeds the randomizer from `ec.rand.seed` (builds without OpenMP).
+ *  \param ioSystem Evolutionary system; its logger receives the seed used.
+ *  \throw Beagle::RunTimeException If `ec.rand.seed` is not registered as a single
+ *    value: registerParams() was not called, or the build uses OpenMP, where
+ *    Beagle::RandomizerMulti owns the key and seeds each thread's randomizer with
+ *    initWithSeed().
  *
- *  A registered seed of 0 is replaced by a drawn seed, written back to the register.
- *  Without OpenMP, the System uses this randomizer directly; with OpenMP, RandomizerMulti
- *  owns ec.rand.seed and seeds each thread's randomizer with initWithSeed().
+ *  Three cases:
+ *  - the register value is 0: a seed is drawn with drawSeed(), the generator
+ *    is seeded with it, and it is written back to the register, so that the
+ *    logged value reruns the run;
+ *  - the value differs from the seed held: the generator is reseeded with it;
+ *  - the value equals the seed held, as after a milestone written with that
+ *    seed was read: the generator keeps its state, and the run continues the
+ *    sequence where the milestone left it.
+ *  The seed used is logged at the basic level.
  */
 void Randomizer::init(System& ioSystem)
 {
@@ -297,8 +324,9 @@ void Randomizer::init(System& ioSystem)
 
 
 /*!
- *  \brief Initialize this randomizer with a given seed (one thread of RandomizerMulti).
- *  \param inSeed Seed, nonzero.
+ *  \brief Seeds this randomizer with a given seed (one thread of RandomizerMulti).
+ *  \param inSeed Seed, nonzero (checked in Debug builds).
+ *  \param ioSystem Evolutionary system (unused).
  *
  *  The generator is reseeded unless \c inSeed equals the seed it holds, as when its state
  *  was restored from a milestone: the restored state is then kept, as init() does.
@@ -313,9 +341,15 @@ void Randomizer::initWithSeed(unsigned long inSeed, System& /*ioSystem*/)
 
 
 /*!
- *  \brief Read the state of the randomizer from a XML subtree.
- *  \param inIter XML iterator to read the mersenne twister randomizer from.
- *  \param ioSystem
+ *  \brief Reads the seed and the state of the randomizer from its XML element.
+ *  \param inIter XML element `<Randomizer>`.
+ *  \param ioSystem Evolutionary system (unused).
+ *  \throw Beagle::IOException If the element is not `<Randomizer>`, has no
+ *    \c seed attribute, or has a nonzero seed and no state text.
+ *  \throw Beagle::RunTimeException If the state text is invalid (setState()).
+ *
+ *  With a seed of 0, only the seed is read and the generator is unchanged.
+ *  See the class description for the format.
  */
 void Randomizer::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -339,8 +373,14 @@ void Randomizer::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioS
 
 
 /*!
-*  \brief Register the randomizer seed parameter. The initial seed value is the timer.
- *  \param ioSystem Reference to the system.
+ *  \brief Registers `ec.rand.seed`.
+ *  \param ioSystem System whose register receives the parameter.
+ *
+ *  Without OpenMP, the key is a ULong, default 0, and this randomizer keeps
+ *  its handle for init(). With OpenMP it is inserted as a one-value
+ *  ULongArray, the type Beagle::RandomizerMulti uses, whichever of the two
+ *  registers first; the randomizer then keeps no handle, and its init() must
+ *  not be called.
  */
 void Randomizer::registerParams(System& ioSystem)
 {
@@ -379,9 +419,9 @@ void Randomizer::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Write the state of the randomizer into a XML streamer.
- *  \param ioStreamer XML streamer to write the randomizer into.
- *  \param inIndent Whether output should be indented.
+ *  \brief Writes the seed attribute and, unless the seed is 0, the state text.
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Whether the output is indented (unused).
  */
 void Randomizer::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {

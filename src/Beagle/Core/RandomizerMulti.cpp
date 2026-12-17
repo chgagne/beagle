@@ -59,8 +59,12 @@ std::string threadCountMismatch(unsigned int inRestored, unsigned int inThreads)
 }
 
 /*!
- *  \brief Construct a component formed of multiple randomizers.
- *  \param inRandomizers Bag containing the randomizers to use by the RandomizerMulti.
+ *  \brief Constructs the component, named "RandomizerMulti".
+ *  \param inRandomizers Randomizers to use, for example instances of a Randomizer
+ *    subclass; NULL (the default) gives a bag with one plain Randomizer.
+ *
+ *  init() keeps the bag only if it has one randomizer per thread; otherwise it
+ *  replaces it with plain Randomizer objects.
  */
 Beagle::RandomizerMulti::RandomizerMulti(Randomizer::Bag::Handle inRandomizers) :
 	Beagle::Component("RandomizerMulti"),
@@ -74,8 +78,11 @@ Beagle::RandomizerMulti::RandomizerMulti(Randomizer::Bag::Handle inRandomizers) 
 }
 
 /*!
-*  \brief Register the randomizer seeds parameter, and build each randomizer.
- *  \param ioSystem Reference to the system.
+ *  \brief Registers `ec.rand.seed` as a ULongArray (default: one value, 0).
+ *  \param ioSystem System whose register receives the parameter.
+ *
+ *  Also marks the randomizers of the bag as registered: they have no
+ *  parameter of their own, since init() seeds them.
  */
 void Beagle::RandomizerMulti::registerParams(System& ioSystem)
 {
@@ -104,10 +111,12 @@ void Beagle::RandomizerMulti::registerParams(System& ioSystem)
 }
 
 /*!
- *  \brief Seed the randomizer of each thread from ec.rand.seed.
- *  \param ioSystem Evolutionary system.
- *  \throw RunTimeException If ec.rand.seed has neither one value nor one value per thread,
- *    or if the randomizers were read from a milestone written with another thread count.
+ *  \brief Seeds the randomizer of each thread from `ec.rand.seed`.
+ *  \param ioSystem Evolutionary system; its OpenMP component gives the thread
+ *    count and its logger receives the seeds used.
+ *  \throw Beagle::RunTimeException If `ec.rand.seed` has neither one value nor one
+ *    value per thread, or if the randomizers were read from a milestone written
+ *    with another thread count.
  *
  *  With one value, thread i gets deriveThreadSeed(value, i), so that one seed fixes every
  *  thread's stream and a one-thread run uses the value as given; a value of 0 is first
@@ -164,9 +173,17 @@ void Beagle::RandomizerMulti::init(System& ioSystem)
 }
 
 /*!
- *  \brief Read the state of the each randomizer from a XML subtree.
- *  \param inIter XML iterator to read the mersenne twister randomizer from.
- *  \param ioSystem
+ *  \brief Reads the randomizer of each thread from the component's XML element.
+ *  \param inIter XML element `<RandomizerMulti>`.
+ *  \param ioSystem Evolutionary system; its OpenMP component gives the thread count.
+ *  \throw Beagle::IOException If the element is not `<RandomizerMulti>`, or a
+ *    child is not a valid `<Randomizer>` element.
+ *  \throw Beagle::RunTimeException If the element holds randomizers, but not one
+ *    per thread.
+ *
+ *  An empty element (a milestone written before init()) changes nothing.
+ *  Otherwise the bag is replaced by new randomizers read from the children,
+ *  and init() later checks the thread count again; see the class description.
  */
 void Beagle::RandomizerMulti::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -192,9 +209,9 @@ void Beagle::RandomizerMulti::readWithSystem(Beagle::XML::ConstIterator inIter, 
 }
 
 /*!
- *  \brief Write the state of each randomizer into a XML streamer.
- *  \param ioStreamer XML streamer to write the randomizer into.
- *  \param inIndent Whether output should be indented.
+ *  \brief Writes the component's element, with the randomizer of each thread once initialized.
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Whether the output is indented.
  */
 void Beagle::RandomizerMulti::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

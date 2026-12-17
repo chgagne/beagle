@@ -31,6 +31,8 @@
  *  \brief  Definition of class OperatorMap.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::OperatorMap, a map from names to operator handles.
  */
 
 #ifndef Beagle_Core_OperatorMap_hpp
@@ -51,10 +53,14 @@ namespace Beagle
 
 /*!
  *  \class OperatorMap Beagle/Core/OperatorMap.hpp "Beagle/Core/OperatorMap.hpp"
- *  \brief Associative container using a string as key accessors to the
- *    Operator::Handle instances.
+ *  \brief Map from a name to an operator handle.
  *  \ingroup Core
  *  \ingroup Op
+ *
+ *  A Beagle::Map whose values are operators: operator[] returns the value as an
+ *  Operator::Handle. No class of the library uses it; it is kept for user
+ *  code. The values are not checked when inserted through the Map interface;
+ *  operator[] checks the type in Debug builds only (see Beagle::castHandleT).
  */
 class OperatorMap : public Map
 {
@@ -74,9 +80,11 @@ public:
 	{ }
 
 	/*!
-	 *  \brief Get operator from the map.
-	 *  \param inKey Key associated to the operator.
-	 *  \return Smart pointer to the operator.
+	 *  \brief Returns the operator handle stored under a key, inserting a NULL handle if the key is absent.
+	 *  \param inKey Key of the operator.
+	 *  \return Reference to the handle in the map; assigning to it stores an operator
+	 *    under \p inKey.
+	 *  \throw Beagle::BadCastException In Debug builds, if the value is not an operator.
 	 */
 	inline Operator::Handle& operator[](std::string inKey)
 	{

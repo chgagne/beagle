@@ -38,13 +38,22 @@
 #include "Beagle/Core.hpp"
 
 
-//!	\brief Construct the OpenMP component.
+/*!
+ *  \brief Constructs the component, named "OpenMP", with no registered thread count.
+ */
 Beagle::OpenMP::OpenMP() :
 	Beagle::Component("OpenMP"),
 	mNumThreads(NULL)
 { }
 
-//!	\brief Initialize the OpenMP component.
+/*!
+ *  \brief Applies the thread count (STATIC mode); does nothing in DYNAMIC mode.
+ *  \param ioSystem System of the component (unused).
+ *  \throw Beagle::RunTimeException In STATIC mode, if `ec.omp.threads` is 0.
+ *
+ *  In STATIC mode, turns off dynamic adjustment of the team size
+ *  (omp_set_dynamic(0)) and sets the number of threads to `ec.omp.threads`.
+ */
 void Beagle::OpenMP::init(Beagle::System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
@@ -57,6 +66,19 @@ void Beagle::OpenMP::init(Beagle::System& /*ioSystem*/)
 	Beagle_StackTraceEndM();
 }
 
+/*!
+ *  \brief Reads the component from its XML element (STATIC mode); does nothing in DYNAMIC mode.
+ *  \param inIter XML element `<OpenMP>`.
+ *  \param ioSystem System of the component (unused).
+ *  \throw Beagle::IOException In STATIC mode, if the element is not `<OpenMP>` or
+ *    has no \c threads attribute.
+ *
+ *  In STATIC mode, the \c threads attribute overwrites the value of
+ *  `ec.omp.threads`, so that a run restarted from a milestone uses the
+ *  milestone's thread count. A count given on the command line after
+ *  `-OBrestart` is applied after the milestone is read; Beagle::RandomizerMulti
+ *  then refuses it if it differs.
+ */
 void Beagle::OpenMP::readWithSystem([[maybe_unused]] Beagle::XML::ConstIterator inIter, Beagle::System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
@@ -73,7 +95,13 @@ void Beagle::OpenMP::readWithSystem([[maybe_unused]] Beagle::XML::ConstIterator 
 	Beagle_StackTraceEndM();
 }
 
-//!	\brief Register the parameters of the OpenMP component.
+/*!
+ *  \brief Registers `ec.omp.threads` (STATIC mode only).
+ *  \param ioSystem System whose register receives the parameter.
+ *
+ *  The default value is omp_get_max_threads() at the time of the call; see the
+ *  class description.
+ */
 void Beagle::OpenMP::registerParams(Beagle::System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
@@ -94,6 +122,11 @@ void Beagle::OpenMP::registerParams(Beagle::System& ioSystem)
 	Beagle_StackTraceEndM();
 }
 
+/*!
+ *  \brief Writes the \c threads attribute (STATIC mode); writes nothing in DYNAMIC mode.
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Whether the output is indented (unused).
+ */
 void Beagle::OpenMP::writeContent([[maybe_unused]] Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/ /*=true*/) const
 {
 	Beagle_StackTraceBeginM();

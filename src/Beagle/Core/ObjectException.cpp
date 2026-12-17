@@ -43,11 +43,11 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct the ObjectException using given values.
- *  \param inObject     Reference to the object related to the exception.
- *  \param inMessage    Message explaining the exception.
- *  \param inFileName   Name of the file where the error state had been detected.
- *  \param inLineNumber Line number in the filename.
+ *  \brief Constructs the exception and records the state of the object in error.
+ *  \param inObject     Object in error; its state is copied by setObjectState().
+ *  \param inMessage    Message explaining the error.
+ *  \param inFileName   Source file where the error was detected.
+ *  \param inLineNumber Line in \p inFileName.
  */
 ObjectException::ObjectException(const Object& inObject,
                                  std::string   inMessage,
@@ -62,8 +62,12 @@ ObjectException::ObjectException(const Object& inObject,
 
 
 /*!
- *  \brief Explain the exception throwed in the stream given.
- *  \param ioES Output C++ stream where the explanation about the exception is inserted.
+ *  \brief Writes the explanation of the exception into a stream.
+ *  \param ioES Stream written into.
+ *
+ *  Writes what Beagle::TargetedException::explain() writes (file, line,
+ *  message, stack trace in Debug builds), then the object's name, RTTI name,
+ *  reference count and serialization, one per line.
  */
 void ObjectException::explain(std::ostream& ioES) throw()
 {
@@ -78,8 +82,8 @@ void ObjectException::explain(std::ostream& ioES) throw()
 
 
 /*!
- *  \brief  Get the name of the exception.
- *  \return Name of the exception.
+ *  \brief Returns the name of the exception class.
+ *  \return "Beagle::ObjectException".
  */
 const char* ObjectException::getExceptionName() const throw()
 {
@@ -88,8 +92,11 @@ const char* ObjectException::getExceptionName() const throw()
 
 
 /*!
- *  \brief Set values of the ObjectException using given object reference.
- *  \param inObject Reference to object related to the exception.
+ *  \brief Records the name, RTTI type name, reference count and serialization of an object.
+ *  \param inObject Object in error.
+ *
+ *  Exceptions thrown by \c typeid or by Object::serialize() are caught; the
+ *  corresponding field is then "<Failed>".
  */
 void ObjectException::setObjectState(const Object& inObject)
 {

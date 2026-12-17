@@ -31,6 +31,9 @@
  *  \brief  Definition of class Pointer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Pointer, the reference-counted smart pointer to a
+ *  Beagle::Object.
  */
 
 #ifndef Beagle_Core_Pointer_hpp
@@ -47,9 +50,35 @@ namespace Beagle
 
 /*!
  *  \class Pointer Beagle/Core/Pointer.hpp "Beagle/Core/Pointer.hpp"
- *  \brief Basic class describing a smart pointer to an object.
+ *  \brief Reference-counted smart pointer to a Beagle::Object; the type of Object::Handle.
  *  \ingroup Core
  *  \ingroup ObjPt
+ *
+ *  A Pointer holds a plain \c Object* and keeps the object's reference count
+ *  (Object::refer(), Object::unrefer()) equal to the number of pointers to it:
+ *  it refers the object when it starts pointing to it (construction,
+ *  assignment) and unrefers it when it stops (assignment, destruction); the
+ *  last unrefer deletes the object. The rules this implies (objects created
+ *  with \c new, no cycles) are in \ref ObjPt.
+ *
+ *  Pointer does not derive from Beagle::Object; its only member is the plain
+ *  pointer, which may be NULL. Typed handles derive from it through
+ *  Beagle::PointerT and add no data member, which is what makes a derived
+ *  handle usable as a base one.
+ *  The comparison operators compare addresses, not object values (use
+ *  Object::isEqual() for that), and there is no conversion to \c bool: test a
+ *  handle with \c operator! or by comparing it to NULL.
+ *
+ *  A pointer built from a \c const \c Object* gives non-const access to the
+ *  object: the constructor and the assignment cast the constness away.
+ *
+ *  \par Threading
+ *  Reference counts are atomic, so pointers in different threads may point to
+ *  the same object, be copied and be destroyed concurrently. One Pointer
+ *  variable must not be assigned in a thread while another thread reads or
+ *  assigns it.
+ *
+ *  \sa Beagle::PointerT, Beagle::castHandleT
  */
 class Pointer
 {
@@ -57,30 +86,30 @@ class Pointer
 public:
 
 	/*!
-	 *  \brief Construct a NULL pointing smart pointer.
+	 *  \brief Constructs a NULL pointer.
 	 */
 	inline Pointer() :
 		mObjectPointer(NULL)
 	{ }
 
 	/*!
-	 *  \brief Construct a smart pointer that refer to the object pointed given.
-	 *  \param inObjPtr Pointer to the object to be referenced.
+	 *  \brief Constructs a pointer to an object, incrementing its reference count.
+	 *  \param inObjPtr Object to point to, created with \c new; NULL gives a NULL pointer.
 	 */
 	inline Pointer(const Object* inObjPtr) :
 		mObjectPointer((inObjPtr != NULL) ? (const_cast<Object*>(inObjPtr)->refer()) : NULL)
 	{ }
 
 	/*!
-	 *  \brief Copy construct a smart pointer.
-	 *  \param inPointer Smart pointer to copy.
+	 *  \brief Constructs a pointer to the same object as another one.
+	 *  \param inPointer Pointer copied; the object's reference count is incremented.
 	 */
 	inline Pointer(const Pointer& inPointer) :
 		mObjectPointer((inPointer.getPointer() != NULL) ? (const_cast<Beagle::Object*>(inPointer.getPointer())->refer()) : NULL)
 	{ }
 
 	/*!
-	 *  \brief Destruct a smart pointer by unrefering the pointed object.
+	 *  \brief Releases the object, which is deleted if this was its last pointer.
 	 */
 	inline ~Pointer()
 	{
@@ -91,9 +120,13 @@ public:
 	}
 
 	/*!
-	 *  \brief Affect the actual pointer to an object pointer.
-	 *  \param inObjPtr Pointer to the object to refer.
-	 *  \return Actual smart pointer.
+	 *  \brief Points to another object, releasing the current one.
+	 *  \param inObjPtr Object to point to, created with \c new, or NULL.
+	 *  \return This pointer.
+	 *
+	 *  The new object is referred before the old one is released, so the
+	 *  assignment is safe when the new object is owned only by the old one.
+	 *  Assigning the object already pointed to changes nothing.
 	 */
 	inline Pointer& operator=(const Object* inObjPtr)
 	{
@@ -112,9 +145,11 @@ public:
 	}
 
 	/*!
-	 *  \brief Affect the actual pointer to another smart pointer.
-	 *  \param inPointer Smart pointer to copy.
-	 *  \return Actual smart pointer.
+	 *  \brief Points to the object of another pointer, releasing the current one.
+	 *  \param inPointer Pointer copied.
+	 *  \return This pointer.
+	 *
+	 *  Same order of operations as the assignment from an object pointer.
 	 */
 	inline Pointer& operator=(const Pointer& inPointer)
 	{
@@ -132,9 +167,10 @@ public:
 	}
 
 	/*!
-	 *  \brief Get reference the object pointed.
-	 *  \return Reference to the object pointed.
-	 *  \throw Beagle::AssertException If the pointer to the object is NULL.
+	 *  \brief Returns the object pointed to.
+	 *  \return Reference to the object.
+	 *  \throw Beagle::AssertException In Debug builds, if the pointer is NULL (undefined
+	 *    behaviour in Release builds).
 	 */
 	inline Object& operator*()
 	{
@@ -145,9 +181,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Get constant reference the object pointed.
-	 *  \return Constant reference to the object pointed.
-	 *  \throw Beagle::AssertException If the pointer to the object is NULL.
+	 *  \brief Returns the object pointed to (const version).
+	 *  \return Constant reference to the object.
+	 *  \throw Beagle::AssertException In Debug builds, if the pointer is NULL.
 	 */
 	inline const Object& operator*() const
 	{
@@ -158,9 +194,10 @@ public:
 	}
 
 	/*!
-	 *  \brief  Get reference the object pointed.
-	 *  \return Pointer to the object pointed.
-	 *  \throw  Beagle::AssertException If the pointer to the object is NULL.
+	 *  \brief Gives member access to the object pointed to.
+	 *  \return Plain pointer to the object.
+	 *  \throw Beagle::AssertException In Debug builds, if the pointer is NULL (undefined
+	 *    behaviour in Release builds).
 	 */
 	inline Object* operator->()
 	{
@@ -171,9 +208,9 @@ public:
 	}
 
 	/*!
-	 *  \brief  Get constant reference the object pointed.
-	 *  \return Constant pointer to the object pointed.
-	 *  \throw  Beagle::AssertException If the pointer to the object is NULL.
+	 *  \brief Gives member access to the object pointed to (const version).
+	 *  \return Constant plain pointer to the object.
+	 *  \throw Beagle::AssertException In Debug builds, if the pointer is NULL.
 	 */
 	inline const Object* operator->() const
 	{
@@ -184,8 +221,8 @@ public:
 	}
 
 	/*!
-	 *  \brief  Test whether the pointer is NULL or not.
-	 *  \return True if the pointer is NULL, false if it is not.
+	 *  \brief Tests whether the pointer is NULL.
+	 *  \return True if the pointer is NULL.
 	 */
 	inline bool operator!() const
 	{
@@ -195,9 +232,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Compare a smart pointer to an object pointer.
-	 *  \param inObjPtr Right hand side object pointer to compare.
-	 *  \return True if they both refer to the same object (or are both NULL), false if not.
+	 *  \brief Tests whether this pointer points to a given address.
+	 *  \param inObjPtr Object pointer compared; NULL tests for a NULL pointer.
+	 *  \return True if both are the same address (or both NULL).
 	 */
 	inline bool operator==(const Object* inObjPtr) const
 	{
@@ -207,9 +244,10 @@ public:
 	}
 
 	/*!
-	 *  \brief Compare two smart pointers.
-	 *  \param inPointer Right hand side smart pointer to compare.
-	 *  \return True if they both refer to the same object (or are both NULL), false if not.
+	 *  \brief Tests whether two pointers point to the same object.
+	 *  \param inPointer Pointer compared.
+	 *  \return True if both point to the same object (or are both NULL); equal
+	 *    but distinct objects compare different.
 	 */
 	inline bool operator==(const Pointer& inPointer) const
 	{
@@ -219,9 +257,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Compare a smart pointer to an object pointer.
-	 *  \param inObjPtr Right hand side object pointer to compare.
-	 *  \return False if they both refer to the same object (or are both NULL), true if not.
+	 *  \brief Tests whether this pointer points elsewhere than a given address.
+	 *  \param inObjPtr Object pointer compared; NULL tests for a non-NULL pointer.
+	 *  \return The negation of operator==().
 	 */
 	inline bool operator!=(const Object* inObjPtr) const
 	{
@@ -231,9 +269,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Compare two smart pointers.
-	 *  \param inPointer Right hand side smart pointer to compare.
-	 *  \return False if they both refer to the same object (or are both NULL), true if not.
+	 *  \brief Tests whether two pointers point to different objects.
+	 *  \param inPointer Pointer compared.
+	 *  \return The negation of operator==().
 	 */
 	inline bool operator!=(const Pointer& inPointer) const
 	{
@@ -243,8 +281,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return pointer to the referenced object.
-	 *  \return C++ pointer to the object.
+	 *  \brief Returns the plain pointer to the object, without changing its reference count.
+	 *  \return Plain pointer to the object, or NULL. It stays valid only while some
+	 *    handle still points to the object.
 	 */
 	inline Object* getPointer()
 	{
@@ -254,8 +293,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return constant pointer to the referenced object.
-	 *  \return Constant C++ pointer to the object.
+	 *  \brief Returns the plain pointer to the object (const version).
+	 *  \return Constant plain pointer to the object, or NULL.
 	 */
 	inline const Object* getPointer() const
 	{
@@ -266,7 +305,7 @@ public:
 
 private:
 
-	Object* mObjectPointer;  //!< Pointer to the object refered.
+	Object* mObjectPointer;  //!< Object pointed to, or NULL; counted in its reference count.
 };
 
 }

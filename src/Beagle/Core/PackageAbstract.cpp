@@ -38,7 +38,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct abstract package.
+ *  \brief Constructs a package.
+ *  \param inName Name of the package; Beagle::System::addPackage() installs only one
+ *    package of each name.
  */
 PackageAbstract::PackageAbstract(std::string inName) :
 	NamedObject(inName)
