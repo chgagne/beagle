@@ -246,8 +246,8 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
  *  |---|---|---|
  *  | valid | 0 | its `total-processed` item, or 0 at generation 0 or without the item; the statistics are then marked invalid |
  *  | just allocated | 0 | 0 |
- *  | invalid, of the previous generation | kept | kept (an earlier evaluation operator of this generation prepared them) |
- *  | invalid, older (no statistics operator, or a restart from a milestone written within a generation) | 0 | kept |
+ *  | invalid, of the previous generation, or any invalid statistics at generation 0 | kept | kept (an earlier evaluation operator of this generation prepared them) |
+ *  | invalid, of another generation (no statistics operator, or a restart from a milestone written within a generation) | 0 | kept |
  *  The same is done for the vivarium counters with the vivarium's statistics,
  *  only when the context's deme index is 0.
  */

@@ -91,7 +91,7 @@ namespace Beagle
  *     concepts, and registers their parameters;
  *  -# configureDefaultAlgorithm() fills the two sets with the factory's
  *     `Algorithm` concept, if one is set (the EC package sets `AlgoSequential`;
- *     the ES and SAES packages set their own);
+ *     other packages, such as ES, SAES, CMA and EMO, set their own);
  *  -# the `<Evolver>` of `beagle.conf`, in the working directory, replaces the
  *     sets it names; a missing or invalid file is only logged;
  *  -# registerParams() registers the evolver's parameters and those of every

@@ -102,8 +102,9 @@ class Context;
  *  \ingroup Core
  *  \ingroup FitStats
  *
- *  A Fitness is the Beagle::Member of an individual named `Fitness`. The base
- *  class holds only the validity flag (see the \ref FitStats group for its
+ *  A Fitness is a Beagle::Member named `Fitness`; its individual holds it in a
+ *  handle of its own (Beagle::Individual::getFitness()), not in its member map.
+ *  The base class holds only the validity flag (see the \ref FitStats group for its
  *  role); subclasses hold the values and define:
  *  - isLess() and isEqual() (from Beagle::Object), the order used by every
  *    selection and replacement, "less" meaning worse;

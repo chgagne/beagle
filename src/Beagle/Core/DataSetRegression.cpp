@@ -61,8 +61,10 @@ DataSetRegression::DataSetRegression(const std::string& inName) :
  *
  *  The parsing is minimal: a comma must follow its value immediately (a blank
  *  before the comma ends the line's inputs), there is no header line, no
- *  quoting and no error report. A value that does not parse as a double ends the
- *  line and gives the target 0; the inputs read before it are kept.
+ *  quoting and no error report. A value that does not start with a number ends
+ *  the line and gives the target 0, and a value followed by other characters
+ *  (`2x`) ends the line with that number as target; in both cases the inputs
+ *  read before it are kept.
  */
 void DataSetRegression::readCSV(std::istream& ioIS)
 {

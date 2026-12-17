@@ -70,7 +70,8 @@ typedef WrapperT<double>
  *
  *  A Beagle::ArrayT<double>: its XML text is the values separated by commas,
  *  each written with 17 significant digits and read strictly, as for
- *  Beagle::Double.
+ *  Beagle::Double. On reading, any single non-numeric character (such as `/`
+ *  on the command line) or blanks separate the values.
  */
 typedef ArrayT<double>
 	DoubleArray;
@@ -183,8 +184,8 @@ inline bool operator==(const Beagle::Double& inLeftDouble, const Beagle::Double&
  *  \param  inRightDouble Right operand.
  *  \return True if the left value is not equal to the right one.
  *
- *  Uses Beagle::Double::the negation of isEqual(), that is the built-in comparison of the
- *  wrapped values.
+ *  Uses the negation of Beagle::Double::isEqual(), that is the built-in
+ *  comparison of the wrapped values.
  */
 inline bool operator!=(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {

@@ -78,9 +78,9 @@ namespace Beagle
  *  data that belong to the deme as a whole. The members in the shipped code are:
  *  | Name | Class | Added by |
  *  |---|---|---|
- *  | `Stats` | Beagle::Stats | the evaluation operators, when they compute the deme's statistics |
+ *  | `Stats` | Beagle::Stats | the evaluation operators (which keep the evaluation counts in it) and the statistics operators, whichever runs first |
  *  | `HallOfFame` | Beagle::HallOfFame | the evaluation operators, when `ec.hof.demesize` is not 0 |
- *  | `MigrationBuffer` | Beagle::EC::MigrationBuffer | the migration operators, on the destination deme |
+ *  | `MigrationBuffer` | Beagle::EC::MigrationBuffer | the migration operators, on the demes that send and on those that receive migrants |
  *  getStats(), getHallOfFame() and getMember() look a member up by name and
  *  return a NULL handle when it is absent; addMember() and removeMember() change
  *  the map. Member names are unique within a deme.
