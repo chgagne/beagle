@@ -138,3 +138,27 @@ TEST_CASE("gp-01: GP::Module::validate accepts a module node that no other modul
 	lNested->push_back(makeTree(0, {Beagle::GP::Node(new Beagle::GP::Module(1, 1), 2), lModule0}));
 	CHECK_FALSE(validateFirstTree(lSystem, lNested));
 }
+
+TEST_CASE("sle-02: STGP::MutationSwapSubtreeConstrainedOp draws the mutated node among all the nodes of the individual")
+{
+	// The first tree, NOT(A), is too small for a swap-subtree mutation; the second can be
+	// mutated. Drawing the node among the tree count always picked the first tree.
+	Beagle::System::Handle                         lSystem = makeGPSystem(makeBoolSet());
+	Beagle::STGP::MutationSwapSubtreeConstrainedOp lMutationOp;
+	initSystem(*lSystem, {&lMutationOp});
+	const Beagle::GP::PrimitiveSet& lSet = firstSet(*lSystem);
+	const Beagle::GP::Node          lA(lSet.getPrimitiveByName("A"), 1);
+	const Beagle::GP::Node          lB(lSet.getPrimitiveByName("B"), 1);
+	unsigned int                    lNbMutated = 0;
+	for(unsigned int i = 0; i < 50; ++i) {
+		Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+		lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lSet.getPrimitiveByName("NOT"), 2), lA}));
+		lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lSet.getPrimitiveByName("AND"), 6), Beagle::GP::Node(lSet.getPrimitiveByName("OR"), 3), lA, lB, Beagle::GP::Node(lSet.getPrimitiveByName("NOT"), 2), lB}));
+		Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+		lContext->setGenotypeHandle((*lIndividual)[0]);
+		lContext->setGenotypeIndex(0);
+		if(lMutationOp.mutate(*lIndividual, *lContext)) ++lNbMutated;
+		CHECK((*lIndividual)[0]->size() == 2);
+	}
+	CHECK(lNbMutated > 0);
+}
