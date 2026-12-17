@@ -726,3 +726,82 @@ TEST_CASE("GP-2: GP::InitGrowOp names the primitive set of the tree, not the tre
 	}
 	CHECK(lMessage == "There is no leaf (primitive without argument) in the 1st primitive set!");
 }
+
+namespace
+{
+
+// What the console logger of ioSystem writes, at level inLevel, while inCall runs.
+std::string captureLog(Beagle::System& ioSystem, unsigned int inLevel, const std::function<void()>& inCall)
+{
+	entry<Beagle::UInt>(ioSystem.getRegister(), "lg.console.level").getWrappedValue() = inLevel;
+	std::ostringstream lCapture;
+	std::streambuf*    lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	try {
+		inCall();
+		ioSystem.getLogger().terminate();
+	} catch(...) {
+		std::cout.rdbuf(lOldBuf);
+		throw;
+	}
+	std::cout.rdbuf(lOldBuf);
+	return lCapture.str();
+}
+
+} // namespace
+
+TEST_CASE("GP-3/GP-4: GP log messages give 1-based ordinals")
+{
+#ifndef BEAGLE_NDEBUG
+	// Verbose messages are compiled in Debug builds only.
+	SUBCASE("Primitive::validate names the parent node from 1st")
+	{
+		Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet(&typeid(Beagle::Bool));
+		lSet->insert(new Beagle::GP::TokenT<Beagle::Double>("D", Beagle::Double(1.0)));
+		Beagle::System::Handle lSystem = makeGPSystem(lSet);
+		initSystem(*lSystem, {});
+		Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+		lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lSet->getPrimitiveByName("NOT"), 2), Beagle::GP::Node(lSet->getPrimitiveByName("D"), 1)}));
+		Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+		lContext->setGenotypeHandle((*lIndividual)[0]);
+		lContext->setGenotypeIndex(0);
+		lContext->pushCallStack(0);
+		lContext->pushCallStack(1);
+		bool              lValid = true;
+		const std::string lLog = captureLog(*lSystem, 6, [&]() { lValid = (*(*lIndividual)[0])[1].mPrimitive->validate(*lContext); });
+		CHECK_FALSE(lValid);
+		INFO(lLog);
+		CHECK(lLog.find("required by its parent ('NOT') at the 1st node of the same tree") != std::string::npos);
+	}
+#endif // BEAGLE_NDEBUG
+	SUBCASE("MutationInsertOp names the tree from 1st")
+	{
+		Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+		Beagle::System::Handle           lSystem = makeGPSystem(lSet);
+		Beagle::GP::MutationInsertOp     lMutationOp;
+		initSystem(*lSystem, {&lMutationOp});
+		Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+		lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1)}));
+		Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+		bool                        lMutated = false;
+		const std::string           lLog = captureLog(*lSystem, 6, [&]() { lMutated = lMutationOp.mutate(*lIndividual, *lContext); });
+		REQUIRE(lMutated);
+		INFO(lLog);
+		CHECK(lLog.find("of the 1st tree of the actual individual") != std::string::npos);
+	}
+	SUBCASE("MutationEphemeralOpT names the individual, not the tree")
+	{
+		Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
+		lSet->insert(new Beagle::GP::EphemeralDouble);
+		Beagle::System::Handle                lSystem = makeGPSystem(lSet);
+		Beagle::GP::MutationEphemeralDoubleOp lMutationOp;
+		initSystem(*lSystem, {&lMutationOp});
+		Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+		lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lSet->getPrimitiveByName("E"), 1)}));
+		Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+		lContext->setIndividualIndex(4);
+		lContext->setGenotypeIndex(0);
+		const std::string lLog = captureLog(*lSystem, 4, [&]() { lMutationOp.mutate(*lIndividual, *lContext); });
+		INFO(lLog);
+		CHECK(lLog.find("Mutating 5th individual") != std::string::npos);
+	}
+}
