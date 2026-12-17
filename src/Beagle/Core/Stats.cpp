@@ -122,11 +122,12 @@ const std::string& Stats::getType() const
  *  \param ioContext Evolutionary context (not used).
  *  \throw Beagle::IOException If the node is not a `Stats` element, if its `type`
  *    attribute names another type than getType(), if `valid` is neither absent,
- *    `yes` nor `no`, or if an `Item` has no `key` or no value.
+ *    `yes` nor `no`, if an `Item` has no `key` or no value, or if two `Item`
+ *    elements have the same key.
  *
  *  The measures and items are cleared first. With `valid="no"` the stats become
- *  invalid, and the identifier, generation and population size keep their
- *  previous values. Otherwise they become valid, and the header is read from the
+ *  invalid, with an empty identifier and a generation and population size of 0,
+ *  as written by writeContent(). Otherwise they become valid, and the header is read from the
  *  attributes `id` (default empty), `generation` and `popsize` (default 0); each
  *  `Item` child is added, and each `Measure` child becomes a measure, in file
  *  order. In a measure, a missing or empty `Avg`, `Std`, `Max` or `Min` reads as 0.
@@ -192,6 +193,11 @@ void Stats::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioCont
 						lOSS << "expected an item value while reading a statistics item!";
 						throw Beagle_IOExceptionNodeM(*lChild2, lOSS.str());
 					}
+					if(mItemMap.find(lKey) != mItemMap.end()) {
+						std::ostringstream lOSS;
+						lOSS << "statistics item '" << lKey << "' given twice!";
+						throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+					}
 					mItemMap.insert(std::make_pair(lKey, str2dbl(lChild2->getValue())));
 				} else if(lChild->getValue() == "Measure") {
 					(*this)[lIndexMeasure].mID = lChild->getAttribute("id");
@@ -232,9 +238,12 @@ void Stats::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioCont
 				}
 			}
 		}
-	} else if(lValid == "no")
+	} else if(lValid == "no") {
 		mValid = false;
-	else
+		mID.clear();
+		mGeneration = 0;
+		mPopSize = 0;
+	} else
 		throw Beagle_IOExceptionNodeM((*inIter), "bad stats validity value!");
 	Beagle_StackTraceEndM();
 }

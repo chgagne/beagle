@@ -342,6 +342,43 @@ TEST_CASE("String::read keeps the whole text, without the blanks around it")
 }
 
 
+// [Core-6] Stats read with valid="no" kept the previous identifier, generation
+// and population size.
+TEST_CASE("Stats::readWithContext of invalid stats resets the header")
+{
+	Beagle::System::Handle  lSystem = makeBitStrSystem();
+	Beagle::Context::Handle lContext = makeContext(lSystem);
+	Beagle::Stats           lStats;
+	{
+		std::istringstream    lStream("<Stats id=\"deme0\" generation=\"5\" popsize=\"20\"/>");
+		Beagle::XML::Document lDocument(lStream);
+		lStats.readWithContext(lDocument.getFirstDataTag(), *lContext);
+	}
+	REQUIRE(lStats.getGeneration() == 5);
+	std::istringstream    lStream("<Stats valid=\"no\"/>");
+	Beagle::XML::Document lDocument(lStream);
+	lStats.readWithContext(lDocument.getFirstDataTag(), *lContext);
+	CHECK_FALSE(lStats.isValid());
+	CHECK(lStats.getID() == "");
+	CHECK(lStats.getGeneration() == 0);
+	CHECK(lStats.getPopSize() == 0);
+}
+
+
+// [Core-6 rev] Two Item elements with the same key: the first was kept and the
+// second silently dropped.
+TEST_CASE("Stats::readWithContext refuses two items with the same key")
+{
+	Beagle::System::Handle  lSystem = makeBitStrSystem();
+	Beagle::Context::Handle lContext = makeContext(lSystem);
+	Beagle::Stats           lStats;
+	std::istringstream      lStream(
+		"<Stats generation=\"1\" popsize=\"2\"><Item key=\"a\">1</Item><Item key=\"a\">2</Item></Stats>");
+	Beagle::XML::Document lDocument(lStream);
+	CHECK_THROWS_AS(lStats.readWithContext(lDocument.getFirstDataTag(), *lContext), Beagle::IOException);
+}
+
+
 // [Core-7] Vector::read read a non-number as 0 and dropped the rest of the
 // text, without an error.
 TEST_CASE("Vector::read refuses an element that is not a number")
