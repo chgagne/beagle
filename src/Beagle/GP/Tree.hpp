@@ -93,15 +93,54 @@ struct Node
  *  tree draws its primitives from one primitive set of the system's
  *  Beagle::GP::PrimitiveSuperSet, named by its primitive set index.
  *
- *  \par Representation
- *  The tree is a `std::vector` of Beagle::GP::Node in prefix (depth-first, parent
- *  before children) order: node 0 is the root, and the first child of node \e i
- *  is node \e i + 1. Each node stores the size of the subtree it roots, so the
- *  next sibling of a child \e c is node \e c + `mSubTreeSize`. The vector
- *  interface is public: an operator that edits nodes directly must keep these
- *  sizes right, or call fixSubTreeSize() afterwards. The library counts depth from
- *  1: a tree of a single node has depth 1 (getTreeDepth()), which is the
- *  convention of the `gp.tree.maxdepth` limit.
+ *  \par Representation: a tree packed in a vector
+ *  The tree is a `std::vector` of Beagle::GP::Node in prefix order (depth first,
+ *  each node before its children, children from left to right). No node stores
+ *  a pointer to its children or its parent: each one stores only its primitive
+ *  and `mSubTreeSize`, the number of nodes of the subtree it roots, itself
+ *  included. The program \f$x + x \times 0.57\f$, that is
+ *  `ADD(X, MUL(X, 0.57))`, is stored as follows:
+ *  \verbatim
+         ADD                index  primitive  mSubTreeSize  depth
+        /   \                 0     ADD            5          1
+       X    MUL               1     X              1          2
+           /   \              2     MUL            3          2
+          X    0.57           3     X              1          3
+                              4     E (0.57)       1          3
+    \endverbatim
+ *  The structure follows from three rules:
+ *  - **Subtrees are contiguous.** The subtree rooted at node \e i is the range
+ *    [\e i, \e i + `mSubTreeSize`): above, MUL is nodes 2 to 4. Copying, deleting
+ *    or exchanging a subtree is a copy, erase or insert of a range of the vector.
+ *  - **Children are found by skipping subtrees.** The first child of node \e i is
+ *    node \e i + 1; each next sibling follows the previous one's subtree, at
+ *    \e c + `mSubTreeSize` of the previous child \e c. The number of children is
+ *    the arity of the node's primitive (Beagle::GP::Primitive::getNumberArguments()).
+ *    The children of ADD are nodes 1 and 1 + 1 = 2.
+ *  - **Parents are found from the root.** Since nodes do not point to their
+ *    parent, the path to a node is rebuilt by walking down from the root:
+ *    setContextToNode() leaves the indices of the root, of every ancestor and of
+ *    the node on the context's call stack (0, 2, 4 for the constant above). The
+ *    size of that stack is the node's depth.
+ *
+ *  \par
+ *  Operators that edit a tree work on ranges and then repair the sizes. A GP
+ *  crossover, for example (Beagle::GP::CrossoverOp), exchanges the range of a
+ *  subtree of one parent with the range of a subtree of the other, inserting or
+ *  erasing the nodes that one range has in excess of the other, and then adds
+ *  the size difference to the `mSubTreeSize` of every ancestor recorded on the
+ *  call stack; the nodes inside the exchanged ranges need no change. An operator
+ *  that rebuilds a tree node by node can instead call fixSubTreeSize(), which
+ *  recomputes every size from the arities. Because the vector interface is
+ *  public, nothing prevents code from breaking these sizes. Interpretation
+ *  (Beagle::GP::Primitive::getChildrenNodeIndex()), validation, depth and XML
+ *  writing all rely on them; only writing and deparsing check them, in Debug
+ *  builds.
+ *
+ *  \par
+ *  The library counts depth from 1: a tree of a single node has depth 1
+ *  (getTreeDepth()), the convention of the `gp.tree.maxdepth` limit. The size
+ *  of a tree (getSize()) is its number of nodes.
  *
  *  \par Primitives in the nodes
  *  Nodes hold handles to primitives, obtained from Beagle::GP::Primitive::giveReference().

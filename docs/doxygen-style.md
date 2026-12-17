@@ -33,6 +33,30 @@ class to the next. It applies to the built libraries and to the examples.
   code disagree, find out which one is wrong. Do not quietly make the comment
   match the code.
 
+## Depth
+
+Write more where the reader needs it, not everywhere. A getter needs one line.
+A class whose behaviour depends on a data layout, an algorithm or a protocol
+needs that layout, algorithm or protocol explained in full, conceptually first,
+then how the code does it:
+
+- **Data layouts:** how the data is stored and why, with a small worked example
+  (a table or a `\verbatim` diagram) and the invariants that code changing it
+  must keep. Example: the prefix-order vector of `GP::Tree`, with its subtree
+  sizes and how children, parents and subtrees are found.
+- **Algorithms:** the steps in order, the quantities computed (with formulas,
+  `\f$ ... \f$`), the edge cases, and the reference followed. Name the
+  departures from the reference.
+- **Protocols and life cycles:** which method is called when, by whom, and what
+  each step may assume about the previous ones (registerParams, init,
+  operate; read before or after the register; restarts).
+- **Interactions:** what the class expects from the classes it works with, and
+  what they can rely on from it.
+
+Do not repeat in each method what the class block explains: refer to it ("see
+the class description"). Do not pad: a sentence that does not tell the reader
+something about the code is removed.
+
 ## Class block
 
 Use this order. The four sections in the middle are added when they apply:
