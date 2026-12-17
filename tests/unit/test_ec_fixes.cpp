@@ -159,3 +159,106 @@ TEST_CASE("EvaluationMultipleOp::breed names the method, then the class, in its 
 	const std::string       lMessage = messageOf([&]() { lOp.breed(lPool, NULL, lContext); });
 	CHECK(lMessage.find("Method 'breed' of class 'EvaluationMultipleOp'") == 0);
 }
+
+// ==== adaptbreed
+
+namespace
+{
+
+// A breeder that returns a new individual with the given fitness (none if
+// negative) and names the first individual of the pool as its parent.
+class FixedChildOp : public Beagle::BreederOp
+{
+public:
+	explicit FixedChildOp(double inFitness) :
+		Beagle::BreederOp("FixedChildOp"),
+		mFitness(inFitness)
+	{ }
+	Beagle::Individual::Handle breed(Beagle::Individual::Bag&, Beagle::BreederNode::Handle, Beagle::Context& ioContext) override
+	{
+		ioContext.setIndividualIndex(0);
+		Beagle::Individual::Handle lChild = new Beagle::Individual;
+		if(mFitness >= 0.0) lChild->setFitness(new Beagle::EC::FitnessSimple(mFitness));
+		return lChild;
+	}
+	double getBreedingProba(Beagle::BreederNode::Handle) override
+	{
+		return 0.5;
+	}
+	void operate(Beagle::Deme&, Beagle::Context&) override
+	{ }
+
+private:
+	double mFitness;
+};
+
+// Two FixedChildOp siblings, the first child of an AdaptBreedingProbaOp.
+Beagle::BreederNode::Handle twoChildren(double inFitness)
+{
+	Beagle::BreederNode::Handle lFirst = new Beagle::BreederNode(new FixedChildOp(inFitness));
+	lFirst->setNextSibling(new Beagle::BreederNode(new FixedChildOp(inFitness)));
+	return lFirst;
+}
+
+} // namespace
+
+TEST_CASE("AdaptBreedingProbaOp chooses the last branch when the draw exceeds the probabilities")
+{
+	// Probabilities that sum to less than 1 (as rounding can leave them): a
+	// draw above the sum chose no branch and dereferenced a null individual.
+	Beagle::System::Handle           lSystem = makeQuietSystem();
+	Beagle::EC::AdaptBreedingProbaOp lOp;
+	lOp.registerParams(*lSystem);
+	*entry<Beagle::DoubleArray>(*lSystem, "ec.adaptbreed.proba") = Beagle::DoubleArray(2, 0.01);
+	*entry<Beagle::UIntArray>(*lSystem, "ec.adaptbreed.successcount") = Beagle::UIntArray(2, 0);
+	*entry<Beagle::UIntArray>(*lSystem, "ec.adaptbreed.varcount") = Beagle::UIntArray(2, 0);
+	Beagle::Deme::Handle        lDeme = makeDeme({1.0});
+	Beagle::Context::Handle     lContext = makeContext(lSystem, lDeme);
+	Beagle::BreederNode::Handle lChildren = twoChildren(2.0);
+	for(unsigned int i = 0; i < 5; ++i) {
+		Beagle::Individual::Handle lChild = lOp.breed(*lDeme, lChildren, *lContext);
+		CHECK(lChild.getPointer() != nullptr);
+	}
+	CHECK((*entry<Beagle::UIntArray>(*lSystem, "ec.adaptbreed.varcount"))[1] > 0);
+}
+
+TEST_CASE("AdaptBreedingProbaOp counts an offspring with no fitness as no success")
+{
+	// The offspring's fitness was dereferenced without a check (SIGSEGV).
+	Beagle::System::Handle           lSystem = makeQuietSystem();
+	Beagle::EC::AdaptBreedingProbaOp lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::Deme::Handle        lDeme = makeDeme({1.0});
+	Beagle::Context::Handle     lContext = makeContext(lSystem, lDeme);
+	Beagle::BreederNode::Handle lChildren = twoChildren(-1.0);
+	lOp.breed(*lDeme, lChildren, *lContext);
+	const Beagle::UIntArray& lSuccess = *entry<Beagle::UIntArray>(*lSystem, "ec.adaptbreed.successcount");
+	const Beagle::UIntArray& lVariations = *entry<Beagle::UIntArray>(*lSystem, "ec.adaptbreed.varcount");
+	REQUIRE(lVariations.size() == 2);
+	CHECK(lVariations[0] + lVariations[1] == 1);
+	CHECK(lSuccess[0] + lSuccess[1] == 0);
+}
+
+TEST_CASE("AdaptBreedingProbaOp starts the counters when only ec.adaptbreed.proba is given")
+{
+	// Probabilities given in a configuration file without the two counters
+	// left them empty, and breed() indexed them out of range.
+	Beagle::System::Handle           lSystem = makeQuietSystem();
+	Beagle::EC::AdaptBreedingProbaOp lOp;
+	lOp.registerParams(*lSystem);
+	*entry<Beagle::DoubleArray>(*lSystem, "ec.adaptbreed.proba") = Beagle::DoubleArray(2, 0.5);
+	Beagle::Deme::Handle        lDeme = makeDeme({1.0});
+	Beagle::Context::Handle     lContext = makeContext(lSystem, lDeme);
+	Beagle::BreederNode::Handle lChildren = twoChildren(2.0);
+	lOp.breed(*lDeme, lChildren, *lContext);
+	const Beagle::UIntArray& lSuccess = *entry<Beagle::UIntArray>(*lSystem, "ec.adaptbreed.successcount");
+	const Beagle::UIntArray& lVariations = *entry<Beagle::UIntArray>(*lSystem, "ec.adaptbreed.varcount");
+	REQUIRE(lVariations.size() == 2);
+	REQUIRE(lSuccess.size() == 2);
+	CHECK(lVariations[0] + lVariations[1] == 1);
+	CHECK(lSuccess[0] + lSuccess[1] == 1);
+
+	// One probability per branch is required.
+	*entry<Beagle::DoubleArray>(*lSystem, "ec.adaptbreed.proba") = Beagle::DoubleArray(3, 1.0 / 3.0);
+	CHECK(messageOf([&]() { lOp.breed(*lDeme, lChildren, *lContext); }).find("ec.adaptbreed.proba") != std::string::npos);
+}
