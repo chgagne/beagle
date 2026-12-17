@@ -221,7 +221,19 @@ void EvaluationOp::prepareStats(Deme& ioDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 
-	Stats::Handle lDemeStats = ioDeme.getStats();
+	// Valid statistics are those of the previous generation: the first
+	// evaluation operator of a generation starts a new count from them and
+	// invalidates them. Statistics just allocated start from zero. Statistics
+	// already invalid, and computed at the previous generation, were prepared
+	// by an earlier evaluation operator of this generation: the counts are kept,
+	// so that every evaluation of the generation is counted. Invalid statistics
+	// older than that were not computed at the end of the previous generation
+	// (no statistics operator, or a restart from a milestone written within a
+	// generation): the count of the generation starts at zero and the total
+	// goes on.
+	const unsigned int lGeneration = ioContext.getGeneration();
+	Stats::Handle      lDemeStats = ioDeme.getStats();
+	bool               lNewDemeStats = false;
 
 	if(lDemeStats == NULL) {
 		const Factory&       lFactory = ioContext.getSystem().getFactory();
@@ -229,6 +241,7 @@ void EvaluationOp::prepareStats(Deme& ioDeme, Context& ioContext)
 			castHandleT<Stats::Alloc>(lFactory.getConceptAllocator("Stats"));
 		lDemeStats = castHandleT<Stats>(lStatsAlloc->allocate());
 		ioDeme.addMember(lDemeStats);
+		lNewDemeStats = true;
 	}
 
 	if(lDemeStats->isValid()) {
@@ -238,14 +251,17 @@ void EvaluationOp::prepareStats(Deme& ioDeme, Context& ioContext)
 		} else
 			ioContext.setTotalProcessedDeme(0);
 		ioDeme.getStats()->setInvalid();
-	} else {
+	} else if(lNewDemeStats) {
 		ioContext.setProcessedDeme(0);
 		ioContext.setTotalProcessedDeme(0);
+	} else if((lGeneration != 0) && ((lDemeStats->getGeneration() + 1) != lGeneration)) {
+		ioContext.setProcessedDeme(0);
 	}
 
 	if(ioContext.getDemeIndex() == 0) {
 
 		Stats::Handle lVivaStats = ioContext.getVivarium().getStats();
+		bool          lNewVivaStats = false;
 
 		if(lVivaStats == NULL) {
 			const Factory&       lFactory = ioContext.getSystem().getFactory();
@@ -253,6 +269,7 @@ void EvaluationOp::prepareStats(Deme& ioDeme, Context& ioContext)
 				castHandleT<Stats::Alloc>(lFactory.getConceptAllocator("Stats"));
 			lVivaStats = castHandleT<Stats>(lStatsAlloc->allocate());
 			ioContext.getVivarium().addMember(lVivaStats);
+			lNewVivaStats = true;
 		}
 
 		if(lVivaStats->isValid()) {
@@ -262,9 +279,11 @@ void EvaluationOp::prepareStats(Deme& ioDeme, Context& ioContext)
 			} else
 				ioContext.setTotalProcessedVivarium(0);
 			lVivaStats->setInvalid();
-		} else {
+		} else if(lNewVivaStats) {
 			ioContext.setProcessedVivarium(0);
 			ioContext.setTotalProcessedVivarium(0);
+		} else if((lGeneration != 0) && ((lVivaStats->getGeneration() + 1) != lGeneration)) {
+			ioContext.setProcessedVivarium(0);
 		}
 	}
 

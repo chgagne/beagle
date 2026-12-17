@@ -1,0 +1,178 @@
+// Evaluation counters and hall-of-fame updates (Phase 10 rulings 2a and 2k).
+
+#include "doctest.h"
+
+#include "Beagle/BitStr.hpp"
+#include "Beagle/Core.hpp"
+#include "Beagle/EC.hpp"
+
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+namespace
+{
+
+// An evaluation operator that gives every individual the fitness 0.
+class ZeroEvalOp : public Beagle::EvaluationOp
+{
+public:
+	typedef Beagle::AllocatorT<ZeroEvalOp, Beagle::EvaluationOp::Alloc> Alloc;
+	ZeroEvalOp() :
+		Beagle::EvaluationOp("ZeroEvalOp")
+	{ }
+	Beagle::Fitness::Handle evaluate(Beagle::Individual&, Beagle::Context&) override
+	{
+		return new Beagle::EC::FitnessSimple(0.0);
+	}
+};
+
+// An initialized BitStr system that logs nothing.
+Beagle::System::Handle makeSystem()
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::Package);
+	lSystem->addPackage(new Beagle::EC::Package);
+	lSystem->addPackage(new Beagle::BitStr::Package(8));
+	lSystem->setEvaluationOp("ZeroEvalOp", new ZeroEvalOp::Alloc);
+	std::vector<std::string> lStore = {"test_core_eval_hof", "-OBlg.console.level=0", "-OBlg.file.name="};
+	std::vector<char*>       lArgv;
+	for(std::string& lArg : lStore) lArgv.push_back(&lArg[0]);
+	lArgv.push_back(nullptr);
+	std::ostringstream lCapture;
+	std::streambuf*    lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	lSystem->initialize((int)lStore.size(), lArgv.data());
+	std::cout.rdbuf(lOldBuf);
+	return lSystem;
+}
+
+Beagle::Deme::Handle makeDeme(unsigned int inSize)
+{
+	Beagle::Deme::Handle lDeme = new Beagle::Deme;
+	for(unsigned int i = 0; i < inSize; ++i) lDeme->push_back(new Beagle::Individual);
+	return lDeme;
+}
+
+// Valid statistics, as StatsCalculateOp leaves them at the end of a generation.
+Beagle::Stats::Handle validStats(unsigned int inTotalProcessed)
+{
+	Beagle::Stats::Handle lStats = new Beagle::Stats("", 0, 10, true);
+	lStats->addItem("processed", inTotalProcessed);
+	lStats->addItem("total-processed", inTotalProcessed);
+	return lStats;
+}
+
+void setUInt(Beagle::System& ioSystem, const std::string& inKey, unsigned int inValue)
+{
+	Beagle::UInt::Handle lEntry = Beagle::castHandleT<Beagle::UInt>(ioSystem.getRegister()[inKey]);
+	lEntry->getWrappedValue() = inValue;
+}
+
+} // namespace
+
+TEST_CASE("Two evaluation operators in one generation count every evaluation")
+{
+	// The second operator found the statistics already invalid and reset the
+	// counters to zero, so it counted only its own evaluations (ledger coreB-01).
+	Beagle::System::Handle lSystem = makeSystem();
+	ZeroEvalOp             lEval1, lEval2;
+	lEval1.registerParams(*lSystem);
+	lEval2.registerParams(*lSystem);
+	Beagle::EC::TermMaxEvalsOp lTerm;
+	lTerm.registerParams(*lSystem);
+	setUInt(*lSystem, "ec.term.maxevals", 25);
+	setUInt(*lSystem, "ec.hof.vivasize", 0);
+
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	Beagle::Deme::Handle     lDeme = makeDeme(10);
+	lVivarium->push_back(lDeme);
+	lDeme->addMember(validStats(10));
+	lVivarium->addMember(validStats(10));
+
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setVivariumHandle(lVivarium);
+	lContext.setDemeHandle(lDeme);
+	lContext.setDemeIndex(0);
+	lContext.setGeneration(1);
+
+	lEval1.operate(*lDeme, lContext);
+	CHECK(lContext.getProcessedDeme() == 10);
+	CHECK(lContext.getTotalProcessedVivarium() == 20);
+	CHECK_FALSE(lTerm.terminate(*lDeme, lContext));
+
+	for(unsigned int i = 0; i < 5; ++i) (*lDeme)[i]->getFitness()->setInvalid();
+	lEval2.operate(*lDeme, lContext);
+	CHECK(lContext.getProcessedDeme() == 15);
+	CHECK(lContext.getTotalProcessedDeme() == 25);
+	CHECK(lContext.getProcessedVivarium() == 15);
+	CHECK(lContext.getTotalProcessedVivarium() == 25);
+	CHECK(lTerm.terminate(*lDeme, lContext));
+}
+
+TEST_CASE("The first evaluation of a new deme starts its counters from zero")
+{
+	// Generation 0: the second deme has no statistics yet, so the counts of
+	// the first deme must not carry over to it.
+	Beagle::System::Handle lSystem = makeSystem();
+	ZeroEvalOp             lEval;
+	lEval.registerParams(*lSystem);
+	setUInt(*lSystem, "ec.hof.vivasize", 0);
+
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	lVivarium->push_back(makeDeme(10));
+	lVivarium->push_back(makeDeme(4));
+
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setVivariumHandle(lVivarium);
+	lContext.setGeneration(0);
+	for(unsigned int d = 0; d < 2; ++d) {
+		lContext.setDemeHandle((*lVivarium)[d]);
+		lContext.setDemeIndex(d);
+		lEval.operate(*(*lVivarium)[d], lContext);
+	}
+	CHECK(lContext.getProcessedDeme() == 4);
+	CHECK(lContext.getTotalProcessedDeme() == 4);
+	CHECK(lContext.getProcessedVivarium() == 14);
+	CHECK(lContext.getTotalProcessedVivarium() == 14);
+}
+
+TEST_CASE("Invalid statistics older than the previous generation start a new count")
+{
+	// A restart from a milestone written within a generation leaves the
+	// vivarium statistics of an older generation invalid: the count of the
+	// generation starts at zero, the total goes on.
+	Beagle::System::Handle lSystem = makeSystem();
+	ZeroEvalOp             lEval;
+	lEval.registerParams(*lSystem);
+	setUInt(*lSystem, "ec.hof.vivasize", 0);
+
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	Beagle::Deme::Handle     lDeme = makeDeme(10);
+	lVivarium->push_back(lDeme);
+	Beagle::Stats::Handle lDemeStats = validStats(10);
+	lDemeStats->setInvalid();
+	lDeme->addMember(lDemeStats);
+	Beagle::Stats::Handle lVivaStats = validStats(10);
+	lVivaStats->setInvalid();
+	lVivarium->addMember(lVivaStats);
+
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setVivariumHandle(lVivarium);
+	lContext.setDemeHandle(lDeme);
+	lContext.setDemeIndex(0);
+	lContext.setGeneration(3);
+	lContext.setProcessedVivarium(7);
+	lContext.setTotalProcessedVivarium(30);
+	lContext.setProcessedDeme(7);
+	lContext.setTotalProcessedDeme(30);
+
+	lEval.operate(*lDeme, lContext);
+	CHECK(lContext.getProcessedDeme() == 10);
+	CHECK(lContext.getTotalProcessedDeme() == 40);
+	CHECK(lContext.getProcessedVivarium() == 10);
+	CHECK(lContext.getTotalProcessedVivarium() == 40);
+}
