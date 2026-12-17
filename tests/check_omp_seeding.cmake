@@ -2,7 +2,9 @@
 #
 #   cmake -DMODE=repeat|restart|restart_threads|zero_threads|reference -DPROGRAM=<executable> -DPREFIX=<name>
 #         [-DPROGRAM_ARGS=<arg>|<arg>|...] [-DREFERENCE=<file>]
-#         [-DHALF_GEN=<n>] [-DFULL_GEN=<n>] -P check_omp_seeding.cmake
+#         [-DHALF_GEN=<n>] [-DFULL_GEN=<n>] [-DRUN_TIMEOUT=<seconds>] -P check_omp_seeding.cmake
+# RUN_TIMEOUT bounds each program run (default 50 s); the GP restart tests raise it
+# for Debug and sanitizer builds.
 #
 # Run in the example's directory. The caller sets OMP_NUM_THREADS (the test
 # property ENVIRONMENT). Every run is silent (-OBlg.console.level=0) and writes
@@ -34,6 +36,10 @@
 # Without this, cmake -P applies the policies of CMake 2.x: under the old CMP0012,
 # while(TRUE) reads TRUE as an undefined variable and strip_stats keeps the
 # statistics (seen with CMake 3.28 on Linux; CMake 4 has no such default).
+if(NOT DEFINED RUN_TIMEOUT OR "${RUN_TIMEOUT}" STREQUAL "")
+  set(RUN_TIMEOUT 50)
+endif()
+
 cmake_minimum_required(VERSION 3.16...3.31)
 
 foreach(_var MODE PROGRAM PREFIX)
@@ -49,7 +55,7 @@ function(run_program prefix)
   file(REMOVE "${prefix}.obm.gz" "${prefix}.log")
   execute_process(COMMAND "${PROGRAM}" ${ARGN} "-OBms.write.prefix=${prefix}"
       "-OBlg.file.name=${prefix}.log" -OBlg.console.level=0
-    OUTPUT_QUIET ERROR_VARIABLE _err RESULT_VARIABLE _rc TIMEOUT 50)
+    OUTPUT_QUIET ERROR_VARIABLE _err RESULT_VARIABLE _rc TIMEOUT ${RUN_TIMEOUT})
   if(NOT _rc EQUAL 0)
     message(FATAL_ERROR "${PROGRAM} ${ARGN} (prefix ${prefix}) exited with '${_rc}'.\nstderr:\n${_err}")
   endif()
@@ -161,7 +167,7 @@ elseif(MODE STREQUAL "restart_threads")
   execute_process(COMMAND "${PROGRAM}" "-OBrestart=${PREFIX}_half.obm.gz" -OBec.term.maxgen=6
       -OBec.omp.threads=2 "-OBms.write.prefix=${PREFIX}_rest" "-OBlg.file.name=${PREFIX}_rest.log"
       -OBlg.console.level=0
-    OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc TIMEOUT 50)
+    OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc TIMEOUT ${RUN_TIMEOUT})
   if(_rc EQUAL 0)
     message(FATAL_ERROR "The restart of a 4-thread milestone with ec.omp.threads=2 exited with 0.")
   endif()
@@ -173,7 +179,7 @@ elseif(MODE STREQUAL "restart_threads")
 elseif(MODE STREQUAL "zero_threads")
   execute_process(COMMAND "${PROGRAM}" ${_args} -OBec.omp.threads=0 "-OBlg.file.name=${PREFIX}.log"
       -OBlg.console.level=0
-    OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc TIMEOUT 50)
+    OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc TIMEOUT ${RUN_TIMEOUT})
   if(_rc EQUAL 0)
     message(FATAL_ERROR "A run with ec.omp.threads=0 exited with 0.")
   endif()

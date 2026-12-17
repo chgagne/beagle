@@ -48,9 +48,12 @@ if(Python3_Interpreter_FOUND)
     # LOAD_ONLY: the continuation is not compared with a recorded one, only run
     # (maxfctfloat-cmaes: the eigen decomposition changed in 4.0, decision E1;
     # legacy_maxfctfloat-cmaes_load below checks the values it reads).
+    # symbreg: fitness is written with 17 digits since Phase 10, and its last
+    # digits depend on the math library (exp, log: macOS arm64 and glibc x86-64
+    # differ at about 2e-16 relative); the trajectory itself is the same.
     set(_legacy_cases
       onemax:onemax
-      symbreg:symbreg
+      symbreg:symbreg:1e-12
       knapsack-nsga2:knapsack
       maxfctfloat-cmaes:maxfctfloat:LOAD_ONLY
       ant:ant)
@@ -174,6 +177,9 @@ endif()
 #   example_symbreg_restart            GP with ephemeral constants and the regression data set
 #   example_symbreg_ema_restart        GP with evolutionary module acquisition: the module
 #                                      trees, written before the primitive super set
+#                                      (generations 2 to 4: with 4 OpenMP threads, seed 1
+#                                      reaches fitness 1 at generation 5 and stops, and a
+#                                      restart from that final milestone goes on)
 #   example_spambase_restart           STGP with the classification data set, whose CSV file
 #                                      ends with blank lines kept as entries without values
 if(BEAGLE_HAVE_LIBZ AND NOT "${_beagle_omp_mode}" STREQUAL "DYNAMIC")
@@ -182,7 +188,7 @@ if(BEAGLE_HAVE_LIBZ AND NOT "${_beagle_omp_mode}" STREQUAL "DYNAMIC")
       "example_maxfctfloat_cmaes_restart|maxfctfloat|maxfctfloat-cmaes.conf|1|10|20"
       "example_maxfctes_restart|maxfctes|maxfctes-plus.conf|1|10|20"
       "example_symbreg_restart|symbreg|symbreg-generational.conf|1|10|20"
-      "example_symbreg_ema_restart|symbreg|symbreg-ema.conf|1|10|20"
+      "example_symbreg_ema_restart|symbreg|symbreg-ema.conf|1|2|4"
       "example_spambase_restart|spambase|spambase-generational.conf|1|3|6")
     string(REPLACE "|" ";" _restart "${_restart}")
     list(GET _restart 0 _name)
@@ -195,9 +201,11 @@ if(BEAGLE_HAVE_LIBZ AND NOT "${_beagle_omp_mode}" STREQUAL "DYNAMIC")
       add_test(NAME ${_name}
         COMMAND ${CMAKE_COMMAND} -DMODE=restart "-DPROGRAM=$<TARGET_FILE:${_example}>" -DPREFIX=${_name}
                 "-DPROGRAM_ARGS=-OBconf=${_conf}|-OBec.rand.seed=${_seed}" -DHALF_GEN=${_half} -DFULL_GEN=${_full}
+                -DRUN_TIMEOUT=600
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/check_omp_seeding.cmake"
         WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/${_example}")
-      set_tests_properties(${_name} PROPERTIES TIMEOUT 120 LABELS example)
+      # Three runs; a Debug or sanitizer build of the GP examples takes minutes.
+      set_tests_properties(${_name} PROPERTIES TIMEOUT 1800 LABELS example)
     endif()
   endforeach()
 endif()
