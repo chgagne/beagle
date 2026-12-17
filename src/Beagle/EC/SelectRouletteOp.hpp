@@ -82,8 +82,8 @@ namespace EC
  *
  *  The value used is Beagle::EC::FitnessSimple::getValue(), taken as is: every
  *  individual must have a non-NULL fitness of class Beagle::EC::FitnessSimple or a
- *  subclass (not checked), with a non-negative value (checked by an assertion in
- *  Debug builds only). The selection favours high values, so it is meaningful
+ *  subclass (not checked), with a non-negative value (checked: a
+ *  Beagle::RunTimeException is thrown otherwise). The selection favours high values, so it is meaningful
  *  only for a fitness that is maximized, such as Beagle::EC::FitnessSimple or
  *  Beagle::GP::FitnessKoza (normalized fitness). With
  *  Beagle::EC::FitnessSimpleMin, whose value is minimized, the worst individuals

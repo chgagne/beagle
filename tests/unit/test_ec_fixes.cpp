@@ -491,3 +491,19 @@ TEST_CASE("Selection operators stop with a message on an empty pool")
 		CHECK(lSelections.empty());
 	}
 }
+
+// ==== roulette
+
+TEST_CASE("SelectRouletteOp refuses a negative fitness in every build")
+{
+	// Only a Debug build checked the weights; a Release build drew from a
+	// roulette with a negative slice.
+	Beagle::System::Handle lSystem = makeQuietSystem();
+	Beagle::Context        lContext;
+	lContext.setSystemHandle(lSystem);
+	Beagle::Deme::Handle         lPool = makeDeme({2.0, -1.0, 3.0});
+	Beagle::EC::SelectRouletteOp lOp;
+	std::vector<unsigned int>    lSelections;
+	CHECK_THROWS_AS(lOp.selectOneIndividual(*lPool, lContext), Beagle::RunTimeException);
+	CHECK_THROWS_AS(lOp.selectManyIndividuals(2, *lPool, lContext, lSelections), Beagle::RunTimeException);
+}

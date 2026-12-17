@@ -39,6 +39,28 @@ using namespace Beagle;
 using namespace Beagle::EC;
 
 
+namespace
+{
+
+/*!
+ *  \brief Checks that a fitness value can be a roulette weight.
+ *  \param inValue Fitness value.
+ *  \param inIndex Index of the individual in the pool, for the message.
+ *  \throw Beagle::RunTimeException If \p inValue is negative.
+ */
+void checkNonNegative(double inValue, unsigned int inIndex)
+{
+	if(inValue < 0.0) {
+		std::ostringstream lOSS;
+		lOSS << "SelectRouletteOp needs non-negative fitness values, but the " << uint2ordinal(inIndex + 1);
+		lOSS << " individual of the pool has the fitness " << inValue << ".";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+}
+
+} // namespace
+
+
 /*!
  *  \brief Constructs a roulette selection operator.
  *  \param inReproProbaName Register key of the reproduction probability, passed to
@@ -58,7 +80,8 @@ SelectRouletteOp::SelectRouletteOp(std::string inReproProbaName, std::string inN
  *    used.
  *  \param outSelections Selection table written: resized to the pool size, entry
  *    \e j is the number of times individual \e j was selected.
- *  \throw Beagle::RunTimeException If \p inN is not 0 and the pool is empty.
+ *  \throw Beagle::RunTimeException If \p inN is not 0 and the pool is empty, or
+ *    if a fitness value is negative.
  *
  *  Builds and optimizes the wheel once, then draws \p inN times; see the class
  *  description.
@@ -83,6 +106,7 @@ void SelectRouletteOp::selectManyIndividuals(unsigned int               inN,
 	for(unsigned int i = 0; i < ioPool.size(); ++i) {
 		Beagle_NonNullPointerAssertM(ioPool[i]);
 		FitnessSimple::Handle lFitness = castHandleT<FitnessSimple>(ioPool[i]->getFitness());
+		checkNonNegative(lFitness->getValue(), i);
 		lRoulette.insert(i, lFitness->getValue());
 	}
 	lRoulette.optimize();
@@ -99,7 +123,8 @@ void SelectRouletteOp::selectManyIndividuals(unsigned int               inN,
  *    must be non-negative and maximized (see the class description).
  *  \param ioContext Evolutionary context; its system's randomizer is used.
  *  \return Index of the selected individual in \p ioPool.
- *  \throw Beagle::RunTimeException If the pool is empty.
+ *  \throw Beagle::RunTimeException If the pool is empty, or if a fitness value
+ *    is negative.
  */
 unsigned int SelectRouletteOp::selectOneIndividual(Individual::Bag& ioPool, Context& ioContext)
 {
@@ -111,6 +136,7 @@ unsigned int SelectRouletteOp::selectOneIndividual(Individual::Bag& ioPool, Cont
 	for(unsigned int i = 0; i < ioPool.size(); ++i) {
 		Beagle_NonNullPointerAssertM(ioPool[i]);
 		FitnessSimple::Handle lFitness = castHandleT<FitnessSimple>(ioPool[i]->getFitness());
+		checkNonNegative(lFitness->getValue(), i);
 		lRoulette.insert(i, lFitness->getValue());
 	}
 	return lRoulette.select(ioContext.getSystem().getRandomizer());
