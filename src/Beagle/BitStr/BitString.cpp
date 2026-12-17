@@ -56,8 +56,9 @@ BitStr::BitString::BitString(unsigned int inSize, bool inModel) :
  *  \param inBitString Bits to decode, binary coded; it must hold at least the
  *    total number of bits of the keys (not checked).
  *  \param outVector Resized to the number of keys and filled with the decoded values.
- *  \throw Beagle::RunTimeException In Debug builds, if a key's lower bound is not
- *    smaller than its upper bound, or if its number of bits is not in [1, 63].
+ *  \throw Beagle::RunTimeException If a key's lower bound is not smaller than
+ *    its upper bound, or if its number of bits is not in [1, 63] (in every
+ *    build since 4.0; Debug builds only before).
  *
  *  Each group of bits is read as an unsigned integer, most significant bit first,
  *  and mapped linearly onto the key's interval; see the class description.
@@ -73,7 +74,6 @@ void BitStr::BitString::convertBin2Dec(const BitStr::BitString::DecodingKeyVecto
 	typedef unsigned long EncodingType;
 #endif // BEAGLE_HAVE_LONG_LONG
 
-#ifndef BEAGLE_NDEBUG
 	for(unsigned int i = 0; i < inKeys.size(); i++) {
 		if(inKeys[i].mLowerBound >= inKeys[i].mUpperBound) {
 			std::ostringstream lOSS;
@@ -93,7 +93,6 @@ void BitStr::BitString::convertBin2Dec(const BitStr::BitString::DecodingKeyVecto
 			throw Beagle_RunTimeExceptionM(lOSS.str());
 		}
 	}
-#endif // BEAGLE_NDEBUG
 
 	outVector.resize(inKeys.size());
 	std::vector<bool>::const_iterator lBit = inBitString.begin();
@@ -164,8 +163,9 @@ void BitStr::BitString::copy(const Member& inOriginal, System& /*ioSystem*/)
  *  \brief Decodes the bit string, binary coded, into real numbers.
  *  \param inKeys Decoding keys, one per number, in the order of the bits.
  *  \param outVector Resized to the number of keys and filled with the decoded values.
- *  \throw Beagle::RunTimeException In Debug builds, if the keys' total number of
- *    bits differs from the string length, or if a key is invalid.
+ *  \throw Beagle::RunTimeException If the keys' total number of bits differs
+ *    from the string length, or if a key is invalid (in every build since 4.0;
+ *    Debug builds only before).
  *
  *  See the class description for the decoding and a worked example.
  */
@@ -173,7 +173,6 @@ void BitStr::BitString::decode(const BitStr::BitString::DecodingKeyVector& inKey
                                std::vector<double>&                        outVector) const
 {
 	Beagle_StackTraceBeginM();
-#ifndef BEAGLE_NDEBUG
 	unsigned int lNbBits = 0;
 	for(unsigned int i = 0; i < inKeys.size(); i++) lNbBits += inKeys[i].mEncoding;
 	if(lNbBits != size()) {
@@ -186,7 +185,6 @@ void BitStr::BitString::decode(const BitStr::BitString::DecodingKeyVector& inKey
 		lOSS << ") !";
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
-#endif // BEAGLE_NDEBUG
 
 	convertBin2Dec(inKeys, (*this), outVector);
 	Beagle_StackTraceEndM();
@@ -197,8 +195,9 @@ void BitStr::BitString::decode(const BitStr::BitString::DecodingKeyVector& inKey
  *  \brief Decodes the bit string, Gray coded, into real numbers.
  *  \param inKeys Decoding keys, one per number, in the order of the bits.
  *  \param outVector Resized to the number of keys and filled with the decoded values.
- *  \throw Beagle::RunTimeException In Debug builds, if the keys' total number of
- *    bits differs from the string length, or if a key is invalid.
+ *  \throw Beagle::RunTimeException If the keys' total number of bits differs
+ *    from the string length, or if a key is invalid (in every build since 4.0;
+ *    Debug builds only before).
  *
  *  Converts each group from Gray code to binary, then decodes it as decode()
  *  does; see the class description.
@@ -207,7 +206,6 @@ void BitStr::BitString::decodeGray(const BitStr::BitString::DecodingKeyVector& i
                                    std::vector<double>&                        outVector) const
 {
 	Beagle_StackTraceBeginM();
-#ifndef BEAGLE_NDEBUG
 	unsigned int lNbBits = 0;
 	for(unsigned int i = 0; i < inKeys.size(); i++) lNbBits += inKeys[i].mEncoding;
 
@@ -221,7 +219,6 @@ void BitStr::BitString::decodeGray(const BitStr::BitString::DecodingKeyVector& i
 		lOSS << ")!";
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
-#endif // BEAGLE_NDEBUG
 
 	std::vector<bool> lBinBitString;
 	convertGray2Bin(inKeys, (*this), lBinBitString);
