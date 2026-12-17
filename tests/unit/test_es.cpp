@@ -51,6 +51,32 @@ std::vector<double> rankWeights(unsigned int inSize)
 	return lWeights;
 }
 
+// A breeder operator that returns a child with the next scripted fitness.
+class ScriptedBreederOp : public Beagle::BreederOp
+{
+public:
+	explicit ScriptedBreederOp(std::vector<double> inFitnesses) :
+		Beagle::BreederOp("ScriptedBreederOp"),
+		mFitnesses(std::move(inFitnesses))
+	{ }
+	Beagle::Individual::Handle breed(Beagle::Individual::Bag&, Beagle::BreederNode::Handle, Beagle::Context&) override
+	{
+		Beagle::Individual::Handle lChild = new Beagle::Individual;
+		lChild->setFitness(new Beagle::EC::FitnessSimple(mFitnesses.at(mNext++)));
+		return lChild;
+	}
+	double getBreedingProba(Beagle::BreederNode::Handle) override
+	{
+		return 1.0;
+	}
+	void operate(Beagle::Deme&, Beagle::Context&) override
+	{ }
+
+private:
+	std::vector<double> mFitnesses;
+	unsigned int        mNext = 0;
+};
+
 } // namespace
 
 TEST_CASE("SA-ES recombination: the child pair is the plain mean of the parents' values and strategies")
@@ -131,4 +157,61 @@ TEST_CASE("SA-ES quasi-random initialization draws values from N(mean, strategy)
 	CHECK(lBelow > lN / 3.0);
 	CHECK(lSampleMean == doctest::Approx(5.0).epsilon(0.05));
 	CHECK(lSampleStdDev == doctest::Approx(2.0).epsilon(0.1));
+}
+
+TEST_CASE("ES 1/5th rule: each period adapts sigma from that period's success rate, then resets the counters")
+{
+	// es-emo-02: the counters were never reset and sigma was adapted only after a
+	// successful mutation, from the cumulative rate, so a run of failures never
+	// reduced it.
+	Beagle::System::Handle          lSystem = new Beagle::System;
+	Beagle::ES::AdaptOneFifthRuleOp lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::Register&      lRegister = lSystem->getRegister();
+	Beagle::Object::Handle lAlpha = lRegister["es.adapt.alpha"];
+	Beagle::castHandleT<Beagle::Double>(lAlpha)->getWrappedValue() = 0.5;
+	Beagle::Object::Handle lPeriod = lRegister["es.adapt.period"];
+	Beagle::castHandleT<Beagle::UInt>(lPeriod)->getWrappedValue() = 10;
+	Beagle::Object::Handle lSigmaEntry = lRegister["fltvec.mutgauss.sigma"];
+	Beagle::DoubleArray&   lSigma = *Beagle::castHandleT<Beagle::DoubleArray>(lSigmaEntry);
+	lSigma = Beagle::DoubleArray(1, 1.0);
+	Beagle::Object::Handle lCountEntry = lRegister["es.adapt.count"];
+	Beagle::Object::Handle lSuccessEntry = lRegister["es.adapt.success"];
+	const Beagle::UInt&    lCount = *Beagle::castHandleT<Beagle::UInt>(lCountEntry);
+	const Beagle::UInt&    lSuccess = *Beagle::castHandleT<Beagle::UInt>(lSuccessEntry);
+
+	// Parent fitness 1; children: 10 failures, then 3 successes in 10, then 2 in 10,
+	// then 1 in 10.
+	std::vector<double> lScript(10, 0.0);
+	for(unsigned int i = 0; i < 10; ++i) lScript.push_back(i < 3 ? 2.0 : 0.0);
+	for(unsigned int i = 0; i < 10; ++i) lScript.push_back(i < 2 ? 2.0 : 0.0);
+	for(unsigned int i = 0; i < 10; ++i) lScript.push_back(i == 9 ? 2.0 : 0.0);
+	Beagle::BreederNode::Handle lChild = new Beagle::BreederNode(new ScriptedBreederOp(lScript));
+	Beagle::Individual::Bag     lPool;
+	Beagle::Individual::Handle  lParent = new Beagle::Individual;
+	lParent->setFitness(new Beagle::EC::FitnessSimple(1.0));
+	lPool.push_back(lParent);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setIndividualIndex(0);
+
+	const auto lBreed = [&](unsigned int inTimes) {
+		for(unsigned int i = 0; i < inTimes; ++i) lOp.breed(lPool, lChild, lContext);
+	};
+	lBreed(9);
+	CHECK(lSigma[0] == 1.0);
+	CHECK(lCount.getWrappedValue() == 9);
+	lBreed(1);    // 0 successes in 10: sigma * 0.5
+	CHECK(lSigma[0] == 0.5);
+	CHECK(lCount.getWrappedValue() == 0);
+	CHECK(lSuccess.getWrappedValue() == 0);
+	lBreed(10);    // 3 in 10: sigma / 0.5
+	CHECK(lSigma[0] == 1.0);
+	CHECK(lCount.getWrappedValue() == 0);
+	CHECK(lSuccess.getWrappedValue() == 0);
+	lBreed(10);    // 2 in 10, exactly 1/5: unchanged
+	CHECK(lSigma[0] == 1.0);
+	lBreed(10);    // 1 in 10: sigma * 0.5
+	CHECK(lSigma[0] == 0.5);
+	CHECK(lCount.getWrappedValue() == 0);
 }
