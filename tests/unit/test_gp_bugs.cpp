@@ -415,6 +415,51 @@ TEST_CASE("sle-10: LinGP::InstructionSuperSet::read rejects more sets than it ho
 	CHECK_THROWS_AS(lSuperSet.read(lRoot), Beagle::IOException);
 }
 
+TEST_CASE("gp-07: reading a GP tree does not draw random numbers")
+{
+	// Tree::readSubTree asks each primitive for a reference with giveReference(),
+	// so a generator primitive drew a value (EphemeralT) or an index (Argument)
+	// that the read then replaced. A restart from a milestone thus moved the
+	// restored randomizer, and the restarted run differed from the uninterrupted one.
+	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
+	lSet->insert(new Beagle::GP::Add);
+	lSet->insert(new Beagle::GP::EphemeralDouble);
+	lSet->insert(new Beagle::GP::Argument(new Beagle::Double::Alloc));
+	Beagle::System::Handle lSystem = makeGPSystem(lSet);
+	initSystem(*lSystem, {});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	Beagle::GP::Tree::Handle       lTree = new Beagle::GP::Tree;
+	lIndividual->push_back(lTree);
+	Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+	lContext->setGenotypeHandle(lTree);
+	lContext->setGenotypeIndex(0);
+
+	const std::string lText =
+		"<Genotype type=\"GP-Tree\" size=\"5\" depth=\"3\" primitSetId=\"0\" nbArgs=\"2\">"
+		"<ADD><ADD><E value=\"0.25\"/><ARG id=\"1\"/></ADD><E value=\"-0.5\"/></ADD></Genotype>";
+	Beagle::XML::Document      lDocument;
+	Beagle::XML::ConstIterator lRoot = parseText(lDocument, lText);
+	const std::string          lStateBefore = lSystem->getRandomizer().getState();
+	lTree->readWithContext(lRoot, *lContext);
+	CHECK(lSystem->getRandomizer().getState() == lStateBefore);
+
+	// The values read are those of the file.
+	REQUIRE(lTree->size() == 5);
+	Beagle::Double lValue;
+	(*lTree)[2].mPrimitive->getValue(lValue);
+	CHECK(lValue.getWrappedValue() == 0.25);
+	(*lTree)[4].mPrimitive->getValue(lValue);
+	CHECK(lValue.getWrappedValue() == -0.5);
+	Beagle::GP::Argument::Handle lArgument = Beagle::castHandleT<Beagle::GP::Argument>((*lTree)[3].mPrimitive);
+	CHECK(lArgument->getIndex() == 1);
+
+	// Generating a tree still draws: the generators keep their giveReference().
+	Beagle::GP::Primitive::Handle lGenerated =
+		(*lSet)[1]->giveReference(Beagle::GP::Primitive::eTerminal, *lContext);
+	CHECK(lGenerated != (*lSet)[1]);
+	CHECK(lSystem->getRandomizer().getState() != lStateBefore);
+}
+
 #ifndef BEAGLE_NDEBUG
 TEST_CASE("R2-1: GP::Individual, GP::Context and GP::Tree bounds assertions reject indices of an empty container (Debug)")
 {

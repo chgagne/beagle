@@ -31,6 +31,10 @@ if(Python3_Interpreter_FOUND)
   # Since doubles are written with 17 digits (rulings, section 1), the comparison
   # uses --rounded: a number of the continuation equals the recorded one when it
   # gives the recorded text with the digits PACC wrote (6, 9, 12 or 15).
+  # symbreg-gen5 is recorded by 4.0 from the PACC symbreg-gen3: reading a GP tree
+  # drew random numbers before ruling 1b (gp-07), so the PACC continuation
+  # (kept as pacc-symbreg-gen5.obm.gz for test_beagle_xml.cpp) followed another
+  # random stream.
   # Only without OpenMP: the milestones hold a single Randomizer, which an OpenMP
   # build (RandomizerMulti, one generator per thread, the others seeded at random)
   # does not read, and continuations under OpenMP are not reproducible.
@@ -161,17 +165,19 @@ endif()
 
 # Restart equals uninterrupted run for configurations whose state holds doubles
 # (rulings, section 1): the milestone must write every double with 17 significant
-# digits. Each entry is
+# digits, and reading a GP tree must not draw random numbers. Each entry is
 # <test>|<example>|<conf>|<seed>|<restart generation>|<last generation>.
 #   example_maxfctfloat_es_restart     1+1-ES, sigma adapted by the 1/5th rule
 #                                      (failed at 6 digits: sigma 3.1689 against 3.16891)
 #   example_maxfctfloat_cmaes_restart  CMA-ES state (B, D, paths, mean, sigma)
 #   example_maxfctes_restart           SA-ES (value, strategy) pairs
+#   example_symbreg_restart            GP with ephemeral constants and the regression data set
 if(BEAGLE_HAVE_LIBZ AND NOT "${_beagle_omp_mode}" STREQUAL "DYNAMIC")
   foreach(_restart
       "example_maxfctfloat_es_restart|maxfctfloat|maxfctfloat-1+1-es.conf|3|30|60"
       "example_maxfctfloat_cmaes_restart|maxfctfloat|maxfctfloat-cmaes.conf|1|10|20"
-      "example_maxfctes_restart|maxfctes|maxfctes-plus.conf|1|10|20")
+      "example_maxfctes_restart|maxfctes|maxfctes-plus.conf|1|10|20"
+      "example_symbreg_restart|symbreg|symbreg-generational.conf|1|10|20")
     string(REPLACE "|" ";" _restart "${_restart}")
     list(GET _restart 0 _name)
     list(GET _restart 1 _example)

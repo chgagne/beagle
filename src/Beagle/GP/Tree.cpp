@@ -513,7 +513,14 @@ unsigned int GP::Tree::readSubTree(Beagle::XML::ConstIterator inIter, GP::Contex
 	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if(lChild->getType() == Beagle::XML::eData) ++lNbArgs;
 	}
+	// A generator primitive (an ephemeral without value, a generic argument or
+	// invoker) draws a value, an index or a callee in giveReference(); the read
+	// below replaces it. The randomizer is put back as it was, so that reading a
+	// tree (a restart from a milestone, a migration) does not move the stream.
+	Beagle::Randomizer&   lRandomizer = ioContext.getSystem().getRandomizer();
+	const Randomizer      lRandomizerBefore = lRandomizer;
 	GP::Primitive::Handle lNewReference = lPrimitive->giveReference(lNbArgs, ioContext);
+	lRandomizer = lRandomizerBefore;
 	if(lNewReference == NULL) {
 		std::ostringstream lOSS;
 		lOSS << "While reading a subtree, a primitive (named '";
