@@ -133,11 +133,12 @@ TEST_CASE("FloatVector and PairVector read back exactly")
 	}
 	CHECK(std::vector<double>(lReadFloats) == std::vector<double>(lFloats));
 
-	// Not DBL_MAX: PairVector::readWithContext takes it for a missing number.
-	Beagle::SAES::PairVector lPairs(6);
-	for(unsigned int i = 0; i < 6; ++i) {
+	// DBL_MAX included: PairVector::readWithContext took it for a missing number
+	// before R3-3.
+	Beagle::SAES::PairVector lPairs(gValues.size());
+	for(unsigned int i = 0; i < gValues.size(); ++i) {
 		lPairs[i].mValue = gValues[i];
-		lPairs[i].mStrategy = gValues[5 - i];
+		lPairs[i].mStrategy = gValues[gValues.size() - 1 - i];
 	}
 	Beagle::SAES::PairVector lReadPairs;
 	{
@@ -154,6 +155,20 @@ TEST_CASE("FloatVector and PairVector read back exactly")
 		CAPTURE(i);
 		CHECK(lReadPairs[i].mValue == lPairs[i].mValue);
 		CHECK(lReadPairs[i].mStrategy == lPairs[i].mStrategy);
+	}
+
+	// R3-3: a missing or malformed number is still rejected, by the stream state.
+	for(const char* lText : {"(1,)", "(,2)", "(1,2)/(x,3)", "(1,2", "(1;2)"}) {
+		CAPTURE(lText);
+		Beagle::XML::Document    lDocument;
+		Beagle::SAES::PairVector lBad;
+		bool                     lThrown = false;
+		try {
+			lBad.readWithContext(parse(lDocument, std::string("<Genotype>") + lText + "</Genotype>"), lContext);
+		} catch(Beagle::IOException&) {
+			lThrown = true;
+		}
+		CHECK(lThrown);
 	}
 }
 

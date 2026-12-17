@@ -176,11 +176,11 @@ void SAES::PairVector::readWithContext(Beagle::XML::ConstIterator inIter, Contex
 	std::istringstream lISS(lChild->getValue());
 	do {
 		char   lC1 = '\0', lC2 = '\0', lC3 = '\0';
-		double lValue = DBL_MAX, lStrategy = DBL_MAX;
+		double lValue = 0.0, lStrategy = 0.0;
+		// The stream state tells whether both numbers were read (a marker value such
+		// as DBL_MAX would reject that value when written and read back).
 		lISS >> lC1 >> lValue >> lC2 >> lStrategy >> lC3;
-		if((lC1 != '(') || (lC2 != ',') || (lC3 != ')'))
-			throw Beagle_IOExceptionNodeM(*lChild, "bad format of SA-ES vector!");
-		if((lValue == DBL_MAX) || (lStrategy == DBL_MAX))
+		if(lISS.fail() || (lC1 != '(') || (lC2 != ',') || (lC3 != ')'))
 			throw Beagle_IOExceptionNodeM(*lChild, "bad format of SA-ES vector!");
 		push_back(Pair(lValue, lStrategy));
 	} while(lISS.get() == int('/'));
