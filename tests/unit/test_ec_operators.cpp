@@ -205,3 +205,25 @@ TEST_CASE("The description of ec.hfc.size says that it is unused")
 	CHECK(lDescription.mBrief.find("(unused)") != std::string::npos);
 	CHECK(lDescription.mDescription.find("Unused (deprecated)") == 0);
 }
+
+TEST_CASE("An invalid parameter stops with a ValidationException in every build")
+{
+	// Beagle_ValidateParameterM was compiled only without BEAGLE_NDEBUG, so a
+	// Release build ran on with ec.sel.tournsize=0 (Phase 10 ruling 4j).
+	Beagle::System::Handle         lSystem = new Beagle::System;
+	Beagle::EC::SelectTournamentOp lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::UInt::Handle lSize = Beagle::castHandleT<Beagle::UInt>(lSystem->getRegister()["ec.sel.tournsize"]);
+	lSize->getWrappedValue() = 0;
+	Beagle::Individual::Bag lPool;
+	lPool.push_back(new Beagle::Individual);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	std::string lMessage;
+	try {
+		lOp.selectOneIndividual(lPool, lContext);
+	} catch(Beagle::ValidationException& inException) {
+		lMessage = inException.getMessage();
+	}
+	CHECK(lMessage == "The parameter ec.sel.tournsize is invalid (>0).");
+}

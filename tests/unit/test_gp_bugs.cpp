@@ -353,9 +353,8 @@ TEST_CASE("gp-11: GP::Primitive::validate logs the rejection of an untyped root"
 	CHECK_FALSE(lValid);
 }
 
-#ifndef BEAGLE_NDEBUG
-// Beagle_ValidateParameterM, which checks gp.try as in the crossover operators, is
-// compiled in Debug builds only.
+// Beagle_ValidateParameterM checks gp.try as in the crossover operators; it was
+// compiled in Debug builds only until the Phase 10 ruling 4j.
 TEST_CASE("sle-07: the STGP shrink mutation and constrained initializations reject gp.try=0")
 {
 	Beagle::System::Handle                    lSystem = makeGPSystem(makeBoolSet());
@@ -379,7 +378,6 @@ TEST_CASE("sle-07: the STGP shrink mutation and constrained initializations reje
 	CHECK_THROWS_AS(lGrowOp.initTree(*lTree, 1, 3, *lContext), Beagle::ValidationException);
 	CHECK_THROWS_AS(lFullOp.initTree(*lTree, 1, 3, *lContext), Beagle::ValidationException);
 }
-#endif // BEAGLE_NDEBUG
 
 
 #ifndef BEAGLE_NDEBUG

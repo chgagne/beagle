@@ -52,14 +52,16 @@
  *  \param MESS String explaining the condition.
  *  \throw ValidationException When the condition is false.
  *  \ingroup Except
+ *
+ *  The check is active in every build, Debug and Release (before Open BEAGLE
+ *  4.0 it was compiled only without BEAGLE_NDEBUG): the conditions are
+ *  configuration checks, made when an operator is initialized or applied.
  */
-#ifndef BEAGLE_NDEBUG
 #define Beagle_ValidateParameterM(COND, PARAM, MESS) \
-	if(!(COND)) throw Beagle::ValidationException( \
-		std::string("The parameter ").append(PARAM).append(" is invalid (").append(MESS).append(")."))
-#else  // BEAGLE_NDEBUG
-#define Beagle_ValidateParameterM(COND, PARAM, MESS)
-#endif // BEAGLE_NDEBUG
+	do { \
+		if(!(COND)) throw Beagle::ValidationException( \
+			std::string("The parameter ").append(PARAM).append(" is invalid (").append(MESS).append(").")); \
+	} while(false)
 
 
 namespace Beagle
