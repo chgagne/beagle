@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <vector>
 
 namespace
 {
@@ -49,7 +50,7 @@ TEST_CASE("RegisterReadOp reads the register of its file at the reading interval
 	lOp.registerParams(*lSystem);
 	Beagle::UInt::Handle lInterval = Beagle::castHandleT<Beagle::UInt>(lSystem->getRegister()["ec.conf.readinterval"]);
 	lInterval->getWrappedValue() = 1;
-	Beagle::String::Handle lFileName = Beagle::castHandleT<Beagle::String>(lSystem->getRegister()["ec.conf.file"]);
+	Beagle::String::Handle lFileName = Beagle::castHandleT<Beagle::String>(lSystem->getRegister()["ec.conf.reread.file"]);
 	lFileName->getWrappedValue() = lFile.string();
 
 	Beagle::Deme    lDeme;
@@ -61,6 +62,46 @@ TEST_CASE("RegisterReadOp reads the register of its file at the reading interval
 	Beagle::UInt::Handle lRead = Beagle::castHandleT<Beagle::UInt>(lSystem->getRegister()["ec.conf.readinterval"]);
 	CHECK(lRead->getWrappedValue() == 3);
 
+	std::filesystem::remove(lFile);
+}
+
+namespace
+{
+
+// Initialize a system holding the RegisterReadOp parameters with the given
+// -OB arguments, console and file logging off; returns ec.conf.reread.file.
+std::string rereadFileAfter(const std::vector<std::string>& inArgs)
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::Package);
+	lSystem->addPackage(new Beagle::EC::Package);
+	Beagle::EC::RegisterReadOp lOp;
+	lOp.registerParams(*lSystem);
+	std::vector<std::string> lStore = {"test_ec_operators", "-OBlg.console.level=0", "-OBlg.file.name="};
+	lStore.insert(lStore.end(), inArgs.begin(), inArgs.end());
+	std::vector<char*> lArgv;
+	for(std::string& lArg : lStore) lArgv.push_back(&lArg[0]);
+	lArgv.push_back(nullptr);
+	lSystem->initialize((int)lStore.size(), lArgv.data());
+	return Beagle::castHandleT<Beagle::String>(lSystem->getRegister()["ec.conf.reread.file"])->getWrappedValue();
+}
+
+} // namespace
+
+TEST_CASE("RegisterReadOp takes its file from ec.conf.reread.file, and ec.conf.file in a file")
+{
+	// Its key was ec.conf.file, which the command line reads as an alias of
+	// conf, so the file could not be given there (ledger ec-06).
+	CHECK(rereadFileAfter({"-OBec.conf.reread.file=reread.conf"}) == "reread.conf");
+
+	const std::filesystem::path lFile = std::filesystem::temp_directory_path() / "beagle_test_register_legacy.conf";
+	{
+		std::ofstream lStream(lFile);
+		lStream << "<?xml version=\"1.0\"?>\n<Beagle>\n  <System>\n    <Register>\n";
+		lStream << "      <Entry key=\"ec.conf.file\">legacy.conf</Entry>\n";
+		lStream << "    </Register>\n  </System>\n</Beagle>\n";
+	}
+	CHECK(rereadFileAfter({"-OBregister=" + lFile.string()}) == "legacy.conf");
 	std::filesystem::remove(lFile);
 }
 

@@ -452,7 +452,8 @@ void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 						Beagle_AddToLogBufferM(
 							ioSystem.getLogger(),
 							Beagle::Logger::eBasic,
-							"The register variable 'ec.conf.file' is DEPRECATED, please use 'conf' instead.");
+							"The register variable 'ec.conf.file' is DEPRECATED, please use 'conf' instead "
+							"(the file reread by RegisterReadOp is 'ec.conf.reread.file').");
 					}
 					// read evolver configuration
 					readFromFile(lValue, ioSystem);

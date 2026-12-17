@@ -69,8 +69,7 @@ void RegisterReadOp::registerParams(Beagle::System& ioSystem)
 		std::ostringstream lOSS;
 		lOSS << "Interval between each register read, in number of generations. ";
 		lOSS << "The name of the register file is specified by parameter ";
-		lOSS << "'rg.read.filename'. When zero, the register is read only once, ";
-		lOSS << "during initialization.";
+		lOSS << "'ec.conf.reread.file'. When zero, the register is never reread.";
 		Register::Description lDescription(
 			"Register reading interval",
 			"UInt",
@@ -81,16 +80,21 @@ void RegisterReadOp::registerParams(Beagle::System& ioSystem)
 	}
 	{
 		std::ostringstream lOSS;
-		lOSS << "The name of a configuration file containing ";
-		lOSS << "evolver and parameter values. A typical configuration file can ";
-		lOSS << "be created with parameter 'ec.conf.dump'.";
+		lOSS << "Name of the configuration file whose Register elements are reread ";
+		lOSS << "every 'ec.conf.readinterval' generations. A typical configuration ";
+		lOSS << "file can be created with the command-line option '-OBdump'. ";
+		lOSS << "Before Open BEAGLE 4.0 this key was 'ec.conf.file', which is still ";
+		lOSS << "accepted in a configuration file; on the command line, ";
+		lOSS << "'-OBec.conf.file' stands for '-OBconf'.";
 		Register::Description lDescription(
-			"Configuration filename",
+			"Configuration file reread",
 			"String",
 			"''",
 			lOSS.str());
 		mFileName = castHandleT<String>(
-			ioSystem.getRegister().insertEntry("ec.conf.file", new String(""), lDescription));
+			ioSystem.getRegister().insertEntry("ec.conf.reread.file", new String(""), lDescription));
+		// The legacy key, read from a configuration file, sets the new one.
+		ioSystem.getRegister().aliasLegacyKey("ec.conf.reread.file", "ec.conf.file");
 	}
 
 	Beagle_StackTraceEndM();
