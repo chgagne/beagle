@@ -876,3 +876,16 @@ TEST_CASE("GP-3: the GP mutations restore the context's genotype and leave the c
 		checkMutationRestoresContext(lOp, lSet, lNodes, 20);
 	}
 }
+
+#ifndef BEAGLE_NDEBUG
+TEST_CASE("GP-1/GP-3: the one-argument NOT primitives assert on an argument index of 1 (Debug)")
+{
+	Beagle::GP::Context    lContext;
+	Beagle::GP::Not        lNot;
+	Beagle::GP::BitwiseNot lBitwiseNot;
+	CHECK(lNot.getArgType(0, lContext) == &typeid(Beagle::Bool));
+	CHECK(lBitwiseNot.getArgType(0, lContext) == &typeid(Beagle::Int));
+	CHECK_THROWS_AS(lNot.getArgType(1, lContext), Beagle::AssertException);
+	CHECK_THROWS_AS(lBitwiseNot.getArgType(1, lContext), Beagle::AssertException);
+}
+#endif // BEAGLE_NDEBUG
