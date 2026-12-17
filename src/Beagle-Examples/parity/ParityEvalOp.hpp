@@ -101,10 +101,10 @@
  *  it lists).
  *  | File | Algorithm |
  *  |---|---|
- *  | `beagle.conf` | Koza's settings: 4000 individuals, tournaments of 7, crossover (`gp.cx.indpb` 0.9) and no mutation, each operator applied in turn to the whole deme. |
+ *  | `beagle.conf` | Koza's settings: 4000 individuals, tournaments of 7, crossover (`gp.cx.indpb` 0.9); the standard, shrink, swap and swap-subtree mutations are in the main loop with a probability of 0. Each operator is applied in turn to the whole deme. |
  *  | `parity-generational.conf` | Generational GP (`GenerationalOp`): crossover, standard, shrink and swap mutations, or reproduction. |
  *  | `parity-steadystate.conf` | The same breeder tree under `SteadyStateOp`. |
- *  | `parity-elitism.conf` | Generational GP with crossover and standard mutation, keeping the 5 best (`ec.elite.keepsize`), 1000 individuals. |
+ *  | `parity-elitism.conf` | Generational GP with crossover and standard mutation, keeping the 5 best (`ec.elite.keepsize`), 1000 individuals, tournaments of 6; a tournament selection of the whole deme follows each generation. |
  *  | `parity-adfs.conf` | 1 to 4 trees per individual with ADFs, constrained operators. |
  *  | `parity-ema.conf` | One tree, with module acquisition (`GP-ModuleExpandOp`, `GP-ModuleCompressOp`) and the `MODULEB` module primitive, constrained operators. |
  *

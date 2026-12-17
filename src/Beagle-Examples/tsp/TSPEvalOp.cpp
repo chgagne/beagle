@@ -105,7 +105,8 @@ void TSPEvalOp::registerParams(Beagle::System& ioSystem)
  *    size to the number of towns minus one.
  *  \param ioSystem Evolutionary system holding the `TSPDistanceMap` component.
  *  \throw Beagle::RunTimeException If the system has no component named
- *    `TSPDistanceMap` (from Beagle::System::getComponent()).
+ *    `TSPDistanceMap` (thrown by Beagle::System::getComponent()), or if that
+ *    component is not a TSPDistanceMap.
  */
 void TSPEvalOp::init(Beagle::System& ioSystem)
 {

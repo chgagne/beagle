@@ -44,7 +44,7 @@
 
 /*!
  *  \class EphemeralPercent EphemeralPercent.hpp "EphemeralPercent.hpp"
- *  \brief Ephemeral constant `EPR`: a Double drawn uniformly in \f$[0,100]\f$ when
+ *  \brief Ephemeral constant `EPR`: a Double drawn uniformly in \f$[0,100)\f$ when
  *    the primitive is placed in a tree.
  *  \ingroup Spambase
  *
@@ -57,7 +57,7 @@
  *  EphemeralPercent holding a fresh value; that instance is the node put in the
  *  tree. Its type for the STGP checks is Double (from Beagle::GP::EphemeralT).
  *
- *  The range \f$[0,100]\f$ is the range of most spambase features, which are
+ *  The range from 0 to 100 is the range of most spambase features, which are
  *  percentages of words or characters in the e-mail.
  *
  *  \par XML

@@ -64,7 +64,7 @@
  *  - IN0, IN1, ..., IN56: the e-mail features (Double tokens).
  *  - FALSE and TRUE: two Boolean constants (named 0 and 1 before 4.0; those names
  *    are still accepted when reading).
- *  - EPR: ephemeral constants drawn uniformly in \f$[0,100]\f$ (Double,
+ *  - EPR: ephemeral constants drawn uniformly in \f$[0,100)\f$ (Double,
  *    EphemeralPercent).
  *
  *  \par Function set
@@ -154,7 +154,8 @@
  *
  *  A sample with no feature (a line of the data file that holds only blanks or a
  *  carriage return) sets no token: the program then runs on the token values of
- *  the previous sample.
+ *  the previous sample. An empty data set gives an empty sample and a fitness
+ *  of 0/0, a NaN.
  *
  *  \par Threading and life cycle
  *  The data set is only read, the token values are kept per thread

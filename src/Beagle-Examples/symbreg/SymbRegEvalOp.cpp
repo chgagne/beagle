@@ -86,9 +86,10 @@ Fitness::Handle SymbRegEvalOp::evaluate(GP::Individual& inIndividual, GP::Contex
  *  \param ioSystem Evolutionary system: it holds the `DataSetRegression`
  *    component, and its randomizer draws the samples.
  *  \throw Beagle::RunTimeException If the system has no component named
- *    `DataSetRegression` (from Beagle::System::getComponent()).
+ *    `DataSetRegression` (thrown by Beagle::System::getComponent()), or if that
+ *    component is not a Beagle::DataSetRegression.
  *
- *  Each sample draws \f$x\f$ uniformly in \f$[-1,1]\f$ and stores the target
+ *  Each sample draws \f$x\f$ uniformly in \f$[-1,1)\f$ and stores the target
  *  \f$y = x^4 + x^3 + x^2 + x\f$, computed in Horner form, with the input vector
  *  \f$(x)\f$. A data set that already holds samples (read from a configuration
  *  file or a milestone) is kept as it is.

@@ -69,7 +69,8 @@
  *  `fltvec.float.minvalue` and `fltvec.float.maxvalue` (-200 and 200), and
  *  MaxFctFloatEvalOp clamps each value to \f$[-200,200]\f$ when it computes
  *  \f$f\f$, without changing the individual, so that the (1+1)-ES files, which
- *  leave the vector unbounded, evaluate the same function.
+ *  set no bounds (only `beagle.conf` does, when it is read), evaluate the same
+ *  function.
  *
  *  \par Fitness
  *  \f$f(x_0, \ldots, x_4)\f$ in a Beagle::EC::FitnessSimple (maximized).
@@ -107,7 +108,11 @@
  *  | `maxfctfloat-cmaes-qr.conf` | The same with a quasi-random CMA mutation. |
  *  | `maxfctfloat-cmaes-non-breeder.conf` | CMA-ES with the evaluation outside the breeder tree. |
  *  Every file stops at a fitness of 1 (`TermMaxFitnessOp`) or at its maximum
- *  number of generations.
+ *  number of generations; the CMA-ES files also stop on the criteria of
+ *  `CMA-TermCMAOp`. Register entries of `beagle.conf` stay in force under the
+ *  other files when it is read: the generational, steady-state, SBX and
+ *  quasi-random files set no `ec.pop.size`, so they run 100 individuals from
+ *  the example directory and the CMA-ES default (4) elsewhere.
  */
 
 #ifndef MaxFctFloatEvalOp_hpp

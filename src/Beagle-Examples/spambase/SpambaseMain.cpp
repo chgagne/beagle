@@ -67,11 +67,9 @@ using namespace Beagle;
  *  registers the evaluation operator, initializes the evolver from `beagle.conf`
  *  and the command line, and evolves a new vivarium. The data file is read
  *  before the evolver is initialized; on a restart, the data set written in the
- *  milestone replaces it.
- *
- *  \throw Beagle::RunTimeException If `spambase.data` cannot be opened; like
- *    every Open BEAGLE exception, it ends the program through
- *    Beagle::Exception::terminate().
+ *  milestone replaces it. If `spambase.data` cannot be opened, the
+ *  Beagle::RunTimeException thrown is caught here like every Open BEAGLE
+ *  exception and ends the program through Beagle::Exception::terminate().
  */
 int main(int argc, char* argv[])
 {

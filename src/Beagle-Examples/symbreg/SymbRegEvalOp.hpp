@@ -52,11 +52,11 @@
  *  \par Objective
  *  Find an expression of one variable \f$x\f$ that fits 20 samples
  *  \f$(x_i, y_i)\f$ of the quartic polynomial \f$y = x^4 + x^3 + x^2 + x\f$,
- *  with the \f$x_i\f$ drawn uniformly in \f$[-1,1]\f$.
+ *  with the \f$x_i\f$ drawn uniformly in \f$[-1,1)\f$.
  *
  *  \par Terminal set
  *  - X, the independent variable (Double token).
- *  - Ephemeral constants drawn uniformly in \f$[-1,1]\f$ (Beagle::GP::EphemeralDouble,
+ *  - Ephemeral constants drawn uniformly in \f$[-1,1)\f$ (Beagle::GP::EphemeralDouble,
  *    named `E`).
  *
  *  \par Function set
@@ -93,8 +93,8 @@
  *  | `symbreg-steadystate.conf` | The same breeder tree under `SteadyStateOp`. |
  *  | `symbreg-hillclimbing.conf` | Hill climbing: one individual, the best of a random population enlarged by `OversizeOp` (`ec.oversize.ratio` 100) and cut back by `DecimateOp`; each generation, 10 mutants of it (insert, swap or shrink mutation), the best of which replaces it (`MuCommaLambdaOp`); 25000 evaluations. |
  *  | `symbreg-hfc.conf` | Five demes of 100 under hierarchical fair competition (`HierarchicalFairCompetitionOp`): good individuals move up to the next deme, and demes left short are refilled with new random individuals. |
- *  | `symbreg-adfs.conf` | 1 to 4 trees per individual with ADFs (`ADF`, `ARG`), constrained operators. |
- *  | `symbreg-ema.conf` | One tree with module acquisition (`GP-ModuleExpandOp`, `GP-ModuleCompressOp`, the `MODULE` primitive), constrained operators. |
+ *  | `symbreg-adfs.conf` | 1 to 4 trees per individual with ADFs (`ADF`, `ARG`), constrained operators. Its own primitive set has ADD, SUB, MUL, DIV and X, without SIN, COS, EXP, LOG or ephemeral constants. |
+ *  | `symbreg-ema.conf` | One tree with module acquisition (`GP-ModuleExpandOp`, `GP-ModuleCompressOp`, the `MODULE` primitive), constrained operators, and the reduced primitive set of `symbreg-adfs.conf`. |
  *
  *  \par Reference
  *  John R. Koza, "Genetic Programming: On the Programming of Computers by Means
@@ -126,8 +126,8 @@
  *  \f$x_i\f$, run the individual (Beagle::GP::Individual::run()), and accumulate
  *  the squared error \f$(y_i - \hat y_i)^2\f$. The fitness is
  *  \f[ \frac{1}{1 + \sqrt{\frac{1}{n}\sum_{i=1}^{n} (y_i - \hat y_i)^2}}, \f]
- *  between 0 and 1. A result that is not finite (an EXP overflow, for example)
- *  makes the error infinite, and the fitness 0, or NaN, which
+ *  between 0 and 1. An infinite result (an EXP overflow, for example) makes the
+ *  RMSE infinite and the fitness 0; a NaN result makes the fitness NaN, which
  *  Beagle::EC::FitnessSimple replaces by \c -DBL_MAX, the worst value.
  *
  *  \par Threading and life cycle

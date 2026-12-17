@@ -55,9 +55,8 @@
  *  constrained operators of the STGP library call (through
  *  Beagle::GP::Primitive::validate()) to place only Double subtrees under it and
  *  to put it only where a Bool is expected. execute() evaluates both arguments
- *  (getArguments()) and compares them with `==`, an exact comparison: two values
- *  computed differently are rarely equal, so the primitive is mostly true when
- *  both arguments come from the same terminals.
+ *  (getArguments()) and compares them with `==`, an exact comparison without
+ *  tolerance.
  *
  *  \par Threading and life cycle
  *  The primitive has no state, so it may run in several OpenMP threads at once.

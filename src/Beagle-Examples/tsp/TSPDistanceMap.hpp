@@ -60,7 +60,7 @@
  *  \par Algorithm
  *  init() draws a map only if the matrix is empty. With \e n towns
  *  (`tsp.map.size`), it draws the position of each town uniformly in the square
- *  \f$[0,10] \times [0,10]\f$, then, for each pair \f$i < j\f$, sets
+ *  \f$[0,10) \times [0,10)\f$, then, for each pair \f$i < j\f$, sets
  *  \f[ d(i,j) = d(j,i) = \lVert P_j - P_i \rVert + \varepsilon_{ij},
  *      \qquad \varepsilon_{ij} \sim \mathcal{N}(0, 0.5^2), \f]
  *  the Euclidean distance plus Gaussian noise of standard deviation 0.5, and

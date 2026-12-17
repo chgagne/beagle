@@ -52,7 +52,7 @@ EphemeralPercent::EphemeralPercent(Beagle::Double::Handle inValue) :
 
 
 /*!
- *  \brief Creates a new constant with a value drawn uniformly in \f$[0,100]\f$.
+ *  \brief Creates a new constant with a value drawn uniformly in \f$[0,100)\f$.
  *  \param inName Name of the primitive (not used: the new instance is named `EPR`).
  *  \param ioContext Evolutionary context; the system's randomizer draws the value.
  *  \return A new EphemeralPercent holding the drawn value.
