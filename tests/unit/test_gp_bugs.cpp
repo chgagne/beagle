@@ -704,3 +704,25 @@ TEST_CASE("GP-2: GP::Module::giveReference without a module to call returns a ge
 	REQUIRE(lReference.getPointer() != nullptr);
 	CHECK(Beagle::castHandleT<Beagle::GP::Module>(lReference)->getIndex() == Beagle::GP::Invoker::eGenerator);
 }
+
+TEST_CASE("GP-2: GP::InitGrowOp names the primitive set of the tree, not the tree, when it has no leaf")
+{
+	// One set, without a leaf; the second tree of an individual uses it too.
+	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
+	lSet->insert(new Beagle::GP::And);
+	Beagle::System::Handle lSystem = makeGPSystem(lSet);
+	Beagle::GP::InitGrowOp lInitOp;
+	initSystem(*lSystem, {&lInitOp});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	Beagle::GP::Context::Handle    lContext = makeContext(lSystem, lIndividual);
+	Beagle::GP::Tree::Handle       lTree = makeTree(0, {});
+	lContext->setGenotypeHandle(lTree);
+	lContext->setGenotypeIndex(1);
+	std::string lMessage;
+	try {
+		lInitOp.initTree(*lTree, 1, 1, *lContext);
+	} catch(Beagle::RunTimeException& inException) {
+		lMessage = inException.getMessage();
+	}
+	CHECK(lMessage == "There is no leaf (primitive without argument) in the 1st primitive set!");
+}
