@@ -11,6 +11,8 @@
 #include <cfloat>
 #include <cmath>
 #include <string>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace
@@ -233,4 +235,15 @@ TEST_CASE("StatsCalcFitnessMultiObjOp gives a zero deviation, not nan, for equal
 	REQUIRE(lStats.size() == 2);
 	CHECK(lStats[0].mStd == 0.0);
 	CHECK(lStats[1].mStd == 0.0);
+}
+
+TEST_CASE("FitnessMultiObjMin::Bag holds FitnessMultiObjMin handles")
+{
+	// [EMO-1] The Bag typedef used FitnessMultiObj as its element type, so its
+	// elements came back as FitnessMultiObj handles.
+	using Bag = Beagle::EMO::FitnessMultiObjMin::Bag;
+	CHECK(std::is_same<std::decay_t<decltype(std::declval<Bag&>()[0])>, Beagle::EMO::FitnessMultiObjMin::Handle>::value);
+	Bag lBag;
+	lBag.push_back(new Beagle::EMO::FitnessMultiObjMin(2, 1.0));
+	CHECK(lBag[0]->size() == 2);
 }
