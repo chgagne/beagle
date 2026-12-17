@@ -34,6 +34,9 @@
 #include "Beagle/IntVec.hpp"
 
 #include <algorithm>
+#include <cctype>
+#include <sstream>
+#include <string>
 
 using namespace Beagle;
 
@@ -145,17 +148,17 @@ bool IntVec::IntegerVector::isLess(const Object& inRightObj) const
  *  \param inIter XML element to read, `<Genotype>`.
  *  \param ioContext Evolutionary context; not used.
  *  \throw Beagle::IOException If the element is not `<Genotype>`, if its `type`
- *    attribute is present and differs from getType(), or if its first child is
- *    not text.
+ *    attribute is present and is neither getType() nor `GA-IntegerVector`, if
+ *    its first child is not text, or if the text is malformed.
  *
  *  Replaces the values by those of the text content (see the class
- *  description). Each value is read as an `int` (leading whitespace skipped),
- *  then one delimiter character is skipped, until the end of the text. An
- *  element with no content gives an empty vector. The parsing is lenient, and
- *  malformed text is not reported: a value that cannot be parsed is stored as 0
- *  and ends the reading (`1;x;3` gives 1, 0), and text that ends after a
- *  delimiter or with whitespace gets an extra element `INT_MAX` (`1;2;` gives
- *  1, 2, `INT_MAX`; content made only of whitespace gives `INT_MAX`).
+ *  description). Each value is read as an `int`; values are separated by
+ *  whitespace or by one character that cannot be part of a number (`;` when
+ *  written), with optional whitespace around it. An element with no content,
+ *  or with whitespace only, gives an empty vector. Since 4.0 malformed text
+ *  throws: before, a value that could not be parsed was stored as 0 and ended
+ *  the reading (`1;x;3` gave 1, 0), and a separator at the end added `INT_MAX`
+ *  (`1;2;` gave 1, 2, `INT_MAX`).
  */
 void IntVec::IntegerVector::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
@@ -164,7 +167,7 @@ void IntVec::IntegerVector::readWithContext(Beagle::XML::ConstIterator inIter, C
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Genotype> expected!");
 	}
 	std::string lGenotypeType = inIter->getAttribute("type");
-	if((lGenotypeType.empty() == false) && (lGenotypeType != getType())) {
+	if((lGenotypeType.empty() == false) && (lGenotypeType != getType()) && (lGenotypeType != "GA-IntegerVector")) {
 		std::ostringstream lOSS;
 		lOSS << "type given '" << lGenotypeType << "' mismatch type of the genotype '";
 		lOSS << getType() << "'!";
@@ -181,13 +184,26 @@ void IntVec::IntegerVector::readWithContext(Beagle::XML::ConstIterator inIter, C
 
 	clear();
 	std::istringstream lISS(lChild->getValue());
-	while(lISS.good()) {
-		int lValue = INT_MAX;
+	lISS >> std::ws;
+	while(lISS.peek() != std::char_traits<char>::eof()) {
+		int lValue = 0;
 		lISS >> lValue;
+		if(lISS.fail()) throw Beagle_IOExceptionNodeM(*lChild, "integer value expected!");
 		push_back(lValue);
-		if(lISS.good() == false) break;
-		int lDelim = lISS.get();
-		if((lISS.good() == false) || (lDelim == -1)) break;
+		// A separator is whitespace, or one character that cannot be part of a
+		// number, with optional whitespace around it; none after the last value.
+		const bool lSpace = std::isspace(lISS.peek()) != 0;
+		lISS >> std::ws;
+		const int lNext = lISS.peek();
+		if(lNext == std::char_traits<char>::eof()) break;
+		if(std::isalnum(lNext) || (lNext == '.') || (lNext == '+') || (lNext == '-')) {
+			if(lSpace) continue;
+			throw Beagle_IOExceptionNodeM(*lChild, "malformed integer value!");
+		}
+		lISS.get();
+		lISS >> std::ws;
+		if(lISS.peek() == std::char_traits<char>::eof())
+			throw Beagle_IOExceptionNodeM(*lChild, "integer value expected after the separator!");
 	}
 	Beagle_StackTraceEndM();
 }

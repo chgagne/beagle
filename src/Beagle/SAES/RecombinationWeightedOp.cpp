@@ -40,6 +40,35 @@
 
 using namespace Beagle;
 
+namespace
+{
+
+/*!
+ *  \brief Orders individuals best first, those without a valid fitness last.
+ *  \param inLeft First individual (an element of a Beagle::Individual::Bag).
+ *  \param inRight Second individual.
+ *  \return True if \p inLeft has a valid fitness and \p inRight has none, or if
+ *    both are valid and \p inLeft is better (Beagle::IsMorePointerPredicate).
+ *
+ *  An invalid fitness is neither less nor more than any other, so
+ *  Beagle::IsMorePointerPredicate alone is not a strict weak order on a pool
+ *  that mixes valid and invalid fitnesses. This one is; on valid fitnesses it
+ *  gives the same order, and individuals without a valid fitness are all
+ *  equivalent (a stable sort keeps their pool order).
+ */
+bool isBetterRanked(const Pointer& inLeft, const Pointer& inRight)
+{
+	const Fitness::Handle lLeftFitness = castObjectT<const Individual&>(*inLeft).getFitness();
+	const Fitness::Handle lRightFitness = castObjectT<const Individual&>(*inRight).getFitness();
+	const bool            lLeftValid = (lLeftFitness != NULL) && lLeftFitness->isValid();
+	const bool            lRightValid = (lRightFitness != NULL) && lRightFitness->isValid();
+	if(lLeftValid != lRightValid) return lLeftValid;
+	if(lLeftValid == false) return false;
+	return IsMorePointerPredicate()(inLeft, inRight);
+}
+
+} // namespace
+
 
 /*!
  *  \brief Constructs an SA-ES weighted intermediate recombination operator.
@@ -70,9 +99,10 @@ Individual::Handle SAES::RecombinationWeightedOp::recombine(Individual::Bag& inI
 	Beagle_StackTraceBeginM();
 
 	// The rank weights go from the best parent to the worst: sort a copy of the
-	// pool by fitness, best first (stable, so that equal fitnesses keep their order).
+	// pool by fitness, best first, invalid fitnesses last (stable, so that equal
+	// fitnesses keep their order).
 	Individual::Bag lPool(inIndivPool);
-	std::stable_sort(lPool.begin(), lPool.end(), IsMorePointerPredicate());
+	std::stable_sort(lPool.begin(), lPool.end(), isBetterRanked);
 
 	// Compute recombination weights.
 	std::vector<double> lWeights(lPool.size());

@@ -36,6 +36,7 @@
 #include "TSPDistanceMap.hpp"
 
 #include <cmath>
+#include <sstream>
 
 using namespace Beagle;
 
@@ -54,6 +55,8 @@ TSPDistanceMap::TSPDistanceMap(unsigned int inNumberOfTowns) :
  *  \brief Draws a random map of `tsp.map.size` towns, unless the matrix already
  *    holds one.
  *  \param ioSystem Evolutionary system; its randomizer draws the map.
+ *  \throw Beagle::RunTimeException If a matrix already read is not square, or
+ *    not of `tsp.map.size` towns.
  *
  *  The draw is described in the class description.
  */
@@ -61,8 +64,20 @@ void TSPDistanceMap::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 
-	// The distance map is already initialized, don't touch it.
-	if((mDistancesMatrix.eigen().rows() != 0) && (mDistancesMatrix.eigen().cols() != 0)) return;
+	// The distance map is already initialized (read from a file), don't touch it;
+	// it must be square and of tsp.map.size towns, as the evaluation and the
+	// vector size (TSPEvalOp::init()) take that number.
+	if((mDistancesMatrix.eigen().rows() != 0) && (mDistancesMatrix.eigen().cols() != 0)) {
+		if((mDistancesMatrix.eigen().rows() != mDistancesMatrix.eigen().cols()) ||
+		   ((unsigned int)mDistancesMatrix.eigen().rows() != mNumberOfTowns->getWrappedValue())) {
+			std::ostringstream lOSS;
+			lOSS << "The TSP distance matrix read is " << mDistancesMatrix.eigen().rows() << " by ";
+			lOSS << mDistancesMatrix.eigen().cols() << "; it must be square, of 'tsp.map.size' (";
+			lOSS << mNumberOfTowns->getWrappedValue() << ") towns!";
+			throw Beagle_RunTimeExceptionM(lOSS.str());
+		}
+		return;
+	}
 
 	// Resize the distance map to the size given by parameter 'tsp.map.size'.
 	mDistancesMatrix.eigen().setZero(mNumberOfTowns->getWrappedValue(),

@@ -125,6 +125,8 @@ void FltVec::MutationGaussianQROp::init(System& ioSystem)
  *  \param ioContext Evolutionary context; the system's `QuasiRandom` component,
  *    randomizer and logger are used.
  *  \return True if at least one value was mutated.
+ *  \throw Beagle::ValidationException If a bound, increment, mean or deviation
+ *    array is empty, or if a deviation used is negative.
  *  \throw Beagle::RunTimeException If a vector is longer than the dimension of the
  *    quasi-random component.
  *
@@ -136,6 +138,11 @@ void FltVec::MutationGaussianQROp::init(System& ioSystem)
 bool FltVec::MutationGaussianQROp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
+	Beagle_ValidateParameterM(!mMaxValue->empty(), "fltvec.float.maxvalue", "empty");
+	Beagle_ValidateParameterM(!mMinValue->empty(), "fltvec.float.minvalue", "empty");
+	Beagle_ValidateParameterM(!mIncValue->empty(), "fltvec.float.inc", "empty");
+	Beagle_ValidateParameterM(!mMutateGaussMu->empty(), mMutateGaussMuName, "empty");
+	Beagle_ValidateParameterM(!mMutateGaussSigma->empty(), mMutateGaussSigmaName, "empty");
 	bool lMutated = false;
 	Beagle_LogVerboseM(
 		ioContext.getSystem().getLogger(),
@@ -172,7 +179,7 @@ bool FltVec::MutationGaussianQROp::mutate(Beagle::Individual& ioIndividual, Cont
 					j < mMutateGaussMu->size() ? (*mMutateGaussMu)[j] : mMutateGaussMu->back();
 				const double lSigma =
 					j < mMutateGaussSigma->size() ? (*mMutateGaussSigma)[j] : mMutateGaussSigma->back();
-				Beagle_AssertM(lSigma >= 0.0);
+				Beagle_ValidateParameterM(lSigma >= 0.0, mMutateGaussSigmaName, "<0");
 				const double lMValue = (lQRValues[j] * lSigma) + lMu;
 				(*lVector)[j] += lMValue;
 				if((*lVector)[j] > lMaxVal) (*lVector)[j] = lMaxVal;

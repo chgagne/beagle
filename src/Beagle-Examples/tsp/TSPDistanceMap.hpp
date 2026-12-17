@@ -84,8 +84,9 @@
  *  </TSPDistanceMap>
  *  \endcode
  *  A matrix read from a configuration file or a milestone, which the evolver reads
- *  before it initializes the components, prevents the draw. Its size is not
- *  checked against `tsp.map.size`.
+ *  before it initializes the components, prevents the draw. It must be square
+ *  and of `tsp.map.size` towns: init() throws otherwise (since 4.0; the size
+ *  was not checked, and a smaller matrix was read out of bounds).
  *
  *  \par Threading and life cycle
  *  registerParams() and init() run once, during the system's initialization;

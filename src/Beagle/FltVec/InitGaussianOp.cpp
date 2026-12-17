@@ -173,7 +173,8 @@ void FltVec::InitGaussianOp::registerParams(System& ioSystem)
  *    replaced by one vector of `fltvec.init.vectorsize` values.
  *  \param ioContext Evolutionary context; the system's factory, randomizer and
  *    logger are used.
- *  \throw Beagle::RunTimeException In Debug builds, if `fltvec.init.vectorsize` is 0.
+ *  \throw Beagle::ValidationException If `fltvec.init.vectorsize` is 0 or a
+ *    bound, increment, mean or deviation array is empty.
  *
  *  The vector is allocated through the factory's `Genotype` concept. Each value is
  *  drawn from its position's normal distribution, clamped to the initialization
@@ -182,14 +183,12 @@ void FltVec::InitGaussianOp::registerParams(System& ioSystem)
 void FltVec::InitGaussianOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-#ifndef BEAGLE_NDEBUG
-	if(mFloatVectorSize->getWrappedValue() == 0) {
-		string lMessage = "FltVec::InitGaussianOp::initIndividual: ";
-		lMessage += "float vector size parameter is zero; ";
-		lMessage += "could not initialize the individuals!";
-		throw Beagle_RunTimeExceptionM(lMessage);
-	}
-#endif // BEAGLE_NDEBUG
+	Beagle_ValidateParameterM(mFloatVectorSize->getWrappedValue() > 0, "fltvec.init.vectorsize", "0");
+	Beagle_ValidateParameterM(!mMaxInitValue->empty(), "fltvec.initgauss.maxvalue", "empty");
+	Beagle_ValidateParameterM(!mMinInitValue->empty(), "fltvec.initgauss.minvalue", "empty");
+	Beagle_ValidateParameterM(!mIncValue->empty(), "fltvec.float.inc", "empty");
+	Beagle_ValidateParameterM(!mMean->empty(), "fltvec.initgauss.mean", "empty");
+	Beagle_ValidateParameterM(!mStdev->empty(), "fltvec.initgauss.stdev", "empty");
 	const Factory&                     lFactory = ioContext.getSystem().getFactory();
 	FltVec::FloatVector::Alloc::Handle lVectorAlloc =
 		castHandleT<FltVec::FloatVector::Alloc>(lFactory.getConceptAllocator("Genotype"));

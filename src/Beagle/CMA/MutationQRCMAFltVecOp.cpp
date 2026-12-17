@@ -111,13 +111,15 @@ void CMA::MutationQRCMAFltVecOp::init(System& ioSystem)
  *  \return Always true.
  *  \throw Beagle::RunTimeException If the individual does not hold exactly one
  *    genotype, if the system has no `CMAHolder` component or it is not a
- *    Beagle::CMA::CMAHolder, or if the holder has no entry for the deme.
+ *    Beagle::CMA::CMAHolder, if the holder has no entry for the deme, or if the
+ *    vector size differs from the dimension of the deme's strategy or from the
+ *    dimensionality of the QuasiRandom component.
  *
  *  Takes the next Gaussian vector of the QuasiRandom component (inside the
  *  OpenMP critical section `Beagle_QuasiRandom`), scales element \e i by
  *  \f$\sigma D_i\f$, then proceeds as Beagle::CMA::MutationCMAFltVecOp::mutate().
  *  The vector's size must equal the component's dimensionality (checked in
- *  Debug builds only).
+ *  every build since 4.0; Debug builds only before).
  */
 bool CMA::MutationQRCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioContext)
 {
@@ -127,10 +129,9 @@ bool CMA::MutationQRCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioCon
 		"CMA-ES mutation can't be applied on individuals composed by more than one float vector");
 
 	// Get the appropriate CMA values from the CMA holder component.
-	Component::Handle lHolderComponent = ioContext.getSystem().getComponent("CMAHolder");
-	if(lHolderComponent == NULL)
-		throw Beagle_RunTimeExceptionM("No CMA holder component found in the system!");
-	CMA::CMAHolder::Handle lCMAHolder = castHandleT<CMA::CMAHolder>(lHolderComponent);
+	// getComponent() throws if the system has no component of that name.
+	Component::Handle      lHolderComponent = ioContext.getSystem().getComponent("CMAHolder");
+	CMA::CMAHolder::Handle lCMAHolder = dynamic_cast<CMA::CMAHolder*>(lHolderComponent.getPointer());
 	if(lCMAHolder == NULL)
 		throw Beagle_RunTimeExceptionM("Component named 'CMAHolder' found is not of the good type!");
 	CMA::CMAHolder::iterator lIterVal = lCMAHolder->find(ioContext.getDemeIndex());
@@ -144,7 +145,12 @@ bool CMA::MutationQRCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioCon
 	CMA::CMAValues& lValues = lIterVal->second;
 
 	FltVec::FloatVector::Handle lVector = castHandleT<FltVec::FloatVector>(ioIndividual[0]);
-	Beagle_AssertM(lVector->size() == (unsigned int)lValues.mD.eigen().size());
+	if(lVector->size() != (unsigned int)lValues.mD.eigen().size()) {
+		std::ostringstream lOSS;
+		lOSS << "CMA-ES mutation of a float vector of " << lVector->size() << " values with a strategy of dimension ";
+		lOSS << lValues.mD.eigen().size() << " (deme " << ioContext.getDemeIndex() << ")!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
 	const double           lSigma = lValues.mSigma.getWrappedValue();
 	const Eigen::VectorXd& lD = lValues.mD.eigen();
 	Eigen::VectorXd        lArz(lVector->size());
@@ -152,7 +158,12 @@ bool CMA::MutationQRCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioCon
 		castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
 #pragma omp critical(Beagle_QuasiRandom)
 	lQRComponent->getGaussianVector(lArz);
-	Beagle_AssertM(lVector->size() == (unsigned int)lArz.size());
+	if(lVector->size() != (unsigned int)lArz.size()) {
+		std::ostringstream lOSS;
+		lOSS << "CMA-ES quasi-random mutation of a float vector of " << lVector->size() << " values, but the ";
+		lOSS << "QuasiRandom component has dimensionality " << lArz.size() << "!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
 	for(unsigned int i = 0; i < lVector->size(); ++i) {
 		double lStdErr = lSigma * lD[i];
 		if(isNaN(lStdErr) || (lStdErr < 0.)) {

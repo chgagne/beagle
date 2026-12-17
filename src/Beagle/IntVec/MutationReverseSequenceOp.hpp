@@ -69,9 +69,9 @@ namespace IntVec
  *  When \e a = \e b (probability 1 / \e n) nothing changes. mutate() returns
  *  true when \e a differs from \e b for at least one genotype.
  *
- *  \pre Every genotype has at least one element. The positions are drawn in
- *    [0, size - 1], an unsigned bound that wraps around for an empty genotype,
- *    and the operator then accesses the genotype out of bounds.
+ *  An empty genotype is skipped, with no draw (since 4.0; the positions were
+ *  drawn in [0, size - 1], an unsigned bound that wrapped around, and the
+ *  genotype was accessed out of bounds).
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |

@@ -52,14 +52,12 @@ IntVec::MutationMoveSequenceOp::MutationMoveSequenceOp(std::string inMutationPbN
 /*!
  *  \brief Moves a random section of each genotype of the individual to a random place.
  *  \param ioIndividual Individual to mutate; its genotypes must implement
- *    getSize() and swap() and must not be empty.
+ *    getSize() and swap(); empty genotypes are skipped.
  *  \param ioContext Evolutionary context; its system's randomizer and logger
  *    are used.
  *  \return True if a section moved in at least one genotype.
  *
- *  See the class description for the algorithm. The log messages of this method
- *  speak of reversing and shuffling, wording left from the classes it was
- *  derived from.
+ *  See the class description for the algorithm.
  */
 bool IntVec::MutationMoveSequenceOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
@@ -68,12 +66,14 @@ bool IntVec::MutationMoveSequenceOp::mutate(Beagle::Individual& ioIndividual, Co
 	bool lMutated = false;
 
 	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
+		if(ioIndividual[i]->getSize() == 0) continue;
+		bool lGenotypeMutated = false;
 		Beagle_LogVerboseM(
 			ioContext.getSystem().getLogger(),
-			"Reversing a sequence of the " << uint2ordinal(i + 1) << " individual's genotype");
+			"Moving a section of the " << uint2ordinal(i + 1) << " individual's genotype");
 		Beagle_LogDebugM(
 			ioContext.getSystem().getLogger(),
-			"The individual's genotype before reverse sequence mutation: " << *ioIndividual[i]);
+			"The individual's genotype before IntVec move sequence mutation: " << *ioIndividual[i]);
 
 		unsigned int a = ioContext.getSystem().getRandomizer().rollInteger(0, ioIndividual[i]->getSize() - 1);
 		unsigned int b = ioContext.getSystem().getRandomizer().rollInteger(0, ioIndividual[i]->getSize() - 1);
@@ -83,7 +83,7 @@ bool IntVec::MutationMoveSequenceOp::mutate(Beagle::Individual& ioIndividual, Co
 		//ElseIf c < a then rotate X X X C Y Y Y A Z Z B X X X --> X X X A Z Z B C Y Y Y X X X
 		//Else c == a then no mutation occurs since A Z Z B rotate wth itself
 		if(c > a) {
-			lMutated = true;
+			lGenotypeMutated = true;
 			unsigned int lFirst = a, lMiddle = b + 1, lLast = b - a + c + 1, lNext = lMiddle;
 			while(lFirst != lNext) {
 				ioIndividual[i]->swap(lFirst++, lNext++);
@@ -93,7 +93,7 @@ bool IntVec::MutationMoveSequenceOp::mutate(Beagle::Individual& ioIndividual, Co
 					lMiddle = lNext;
 			}
 		} else if(c < a) {
-			lMutated = true;
+			lGenotypeMutated = true;
 			unsigned int lFirst = c, lMiddle = a, lLast = b + 1, lNext = lMiddle;
 			while(lFirst != lNext) {
 				ioIndividual[i]->swap(lFirst++, lNext++);
@@ -104,13 +104,14 @@ bool IntVec::MutationMoveSequenceOp::mutate(Beagle::Individual& ioIndividual, Co
 			}
 		}
 
-		if(lMutated) {
+		lMutated = lMutated || lGenotypeMutated;
+		if(lGenotypeMutated) {
 			Beagle_LogVerboseM(
 				ioContext.getSystem().getLogger(),
-				"The individual's genotype has been shuffle mutated");
+				"A section of the individual's genotype has been moved");
 			Beagle_LogDebugM(
 				ioContext.getSystem().getLogger(),
-				"The individual's genotype after IntVec shuffle mutation: " << *ioIndividual[i]);
+				"The individual's genotype after IntVec move sequence mutation: " << *ioIndividual[i]);
 		} else {
 			Beagle_LogVerboseM(
 				ioContext.getSystem().getLogger(),
@@ -134,10 +135,10 @@ void IntVec::MutationMoveSequenceOp::registerParams(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	{
 		Register::Description lDescription(
-			"Individual reverse sequence mutation prob.",
+			"Individual move sequence mutation prob.",
 			"Double",
 			"0.1",
-			"Reverse sequence mutation probability for each IntVec individual.");
+			"Move sequence mutation probability for each IntVec individual.");
 		mMutationProba = castHandleT<Double>(
 			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1), lDescription));
 	}

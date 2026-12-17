@@ -33,7 +33,37 @@
 #include "Beagle/IntVec.hpp"
 
 #include <algorithm>
+#include <sstream>
 #include <string>
+#include <vector>
+
+namespace
+{
+
+/*!
+ *  \brief Throws unless the first \p inSize values of \p inVector are a permutation of 0 to \p inSize - 1.
+ *  \param inVector Integer vector to check.
+ *  \param inSize Number of values checked, at most the size of \p inVector.
+ *  \param inOpName Name of the crossover, for the message.
+ *  \throw Beagle::RunTimeException If a value is outside [0, \p inSize) or
+ *    appears twice: the crossover uses the values as indices.
+ */
+void checkPermutation(const Beagle::IntVec::IntegerVector& inVector, unsigned int inSize, const std::string& inOpName)
+{
+	std::vector<bool> lSeen(inSize, false);
+	for(unsigned int j = 0; j < inSize; ++j) {
+		const int lValue = inVector[j];
+		if((lValue < 0) || ((unsigned int)lValue >= inSize) || lSeen[lValue]) {
+			std::ostringstream lOSS;
+			lOSS << inOpName << ": the integer vectors must be permutations of 0 to " << inSize;
+			lOSS << " - 1, but value " << lValue << " is out of range or repeated";
+			throw Beagle_RunTimeExceptionM(lOSS.str());
+		}
+		lSeen[lValue] = true;
+	}
+}
+
+} // namespace
 
 
 /*!
@@ -58,6 +88,8 @@ Beagle::IntVec::CrossoverUPMXOp::CrossoverUPMXOp(std::string inMatingPbName,
  *  \param ioIndiv2 Second parent, replaced by the second offspring.
  *  \param ioContext2 Context of the second individual; not used.
  *  \return False if one individual has no genotype; true otherwise.
+ *  \throw Beagle::RunTimeException If two genotypes of a pair differ in size,
+ *    or if one is not a permutation of 0 to \e n - 1.
  *
  *  Crosses each pair of genotypes present in both individuals, as described in
  *  the class description.
@@ -79,9 +111,16 @@ bool Beagle::IntVec::CrossoverUPMXOp::mate(Beagle::Individual& ioIndiv1,
 		IntVec::IntegerVector::Handle lIndividual1 = castHandleT<IntegerVector>(ioIndiv1[i]);
 		IntVec::IntegerVector::Handle lIndividual2 = castHandleT<IntegerVector>(ioIndiv2[i]);
 
-		Beagle_AssertM(lIndividual1->size() == lIndividual2->size());
+		if(lIndividual1->size() != lIndividual2->size()) {
+			std::ostringstream lOSS;
+			lOSS << "IntVec::CrossoverUPMXOp: the integer vectors must have the same size, not ";
+			lOSS << lIndividual1->size() << " and " << lIndividual2->size();
+			throw Beagle_RunTimeExceptionM(lOSS.str());
+		}
 
 		unsigned int lSize = lIndividual1->size();
+		checkPermutation(*lIndividual1, lSize, "IntVec::CrossoverUPMXOp");
+		checkPermutation(*lIndividual2, lSize, "IntVec::CrossoverUPMXOp");
 
 		unsigned int* lPos1 = new unsigned int[lSize];
 		unsigned int* lPos2 = new unsigned int[lSize];
@@ -162,16 +201,16 @@ void Beagle::IntVec::CrossoverUPMXOp::registerParams(Beagle::System& ioSystem)
 	Beagle_StackTraceBeginM();
 	{
 		Register::Description lDescription(
-			"Individual uniform partialy mixed crossover pb.",
+			"Individual uniform partially mixed crossover pb.",
 			"Double",
 			"0.3",
-			"Integer vector uniform partialy mixed crossover probability of a single individual.");
+			"Integer vector uniform partially mixed crossover probability of a single individual.");
 		mMatingProba = castHandleT<Double>(ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3), lDescription));
 	}
 	EC::CrossoverOp::registerParams(ioSystem);
 	{
 		std::ostringstream lOSS;
-		lOSS << "Uniform partialy matched IntVec crossover distribution probability of matching ";
+		lOSS << "Uniform partially matched IntVec crossover distribution probability of matching ";
 		lOSS << "two elements at a same location. Value of 0.5 means that half of the elements will ";
 		lOSS << "be matched and swapped. Value of 0.25 means that 25% of the elements will ";
 		lOSS << "be matched and swapped resulting generaly in a 50% (or less) crossover. ";

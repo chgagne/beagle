@@ -51,7 +51,7 @@ IntVec::MutationReverseSequenceOp::MutationReverseSequenceOp(std::string inMutat
 /*!
  *  \brief Reverses a random section of each genotype of the individual.
  *  \param ioIndividual Individual to mutate; its genotypes must implement
- *    getSize() and swap() and must not be empty.
+ *    getSize() and swap(); empty genotypes are skipped.
  *  \param ioContext Evolutionary context; its system's randomizer and logger
  *    are used.
  *  \return True if a section of at least two elements was reversed in at least
@@ -64,6 +64,8 @@ bool IntVec::MutationReverseSequenceOp::mutate(Beagle::Individual& ioIndividual,
 	bool lMutated = false;
 
 	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
+		if(ioIndividual[i]->getSize() == 0) continue;
+		bool lGenotypeMutated = false;
 
 		Beagle_LogVerboseM(
 			ioContext.getSystem().getLogger(),
@@ -75,11 +77,12 @@ bool IntVec::MutationReverseSequenceOp::mutate(Beagle::Individual& ioIndividual,
 		unsigned int a = ioContext.getSystem().getRandomizer().rollInteger(0, ioIndividual[i]->getSize() - 1);
 		unsigned int b = ioContext.getSystem().getRandomizer().rollInteger(0, ioIndividual[i]->getSize() - 1);
 		if(a > b) std::swap(a, b);
-		if(a != b) lMutated = true;
+		if(a != b) lGenotypeMutated = true;
 		while(a < b)
 			ioIndividual[i]->swap(a++, b--);
 
-		if(lMutated) {
+		lMutated = lMutated || lGenotypeMutated;
+		if(lGenotypeMutated) {
 			Beagle_LogVerboseM(
 				ioContext.getSystem().getLogger(),
 				"A part of the individual's genotype has been reversed");

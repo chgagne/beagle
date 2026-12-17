@@ -94,7 +94,8 @@ void IntVec::MutationUniformQROp::init(System& ioSystem)
  *  \param ioContext Evolutionary context; its system's QuasiRandom component,
  *    randomizer and logger are used.
  *  \return True if at least one value was replaced.
- *  \throw Beagle::ValidationException If the probability per value is negative.
+ *  \throw Beagle::ValidationException If the probability per value is negative,
+ *    if a bound array is empty, or if a maximum is below its minimum.
  *
  *  See the class description for the algorithm and the precondition.
  */
@@ -102,6 +103,8 @@ bool IntVec::MutationUniformQROp::mutate(Beagle::Individual& ioIndividual, Conte
 {
 	Beagle_StackTraceBeginM();
 	Beagle_ValidateParameterM(mIntMutateProba->getWrappedValue() >= 0.0, mIntMutatePbName, "<0");
+	Beagle_ValidateParameterM(!mMaxValue->empty(), "intvec.int.maxvalue", "empty");
+	Beagle_ValidateParameterM(!mMinValue->empty(), "intvec.int.minvalue", "empty");
 
 	bool lMutated = false;
 	Beagle_LogVerboseM(
@@ -122,7 +125,7 @@ bool IntVec::MutationUniformQROp::mutate(Beagle::Individual& ioIndividual, Conte
 		for(unsigned int j = 0; j < lIV->size(); ++j) {
 			lMaxValue[j] = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
 			lMinValue[j] = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
-			Beagle_AssertM(lMaxValue[j] >= lMinValue[j]);
+			Beagle_ValidateParameterM(lMaxValue[j] >= lMinValue[j], "intvec.int.maxvalue", "below intvec.int.minvalue");
 			// getIntegerSequence() draws from [min, max); the bounds are inclusive, as in
 			// the non-quasi-random operators, so the upper bound is passed as max+1
 			// (a long: no overflow for INT_MAX). min == max gives min.

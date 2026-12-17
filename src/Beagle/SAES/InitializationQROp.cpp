@@ -100,8 +100,10 @@ void SAES::InitializationQROp::init(System& ioSystem)
  *  \param outIndividual Individual whose genotypes are cleared and replaced.
  *  \param ioContext Evolutionary context; its factory and QuasiRandom component
  *    are used.
- *  \throw Beagle::RunTimeException In Debug builds, if `saes.init.vectorsize`
- *    is 0.
+ *  \throw Beagle::ValidationException If `saes.init.vectorsize` is 0 or a bound,
+ *    mean or strategy array is empty.
+ *  \throw Beagle::RunTimeException If the QuasiRandom component has fewer
+ *    dimensions than `saes.init.vectorsize`.
  *
  *  Takes the next point of the QuasiRandom component as N(0,1) values
  *  \f$z_i\f$, and sets each pair to \f$(\mu_i + s_i z_i, s_i)\f$, the value
@@ -110,14 +112,11 @@ void SAES::InitializationQROp::init(System& ioSystem)
 void SAES::InitializationQROp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-#ifndef BEAGLE_NDEBUG
-	if(mVectorSize->getWrappedValue() == 0) {
-		std::string lMessage = "SAES::InitializationQROp::initIndividual: ";
-		lMessage += "SA-ES vector size parameter is zero; ";
-		lMessage += "could not initialize the individuals!";
-		throw Beagle_RunTimeExceptionM(lMessage);
-	}
-#endif // BEAGLE_NDEBUG
+	Beagle_ValidateParameterM(mVectorSize->getWrappedValue() > 0, "saes.init.vectorsize", "0");
+	Beagle_ValidateParameterM(!mMaxValue->empty(), "saes.value.max", "empty");
+	Beagle_ValidateParameterM(!mMinValue->empty(), "saes.value.min", "empty");
+	Beagle_ValidateParameterM(!mMeanInitValue->empty(), "saes.init.mean", "empty");
+	Beagle_ValidateParameterM(!mInitStrategyValue->empty(), "saes.init.strategy", "empty");
 
 	const Factory&                  lFactory = ioContext.getSystem().getFactory();
 	SAES::PairVector::Alloc::Handle lVectorAlloc =
@@ -131,7 +130,12 @@ void SAES::InitializationQROp::initIndividual(Beagle::Individual& outIndividual,
 		castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
 #pragma omp critical(Beagle_QuasiRandom)
 	lQRComponent->getGaussianVector(lQRValues);
-	Beagle_AssertM(mVectorSize->getWrappedValue() <= (unsigned int)lQRValues.size());
+	if(mVectorSize->getWrappedValue() > (unsigned int)lQRValues.size()) {
+		std::ostringstream lOSS;
+		lOSS << "'" << getName() << "' initializes SA-ES vectors of " << mVectorSize->getWrappedValue();
+		lOSS << " pairs, more than the dimensionality of the QuasiRandom component (" << lQRValues.size() << ")!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
 	for(unsigned int j = 0; j < lVector->size(); ++j) {
 		const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
 		const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();

@@ -86,7 +86,7 @@ namespace FltVec
  *  | `fltvec.mutgauss.indpb` | Double | 1.0 | Mutation probability: per individual as a deme operator, branch weight in a breeder tree. |
  *  | `fltvec.mutgauss.floatpb` | Float | 0.1 | Probability \e p of mutating each value. |
  *  | `fltvec.mutgauss.mu` | DoubleArray | 0.0 | Mean \f$\mu\f$ of the noise, per position (see \ref FltVecF). |
- *  | `fltvec.mutgauss.sigma` | DoubleArray | 0.1 | Standard deviation \f$\sigma\f$ of the noise, per position; must not be negative (checked in Debug builds). |
+ *  | `fltvec.mutgauss.sigma` | DoubleArray | 0.1 | Standard deviation \f$\sigma\f$ of the noise, per position; must not be negative (Beagle::ValidationException, in every build since 4.0). |
  *  | `fltvec.float.maxvalue` | DoubleArray | `DBL_MAX` | Upper bound of each position. |
  *  | `fltvec.float.minvalue` | DoubleArray | `-DBL_MAX` | Lower bound of each position. |
  *  | `fltvec.float.inc` | DoubleArray | 0.0 | Grid step of each position; 0 for none. |

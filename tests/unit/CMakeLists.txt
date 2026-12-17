@@ -165,3 +165,18 @@ beagle_target_warnings(beagle_ipd_tests)
 set_target_properties(beagle_ipd_tests PROPERTIES CXX_EXTENSIONS OFF)
 add_test(NAME unit_ipd COMMAND beagle_ipd_tests)
 set_tests_properties(unit_ipd PROPERTIES LABELS unit)
+
+# Classes of the ant, knapsack and tsp examples, on the examples' own sources.
+set(_examples "${PROJECT_SOURCE_DIR}/src/Beagle-Examples")
+add_executable(beagle_example_tests main.cpp test_examples.cpp
+  "${_examples}/ant/AntSimulator.cpp" "${_examples}/ant/AntEvalOp.cpp"
+  "${_examples}/knapsack/KnapsackEvalOp.cpp"
+  "${_examples}/tsp/TSPDistanceMap.cpp" "${_examples}/tsp/TSPEvalOp.cpp")
+target_include_directories(beagle_example_tests PRIVATE
+  "${PROJECT_SOURCE_DIR}/third_party/doctest"
+  "${_examples}/ant" "${_examples}/knapsack" "${_examples}/tsp")
+target_link_libraries(beagle_example_tests PRIVATE Beagle::GP Beagle::BitStr Beagle::EMO Beagle::IntVec)
+beagle_target_warnings(beagle_example_tests)
+set_target_properties(beagle_example_tests PROPERTIES CXX_EXTENSIONS OFF)
+add_test(NAME unit_examples COMMAND beagle_example_tests)
+set_tests_properties(unit_examples PROPERTIES LABELS unit)

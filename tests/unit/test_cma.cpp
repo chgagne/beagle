@@ -11,6 +11,9 @@
 #include "Beagle/FltVec.hpp"
 
 #include <cmath>
+#include <sstream>
+#include <string>
+#include <vector>
 #include <limits>
 
 namespace
@@ -214,10 +217,13 @@ TEST_CASE("CMA-ES decomposition of a matrix with a NaN fails and leaves B and D 
 	CHECK(lValues.mD.eigen() == Eigen::VectorXd::Ones(3));
 }
 
-TEST_CASE("CMA-ES decomposition clamps a slightly negative eigenvalue to a zero axis length, not NaN")
+TEST_CASE("CMA-ES decomposition limits the condition number of C to 1e14, so no axis length is 0 or NaN")
 {
 	// A covariance matrix updated in floating point can lose its positive
-	// semi-definiteness by rounding: here one eigenvalue is -1e-18.
+	// semi-definiteness by rounding: here one eigenvalue is -1e-18. The
+	// square root of it was NaN; clamped to 0 (es-emo-08) it gave D_i = 0, and
+	// the update divides by D_i. As in Hansen's cmaes.m, maxEW/1e14 - minEW is
+	// added to every eigenvalue when maxEW > 1e14 minEW.
 	Beagle::CMA::CMAValues lValues;
 	lValues.initialize(2, 1.0);
 	Eigen::MatrixXd lC = Eigen::MatrixXd::Zero(2, 2);
@@ -225,9 +231,70 @@ TEST_CASE("CMA-ES decomposition clamps a slightly negative eigenvalue to a zero 
 	lC(1, 1) = -1e-18;
 	REQUIRE(lValues.decompose(lC));
 	const Eigen::VectorXd& lD = lValues.mD.eigen();
-	CHECK(lD[0] == 1.0);
-	CHECK_FALSE(std::isnan(lD[1]));
-	CHECK(lD[1] == 0.0);
+	CHECK(lD[0] == doctest::Approx(std::sqrt(1.0 + 1e-14 + 1e-18)));
+	CHECK(lD[1] == doctest::Approx(1e-7));
+	CHECK(lD[1] > 0.0);
+
+	// A well-conditioned matrix is decomposed exactly as before.
+	Eigen::MatrixXd lDiag = Eigen::MatrixXd::Zero(2, 2);
+	lDiag(0, 0) = 4.0;
+	lDiag(1, 1) = 1e-10;
+	REQUIRE(lValues.decompose(lDiag));
+	CHECK(lD[0] == 2.0);
+	CHECK(lD[1] == std::sqrt(1e-10));
+}
+
+namespace
+{
+// Gives access to the protected update of the strategy values.
+class UpdatingCMAOp : public Beagle::CMA::MuWCommaLambdaCMAFltVecOp
+{
+public:
+	using Beagle::CMA::MuWCommaLambdaCMAFltVecOp::updateValues;
+};
+} // namespace
+
+TEST_CASE("CMA-ES update after a singular covariance matrix keeps sigma and p_sigma finite")
+{
+	// CMA-1 rev: z_mean divides by D_i. A covariance matrix with a zero
+	// eigenvalue gave D_i = 0; the children, sampled as m + sigma B D z, then
+	// have no component along that axis, and z_mean_i = 0 / 0 made p_sigma and
+	// sigma NaN.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::Context        lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setGeneration(1);
+
+	Beagle::CMA::CMAValues lValues;
+	lValues.initialize(2, 0.5);
+	Eigen::MatrixXd lC = Eigen::MatrixXd::Zero(2, 2);
+	lC(0, 0) = 1.0;
+	REQUIRE(lValues.decompose(lC));
+	lValues.mXmean.eigen() = Eigen::VectorXd::Zero(2);
+
+	Beagle::Deme lDeme;
+	const double lPoints[2][2] = {{0.25, 0.0}, {-0.5, 0.0}};
+	for(const auto& lPoint : lPoints) {
+		Beagle::FltVec::FloatVector::Handle lVector = new Beagle::FltVec::FloatVector(2, 0.0);
+		(*lVector)[0] = lPoint[0];
+		(*lVector)[1] = lPoint[1];
+		Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+		lIndividual->push_back(lVector);
+		lDeme.push_back(lIndividual);
+	}
+	Beagle::Vector lWeights(2);
+	lWeights.eigen()[0] = 0.75;
+	lWeights.eigen()[1] = 0.25;
+	const double lMuEff = 1.0 / (0.75 * 0.75 + 0.25 * 0.25);
+
+	UpdatingCMAOp lOp;
+	lOp.updateValues(lDeme, lContext, 2, lMuEff, lWeights, lValues);
+	CHECK(std::isfinite(lValues.mSigma.getWrappedValue()));
+	CHECK(lValues.mSigma.getWrappedValue() > 0.0);
+	CHECK(lValues.mPS.eigen().allFinite());
+	CHECK(lValues.mPC.eigen().allFinite());
+	CHECK(lValues.mD.eigen().allFinite());
+	CHECK(lValues.mD.eigen().minCoeff() > 0.0);
 }
 
 TEST_CASE("CMA-ES update uses the mu_eff of its weight vector when the deme starts from one individual")
@@ -251,4 +318,232 @@ TEST_CASE("CMA-ES update uses the mu_eff of its weight vector when the deme star
 	// ec.pop.size = 1: one weight, mu_eff = 1, as before.
 	CHECK(muEffFromSingleIndividualDeme(1, lWeightCount) == doctest::Approx(1.0));
 	CHECK(lWeightCount == 1);
+}
+
+TEST_CASE("PackageCMAES with no vector size sets the population size of n = 1, not of log(0)")
+{
+	// [CMA-1] With inInitSize = 0 the default lambda = 4 + floor(3 ln n) cast
+	// -inf to unsigned int (undefined behaviour; UBSan reports it, and arm64
+	// happens to saturate to 0). It now uses n = 1: lambda = 4, mu = 2.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::CMA::PackageCMAES(0));
+	Beagle::Object::Handle lPopSize = lSystem->getRegister().insertEntry(
+		"ec.pop.size", new Beagle::UIntArray(1, 100), Beagle::Register::Description("Population size", "UIntArray", "100", ""));
+	REQUIRE(Beagle::castHandleT<Beagle::UIntArray>(lPopSize)->size() == 1);
+	CHECK((*Beagle::castHandleT<Beagle::UIntArray>(lPopSize))[0] == 2);
+}
+
+namespace
+{
+
+// Exposes the protected steps of the replacement strategy.
+class ExposedCMAOp : public Beagle::CMA::MuWCommaLambdaCMAFltVecOp
+{
+public:
+	using Beagle::CMA::MuWCommaLambdaCMAFltVecOp::generateChildren;
+	using Beagle::CMA::MuWCommaLambdaCMAFltVecOp::generateSelectionWeights;
+};
+
+// A breeder operator of probability 1 that is never asked to breed.
+class IdleBreederOp : public Beagle::BreederOp
+{
+public:
+	IdleBreederOp() :
+		Beagle::BreederOp("IdleBreederOp")
+	{ }
+	Beagle::Individual::Handle breed(Beagle::Individual::Bag&, Beagle::BreederNode::Handle, Beagle::Context&) override
+	{
+		return NULL;
+	}
+	double getBreedingProba(Beagle::BreederNode::Handle) override
+	{
+		return 1.0;
+	}
+	void operate(Beagle::Deme&, Beagle::Context&) override
+	{ }
+};
+
+// A deme of individuals of fitness and value inValues[i] (vectors of size inN).
+Beagle::Deme::Handle makeValueDeme(const std::vector<double>& inValues, unsigned int inN)
+{
+	Beagle::Deme::Handle lDeme = new Beagle::Deme;
+	for(const double lValue : inValues) {
+		Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+		lIndividual->push_back(new Beagle::FltVec::FloatVector(inN, lValue));
+		lIndividual->setFitness(new Beagle::EC::FitnessSimple(lValue));
+		lDeme->push_back(lIndividual);
+	}
+	return lDeme;
+}
+
+} // namespace
+
+TEST_CASE("CMA-ES starting mean uses the mu best of a deme of any size, with weights for that count")
+{
+	// [CMA-1] generateChildren() weighted the individuals of the deme by rank
+	// with the mu weights: a deme larger than mu (an initializer with another
+	// population size) read past the weights, a smaller one (other than 1) got
+	// weights that do not sum to 1.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::CMA::PackageCMAES(2));
+	ExposedCMAOp lOp;
+	lSystem->registerComponentParams();
+	lOp.registerParams(*lSystem);
+	lOp.setRootNode(new Beagle::BreederNode(new IdleBreederOp));
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+
+	auto lMean = [&](const std::vector<double>& inValues, unsigned int inMu) {
+		Beagle::Deme::Handle lDeme = makeValueDeme(inValues, 2);
+		lContext.setDemeHandle(lDeme);
+		Beagle::Vector lWeights;
+		lOp.generateSelectionWeights(inMu, lWeights);
+		Beagle::CMA::CMAValues lValues;
+		lValues.initialize(2, 0.5);
+		lOp.generateChildren(*lDeme, lContext, 0, 2, lValues, lWeights);
+		return lValues.mXmean.eigen()[0];
+	};
+	Beagle::Vector lW2;
+	lOp.generateSelectionWeights(2, lW2);
+	Beagle::Vector lW3;
+	lOp.generateSelectionWeights(3, lW3);
+	// Seven individuals, mu = 2: the two best, 7 and 6.
+	CHECK(lMean({1, 2, 3, 4, 5, 6, 7}, 2) == doctest::Approx((lW2.eigen()[0] * 7.0) + (lW2.eigen()[1] * 6.0)));
+	// Three individuals, mu = 5: the three, weighted as three parents.
+	CHECK(lMean({1, 2, 3}, 5) == doctest::Approx((lW3.eigen()[0] * 3.0) + (lW3.eigen()[1] * 2.0) + (lW3.eigen()[2] * 1.0)));
+	// Mu individuals and a single one: as before.
+	CHECK(lMean({1, 2}, 2) == doctest::Approx((lW2.eigen()[0] * 2.0) + (lW2.eigen()[1] * 1.0)));
+	CHECK(lMean({4}, 5) == 4.0);
+}
+
+namespace
+{
+
+// Runs operate() on a deme of one individual, with ec.pop.size = inPopSize,
+// cma.mulambdaratio = inRatio and ec.elite.keepsize = 0, at deme index inDeme.
+void operateWith(Beagle::UIntArray inPopSize, float inRatio, unsigned int inDeme)
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	RecordingCMAOp         lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::Register& lRegister = lSystem->getRegister();
+	if(!lRegister.isRegistered("ec.pop.size")) {
+		lRegister.insertEntry("ec.pop.size", new Beagle::UIntArray(inPopSize),
+		                      Beagle::Register::Description("Population size", "UIntArray", "1", ""));
+	}
+	Beagle::Object::Handle lPopSize = lRegister["ec.pop.size"];
+	*Beagle::castHandleT<Beagle::UIntArray>(lPopSize) = inPopSize;
+	Beagle::Object::Handle lRatio = lRegister["cma.mulambdaratio"];
+	Beagle::castHandleT<Beagle::Float>(lRatio)->getWrappedValue() = inRatio;
+	Beagle::Object::Handle lKeepSize = lRegister["ec.elite.keepsize"];
+	Beagle::castHandleT<Beagle::UInt>(lKeepSize)->getWrappedValue() = 0;
+	lRegister.insertEntry("fltvec.init.vectorsize", new Beagle::UInt(2),
+	                      Beagle::Register::Description("Vector size", "UInt", "2", ""));
+	lOp.setRootNode(new Beagle::BreederNode);
+	Beagle::Deme::Handle       lDeme = new Beagle::Deme;
+	Beagle::Individual::Handle lStart = new Beagle::Individual;
+	lStart->push_back(new Beagle::FltVec::FloatVector(2, 0.0));
+	lDeme->push_back(lStart);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setDemeHandle(lDeme);
+	lContext.setDemeIndex(inDeme);
+	lOp.operate(*lDeme, lContext);
+	CHECK(lDeme->size() == inPopSize[inDeme]);
+}
+
+} // namespace
+
+TEST_CASE("CMA-ES operate accepts lambda = mu and refuses fewer children than mu or a missing deme size")
+{
+	// [CMA-1] With cma.mulambdaratio = 1 and ec.elite.keepsize = 0 the deme
+	// holds mu children, which a Debug assert rejected (deme > mu); fewer
+	// children than mu resized the deme with null individuals. The deme index
+	// was not checked against ec.pop.size.
+	CHECK_NOTHROW(operateWith(Beagle::UIntArray(1, 4), 1.0f, 0));
+	CHECK_THROWS_AS(operateWith(Beagle::UIntArray(1, 4), 0.5f, 0), Beagle::ValidationException);
+	CHECK_THROWS_AS(operateWith(Beagle::UIntArray(1, 4), 2.0f, 1), Beagle::ValidationException);
+}
+
+TEST_CASE("CMAHolder read refuses a CMAValues element without one of its six children")
+{
+	// [CMA-1 rev] A CMAValues element without <Sigma> left sigma indeterminate.
+	Beagle::System::Handle  lSystem = new Beagle::System;
+	Beagle::CMA::CMAHolder  lHolder;
+	Beagle::CMA::CMAValues& lValues = lHolder[0];
+	lValues.initialize(2, 0.5);
+	lValues.mXmean.eigen() = Eigen::VectorXd::Zero(2);
+	std::ostringstream lOSS;
+	{
+		Beagle::XML::Streamer lStreamer(lOSS);
+		lHolder.write(lStreamer, false);
+	}
+	const std::string lFull = lOSS.str();
+	{
+		std::istringstream     lISS(lFull);
+		Beagle::XML::Document  lDocument(lISS);
+		Beagle::CMA::CMAHolder lRead;
+		lRead.readWithSystem(lDocument.getFirstDataTag(), *lSystem);
+		CHECK(lRead[0].mSigma.getWrappedValue() == 0.5);
+	}
+	const std::string::size_type lBegin = lFull.find("<Sigma>");
+	const std::string::size_type lEnd = lFull.find("</Sigma>");
+	REQUIRE(lBegin != std::string::npos);
+	REQUIRE(lEnd != std::string::npos);
+	const std::string      lNoSigma = lFull.substr(0, lBegin) + lFull.substr(lEnd + 8);
+	std::istringstream     lISS(lNoSigma);
+	Beagle::XML::Document  lDocument(lISS);
+	Beagle::CMA::CMAHolder lRead;
+	CHECK_THROWS_AS(lRead.readWithSystem(lDocument.getFirstDataTag(), *lSystem), Beagle::IOException);
+}
+
+TEST_CASE("CMA-ES operators refuse a component named CMAHolder of another type, in every build")
+{
+	// [CMA-1 rev] The NULL checks after getComponent() and castHandleT() were
+	// dead: getComponent() throws when the component is missing, and the cast
+	// is unchecked in Release builds (Debug builds threw BadCastException).
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addComponent(new Beagle::Component("CMAHolder"));
+	lSystem->addPackage(new Beagle::CMA::PackageCMAES(2));
+	Beagle::CMA::TermCMAOp lOp;
+	lSystem->registerComponentParams();
+	lOp.registerParams(*lSystem);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setDemeIndex(0);
+	lContext.setGeneration(3);
+	Beagle::Deme lDeme;
+	CHECK_THROWS_WITH_AS(lOp.terminate(lDeme, lContext), doctest::Contains("CMAHolder"), Beagle::RunTimeException);
+}
+
+TEST_CASE("CMA-ES quasi-random mutation refuses a vector longer than its strategy or the quasi-random dimension")
+{
+	// [CMA-1] Both sizes were checked by Debug asserts only; Release read past D
+	// or the quasi-random point.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::CMA::PackageCMAES(2));
+	Beagle::CMA::MutationQRCMAFltVecOp lOp;
+	lSystem->registerComponentParams();
+	lOp.registerParams(*lSystem);
+	lSystem->getRegister().insertEntry("fltvec.init.vectorsize", new Beagle::UInt(2),
+	                                   Beagle::Register::Description("Vector size", "UInt", "2", ""));
+	Beagle::Object::Handle lFileName = lSystem->getRegister()["lg.file.name"];
+	Beagle::castHandleT<Beagle::String>(lFileName)->setWrappedValue("");
+	Beagle::Object::Handle lConsoleLevel = lSystem->getRegister()["lg.console.level"];
+	Beagle::castHandleT<Beagle::UInt>(lConsoleLevel)->setWrappedValue(0);
+	lSystem->initComponents();
+	lOp.init(*lSystem);
+	Beagle::CMA::CMAHolder::Handle lHolder =
+		Beagle::castHandleT<Beagle::CMA::CMAHolder>(lSystem->getComponent("CMAHolder"));
+	(*lHolder)[0].initialize(2, 0.5);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setDemeIndex(0);
+	Beagle::Individual lIndividual;
+	lIndividual.push_back(new Beagle::FltVec::FloatVector(2, 0.0));
+	CHECK_NOTHROW(lOp.mutate(lIndividual, lContext));
+	lIndividual[0] = new Beagle::FltVec::FloatVector(5, 0.0);
+	CHECK_THROWS_AS(lOp.mutate(lIndividual, lContext), Beagle::RunTimeException);
+	(*lHolder)[0].initialize(5, 0.5);
+	CHECK_THROWS_AS(lOp.mutate(lIndividual, lContext), Beagle::RunTimeException);
 }

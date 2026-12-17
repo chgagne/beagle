@@ -85,10 +85,11 @@ namespace IntVec
  *  the other.
  *
  *  \pre The two genotypes hold the same distinct values (any integers, not only
- *    0 to \e n - 1) on their first \e n positions, \e n being the smaller size,
- *    and \e n is at least 1. Positions past \e n are left unchanged. If a value
- *    of \f$P_2\f$ is missing from \f$P_1\f$, the search reads past the end of a
- *    map (undefined behaviour).
+ *    0 to \e n - 1) on their first \e n positions, \e n being the smaller size.
+ *    Positions past \e n are left unchanged, and a pair with \e n = 0 is
+ *    skipped. If the cycle reaches a value of \f$P_2\f$ missing from
+ *    \f$P_1\f$, mate() throws a Beagle::RunTimeException (since 4.0; the search
+ *    read past the end of a map).
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |

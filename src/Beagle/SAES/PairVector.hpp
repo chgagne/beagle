@@ -94,9 +94,11 @@ struct Pair
  *  Numbers are written with 17 significant digits, so a milestone restores the
  *  vector exactly. On reading, `size` is ignored (the content gives the
  *  length), the `type` attribute may be absent but otherwise must be
- *  `SAES-PairVector`, white space is allowed around the numbers and the
- *  parentheses but not before a `/` (reading stops there, and the rest of the
- *  content is ignored), and an element without content is an empty vector.
+ *  `SAES-PairVector`, white space is allowed around the numbers, the
+ *  parentheses and the `/`, anything else throws a Beagle::IOException (since
+ *  4.0; reading stopped silently at a white space before a `/` or at any other
+ *  character, ignoring the rest of the content), and an element without
+ *  content is an empty vector.
  *
  *  \sa Beagle::SAES::Pair, Beagle::FltVec::FloatVector
  */

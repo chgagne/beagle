@@ -225,3 +225,188 @@ TEST_CASE("IntegerVector::readWithContext names the integer vector when the cont
 		CHECK(inException.getMessage().find("integer vector") != std::string::npos);
 	}
 }
+
+TEST_CASE("BitString, FloatVector and IntegerVector read genotypes written with the 3.x type names")
+{
+	// Ruling D5: the 3.x and 4.0.0-alpha2 releases wrote the types GA-BitString,
+	// GA-FloatVector and GA-IntegerVector (branch legacy, GA/*::writeContent).
+	// The factory maps them to the 4.0 allocators; read must accept them too.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::BitStr::Package(1));
+	lSystem->addPackage(new Beagle::FltVec::Package(1));
+	lSystem->addPackage(new Beagle::IntVec::Package(1));
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	const Beagle::Factory& lFactory = lSystem->getFactory();
+
+	auto lRead = [&](const std::string& inType, const std::string& inXML) {
+		Beagle::Genotype::Alloc::Handle lAlloc =
+			Beagle::castHandleT<Beagle::Genotype::Alloc>(lFactory.getAllocator(inType));
+		REQUIRE((lAlloc != NULL));
+		Beagle::Genotype::Handle lGenotype = Beagle::castHandleT<Beagle::Genotype>(lAlloc->allocate());
+		std::istringstream       lISS(inXML);
+		Beagle::XML::Document    lDocument(lISS);
+		lGenotype->readWithContext(lDocument.getFirstDataTag(), lContext);
+		return lGenotype;
+	};
+
+	Beagle::Genotype::Handle lBits = lRead("GA-BitString", "<Genotype type=\"GA-BitString\" size=\"4\">0110</Genotype>");
+	CHECK(lBits->getType() == "BitStr-BitString");
+	CHECK(Beagle::castObjectT<const Beagle::BitStr::BitString&>(*lBits) == std::vector<bool>({false, true, true, false}));
+
+	Beagle::Genotype::Handle lFloats = lRead("GA-FloatVector", "<Genotype type=\"GA-FloatVector\" size=\"3\">0.5;-1.25;3</Genotype>");
+	CHECK(lFloats->getType() == "FltVec-FloatVector");
+	CHECK(Beagle::castObjectT<const Beagle::FltVec::FloatVector&>(*lFloats) == std::vector<double>({0.5, -1.25, 3.0}));
+
+	Beagle::Genotype::Handle lInts = lRead("GA-IntegerVector", "<Genotype type=\"GA-IntegerVector\" size=\"3\">4;0;-7</Genotype>");
+	CHECK(lInts->getType() == "IntVec-IntegerVector");
+	CHECK(Beagle::castObjectT<const Beagle::IntVec::IntegerVector&>(*lInts) == std::vector<int>({4, 0, -7}));
+
+	// Writing keeps the 4.0 names.
+	std::ostringstream lOSS;
+	{
+		Beagle::XML::Streamer lStreamer(lOSS);
+		lBits->write(lStreamer, false);
+	}
+	CHECK(lOSS.str().find("type=\"BitStr-BitString\"") != std::string::npos);
+
+	// Another type is still refused.
+	CHECK_THROWS_AS(lRead("BitStr-BitString", "<Genotype type=\"GA-FloatVector\">0</Genotype>"), Beagle::IOException);
+}
+
+namespace
+{
+
+// Read inXML into ioGenotype.
+void readXML(Beagle::Genotype& ioGenotype, const std::string& inXML, Beagle::Context& ioContext)
+{
+	std::istringstream    lISS(inXML);
+	Beagle::XML::Document lDocument(lISS);
+	ioGenotype.readWithContext(lDocument.getFirstDataTag(), ioContext);
+}
+
+} // namespace
+
+TEST_CASE("IntegerVector and FloatVector read refuses malformed content")
+{
+	// [IntVec] [BitStr-FltVec] The reading was lenient: '1;2;' gave an extra
+	// INT_MAX (DBL_MAX), '1;x;3' gave 1, 0 and stopped.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::Context        lContext;
+	lContext.setSystemHandle(lSystem);
+
+	Beagle::IntVec::IntegerVector lInts;
+	CHECK_THROWS_AS(readXML(lInts, "<Genotype>1;2;</Genotype>", lContext), Beagle::IOException);
+	CHECK_THROWS_AS(readXML(lInts, "<Genotype>1;x;3</Genotype>", lContext), Beagle::IOException);
+	CHECK_THROWS_AS(readXML(lInts, "<Genotype>1;2.5</Genotype>", lContext), Beagle::IOException);
+	readXML(lInts, "<Genotype>4;0;-7</Genotype>", lContext);
+	CHECK(lInts == std::vector<int>({4, 0, -7}));
+	readXML(lInts, "<Genotype>4 0 -7 </Genotype>", lContext);
+	CHECK(lInts == std::vector<int>({4, 0, -7}));
+	readXML(lInts, "<Genotype> 4, 0, -7</Genotype>", lContext);
+	CHECK(lInts == std::vector<int>({4, 0, -7}));
+
+	Beagle::FltVec::FloatVector lFloats;
+	CHECK_THROWS_AS(readXML(lFloats, "<Genotype>0.5;1;</Genotype>", lContext), Beagle::IOException);
+	CHECK_THROWS_AS(readXML(lFloats, "<Genotype>0.5;x;3</Genotype>", lContext), Beagle::IOException);
+	readXML(lFloats, "<Genotype>0.5;-1.25;3e-2</Genotype>", lContext);
+	CHECK(lFloats == std::vector<double>({0.5, -1.25, 3e-2}));
+	readXML(lFloats, "<Genotype>0.5 -1.25 3 </Genotype>", lContext);
+	CHECK(lFloats == std::vector<double>({0.5, -1.25, 3.0}));
+}
+
+TEST_CASE("FltVec initialization checks the vector size and the quasi-random dimensionality in every build")
+{
+	// [BitStr-FltVec] fltvec.init.vectorsize = 0 threw in Debug builds only;
+	// InitUniformQROp and InitGaussianQROp checked the dimensionality of the
+	// QuasiRandom component with a Debug assert, and Release read past it.
+	SUBCASE("vector size 0")
+	{
+		Beagle::System::Handle lSystem = new Beagle::System;
+		lSystem->addPackage(new Beagle::FltVec::Package(0));
+		Beagle::FltVec::InitUniformOp  lUniform;
+		Beagle::FltVec::InitGaussianOp lGaussian;
+		lSystem->registerComponentParams();
+		lUniform.registerParams(*lSystem);
+		lGaussian.registerParams(*lSystem);
+		quietSeeded(*lSystem);
+		lSystem->initComponents();
+		Beagle::Context lContext;
+		lContext.setSystemHandle(lSystem);
+		Beagle::Individual lIndividual;
+		CHECK_THROWS_AS(lUniform.initIndividual(lIndividual, lContext), Beagle::ValidationException);
+		CHECK_THROWS_AS(lGaussian.initIndividual(lIndividual, lContext), Beagle::ValidationException);
+	}
+	SUBCASE("quasi-random dimensionality smaller than the vector size")
+	{
+		Beagle::System::Handle lSystem = new Beagle::System;
+		lSystem->addPackage(new Beagle::FltVec::Package(2));
+		Beagle::FltVec::InitUniformQROp  lUniform;
+		Beagle::FltVec::InitGaussianQROp lGaussian;
+		lSystem->registerComponentParams();
+		lUniform.registerParams(*lSystem);
+		lGaussian.registerParams(*lSystem);
+		quietSeeded(*lSystem);
+		lSystem->initComponents();
+		lUniform.init(*lSystem);
+		lGaussian.init(*lSystem);
+		entry<Beagle::UInt>(lSystem->getRegister(), "fltvec.init.vectorsize").setWrappedValue(6);
+		Beagle::Context lContext;
+		lContext.setSystemHandle(lSystem);
+		Beagle::Individual lIndividual;
+		CHECK_THROWS_AS(lUniform.initIndividual(lIndividual, lContext), Beagle::RunTimeException);
+		CHECK_THROWS_AS(lGaussian.initIndividual(lIndividual, lContext), Beagle::RunTimeException);
+	}
+}
+
+TEST_CASE("FltVec operators refuse empty bound arrays and a negative deviation")
+{
+	// [BitStr-FltVec] An empty bound array was read with back() (undefined
+	// behaviour); a negative Gaussian deviation was a Debug assert only.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::FltVec::Package(2));
+	Beagle::FltVec::InitUniformOp      lInit;
+	Beagle::FltVec::MutationGaussianOp lMutation;
+	Beagle::FltVec::CrossoverBlendOp   lBlend;
+	Beagle::FltVec::CrossoverSBXOp     lSBX;
+	lSystem->registerComponentParams();
+	lInit.registerParams(*lSystem);
+	lMutation.registerParams(*lSystem);
+	lBlend.registerParams(*lSystem);
+	lSBX.registerParams(*lSystem);
+	quietSeeded(*lSystem);
+	Beagle::Register& lRegister = lSystem->getRegister();
+	entry<Beagle::Float>(lRegister, "fltvec.mutgauss.floatpb").setWrappedValue(1.0f);
+	lSystem->initComponents();
+	lInit.init(*lSystem);
+	lMutation.init(*lSystem);
+	lBlend.init(*lSystem);
+	lSBX.init(*lSystem);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	Beagle::Context lContext2;
+	lContext2.setSystemHandle(lSystem);
+	auto lPair = [](Beagle::Individual& outIndiv1, Beagle::Individual& outIndiv2) {
+		outIndiv1.clear();
+		outIndiv2.clear();
+		outIndiv1.push_back(new Beagle::FltVec::FloatVector(2, 0.25));
+		outIndiv2.push_back(new Beagle::FltVec::FloatVector(2, 0.75));
+	};
+	Beagle::Individual lIndiv1, lIndiv2;
+
+	entry<Beagle::DoubleArray>(lRegister, "fltvec.mutgauss.sigma") = Beagle::DoubleArray(1, -0.5);
+	lPair(lIndiv1, lIndiv2);
+	CHECK_THROWS_AS(lMutation.mutate(lIndiv1, lContext), Beagle::ValidationException);
+	entry<Beagle::DoubleArray>(lRegister, "fltvec.mutgauss.sigma") = Beagle::DoubleArray();
+	CHECK_THROWS_AS(lMutation.mutate(lIndiv1, lContext), Beagle::ValidationException);
+	entry<Beagle::DoubleArray>(lRegister, "fltvec.mutgauss.sigma") = Beagle::DoubleArray(1, 0.1);
+
+	entry<Beagle::DoubleArray>(lRegister, "fltvec.initunif.maxvalue") = Beagle::DoubleArray();
+	CHECK_THROWS_AS(lInit.initIndividual(lIndiv1, lContext), Beagle::ValidationException);
+
+	entry<Beagle::DoubleArray>(lRegister, "fltvec.float.maxvalue") = Beagle::DoubleArray();
+	lPair(lIndiv1, lIndiv2);
+	CHECK_THROWS_AS(lMutation.mutate(lIndiv1, lContext), Beagle::ValidationException);
+	CHECK_THROWS_AS(lBlend.mate(lIndiv1, lContext, lIndiv2, lContext2), Beagle::ValidationException);
+	CHECK_THROWS_AS(lSBX.mate(lIndiv1, lContext, lIndiv2, lContext2), Beagle::ValidationException);
+}

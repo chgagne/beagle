@@ -118,6 +118,10 @@ void SAES::MutationQROp::init(System& ioSystem)
  *    Beagle::SAES::PairVector with at most `saes.init.vectorsize` pairs.
  *  \param ioContext Evolutionary context; its QuasiRandom component is used.
  *  \return Always true.
+ *  \throw Beagle::ValidationException If a bound or minimum strategy array is
+ *    empty.
+ *  \throw Beagle::RunTimeException If a genotype needs more quasi-random
+ *    dimensions (\f$2n+1\f$ for \e n pairs) than the component has.
  *
  *  Takes one point of the component per genotype and applies the rule of
  *  Beagle::SAES::MutationOp with the components listed in the class
@@ -126,6 +130,9 @@ void SAES::MutationQROp::init(System& ioSystem)
 bool SAES::MutationQROp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
+	Beagle_ValidateParameterM(!mMaxValue->empty(), "saes.value.max", "empty");
+	Beagle_ValidateParameterM(!mMinValue->empty(), "saes.value.min", "empty");
+	Beagle_ValidateParameterM(!mMinStrategy->empty(), mMinStrategyName, "empty");
 
 	Beagle_LogVerboseM(
 		ioContext.getSystem().getLogger(),
@@ -143,7 +150,13 @@ bool SAES::MutationQROp::mutate(Beagle::Individual& ioIndividual, Context& ioCon
 			castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
 #pragma omp critical(Beagle_QuasiRandom)
 		lQRComponent->getGaussianVector(lQRValues);
-		Beagle_AssertM(((2 * lVector->size()) + 1) <= (unsigned int)lQRValues.size());
+		if(((2 * lVector->size()) + 1) > (unsigned int)lQRValues.size()) {
+			std::ostringstream lOSS;
+			lOSS << "The " << uint2ordinal(i + 1) << " SA-ES vector to mutate by '" << getName() << "' has ";
+			lOSS << lVector->size() << " pairs; it needs " << ((2 * lVector->size()) + 1);
+			lOSS << " quasi-random dimensions, more than the QuasiRandom component has (" << lQRValues.size() << ")!";
+			throw Beagle_RunTimeExceptionM(lOSS.str());
+		}
 
 		const double lT = 1.0 / std::sqrt(2.0 * std::sqrt(double(lVector->size())));
 		const double lTPrime = 1.0 / std::sqrt(2.0 * lVector->size());

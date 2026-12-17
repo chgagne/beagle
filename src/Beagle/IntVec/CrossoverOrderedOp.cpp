@@ -33,7 +33,37 @@
 #include "Beagle/IntVec.hpp"
 
 #include <algorithm>
+#include <sstream>
 #include <string>
+#include <vector>
+
+namespace
+{
+
+/*!
+ *  \brief Throws unless the first \p inSize values of \p inVector are a permutation of 0 to \p inSize - 1.
+ *  \param inVector Integer vector to check.
+ *  \param inSize Number of values checked, at most the size of \p inVector.
+ *  \param inOpName Name of the crossover, for the message.
+ *  \throw Beagle::RunTimeException If a value is outside [0, \p inSize) or
+ *    appears twice: the crossover uses the values as indices.
+ */
+void checkPermutation(const Beagle::IntVec::IntegerVector& inVector, unsigned int inSize, const std::string& inOpName)
+{
+	std::vector<bool> lSeen(inSize, false);
+	for(unsigned int j = 0; j < inSize; ++j) {
+		const int lValue = inVector[j];
+		if((lValue < 0) || ((unsigned int)lValue >= inSize) || lSeen[lValue]) {
+			std::ostringstream lOSS;
+			lOSS << inOpName << ": the integer vectors must be permutations of 0 to " << inSize;
+			lOSS << " - 1, but value " << lValue << " is out of range or repeated";
+			throw Beagle_RunTimeExceptionM(lOSS.str());
+		}
+		lSeen[lValue] = true;
+	}
+}
+
+} // namespace
 
 
 /*!
@@ -54,9 +84,11 @@ Beagle::IntVec::CrossoverOrderedOp::CrossoverOrderedOp(std::string inMatingPbNam
  *  \param ioIndiv2 Second parent, replaced by the second offspring.
  *  \param ioContext2 Context of the second individual; not used.
  *  \return False if one individual has no genotype; true otherwise.
+ *  \throw Beagle::RunTimeException If the first \e n values of a genotype, \e n
+ *    the smaller size of the pair, are not a permutation of 0 to \e n - 1.
  *
  *  Crosses each pair of genotypes present in both individuals, as described in
- *  the class description.
+ *  the class description. Pairs of empty genotypes are left unchanged.
  */
 bool Beagle::IntVec::CrossoverOrderedOp::mate(Beagle::Individual& ioIndiv1,
                                               Beagle::Context&    ioContext1,
@@ -76,6 +108,9 @@ bool Beagle::IntVec::CrossoverOrderedOp::mate(Beagle::Individual& ioIndiv1,
 		IntVec::IntegerVector::Handle lIndividual2 = castHandleT<IntegerVector>(ioIndiv2[i]);
 
 		unsigned int lSize = minOf<unsigned int>(lIndividual1->size(), lIndividual2->size());
+		if(lSize == 0) continue;
+		checkPermutation(*lIndividual1, lSize, "IntVec::CrossoverOrderedOp");
+		checkPermutation(*lIndividual2, lSize, "IntVec::CrossoverOrderedOp");
 		unsigned int a = ioContext1.getSystem().getRandomizer().rollInteger(0, lSize - 1);
 		unsigned int b = ioContext1.getSystem().getRandomizer().rollInteger(0, lSize - 1);
 

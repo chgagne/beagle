@@ -80,9 +80,15 @@ void CMA::CMAValues::initialize(unsigned int inN, double inSigma)
  *  from PACC's; \f$B D z\f$ has the same distribution either way. With repeated
  *  eigenvalues, any orthonormal basis of their eigenspace is a valid \f$B\f$.
  *
- *  Rounding can leave an eigenvalue of a positive semi-definite \f$C\f$
- *  slightly negative; it is clamped to 0 before the square root (since 4.0;
- *  earlier versions gave NaN).
+ *  The condition number of \f$C\f$ is limited to \f$10^{14}\f$, as in Hansen's
+ *  `cmaes.m`: if the largest eigenvalue exceeds \f$10^{14}\f$ times the
+ *  smallest, \f$\lambda_{\max}/10^{14} - \lambda_{\min}\f$ is added to every
+ *  eigenvalue (that is, to the diagonal of \f$C\f$), so that every \f$D_i\f$ is
+ *  positive and the update can divide by it. Rounding can leave an eigenvalue
+ *  of a positive semi-definite \f$C\f$ slightly negative, or exactly zero; the
+ *  limit lifts it too (since 4.0; earlier versions gave NaN for a negative
+ *  eigenvalue). An eigenvalue still negative after that (only if all are
+ *  nonpositive) is clamped to 0 before the square root.
  */
 bool CMA::CMAValues::decompose(const Eigen::MatrixXd& inC)
 {
@@ -91,8 +97,17 @@ bool CMA::CMAValues::decompose(const Eigen::MatrixXd& inC)
 	if(lSolver.info() != Eigen::Success) return false;
 	mB.eigen() = lSolver.eigenvectors().rowwise().reverse();
 	mD.eigen() = lSolver.eigenvalues().reverse();
-	// Rounding can leave an eigenvalue of a positive semi-definite C slightly
-	// negative: clamp it to 0 instead of taking the square root of it (NaN).
+	// Limit the condition number of C to 1e14 (Hansen's cmaes.m): a zero or
+	// slightly negative eigenvalue (rounding) would give D_i = 0, and the update
+	// divides by D_i.
+	const Eigen::Index lN = mD.eigen().size();
+	if(lN > 0) {
+		const double lMaxEW = mD.eigen()[0];
+		const double lMinEW = mD.eigen()[lN - 1];
+		if(lMaxEW > (1e14 * lMinEW)) mD.eigen().array() += (lMaxEW / 1e14) - lMinEW;
+	}
+	// If every eigenvalue is nonpositive, clamp to 0 instead of taking the
+	// square root of a negative number (NaN).
 	for(Eigen::Index i = 0; i < mD.eigen().size(); ++i) mD.eigen()[i] = std::sqrt(std::max(0.0, mD.eigen()[i]));
 	return true;
 	Beagle_StackTraceEndM();
@@ -112,8 +127,10 @@ CMA::CMAHolder::CMAHolder() :
  *  \param inIter XML node of the `<CMAHolder>` element.
  *  \param ioSystem Evolutionary system; not used.
  *  \throw Beagle::IOException If the node is not a `<CMAHolder>` element, if a
- *    `<CMAValues>` element has no `index` attribute, or if one of its child
- *    elements is empty.
+ *    `<CMAValues>` element has no `index` attribute, if one of its child
+ *    elements is empty, or if one of the six (`B`, `D`, `PC`, `PS`, `Xmean`,
+ *    `Sigma`) is missing (since 4.0; a missing one kept its previous value, an
+ *    indeterminate sigma for a new entry).
  *
  *  Clears the map, then reads each `<CMAValues>` element into the entry of its
  *  index; see the class description for the format. Children of other names
@@ -131,23 +148,33 @@ void CMA::CMAHolder::readWithSystem(Beagle::XML::ConstIterator inIter, System& /
 			if(lIndexStr.empty()) throw Beagle_IOExceptionNodeM(*lChild, "attribute 'index' expected!");
 			unsigned int    lIndex = str2uint(lIndexStr);
 			CMA::CMAValues& lValues = (*this)[lIndex];
+			unsigned int    lRead = 0;   // One bit per child element read.
 			for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
 				if(lChild2->getType() != Beagle::XML::eData) continue;
 				if(lChild2->getFirstChild() == NULL)
 					throw Beagle_IOExceptionNodeM(*lChild2, "child expected!");
-				if(lChild2->getValue() == "B")
+				if(lChild2->getValue() == "B") {
 					lValues.mB.read(lChild2->getFirstChild());
-				else if(lChild2->getValue() == "D")
+					lRead |= 1;
+				} else if(lChild2->getValue() == "D") {
 					lValues.mD.read(lChild2->getFirstChild());
-				else if(lChild2->getValue() == "PC")
+					lRead |= 2;
+				} else if(lChild2->getValue() == "PC") {
 					lValues.mPC.read(lChild2->getFirstChild());
-				else if(lChild2->getValue() == "PS")
+					lRead |= 4;
+				} else if(lChild2->getValue() == "PS") {
 					lValues.mPS.read(lChild2->getFirstChild());
-				else if(lChild2->getValue() == "Xmean")
+					lRead |= 8;
+				} else if(lChild2->getValue() == "Xmean") {
 					lValues.mXmean.read(lChild2->getFirstChild());
-				else if(lChild2->getValue() == "Sigma")
+					lRead |= 16;
+				} else if(lChild2->getValue() == "Sigma") {
 					lValues.mSigma.read(lChild2->getFirstChild());
+					lRead |= 32;
+				}
 			}
+			if(lRead != 63)
+				throw Beagle_IOExceptionNodeM(*lChild, "elements <B>, <D>, <PC>, <PS>, <Xmean> and <Sigma> expected!");
 		}
 	}
 	Beagle_StackTraceEndM();

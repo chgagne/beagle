@@ -72,10 +72,14 @@ namespace IntVec
  *  \code{.xml}
  *  <Genotype type="IntVec-IntegerVector" size="5">3;0;4;1;2</Genotype>
  *  \endcode
- *  On reading, `type` is optional (if present, it must be `IntVec-IntegerVector`)
+ *  On reading, `type` is optional (if present, it must be `IntVec-IntegerVector`
+ *  or the name written up to 4.0.0-alpha2, `GA-IntegerVector`; writing always
+ *  uses `IntVec-IntegerVector`)
  *  and `size` is ignored: the vector takes as many values as the content holds.
- *  Values can be separated by any single character. An empty vector is written
- *  with no content and reads back as empty.
+ *  Values are separated by whitespace or by one character that cannot be part
+ *  of a number, with optional whitespace around it; malformed text throws a
+ *  Beagle::IOException (since 4.0; see readWithContext()). An empty vector is
+ *  written with no content and reads back as empty.
  *
  *  \sa Beagle::IntVec::InitializationOp, Beagle::IntVec::InitIndicesOp
  */

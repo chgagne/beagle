@@ -72,17 +72,15 @@ namespace IntVec
  *  one genotype, the section differs from what it was (since 4.0; the operator
  *  returned false before, so mutated individuals kept their old fitness).
  *
- *  \pre Every genotype has at least one element. The positions are drawn in
- *    [0, size - 1], an unsigned bound that wraps around for an empty genotype,
- *    and the operator then accesses the genotype out of bounds.
+ *  An empty genotype is skipped, with no draw (since 4.0; the positions were
+ *  drawn in [0, size - 1], an unsigned bound that wrapped around, and the
+ *  genotype was accessed out of bounds).
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |
  *  |---|---|---|---|
  *  | `intvec.mutshf.indpb` | Double | 0.1 | Probability of mutating an individual (see Beagle::EC::MutationOp). |
- *  The key is the constructor argument. The register's description of the key
- *  speaks of a reverse sequence mutation, a leftover from the class it was
- *  copied from; the operator shuffles the section.
+ *  The key is the constructor argument.
  *
  *  \par XML
  *  As for Beagle::EC::MutationOp: the operator's name with an optional

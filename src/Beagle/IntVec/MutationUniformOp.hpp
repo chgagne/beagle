@@ -67,8 +67,10 @@ namespace IntVec
  *  \f$p\,n\f$ values of a vector of size \e n are redrawn. The new value is
  *  independent of the old one and may equal it. The range and the drawn value
  *  are computed in 64 bits, so the default bounds draw from the whole `int`
- *  range; \f$\mathit{max}_j \ge \mathit{min}_j\f$ is asserted in Debug builds
- *  only. mutate() returns true if at least one value was redrawn.
+ *  range. An empty bound array, or \f$\mathit{max}_j < \mathit{min}_j\f$ for a
+ *  redrawn value, throws a Beagle::ValidationException (since 4.0 in every
+ *  build; asserted in Debug builds only before). mutate() returns true if at
+ *  least one value was redrawn.
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |

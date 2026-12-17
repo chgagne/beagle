@@ -155,7 +155,8 @@ bool SAES::PairVector::isEqual(const Object& inRightObj) const
  *  \param ioContext Evolutionary context; unused.
  *  \throw Beagle::IOException If the node is not a `Genotype` element, if its
  *    `type` attribute is present and differs from getType(), or if its content
- *    is not a sequence of `(value,strategy)` separated by `/`.
+ *    is not a sequence of `(value,strategy)` separated by `/` (anything after
+ *    the last pair but white space included).
  *
  *  Replaces the content of the vector; the format is in the class description.
  */
@@ -184,7 +185,7 @@ void SAES::PairVector::readWithContext(Beagle::XML::ConstIterator inIter, Contex
 
 	clear();
 	std::istringstream lISS(lChild->getValue());
-	do {
+	while(true) {
 		char   lC1 = '\0', lC2 = '\0', lC3 = '\0';
 		double lValue = 0.0, lStrategy = 0.0;
 		// The stream state tells whether both numbers were read (a marker value such
@@ -193,7 +194,13 @@ void SAES::PairVector::readWithContext(Beagle::XML::ConstIterator inIter, Contex
 		if(lISS.fail() || (lC1 != '(') || (lC2 != ',') || (lC3 != ')'))
 			throw Beagle_IOExceptionNodeM(*lChild, "bad format of SA-ES vector!");
 		push_back(Pair(lValue, lStrategy));
-	} while(lISS.get() == int('/'));
+		// Next: a '/' and another pair, or the end of the content.
+		lISS >> std::ws;
+		const int lNext = lISS.get();
+		if(lNext == std::char_traits<char>::eof()) break;
+		if(lNext != int('/'))
+			throw Beagle_IOExceptionNodeM(*lChild, "bad format of SA-ES vector: '/' or end expected after a pair!");
+	}
 	Beagle_StackTraceEndM();
 }
 

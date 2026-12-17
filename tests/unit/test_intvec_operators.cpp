@@ -8,7 +8,9 @@
 #include "Beagle/IntVec.hpp"
 
 #include <algorithm>
+#include <iostream>
 #include <random>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -295,4 +297,209 @@ TEST_CASE("IntVec::InitializationOp::setIntVectorSize sets the vector size, as t
 	CHECK(values(lIndividual).size() == 7);
 	lOp.getIntVectorSize(3);
 	CHECK(lOp.getIntVectorSize() == 3);
+}
+
+namespace
+{
+
+// Mate two individuals of one integer vector each.
+bool mateVectors(Beagle::EC::CrossoverOp& ioOp, Beagle::Context& ioContext, Beagle::Individual& ioIndiv1, Beagle::Individual& ioIndiv2)
+{
+	Beagle::Context lContext2;
+	lContext2.setSystemHandle(ioContext.getSystemHandle());
+	return ioOp.mate(ioIndiv1, ioContext, ioIndiv2, lContext2);
+}
+
+} // namespace
+
+TEST_CASE("IntVec permutation crossovers leave empty vectors alone")
+{
+	// [IntVec] The cycle crossover read element 0 of an empty vector; OX and
+	// NWOX drew cut points in [0, size - 1], which wrapped for size 0.
+	IntVecSystem                       lSystem(4);
+	Beagle::IntVec::CrossoverCycleOp   lCycle;
+	Beagle::IntVec::CrossoverOrderedOp lOrdered;
+	Beagle::IntVec::CrossoverNWOXOp    lNWOX;
+	Beagle::IntVec::CrossoverUPMXOp    lUPMX;
+	lUPMX.registerParams(*lSystem.mSystem);
+	lSystem.init();
+	lUPMX.init(*lSystem.mSystem);
+	Beagle::EC::CrossoverOp* lOps[] = {&lCycle, &lOrdered, &lNWOX, &lUPMX};
+	for(Beagle::EC::CrossoverOp* lOp : lOps) {
+		CAPTURE(lOp->getName());
+		Beagle::Individual lIndiv1 = makeIndividual({});
+		Beagle::Individual lIndiv2 = makeIndividual({});
+		CHECK_NOTHROW(mateVectors(*lOp, lSystem.mContext, lIndiv1, lIndiv2));
+		CHECK(values(lIndiv1).empty());
+		CHECK(values(lIndiv2).empty());
+	}
+}
+
+TEST_CASE("IntVec permutation crossovers refuse vectors that are not permutations, in every build")
+{
+	// [IntVec] The cycle crossover dereferenced end() when a value of parent 2
+	// is missing from parent 1; OX, NWOX and UPMX use the values as indices
+	// (out of bounds for a value outside [0, n)); UPMX checked equal sizes only
+	// in Debug builds; the non-Abel crossover uses a value of one parent as an
+	// index into the other.
+	IntVecSystem                       lSystem(4);
+	Beagle::IntVec::CrossoverCycleOp   lCycle;
+	Beagle::IntVec::CrossoverOrderedOp lOrdered;
+	Beagle::IntVec::CrossoverNWOXOp    lNWOX;
+	Beagle::IntVec::CrossoverUPMXOp    lUPMX;
+	Beagle::IntVec::CrossoverNonAbelOp lNonAbel;
+	lUPMX.registerParams(*lSystem.mSystem);
+	lSystem.init();
+	lUPMX.init(*lSystem.mSystem);
+
+	auto lRefuses = [&](Beagle::EC::CrossoverOp& ioOp, const std::vector<int>& inP1, const std::vector<int>& inP2) {
+		CAPTURE(ioOp.getName());
+		CAPTURE(str(inP1));
+		CAPTURE(str(inP2));
+		Beagle::Individual lIndiv1 = makeIndividual(inP1);
+		Beagle::Individual lIndiv2 = makeIndividual(inP2);
+		CHECK_THROWS_AS(mateVectors(ioOp, lSystem.mContext, lIndiv1, lIndiv2), Beagle::RunTimeException);
+	};
+	lRefuses(lCycle, {0, 1, 2}, {3, 1, 2});
+	lRefuses(lOrdered, {0, 1, 2}, {0, 1, 7});
+	lRefuses(lNWOX, {0, 1, 2}, {0, 1, 7});
+	lRefuses(lUPMX, {0, 1, 2}, {0, 1, 7});
+	lRefuses(lUPMX, {0, 1, 2}, {0, 1});
+	lRefuses(lNonAbel, {0, 1, 2}, {0, 1, 7});
+	lRefuses(lNonAbel, {0, 1, -1}, {0, 1, 2});
+
+	// Permutations are still mated.
+	Beagle::EC::CrossoverOp* lOps[] = {&lCycle, &lOrdered, &lNWOX, &lUPMX, &lNonAbel};
+	for(Beagle::EC::CrossoverOp* lOp : lOps) {
+		CAPTURE(lOp->getName());
+		Beagle::Individual lIndiv1 = makeIndividual({0, 1, 2, 3});
+		Beagle::Individual lIndiv2 = makeIndividual({3, 1, 0, 2});
+		CHECK(mateVectors(*lOp, lSystem.mContext, lIndiv1, lIndiv2));
+		CHECK(isPermutation(values(lIndiv1)));
+		CHECK(isPermutation(values(lIndiv2)));
+	}
+}
+
+TEST_CASE("IntVec::CrossoverIndicesOp refuses an index that fits in neither vector, in every build")
+{
+	// [IntVec] The index checks were Debug-only asserts; Release wrote out of bounds.
+	IntVecSystem lSystem(3);
+	lSystem.init();
+	Beagle::IntVec::CrossoverIndicesOp lOp;
+	Beagle::Individual                 lIndiv1 = makeIndividual({0, 1, 5});
+	Beagle::Individual                 lIndiv2 = makeIndividual({0, 1, 2});
+	CHECK_THROWS_AS(mateVectors(lOp, lSystem.mContext, lIndiv1, lIndiv2), Beagle::RunTimeException);
+}
+
+TEST_CASE("IntVec sequence mutations skip an empty integer vector")
+{
+	// [IntVec] The cut points were drawn in [0, size - 1], which wrapped for size 0.
+	IntVecSystem                              lSystem(4);
+	Beagle::IntVec::MutationMoveSequenceOp    lMove;
+	Beagle::IntVec::MutationReverseSequenceOp lReverse;
+	Beagle::IntVec::MutationShuffleSequenceOp lShuffle;
+	lSystem.init();
+	Beagle::EC::MutationOp* lOps[] = {&lMove, &lReverse, &lShuffle};
+	for(Beagle::EC::MutationOp* lOp : lOps) {
+		CAPTURE(lOp->getName());
+		Beagle::Individual lIndividual = makeIndividual({});
+		CHECK_FALSE(lOp->mutate(lIndividual, lSystem.mContext));
+		CHECK(values(lIndividual).empty());
+	}
+}
+
+#ifndef BEAGLE_NDEBUG
+TEST_CASE("IntVec sequence mutations log the outcome of each genotype (Debug)")
+{
+	// [IntVec rev] The flag was not reset per genotype: once a genotype was
+	// mutated, every later one was logged as mutated. The second genotype has
+	// one value and is never mutated. Verbose logs are compiled in Debug only.
+	Beagle::IntVec::MutationMoveSequenceOp    lMove;
+	Beagle::IntVec::MutationReverseSequenceOp lReverse;
+	Beagle::IntVec::MutationShuffleSequenceOp lShuffle;
+	Beagle::EC::MutationOp*                   lOps[] = {&lMove, &lReverse, &lShuffle};
+	for(Beagle::EC::MutationOp* lOp : lOps) {
+		CAPTURE(lOp->getName());
+		IntVecSystem lSystem(4);
+		quietSeeded(*lSystem.mSystem);
+		entry<Beagle::UInt>(lSystem.getRegister(), "lg.console.level").setWrappedValue(Beagle::Logger::eVerbose);
+		std::ostringstream lCapture;
+		std::streambuf*    lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+		bool               lMutated = false;
+		try {
+			lSystem.mSystem->initComponents();
+			lSystem.mContext.setSystemHandle(lSystem.mSystem);
+			std::vector<int> lLong(40);
+			for(unsigned int i = 0; i < lLong.size(); ++i) lLong[i] = i;
+			Beagle::Individual lIndividual = makeIndividual(lLong);
+			lIndividual.push_back(new Beagle::IntVec::IntegerVector(1, 0));
+			lMutated = lOp->mutate(lIndividual, lSystem.mContext);
+			lSystem.mSystem->getLogger().terminate();
+		} catch(...) {
+			std::cout.rdbuf(lOldBuf);
+			throw;
+		}
+		std::cout.rdbuf(lOldBuf);
+		const std::string lOut = lCapture.str();
+		INFO(lOut);
+		REQUIRE(lMutated);
+		const std::string::size_type lSecond = lOut.find("2nd");
+		REQUIRE(lSecond != std::string::npos);
+		CHECK(lOut.find("has not been mutated", lSecond) != std::string::npos);
+	}
+}
+#endif // BEAGLE_NDEBUG
+
+TEST_CASE("IntVec initialization and uniform mutation check the size and the bounds in every build")
+{
+	// [IntVec] intvec.init.vectorsize = 0 and max < min were checked in Debug
+	// builds only; an empty bound array was read with back().
+	SUBCASE("vector size 0")
+	{
+		IntVecSystem                     lSystem(0);
+		Beagle::IntVec::InitializationOp lOp;
+		Beagle::IntVec::InitIndicesOp    lIndices;
+		lOp.registerParams(*lSystem.mSystem);
+		lIndices.registerParams(*lSystem.mSystem);
+		lSystem.init();
+		Beagle::Individual lIndividual;
+		CHECK_THROWS_AS(lOp.initIndividual(lIndividual, lSystem.mContext), Beagle::ValidationException);
+		CHECK_THROWS_AS(lIndices.initIndividual(lIndividual, lSystem.mContext), Beagle::ValidationException);
+	}
+	SUBCASE("maximum below minimum")
+	{
+		IntVecSystem                      lSystem(2);
+		Beagle::IntVec::InitializationOp  lOp;
+		Beagle::IntVec::MutationUniformOp lMutation;
+		lOp.registerParams(*lSystem.mSystem);
+		lMutation.registerParams(*lSystem.mSystem);
+		entry<Beagle::IntArray>(lSystem.getRegister(), "intvec.init.minvalue") = Beagle::IntArray(1, 5);
+		entry<Beagle::IntArray>(lSystem.getRegister(), "intvec.init.maxvalue") = Beagle::IntArray(1, 3);
+		entry<Beagle::IntArray>(lSystem.getRegister(), "intvec.int.minvalue") = Beagle::IntArray(1, 5);
+		entry<Beagle::IntArray>(lSystem.getRegister(), "intvec.int.maxvalue") = Beagle::IntArray(1, 3);
+		entry<Beagle::Double>(lSystem.getRegister(), "intvec.mutunif.intpb").setWrappedValue(1.0);
+		lSystem.init();
+		lMutation.init(*lSystem.mSystem);
+		Beagle::Individual lIndividual;
+		CHECK_THROWS_AS(lOp.initIndividual(lIndividual, lSystem.mContext), Beagle::ValidationException);
+		Beagle::Individual lMutated = makeIndividual({4, 4});
+		CHECK_THROWS_AS(lMutation.mutate(lMutated, lSystem.mContext), Beagle::ValidationException);
+	}
+	SUBCASE("empty bound arrays")
+	{
+		IntVecSystem                      lSystem(2);
+		Beagle::IntVec::InitializationOp  lOp;
+		Beagle::IntVec::MutationUniformOp lMutation;
+		lOp.registerParams(*lSystem.mSystem);
+		lMutation.registerParams(*lSystem.mSystem);
+		entry<Beagle::IntArray>(lSystem.getRegister(), "intvec.init.maxvalue") = Beagle::IntArray();
+		entry<Beagle::IntArray>(lSystem.getRegister(), "intvec.int.maxvalue") = Beagle::IntArray();
+		entry<Beagle::Double>(lSystem.getRegister(), "intvec.mutunif.intpb").setWrappedValue(1.0);
+		lSystem.init();
+		lMutation.init(*lSystem.mSystem);
+		Beagle::Individual lIndividual;
+		CHECK_THROWS_AS(lOp.initIndividual(lIndividual, lSystem.mContext), Beagle::ValidationException);
+		Beagle::Individual lMutated = makeIndividual({4, 4});
+		CHECK_THROWS_AS(lMutation.mutate(lMutated, lSystem.mContext), Beagle::ValidationException);
+	}
 }

@@ -111,10 +111,9 @@ bool CMA::TermCMAOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 	}
 
 	// Get the appropriate CMA values from the CMA holder component.
-	Component::Handle lHolderComponent = ioContext.getSystem().getComponent("CMAHolder");
-	if(lHolderComponent == NULL)
-		throw Beagle_RunTimeExceptionM("No CMA holder component found in the system!");
-	CMA::CMAHolder::Handle lCMAHolder = castHandleT<CMA::CMAHolder>(lHolderComponent);
+	// getComponent() throws if the system has no component of that name.
+	Component::Handle      lHolderComponent = ioContext.getSystem().getComponent("CMAHolder");
+	CMA::CMAHolder::Handle lCMAHolder = dynamic_cast<CMA::CMAHolder*>(lHolderComponent.getPointer());
 	if(lCMAHolder == NULL)
 		throw Beagle_RunTimeExceptionM("Component named 'CMAHolder' found is not of the good type!");
 	CMA::CMAHolder::iterator lIterVal = lCMAHolder->find(ioContext.getDemeIndex());

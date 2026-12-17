@@ -65,8 +65,9 @@ namespace ES
  *  covariance adaptation.
  *
  *  \par Algorithm
- *  -# Sorts a copy of the \f$\rho\f$ parents by fitness, best first
- *     (std::stable_sort with Beagle::IsMorePointerPredicate, so parents of equal
+ *  -# Sorts a copy of the \f$\rho\f$ parents by fitness, best first, the
+ *     parents without a valid fitness last (std::stable_sort, with
+ *     Beagle::IsMorePointerPredicate among valid fitnesses, so parents of equal
  *     fitness keep their pool order).
  *  -# Gives the parent of rank \f$i\f$ (1 = best) the weight
  *     \f$w_i = \ln(\rho + 1) - \ln i\f$, which is positive and decreasing.
@@ -89,9 +90,11 @@ namespace ES
  *  operator only selects, the parents are copies of evaluated individuals; if
  *  the subtree varies them first (a mutation below the recombination), their
  *  fitness is invalid. Beagle::EC::FitnessSimple ranks an invalid fitness
- *  neither above nor below any other, so when every parent is invalid the
- *  weights follow the pool order; with valid and invalid parents mixed, the
- *  order is unspecified. Before 4.0.0 the
+ *  neither above nor below any other, so the invalid parents are ranked after
+ *  the valid ones, in pool order; when every parent is invalid the weights
+ *  follow the pool order. (Before the sort put them last, a pool that mixed
+ *  valid and invalid fitnesses was not strictly weakly ordered, and the order
+ *  was unspecified.) Before 4.0.0 the
  *  weights were applied in pool order, without sorting.
  *
  *  \par

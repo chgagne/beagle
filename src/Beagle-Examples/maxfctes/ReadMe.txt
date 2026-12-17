@@ -30,10 +30,10 @@ Representation
 
   Vector of five ES pairs, each pair being an association of a value
   and a mutation strategy parameter. The values represents the function's
-  five arguments \f$x_i\f$. They are limited in the interval
-  \f$[-200,200]\f$ at the evaluation time.
+  five arguments $x_i$. They are limited in the interval
+  $[-200,200]$ at the evaluation time.
 
 Fitness
 =======
 
-  Value of $f(x_1,x_2,x_3,x_4,x_5)$.
+  Value of $f(x_0,x_1,x_2,x_3,x_4)$.

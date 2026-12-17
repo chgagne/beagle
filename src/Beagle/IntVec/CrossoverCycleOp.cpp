@@ -33,6 +33,7 @@
 #include "Beagle/IntVec.hpp"
 
 #include <algorithm>
+#include <sstream>
 #include <string>
 
 /*!
@@ -102,11 +103,15 @@ void Beagle::IntVec::CrossoverCycleOp::registerParams(Beagle::System& ioSystem)
  *  \param ioContext2 Context of the second individual; not used.
  *  \return False if one individual has no genotype; true otherwise, even when
  *    the offspring equal their parents.
+ *  \throw Beagle::RunTimeException If, while a cycle is followed, a value of the
+ *    second genotype is missing from the first one (the genotypes are not
+ *    permutations of the same values).
  *
  *  Crosses each pair of genotypes present in both individuals, as described in
  *  the class description. The positions of the first parent's values, and
  *  offspring 1 while it is built, are kept in maps from value to position
- *  (CCXMap); offspring 2 is built in a vector.
+ *  (CCXMap); offspring 2 is built in a vector. Pairs of empty genotypes are
+ *  left unchanged.
  */
 bool Beagle::IntVec::CrossoverCycleOp::mate(Beagle::Individual&               ioIndiv1,
                                             [[maybe_unused]] Beagle::Context& ioContext1,
@@ -126,7 +131,8 @@ bool Beagle::IntVec::CrossoverCycleOp::mate(Beagle::Individual&               io
 		IntVec::IntegerVector::Handle lIndividual2 = castHandleT<IntegerVector>(ioIndiv2[i]);
 
 		unsigned int lSize = minOf<unsigned int>(lIndividual1->size(), lIndividual2->size());
-		CCXMap       lParent1;
+		if(lSize == 0) continue;
+		CCXMap lParent1;
 		for(unsigned int j = 0; j < lSize; ++j) {
 			lParent1.insert(std::make_pair((*lIndividual1)[j], j));
 		}
@@ -139,7 +145,14 @@ bool Beagle::IntVec::CrossoverCycleOp::mate(Beagle::Individual&               io
 		// Search for Y_i in X
 		CCXMap::const_iterator lParent1Iter = lParent1.find((*lIndividual2)[0]);
 		// Continue until Y_i is present in X'_i (a cycle)
-		while(lChild1.find(lParent1Iter->first) == lChild1.end()) {
+		while(true) {
+			if(lParent1Iter == lParent1.end()) {
+				std::ostringstream lOSS;
+				lOSS << "IntVec::CrossoverCycleOp: the integer vectors must be permutations of the same values, ";
+				lOSS << "but a value of the second one is missing from the first one";
+				throw Beagle_RunTimeExceptionM(lOSS.str());
+			}
+			if(lChild1.find(lParent1Iter->first) != lChild1.end()) break;
 			// Insert Y_i at X_i
 			lChild1.insert(std::make_pair(lParent1Iter->first, lParent1Iter->second));
 			// The two childs are symetric

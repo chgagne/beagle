@@ -28,10 +28,11 @@ Representation
 ==============
 
   Bit strings of 125 bits, constructed from the function's 5 arguments $x_i$,
-  each encoded with 25 bits on the interval $[-200,200]$.
+  each encoded with 25 bits on the interval $[-200,200]$ in Gray code
+  (decoded with BitString::decodeGray()).
 
 Fitness
 =======
 
-  Value of $f(x_1,x_2,x_3,x_4,x_5)$.
+  Value of $f(x_0,x_1,x_2,x_3,x_4)$.
 

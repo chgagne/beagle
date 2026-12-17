@@ -235,7 +235,7 @@ void EMO::NSGA2Op::applyAsStandardOperator(Deme& ioDeme, Context& ioContext)
 	NSGA2Op::Distances lDistances;
 	Beagle_LogVerboseM(
 		ioContext.getSystem().getLogger(),
-		"Computing crowding distance on the " << uint2ordinal(lParetoFronts.size()) << " Pareto front, which is made of " << uint2ordinal(lParetoFronts.back().size()) << " individuals");
+		"Computing crowding distance on the " << uint2ordinal(lParetoFronts.size()) << " Pareto front, which is made of " << lParetoFronts.back().size() << " individuals");
 	evalCrowdingDistance(lDistances, lLastFrontIndiv);
 	for(unsigned int m = 0; lIndexDeme < lDesiredPopSize; ++m) {
 		ioDeme[lIndexDeme++] = lLastFrontIndiv[lDistances[m].second];

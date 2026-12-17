@@ -83,7 +83,7 @@ namespace FltVec
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |
  *  |---|---|---|---|
- *  | `fltvec.init.vectorsize` | UInt | constructor argument (0) | Size of the vectors; must not be 0 (checked in Debug builds only; Release builds create empty vectors). |
+ *  | `fltvec.init.vectorsize` | UInt | constructor argument (0) | Size of the vectors; must not be 0 (Beagle::ValidationException; since 4.0 in every build, Release builds created empty vectors before). |
  *  | `fltvec.initunif.maxvalue` | DoubleArray | 1.0 | Upper bound of the draw, per position (see \ref FltVecF). |
  *  | `fltvec.initunif.minvalue` | DoubleArray | -1.0 | Lower bound of the draw, per position. |
  *  | `fltvec.float.inc` | DoubleArray | 0.0 | Grid step, per position; 0 for none. |

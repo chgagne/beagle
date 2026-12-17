@@ -10,6 +10,8 @@
 #include "Beagle/SAES.hpp"
 
 #include <cmath>
+#include <sstream>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -364,5 +366,149 @@ TEST_CASE("ES and SA-ES weighted recombination give the largest weight to the fi
 		REQUIRE(lVector.size() == 1);
 		CHECK(lVector[0].mValue == doctest::Approx(lExpected));
 		CHECK(lVector[0].mStrategy == doctest::Approx(lExpected / 10.0));
+	}
+}
+
+TEST_CASE("ES and SA-ES weighted recombination rank valid fitnesses first when some parents are not evaluated")
+{
+	// [ES-SAES rev] An invalid FitnessSimple is neither less nor more than any
+	// fitness, so IsMorePointerPredicate is not a strict weak order on a pool
+	// that mixes valid and invalid fitnesses (undefined behaviour in
+	// std::stable_sort; in practice the valid parents were not ranked). Valid
+	// parents now come first, best first, then the invalid ones in pool order.
+	const std::vector<double> lW = rankWeights(5);
+	const double              lExpected = (lW[0] * 30.0) + (lW[1] * 20.0) + (lW[2] * 10.0) + (lW[3] * 99.0) + (lW[4] * 77.0);
+	const double              lValues[] = {10.0, 99.0, 30.0, 77.0, 20.0};
+	auto                      lInvalidate = [](Beagle::Individual& ioIndividual, double inValue) {
+		if((inValue == 99.0) || (inValue == 77.0)) ioIndividual.getFitness()->setInvalid();
+	};
+
+	SUBCASE("ES")
+	{
+		Beagle::System::Handle lSystem = new Beagle::System;
+		lSystem->addPackage(new Beagle::FltVec::Package(1));
+		Beagle::Context lContext;
+		lContext.setSystemHandle(lSystem);
+		Beagle::Individual::Bag lPool;
+		for(const double lValue : lValues) {
+			Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+			lIndividual->push_back(new Beagle::FltVec::FloatVector(1, lValue));
+			lIndividual->setFitness(new Beagle::EC::FitnessSimple(lValue));
+			lInvalidate(*lIndividual, lValue);
+			lPool.push_back(lIndividual);
+		}
+		Beagle::ES::RecombinationWeightedOp lOp;
+		Beagle::Individual::Handle          lChild = lOp.recombine(lPool, lContext);
+		const Beagle::FltVec::FloatVector&  lVector = Beagle::castObjectT<const Beagle::FltVec::FloatVector&>(*(*lChild)[0]);
+		REQUIRE(lVector.size() == 1);
+		CHECK(lVector[0] == doctest::Approx(lExpected));
+	}
+	SUBCASE("SA-ES")
+	{
+		Beagle::System::Handle lSystem = makeSAESSystem(1);
+		Beagle::Context        lContext;
+		lContext.setSystemHandle(lSystem);
+		Beagle::Individual::Bag lPool;
+		for(const double lValue : lValues) {
+			lPool.push_back(makePairIndividual({{lValue, lValue / 10.0}}, lValue));
+			lInvalidate(*lPool.back(), lValue);
+		}
+		Beagle::SAES::RecombinationWeightedOp lOp;
+		Beagle::Individual::Handle            lChild = lOp.recombine(lPool, lContext);
+		const Beagle::SAES::PairVector&       lVector = Beagle::castObjectT<const Beagle::SAES::PairVector&>(*(*lChild)[0]);
+		REQUIRE(lVector.size() == 1);
+		CHECK(lVector[0].mValue == doctest::Approx(lExpected));
+	}
+}
+
+TEST_CASE("ES 1/5th rule: a parent without fitness is not compared, and es.adapt.alpha must lie in ]0,1[")
+{
+	// [ES-SAES rev] The parent's fitness handle was dereferenced unchecked.
+	// [ES-SAES] es.adapt.alpha was not validated; a value of 1 or more inverts
+	// or disables the rule.
+	Beagle::System::Handle          lSystem = new Beagle::System;
+	Beagle::ES::AdaptOneFifthRuleOp lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::Register&           lRegister = lSystem->getRegister();
+	Beagle::Object::Handle      lCountEntry = lRegister["es.adapt.count"];
+	const Beagle::UInt&         lCount = *Beagle::castHandleT<Beagle::UInt>(lCountEntry);
+	Beagle::BreederNode::Handle lChild = new Beagle::BreederNode(new ScriptedBreederOp(std::vector<double>(4, 2.0)));
+	Beagle::Individual::Bag     lPool;
+	lPool.push_back(new Beagle::Individual);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setIndividualIndex(0);
+	CHECK_NOTHROW(lOp.breed(lPool, lChild, lContext));
+	CHECK(lCount.getWrappedValue() == 0);
+
+	lPool[0]->setFitness(new Beagle::EC::FitnessSimple(1.0));
+	Beagle::Object::Handle lAlpha = lRegister["es.adapt.alpha"];
+	Beagle::castHandleT<Beagle::Double>(lAlpha)->getWrappedValue() = 1.5;
+	CHECK_THROWS_AS(lOp.breed(lPool, lChild, lContext), Beagle::ValidationException);
+	Beagle::castHandleT<Beagle::Double>(lAlpha)->getWrappedValue() = 0.0;
+	CHECK_THROWS_AS(lOp.breed(lPool, lChild, lContext), Beagle::ValidationException);
+}
+
+TEST_CASE("SA-ES PairVector read refuses content after the pairs, and accepts white space before a slash")
+{
+	// [ES-SAES] Reading stopped silently at the first character other than '/'
+	// after a pair, ignoring the rest of the content.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::Context        lContext;
+	lContext.setSystemHandle(lSystem);
+	auto lRead = [&](const std::string& inXML) {
+		std::istringstream       lISS(inXML);
+		Beagle::XML::Document    lDocument(lISS);
+		Beagle::SAES::PairVector lVector;
+		lVector.readWithContext(lDocument.getFirstDataTag(), lContext);
+		return lVector;
+	};
+	CHECK_THROWS_AS(lRead("<Genotype>(1,2)x(3,4)</Genotype>"), Beagle::IOException);
+	CHECK_THROWS_AS(lRead("<Genotype>(1,2)/(3,4)/</Genotype>"), Beagle::IOException);
+	const Beagle::SAES::PairVector lVector = lRead("<Genotype>(1,2) / (3,4) </Genotype>");
+	REQUIRE(lVector.size() == 2);
+	CHECK(lVector[1].mValue == 3.0);
+	CHECK(lVector[1].mStrategy == 4.0);
+}
+
+TEST_CASE("SA-ES operators check the vector size and the quasi-random dimensionality in every build")
+{
+	// [ES-SAES] saes.init.vectorsize = 0 threw in Debug builds only;
+	// MutationQROp and InitializationQROp checked the QuasiRandom dimensionality
+	// with a Debug assert, and Release read past the quasi-random point.
+	SUBCASE("vector size 0")
+	{
+		Beagle::System::Handle         lSystem = makeSAESSystem(0);
+		Beagle::SAES::InitializationOp lInit;
+		lSystem->registerComponentParams();
+		lInit.registerParams(*lSystem);
+		Beagle::Object::Handle lFileName = lSystem->getRegister()["lg.file.name"];
+		Beagle::castHandleT<Beagle::String>(lFileName)->setWrappedValue("");
+		Beagle::Object::Handle lConsoleLevel = lSystem->getRegister()["lg.console.level"];
+		Beagle::castHandleT<Beagle::UInt>(lConsoleLevel)->setWrappedValue(0);
+		lSystem->initComponents();
+		Beagle::Context lContext;
+		lContext.setSystemHandle(lSystem);
+		Beagle::Individual lIndividual;
+		CHECK_THROWS_AS(lInit.initIndividual(lIndividual, lContext), Beagle::ValidationException);
+	}
+	SUBCASE("genotype longer than the quasi-random dimensionality")
+	{
+		Beagle::System::Handle           lSystem = makeSAESSystem(2);
+		Beagle::SAES::InitializationQROp lInit;
+		Beagle::SAES::MutationQROp       lMutation;
+		lSystem->registerComponentParams();
+		lInit.registerParams(*lSystem);
+		lMutation.registerParams(*lSystem);
+		Beagle::Object::Handle lFileName = lSystem->getRegister()["lg.file.name"];
+		Beagle::castHandleT<Beagle::String>(lFileName)->setWrappedValue("");
+		Beagle::Object::Handle lConsoleLevel = lSystem->getRegister()["lg.console.level"];
+		Beagle::castHandleT<Beagle::UInt>(lConsoleLevel)->setWrappedValue(0);
+		lSystem->initComponents();
+		lMutation.init(*lSystem);
+		Beagle::Context lContext;
+		lContext.setSystemHandle(lSystem);
+		Beagle::Individual::Handle lIndividual = makePairIndividual({{1, 1}, {1, 1}, {1, 1}, {1, 1}}, 1.0);
+		CHECK_THROWS_AS(lMutation.mutate(*lIndividual, lContext), Beagle::RunTimeException);
 	}
 }

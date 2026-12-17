@@ -58,7 +58,8 @@ IntVec::MutationUniformOp::MutationUniformOp(std::string inMutationPbName,
  *  \param ioContext Evolutionary context; its system's randomizer and logger
  *    are used.
  *  \return True if at least one value was redrawn.
- *  \throw Beagle::ValidationException If the probability per value is negative.
+ *  \throw Beagle::ValidationException If the probability per value is negative,
+ *    if a bound array is empty, or if a maximum is below its minimum.
  *
  *  See the class description for the algorithm.
  */
@@ -66,6 +67,8 @@ bool IntVec::MutationUniformOp::mutate(Beagle::Individual& ioIndividual, Context
 {
 	Beagle_StackTraceBeginM();
 	Beagle_ValidateParameterM(mIntMutateProba->getWrappedValue() >= 0.0, mIntMutatePbName, "<0");
+	Beagle_ValidateParameterM(!mMaxValue->empty(), "intvec.int.maxvalue", "empty");
+	Beagle_ValidateParameterM(!mMinValue->empty(), "intvec.int.minvalue", "empty");
 
 	bool lMutated = false;
 	Beagle_LogVerboseM(
@@ -85,7 +88,7 @@ bool IntVec::MutationUniformOp::mutate(Beagle::Individual& ioIndividual, Context
 			if(lRolledPb <= mIntMutateProba->getWrappedValue()) {
 				const int lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
 				const int lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
-				Beagle_AssertM(lMaxVal >= lMinVal);
+				Beagle_ValidateParameterM(lMaxVal >= lMinVal, "intvec.int.maxvalue", "below intvec.int.minvalue");
 				// The range and the sum are computed in 64 bits: with the default bounds,
 				// INT_MIN and INT_MAX, lMaxVal-lMinVal does not fit in an int.
 				const long long lRange = (long long)lMaxVal - (long long)lMinVal;
