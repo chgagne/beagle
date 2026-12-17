@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/BitwiseXor.cpp
- *  \brief  Source code of class GP::BitwiseXor.
+ *  \file   Beagle/GP/BitwiseXor.cpp
+ *  \brief  Implementation of the class GP::BitwiseXor.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
@@ -42,8 +42,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new boolean XOR primitive.
- *  \param inName Name of the addition primitive.
+ *  \brief Constructs a bitwise exclusive OR primitive of two arguments.
+ *  \param inName Name of the primitive.
  */
 GP::BitwiseXor::BitwiseXor(std::string inName) :
 	Beagle::GP::Primitive(2, inName)
@@ -53,11 +53,10 @@ GP::BitwiseXor::BitwiseXor(std::string inName) :
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief  Return the tag of the type of data needed as input for the primitive BitwiseXor.
- *  \param  inN Index of the argument to get the type tag.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type needed.
- *  \throw  AssertException If the index inN given is greater than 1.
+ *  \brief Returns the type of an argument (strongly typed GP).
+ *  \param inN Index of the argument, 0 or 1 (checked in Debug builds only).
+ *  \param ioContext Unused.
+ *  \return The type_info of Beagle::Int.
  */
 const std::type_info* GP::BitwiseXor::getArgType([[maybe_unused]] unsigned int inN, GP::Context& /*ioContext*/) const
 {
@@ -69,9 +68,9 @@ const std::type_info* GP::BitwiseXor::getArgType([[maybe_unused]] unsigned int i
 
 
 /*!
- *  \brief  Return the tag of the type of data return by primitive BitwiseXor.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type returned.
+ *  \brief Returns the type of the value (strongly typed GP).
+ *  \param ioContext Unused.
+ *  \return The type_info of Beagle::Int.
  */
 const std::type_info* GP::BitwiseXor::getReturnType(GP::Context& /*ioContext*/) const
 {
@@ -84,9 +83,9 @@ const std::type_info* GP::BitwiseXor::getReturnType(GP::Context& /*ioContext*/) 
 
 
 /*!
- *  \brief Execute the characteristic operation of logical AND between two bools.
- *  \param outResult Result of the logical XOR.
- *  \param ioContext Evolutionary context.
+ *  \brief Computes `a ^ b` on the values of the two children.
+ *  \param outResult Receives the result; it must be a Beagle::Int.
+ *  \param ioContext Context of the interpretation, set to this node.
  */
 void GP::BitwiseXor::execute(GP::Datum& outResult, GP::Context& ioContext)
 {

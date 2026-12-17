@@ -25,9 +25,11 @@
  */
 
 /*!
- *  \file   beagle/GP/AbsT.hpp
- *  \brief  Definition of the templated class GP::AbsT.
+ *  \file   Beagle/GP/AbsT.hpp
+ *  \brief  Definition and implementation of the class template GP::AbsT.
  *  \author Matthew Walker
+ *
+ *  Declares Beagle::GP::AbsT, the absolute value primitive.
  */
 
 #ifndef Beagle_GP_AbsT_hpp
@@ -61,10 +63,19 @@ namespace GP
 
 
 /*!
- *  \class AbsT beagle/GP/AbsT.hpp "beagle/GP/AbsT.hpp"
- *  \brief GP templated absolute class
+ *  \class AbsT Beagle/GP/AbsT.hpp "Beagle/GP/AbsT.hpp"
+ *  \brief Absolute value of one value: \f$|a|\f$.
+ *  \tparam T Type of the value, a default-constructible Beagle::Object for which a
+ *    function `Beagle::absolute(const T&)` exists (Beagle::Double, Beagle::Float,
+ *    Beagle::Int, Beagle::Long, Beagle::Short).
  *  \ingroup GPF
  *  \ingroup Primit
+ *  \ingroup MathPrimit
+ *
+ *  A primitive of one argument, named `ABS` by default. The primitive super set
+ *  predefines `ABS` on Double values and `ABSI` on Int values. With RTTI, the
+ *  argument and the value are of type \p T. deparse() is not implemented and
+ *  throws, so Beagle::GP::Tree::deparse() fails on a tree that holds it.
  */
 template <class T>
 class AbsT : public GP::Primitive
@@ -100,7 +111,7 @@ public:
 
 
 /*!
- *  \brief Construct a new ABS primitive.
+ *  \brief Constructs an absolute value primitive of one argument.
  *  \param inName Name of the primitive.
  */
 template <class T>
@@ -110,7 +121,10 @@ Beagle::GP::AbsT<T>::AbsT(std::string inName) :
 
 
 /*!
- *  \brief Write this primitive as a C function
+ *  \brief Not implemented for this primitive.
+ *  \param lSubTrees Unused.
+ *  \return Never returns.
+ *  \throw Beagle::InternalException Always.
  */
 template <class T>
 std::string Beagle::GP::AbsT<T>::deparse(std::vector<std::string>& /*lSubTrees*/) const
@@ -122,11 +136,10 @@ std::string Beagle::GP::AbsT<T>::deparse(std::vector<std::string>& /*lSubTrees*/
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief  Return the tag of the type of data needed as input for the primitive AbsT.
- *  \param  inN Index of the argument to get the type tag.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type needed.
- *  \throw  AssertException If the index inN given is greater than 0.
+ *  \brief Returns the type of the argument (strongly typed GP).
+ *  \param inN Index of the argument, 0 (checked in Debug builds only).
+ *  \param ioContext Unused.
+ *  \return The type_info of \p T.
  */
 template <class T>
 const std::type_info* Beagle::GP::AbsT<T>::getArgType([[maybe_unused]] unsigned int inN,
@@ -140,9 +153,9 @@ const std::type_info* Beagle::GP::AbsT<T>::getArgType([[maybe_unused]] unsigned 
 
 
 /*!
- *  \brief  Return the tag of the type of data return by primitive AbsT.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type returned.
+ *  \brief Returns the type of the value (strongly typed GP).
+ *  \param ioContext Unused.
+ *  \return The type_info of \p T.
  */
 template <class T>
 const std::type_info* Beagle::GP::AbsT<T>::getReturnType(Beagle::GP::Context& /*ioContext*/) const
@@ -156,9 +169,9 @@ const std::type_info* Beagle::GP::AbsT<T>::getReturnType(Beagle::GP::Context& /*
 
 
 /*!
- *  \brief Find the absolute value of the argument
- *  \param outResult Result of the absolute method.
- *  \param ioContext Evolutionary context.
+ *  \brief Computes the absolute value of the child.
+ *  \param outResult Receives the absolute value; it must be a \p T.
+ *  \param ioContext Context of the interpretation, set to this node.
  */
 template <class T>
 void Beagle::GP::AbsT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)

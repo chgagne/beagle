@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/ADF.cpp
- *  \brief  Implementation of ADF.
+ *  \file   Beagle/GP/ADF.cpp
+ *  \brief  Implementation of the class GP::ADF.
  *  \author Christian Gagne
  *  \author Matthew Walker
  *  \author Marc Parizeau
@@ -38,11 +38,15 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new ADF primitive.
- *  \param inIndex Index of the associated tree.
- *  \param inNumberArgs Number of arguments of the ADF.
- *  \param inName Name of the ADF primitive.
- *  \param inArgsName Name of the associated argument primitive.
+ *  \brief Constructs an ADF primitive.
+ *  \param inIndex Index of the called tree in the individual;
+ *    Beagle::GP::Invoker::eGenerator (the default) for a generator, the form put in
+ *    a primitive set.
+ *  \param inNumberArgs Arity of the primitive; Beagle::GP::Primitive::eAny (the
+ *    default) for a generator, which takes the arity of the tree it binds to.
+ *  \param inName Name of the primitive, used in primitive sets and in the XML.
+ *  \param inArgsName Name of the argument primitive of the called trees (see
+ *    the class description).
  */
 GP::ADF::ADF(unsigned int inIndex,
              unsigned int inNumberArgs,
@@ -53,11 +57,15 @@ GP::ADF::ADF(unsigned int inIndex,
 
 
 /*!
- *  \brief Generate a new ADF primitive from the given specifications.
- *  \param inIndex Tree index for which the primitive is created.
- *  \param inName Name of the primitive generated.
- *  \param inArgsName Name of the arguments associated to the invoker created.
- *  \param ioContext Evolutionary context.
+ *  \brief Creates an ADF bound to a tree of the context's individual.
+ *  \param inIndex Index of the tree to call, chosen by
+ *    Beagle::GP::Invoker::giveReference(); UINT_MAX when there was no candidate.
+ *  \param inName Name of the new primitive (the generator's name).
+ *  \param inArgsName Argument name of the new primitive (the generator's).
+ *  \param ioContext Context whose individual holds the tree to call.
+ *  \return A new ADF with index \p inIndex and, as arity, the tree's number of
+ *    arguments. With \p inIndex equal to UINT_MAX, the new ADF has index and
+ *    arity UINT_MAX, that is, it is another generator.
  */
 GP::Invoker::Handle GP::ADF::generateInvoker(unsigned int inIndex,
                                              std::string  inName,
@@ -85,10 +93,17 @@ GP::Invoker::Handle GP::ADF::generateInvoker(unsigned int inIndex,
 
 
 /*!
- *  \brief Return indices of the trees that can be invoked by the ADF.
- *  \param outCandidates Indices of tree that can be selected as invokable in the actual context.
- *  \param inNumberArguments Number of arguments for which the selection is desired.
- *  \param ioContext Evolutionary context.
+ *  \brief Lists the trees an ADF may call from the context's current tree.
+ *  \param outCandidates Cleared, then receives the indices of the candidate
+ *    trees, in increasing order.
+ *  \param inNumberArguments Arity requested: Beagle::GP::Primitive::eAny accepts
+ *    every tree, Beagle::GP::Primitive::eBranch the trees with at least one
+ *    argument, any other value the trees with exactly that many arguments.
+ *  \param ioContext Context giving the individual and the current tree index.
+ *
+ *  Only the trees after the current one (index greater than
+ *  Beagle::Context::getGenotypeIndex()) are candidates, so that ADFs never call
+ *  themselves, directly or not.
  */
 void GP::ADF::getCandidatesToInvoke(std::vector<unsigned int>& outCandidates,
                                     unsigned int               inNumberArguments,
@@ -111,9 +126,10 @@ void GP::ADF::getCandidatesToInvoke(std::vector<unsigned int>& outCandidates,
 
 
 /*!
- *  \brief Get reference the tree to invoke.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the invoked tree.
+ *  \brief Returns the tree this ADF calls.
+ *  \param ioContext Context giving the individual.
+ *  \return The tree at the ADF's index in the context's individual. The index is
+ *    checked against the individual's size in Debug builds only.
  */
 GP::Tree::Handle GP::ADF::getInvokedTree(GP::Context& ioContext) const
 {
@@ -125,10 +141,20 @@ GP::Tree::Handle GP::ADF::getInvokedTree(GP::Context& ioContext) const
 
 
 /*!
- *  \brief Invoke GP tree to execute as ADF.
- *  \param outResult Result of GP tree invocation
- *  \param ioTree Tree to invoke.
- *  \param ioContext Evolutionary context.
+ *  \brief Executes the called tree and returns its value.
+ *  \param outResult Receives the value of the tree's root.
+ *  \param ioTree Tree to execute (getInvokedTree()).
+ *  \param ioContext Context of the interpretation; its genotype, genotype index
+ *    and call stack are changed during the call and restored after it.
+ *  \throw Beagle::GP::MaxNodesExecutionException If the call goes over the
+ *    context's limit on the number of nodes executed.
+ *  \throw Beagle::GP::MaxTimeExecutionException If the execution time goes over
+ *    the context's limit.
+ *
+ *  Called by Beagle::GP::Invoker::execute() once the argument frame is in place.
+ *  Counts the root as one executed node, pushes node 0 on the call stack,
+ *  executes the root's primitive with the called tree as the context's genotype,
+ *  then pops the stack and checks the execution time.
  */
 void GP::ADF::invoke(GP::Datum& outResult, GP::Tree::Handle ioTree, GP::Context& ioContext)
 {
@@ -149,10 +175,15 @@ void GP::ADF::invoke(GP::Datum& outResult, GP::Tree::Handle ioTree, GP::Context&
 
 
 /*!
- *  \brief Validate the ADF position in the tree.
- *  \param ioContext Evolutionary context.
- *  \return True if the ADF is correctly positioned, false if not.
- *  \throw Beagle::AssertException If the context is in a bad state.
+ *  \brief Checks that the ADF may stand at the context's node.
+ *  \param ioContext Context set to the node (Beagle::GP::Tree::setContextToNode()).
+ *  \return True if the called tree comes after the current tree, exists in the
+ *    individual and has as many arguments as the ADF, and if
+ *    Beagle::GP::Primitive::validate() accepts the node's types; false otherwise.
+ *    Each failure is logged at the debug level.
+ *
+ *  Used by the constrained operators and the validation operator of the STGP
+ *  library. It replaces Beagle::GP::Invoker::validate().
  */
 bool GP::ADF::validate(GP::Context& ioContext) const
 {

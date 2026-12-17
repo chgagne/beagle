@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/Context.hpp
- *  \brief  Definition of the type GP::Context.
+ *  \file   Beagle/GP/Context.hpp
+ *  \brief  Definition of the class GP::Context.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::Context, the evolutionary context of GP, with the call
+ *  stack and the execution limits used when trees are interpreted.
  */
 
 #ifndef Beagle_GP_Context_hpp
@@ -56,10 +59,69 @@ namespace GP
 
 
 /*!
- *  \class Context beagle/GP/Context.hpp "beagle/GP/Context.hpp"
- *  \brief The GP context class.
+ *  \class Context Beagle/GP/Context.hpp "Beagle/GP/Context.hpp"
+ *  \brief Evolutionary context of GP: adds the call stack of tree interpretation
+ *    and limits on the nodes executed and the execution time.
  *  \ingroup GPF
  *  \ingroup GPSys
+ *
+ *  Beagle::GP::PackageBase makes this class the `Context` concept of the system, so
+ *  the evolver, the operators and the evaluation operator all work with GP
+ *  contexts. Besides the fields of Beagle::Context (system, deme, individual,
+ *  current genotype and their indices), a GP context holds what the
+ *  interpretation of a tree needs.
+ *
+ *  \par The call stack
+ *  The call stack is a vector of node indices: the path from the root of the
+ *  current tree to the node being executed or examined, root first. Because a
+ *  tree is stored in prefix order without parent links (see Beagle::GP::Tree), the
+ *  call stack is how a primitive knows where it is: its own index is the top of
+ *  the stack, the index of its first child is the top plus 1, and the others
+ *  follow by skipping subtree sizes (Beagle::GP::Primitive::getArgument()). It is
+ *  filled in two ways:
+ *  - **during interpretation**, Beagle::GP::Individual::run() pushes the root
+ *    (index 0), and each argument fetch pushes the child's index before executing
+ *    it and pops it after; the size of the stack is the depth of the node being
+ *    executed;
+ *  - **by operators**, Beagle::GP::Tree::setContextToNode() empties the stack and
+ *    rebuilds the path to a given node. Variation operators use it to measure a
+ *    node's depth (the stack size) and to update the subtree sizes of its
+ *    ancestors after splicing a subtree; validation uses it to find a node's
+ *    parent (the element below the top).
+ *
+ *  \par
+ *  When an ADF or a module is called, the invoker changes the context's genotype
+ *  to the called tree and pushes that tree's root (Beagle::GP::ADF::invoke()), so
+ *  during a call the stack holds the path in the caller's tree followed by the
+ *  path in the called tree; only the indices above the last call belong to the
+ *  current genotype. Argument terminals evaluate their expressions in a saved
+ *  copy of the caller's context (see Beagle::GP::Argument).
+ *
+ *  \par Execution limits
+ *  Two limits stop programs that run too long, which matters for programs with
+ *  loops, iterations or deep ADF hierarchies:
+ *  - a node counter: Beagle::GP::Individual::run() resets it to 1 (the root) and
+ *    every node executed, child or called tree root, increments it with
+ *    incrementNodesExecuted(), which throws Beagle::GP::MaxNodesExecutionException
+ *    when the count goes over getAllowedNodesExecution() (UINT_MAX by default,
+ *    that is no limit);
+ *  - a timer: Beagle::GP::Individual::run() resets it, and checkExecutionTime(),
+ *    called at each argument fetch, throws Beagle::GP::MaxTimeExecutionException
+ *    when the elapsed time goes over getAllowedExecutionTime() seconds (0 by
+ *    default, that is no limit).
+ *
+ *  \par
+ *  The library never sets the limits; an evaluation operator sets them on the
+ *  context before running an individual, and catches the exceptions (both derive
+ *  from Beagle::GP::ResourcesExceededExecutionException) to give the individual a
+ *  poor fitness.
+ *
+ *  \par Threading
+ *  A context is used by one thread at a time. The evaluation and variation
+ *  operators that run in parallel give each thread its own clone of the context,
+ *  so the call stacks and the counters are not shared.
+ *
+ *  \sa Beagle::Context, Beagle::GP::Tree, Beagle::GP::Primitive, Beagle::GP::Individual
  */
 class Context : public Beagle::Context
 {
@@ -81,10 +143,12 @@ public:
 	{ }
 
 	/*!
-	 *  \brief Return the nth element of the call stack.
-	 *  \param inN Index of the element to return.
-	 *  \return Value of the nth element.
-	 *  \throw Beagle::AssertException If the index is out of bound.
+	 *  \brief Returns an element of the call stack, same as getCallStackElement().
+	 *  \param inN Position in the call stack, 0 for the bottom (the root of the
+	 *    first tree of the path).
+	 *  \return Node index stored at that position.
+	 *  \throw Beagle::AssertException If \p inN is not below the stack size (Debug
+	 *    builds only).
 	 */
 	inline unsigned int operator[](unsigned int inN) const
 	{
@@ -95,9 +159,11 @@ public:
 	}
 
 	/*!
-	 *  \brief Check if execution time is more or less than allowed execution time. Test is done
-	 *    only when allowed execution time is greater than 0.
-	 *  \throw Beagle::GP::MaxTimeExecutionException If execution time is more than allowed time.
+	 *  \brief Checks the execution timer against the allowed execution time.
+	 *  \throw Beagle::GP::MaxTimeExecutionException If an allowed time greater than 0
+	 *    is set and the timer is past it.
+	 *
+	 *  Does nothing when the allowed time is 0 (no limit).
 	 */
 	inline void checkExecutionTime() const
 	{
@@ -115,7 +181,7 @@ public:
 	}
 
 	/*!
-	 *  \brief Empty the call stack.
+	 *  \brief Empties the call stack.
 	 */
 	inline void emptyCallStack()
 	{
@@ -125,8 +191,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return time allowed to individual evaluation, used to interrupt individuals evaluation.
-	 *  \return Time allowed to execute a GP individual (in seconds).
+	 *  \brief Returns the time allowed for one run of an individual.
+	 *  \return Allowed time in seconds; 0 means no limit.
 	 */
 	inline double getAllowedExecutionTime() const
 	{
@@ -136,8 +202,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return value of maximum execution counter, used to interrupt individuals evaluation.
-	 *  \return Maximum number of primitives allowed to be evaluated.
+	 *  \brief Returns the maximum number of nodes one run of an individual may execute.
+	 *  \return Maximum count; UINT_MAX (the default) means no limit.
 	 */
 	inline unsigned int getAllowedNodesExecution() const
 	{
@@ -147,8 +213,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return the call stack.
-	 *  \return Cosntant reference to the call stack.
+	 *  \brief Returns the call stack (see the class description).
+	 *  \return Constant reference to the call stack, bottom first.
 	 */
 	inline const std::vector<unsigned int>& getCallStack() const
 	{
@@ -158,8 +224,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return the call stack.
-	 *  \return Reference to the call stack.
+	 *  \brief Returns the call stack, for modification.
+	 *  \return Reference to the call stack, bottom first.
 	 */
 	inline std::vector<unsigned int>& getCallStack()
 	{
@@ -169,10 +235,11 @@ public:
 	}
 
 	/*!
-	 *  \brief Return the nth element of the call stack.
-	 *  \param inN Index of the element to return.
-	 *  \return Value of the nth element.
-	 *  \throw Beagle::AssertException If the index is out of bound.
+	 *  \brief Returns an element of the call stack.
+	 *  \param inN Position in the call stack, 0 for the bottom.
+	 *  \return Node index stored at that position.
+	 *  \throw Beagle::AssertException If \p inN is not below the stack size (Debug
+	 *    builds only).
 	 */
 	inline unsigned int getCallStackElement(unsigned int inN) const
 	{
@@ -183,8 +250,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return the call stack size.
-	 *  \return Call stack size.
+	 *  \brief Returns the call stack size.
+	 *  \return Number of node indices on the stack; after
+	 *    Beagle::GP::Tree::setContextToNode(), the depth of the node (1 for the root).
 	 */
 	inline unsigned int getCallStackSize() const
 	{
@@ -194,9 +262,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Get the top element of the call stack.
-	 *  \return Top element of the call stack.
-	 *  \throw Beagle::AssertException If the call stack is empty.
+	 *  \brief Returns the top of the call stack: the index of the current node.
+	 *  \return Node index at the top of the stack.
+	 *  \throw Beagle::AssertException If the call stack is empty (Debug builds only).
 	 */
 	inline unsigned int getCallStackTop() const
 	{
@@ -207,7 +275,9 @@ public:
 	}
 
 	/*!
-	 *  \return Reference to context execution timer, used to time execution time of GP individuals.
+	 *  \brief Returns the execution timer, reset at the start of each run of an
+	 *    individual.
+	 *  \return Constant reference to the timer.
 	 */
 	inline const Beagle::Timer& getExecutionTimer() const
 	{
@@ -217,7 +287,8 @@ public:
 	}
 
 	/*!
-	 *  \return Reference to context execution timer, used to time execution time of GP individuals.
+	 *  \brief Returns the execution timer, for modification.
+	 *  \return Reference to the timer.
 	 */
 	inline Beagle::Timer& getExecutionTimer()
 	{
@@ -227,8 +298,10 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a constant reference to the actual GP tree.
-	 *  \return Actual GP tree constant reference.
+	 *  \brief Returns the current tree.
+	 *  \return Constant reference to the current genotype, cast to Beagle::GP::Tree.
+	 *  \throw Beagle::RunTimeException If the context has no genotype (Debug builds
+	 *    only; Release builds dereference the NULL handle).
 	 */
 	inline const GP::Tree& getGenotype() const
 	{
@@ -242,8 +315,10 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a reference to the actual GP tree.
-	 *  \return Actual GP tree reference.
+	 *  \brief Returns the current tree, for modification.
+	 *  \return Reference to the current genotype, cast to Beagle::GP::Tree.
+	 *  \throw Beagle::RunTimeException If the context has no genotype (Debug builds
+	 *    only; Release builds dereference the NULL handle).
 	 */
 	inline GP::Tree& getGenotype()
 	{
@@ -257,8 +332,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a handle to the actual GP tree.
-	 *  \return Actual GP tree handle.
+	 *  \brief Returns a handle to the current tree.
+	 *  \return Handle to the current genotype, cast to Beagle::GP::Tree; NULL if
+	 *    none is set.
 	 */
 	GP::Tree::Handle getGenotypeHandle()
 	{
@@ -268,8 +344,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a constant reference to the actual individual.
-	 *  \return Actual individual constant reference.
+	 *  \brief Returns the current individual.
+	 *  \return Constant reference to the current individual, cast to
+	 *    Beagle::GP::Individual.
 	 */
 	inline const GP::Individual& getIndividual() const
 	{
@@ -279,8 +356,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a reference to the actual GP individual.
-	 *  \return Actual GP individual reference.
+	 *  \brief Returns the current individual, for modification.
+	 *  \return Reference to the current individual, cast to Beagle::GP::Individual.
 	 */
 	inline GP::Individual& getIndividual()
 	{
@@ -290,8 +367,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a handle to the actual GP individual.
-	 *  \return Actual GP individual handle.
+	 *  \brief Returns a handle to the current individual.
+	 *  \return Handle to the current individual, cast to Beagle::GP::Individual;
+	 *    NULL if none is set.
 	 */
 	inline GP::Individual::Handle getIndividualHandle()
 	{
@@ -301,8 +379,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return value of execution counter, used to interrupt individuals evaluation.
-	 *  \return Number of nodes evaluated.
+	 *  \brief Returns the number of nodes executed since the start of the current run.
+	 *  \return Node count.
 	 */
 	inline unsigned int getNodesExecutionCount() const
 	{
@@ -312,8 +390,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Increment executed nodes counter.
-	 *  \throw GP::MaxNodesExecutionException If the maximum number of nodes execution is exceeded.
+	 *  \brief Counts one more node executed.
+	 *  \throw Beagle::GP::MaxNodesExecutionException If the count goes over the
+	 *    allowed number of nodes.
 	 */
 	inline void incrementNodesExecuted()
 	{
@@ -328,8 +407,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Pop the call stack.
-	 *  \throw Beagle::AssertException If the call stack is empty.
+	 *  \brief Removes the top of the call stack.
+	 *  \throw Beagle::AssertException If the call stack is empty (Debug builds only).
 	 */
 	inline void popCallStack()
 	{
@@ -340,8 +419,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Push a node index on the call stack.
-	 *  \param inNodeIndex Node index to push.
+	 *  \brief Pushes a node index on the call stack.
+	 *  \param inNodeIndex Index of the node entered, in the current tree.
 	 */
 	inline void pushCallStack(unsigned int inNodeIndex)
 	{
@@ -351,9 +430,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the execution time allowed for an individual execution.
-	 *    Allowed execution time of 0 means there is no execution time limit.
-	 *  \param inAllowedExecutionTime Allowed execution time (in seconds).
+	 *  \brief Sets the time allowed for one run of an individual.
+	 *  \param inAllowedExecutionTime Allowed time in seconds; 0 means no limit.
 	 */
 	inline void setAllowedExecutionTime(double inAllowedExecutionTime)
 	{
@@ -363,8 +441,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the limits on the number of nodes executed.
-	 *  \param inAllowedNodesExecution Maximum number of nodes execution allowed.
+	 *  \brief Sets the maximum number of nodes one run of an individual may execute.
+	 *  \param inAllowedNodesExecution Maximum count; UINT_MAX means no limit.
 	 */
 	inline void setAllowedNodesExecution(unsigned int inAllowedNodesExecution)
 	{
@@ -374,8 +452,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Set an handle to the actual GP tree.
-	 *  \param inTreeHandle Actual GP tree handle.
+	 *  \brief Sets the current tree.
+	 *  \param inTreeHandle Handle to the tree. The genotype index is set separately
+	 *    (Beagle::Context::setGenotypeIndex()).
 	 */
 	inline void setGenotypeHandle(GP::Tree::Handle inTreeHandle)
 	{
@@ -385,8 +464,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Set an handle to the actual GP individual.
-	 *  \param inIndividualHandle Actual GP individual handle.
+	 *  \brief Sets the current individual.
+	 *  \param inIndividualHandle Handle to the individual. The individual index is
+	 *    set separately (Beagle::Context::setIndividualIndex()).
 	 */
 	inline void setIndividualHandle(GP::Individual::Handle inIndividualHandle)
 	{
@@ -396,8 +476,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set number of nodes executed value.
-	 *  \param inNodesExecutionCount Count of the number of nodes executed.
+	 *  \brief Sets the number of nodes executed.
+	 *  \param inNodesExecutionCount New count.
 	 */
 	inline void setNodesExecutionCount(unsigned int inNodesExecutionCount)
 	{
@@ -408,11 +488,11 @@ public:
 
 protected:
 
-	std::vector<unsigned int> mCallStack;             //!< The GP execution call stack.
-	Beagle::Timer             mExecutionTimer;        //!< Individual execution timer.
-	double                    mAllowedExecutionTime;  //!< Allowed execution time for ind. execution.
-	unsigned int              mNodesExecutionCount;   //!< Count the number of GP nodes executed.
-	unsigned int              mAllowedNodesExecution; //!< Maximum allowed of GP nodes execution.
+	std::vector<unsigned int> mCallStack;             //!< Node indices from the root to the current node, bottom first.
+	Beagle::Timer             mExecutionTimer;        //!< Timer of the current run of an individual.
+	double                    mAllowedExecutionTime;  //!< Allowed time per run, in seconds; 0 for no limit.
+	unsigned int              mNodesExecutionCount;   //!< Number of nodes executed in the current run.
+	unsigned int              mAllowedNodesExecution; //!< Maximum nodes per run; UINT_MAX for no limit.
 };
 
 }

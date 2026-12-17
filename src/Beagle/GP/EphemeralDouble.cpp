@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/EphemeralDouble.cpp
- *  \brief  Source code of class GP::EphemeralDouble.
+ *  \file   Beagle/GP/EphemeralDouble.cpp
+ *  \brief  Implementation of the class GP::EphemeralDouble.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -37,9 +37,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new ephemeral constant. If the value is NULL, act a an ephemeral generator.
- *  \param inValue Value of the ephemeral constant. When NULL, act a an ephemeral generator.
- *  \param inName Name of the ephemeral primitive.
+ *  \brief Constructs an ephemeral constant, or a generator when no value is given.
+ *  \param inValue Value of the constant; NULL (the default) makes the primitive a
+ *    generator, the form put in a primitive set.
+ *  \param inName Name of the primitive.
  */
 GP::EphemeralDouble::EphemeralDouble(Double::Handle inValue, std::string inName) :
 	EphemeralT<Double>(inValue, inName)
@@ -47,10 +48,10 @@ GP::EphemeralDouble::EphemeralDouble(Double::Handle inValue, std::string inName)
 
 
 /*!
- *  \brief  Generate a new random ephemeral Double constant between [-1,1].
- *  \param  inName Name of the constant.
- *  \param  ioContext Context to use to generate the value.
- *  \return Handle to the ephemeral Double constant generated.
+ *  \brief Draws a new constant uniformly in [-1, 1).
+ *  \param inName Name of the new primitive (the generator's name).
+ *  \param ioContext Context whose system's randomizer draws the value.
+ *  \return A new EphemeralDouble holding the drawn value.
  */
 GP::Primitive::Handle GP::EphemeralDouble::generate(std::string inName, GP::Context& ioContext)
 {

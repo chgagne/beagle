@@ -25,11 +25,14 @@
  */
 
 /*!
- *  \file   beagle/GP/ADF.hpp
+ *  \file   Beagle/GP/ADF.hpp
  *  \brief  Definition of the class GP::ADF.
  *  \author Christian Gagne
  *  \author Matthew Walker
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::ADF, the primitive that calls an automatically defined
+ *  function (another tree of the same individual).
  */
 
 #ifndef Beagle_GP_ADF_hpp
@@ -57,18 +60,98 @@ namespace GP
 {
 
 /*!
- *  \class ADF beagle/GP/ADF.hpp "beagle/GP/ADF.hpp"
- *  \brief GP automatically defined function (ADF) primitive
- *
- *  This class implements Automatically Defined Functions (ADFs) as
- *  described in Koza's second book on genetic programming.  ADFs are
- *  discussed in sections 2.2.2 and 3.4.7 of the %Beagle User Manual.
- *
- *  An example usage of ADFs can be found in \ref Parity.
- *
+ *  \class ADF Beagle/GP/ADF.hpp "Beagle/GP/ADF.hpp"
+ *  \brief Primitive that calls an automatically defined function: a later tree of
+ *    the same individual.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup FunctPrimit
+ *
+ *  Automatically defined functions (ADFs, Koza 1994) let a GP individual evolve
+ *  subroutines together with the program that uses them. A Beagle::GP::Individual
+ *  holds several trees: tree 0 is the main program (result-producing branch), and
+ *  each other tree is a function whose arity is the tree's number of arguments
+ *  (Beagle::GP::Tree::getNumberArguments(), drawn at initialization between
+ *  `gp.tree.minargs` and `gp.tree.maxargs`). An ADF node in a tree calls one of
+ *  these trees; inside the called tree, argument primitives
+ *  (Beagle::GP::Argument, Beagle::GP::ArgumentT) stand for the values of the
+ *  ADF node's children.
+ *
+ *  \par Generator and instances
+ *  The ADF placed in a primitive set is a generator: its tree index is
+ *  Beagle::GP::Invoker::eGenerator and its arity is usually
+ *  Beagle::GP::Primitive::eAny. When an operator puts it in a tree,
+ *  Beagle::GP::Invoker::giveReference() lists the trees it may call in the current
+ *  context (getCandidatesToInvoke()), draws one uniformly, and generateInvoker()
+ *  creates a new ADF bound to that tree, with the tree's number of arguments as
+ *  arity. The selection weight of the generator is its number of candidates, so
+ *  it is never drawn when no tree can be called. Bound instances are written with
+ *  the index of the called tree:
+ *  \code{.xml}
+ *  <Genotype type="GP-Tree" size="3" depth="2" primitSetId="0" nbArgs="0">
+ *    <ADFP id="1"><IN0/><IN1/></ADFP>
+ *  </Genotype>
+ *  \endcode
+ *  On reading, the arity is the number of child elements.
+ *
+ *  \par Calls between trees
+ *  An ADF may call only a tree of higher index than the tree it is in, which rules
+ *  out recursion: tree 0 can call trees 1, 2, ..., tree 1 can call trees 2, ...,
+ *  and the last tree calls nothing. The candidates must also have the number of
+ *  arguments requested: any tree for Beagle::GP::Primitive::eAny, a tree with at
+ *  least one argument for Beagle::GP::Primitive::eBranch, otherwise exactly the
+ *  number given.
+ *
+ *  \par Execution
+ *  Beagle::GP::Invoker::execute() looks up, in the primitive set of the called
+ *  tree, the argument primitive named by the ADF's argument name (the
+ *  constructor's \c inArgsName), prepares the argument values or their lazy
+ *  evaluation (Beagle::GP::Argument::pushExecutionContext()), calls invoke(), then
+ *  pops the argument frame. invoke() switches the context's genotype to the called
+ *  tree, pushes its root (node 0) on the call stack, executes it, and restores the
+ *  previous genotype. The call stack therefore holds node indices of several trees
+ *  during a call; see Beagle::GP::Context.
+ *
+ *  \par Use with the variation operators
+ *  A subtree holding an ADF node is valid only in a tree that may call the bound
+ *  tree with that arity (validate()). The plain Beagle::GP::CrossoverOp does not
+ *  check this and refuses to start when a primitive set holds an ADF; use the
+ *  constrained operators of the STGP library (`GP-CrossoverConstrainedOp`,
+ *  `GP-MutationStandardConstrainedOp`, and the other `...ConstrainedOp`), as the
+ *  `parity-adfs.conf` and `symbreg-adfs.conf` examples do.
+ *
+ *  \par Example
+ *  An ADF and its argument primitive must use the same argument name. The
+ *  primitive super set (Beagle::GP::PrimitiveSuperSet) predefines three pairs for
+ *  primitive sets read from a configuration file: `ADF` with `ARG` (Double values),
+ *  `ADFI` with `ARGI` (Int) and `ADFB` with `ARGB` (Bool). `symbreg-adfs.conf`
+ *  puts `ADF` and `ARG` in its primitive set, builds 1 to 4 trees per
+ *  individual, and gives tree 0 no argument and every other tree 2 to 4 (the
+ *  last element of `gp.tree.minargs` and `gp.tree.maxargs` applies to the trees
+ *  beyond the array):
+ *  \code{.xml}
+ *  <GP-PrimitiveSet>
+ *    <GP-Primitive name="ADD" bias="1"/>
+ *    ...
+ *    <GP-Primitive name="ADF" bias="1"/>
+ *    <GP-Primitive name="X"   bias="1"/>
+ *    <GP-Primitive name="ARG" bias="1"/>
+ *  </GP-PrimitiveSet>
+ *  ...
+ *  <Entry key="gp.tree.minargs">0/2</Entry>
+ *  <Entry key="gp.tree.maxargs">0/4</Entry>
+ *  \endcode
+ *  A program can register another pair in the super set, for the primitive sets
+ *  of its configuration files, as the parity examples do:
+ *  \code
+ *  lSuperSet->addPrimitive(new GP::ADF(GP::Invoker::eGenerator, GP::Primitive::eAny, "ADFP", "ARGP"));
+ *  lSuperSet->addPrimitive(new GP::ArgumentT<Bool>(GP::Argument::eCaching, GP::Argument::eGenerator, "ARGP"));
+ *  \endcode
+ *  The argument primitive is not selected in tree 0, which has no arguments (see
+ *  Beagle::GP::Argument).
+ *
+ *  \sa Beagle::GP::Invoker, Beagle::GP::Argument, Beagle::GP::ArgumentT,
+ *      Beagle::GP::Module
  */
 class ADF : public GP::Invoker
 {
@@ -81,7 +164,7 @@ public:
 	//! GP::ADF handle type.
 	typedef PointerT<GP::ADF, GP::Invoker::Handle>
 		Handle;
-	//! GP::AdfT bag type.
+	//! GP::ADF bag type.
 	typedef ContainerT<GP::ADF, GP::Invoker::Bag>
 		Bag;
 

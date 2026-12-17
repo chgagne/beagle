@@ -25,11 +25,14 @@
  */
 
 /*!
- *  \file   beagle/GP/ArgumentT.hpp
- *  \brief  Implementation of template GP::ArgumentT.
+ *  \file   Beagle/GP/ArgumentT.hpp
+ *  \brief  Definition and implementation of the class template GP::ArgumentT.
  *  \author Christian Gagne
  *  \author Matthew Walker
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::ArgumentT, the argument terminal of ADF and module trees
+ *  for a given value type.
  */
 
 #ifndef Beagle_GP_ArgumentT_hpp
@@ -57,11 +60,26 @@ namespace GP
 {
 
 /*!
- *  \class ArgumentT beagle/GP/ArgumentT.hpp "beagle/GP/ArgumentT.hpp"
- *  \brief GP generic arguments for invokable primitive.
+ *  \class ArgumentT Beagle/GP/ArgumentT.hpp "Beagle/GP/ArgumentT.hpp"
+ *  \brief Argument terminal whose values are of type \p T.
+ *  \tparam T Type of the argument values, a Beagle::Object with an allocator type
+ *    `T::Alloc` (for example Beagle::Double, Beagle::Int, Beagle::Bool).
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup FunctPrimit
+ *
+ *  The class to instantiate for ADF and module arguments: it gives
+ *  Beagle::GP::Argument the allocator of \p T, so that values are allocated,
+ *  copied and cached with the right type and, in strongly typed GP, the
+ *  argument's return type is \p T. Everything else, the generator, the shared
+ *  frame stacks and the evaluation modes, is described in Beagle::GP::Argument.
+ *  The primitive super set predefines `ARG` (Double), `ARGI` (Int) and `ARGB`
+ *  (Bool), all in eCaching mode.
+ *
+ *  deparse() is not available: writing a tree that holds an argument as an
+ *  expression (Beagle::GP::Tree::deparse()) throws.
+ *
+ *  \sa Beagle::GP::Argument, Beagle::GP::ADF, Beagle::GP::Module
  */
 template <class T>
 class ArgumentT : public GP::Argument
@@ -69,13 +87,13 @@ class ArgumentT : public GP::Argument
 
 public:
 
-	//! GP::Argument allocator type.
+	//! GP::ArgumentT allocator type.
 	typedef AllocatorT<ArgumentT<T>, GP::Argument::Alloc>
 		Alloc;
-	//! GP::Argument handle type.
+	//! GP::ArgumentT handle type.
 	typedef PointerT<ArgumentT<T>, GP::Argument::Handle>
 		Handle;
-	//! GP::Argument bag type.
+	//! GP::ArgumentT bag type.
 	typedef ContainerT<ArgumentT<T>, GP::Argument::Bag>
 		Bag;
 
@@ -99,11 +117,12 @@ protected:
 
 
 /*!
- *  \brief Construct an argument primitive.
- *  \param inEvalMode Evaluation mode of the arguments 
- *    (see \ref Beagle::GP::Argument::ArgumentsEvaluationMode).
- *  \param inIndex Argument index.
- *  \param inName Name of the argument primitive.
+ *  \brief Constructs an argument primitive with new shared data.
+ *  \param inEvalMode Evaluation mode (Beagle::GP::Argument::ArgumentsEvaluationMode),
+ *    eCaching by default.
+ *  \param inIndex Index of the argument; eGenerator (the default) for a generator.
+ *  \param inName Name of the primitive; it must match the argument name of the
+ *    invokers that call trees using it.
  */
 template <class T>
 Beagle::GP::ArgumentT<T>::ArgumentT(unsigned int inEvalMode,
@@ -114,10 +133,10 @@ Beagle::GP::ArgumentT<T>::ArgumentT(unsigned int inEvalMode,
 
 
 /*!
- *  \brief Construct an argument primitive.
- *  \param inSharedData Shared structure between argument of the same type.
- *  \param inIndex Argument index.
- *  \param inName Name of the argument primitive.
+ *  \brief Constructs an instance that shares the data of its generator.
+ *  \param inSharedData Shared data of the generator.
+ *  \param inIndex Index of the argument.
+ *  \param inName Name of the primitive (the generator's).
  */
 template <class T>
 Beagle::GP::ArgumentT<T>::ArgumentT(Beagle::GP::Argument::SharedData::Handle inSharedData,
@@ -128,7 +147,10 @@ Beagle::GP::ArgumentT<T>::ArgumentT(Beagle::GP::Argument::SharedData::Handle inS
 
 
 /*!
- *  \brief Write this primitive as a C function
+ *  \brief Not implemented for arguments.
+ *  \param lSubTrees Unused.
+ *  \return Never returns.
+ *  \throw Beagle::InternalException Always.
  */
 template <class T>
 std::string Beagle::GP::ArgumentT<T>::deparse(std::vector<std::string>& /*lSubTrees*/) const
@@ -138,9 +160,9 @@ std::string Beagle::GP::ArgumentT<T>::deparse(std::vector<std::string>& /*lSubTr
 
 
 /*!
- *  \brief Generate a new argument of the same type than the actual one.
- *  \param inIndex Index the generated argument is refering to.
- *  \return Handle to the generated argument primitive.
+ *  \brief Creates an instance of this argument with the given index.
+ *  \param inIndex Index of the argument the instance stands for.
+ *  \return A new ArgumentT with the same name and shared data.
  */
 template <class T>
 Beagle::GP::Argument::Handle Beagle::GP::ArgumentT<T>::generateArgument(unsigned int inIndex) const

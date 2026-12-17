@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/BitwiseNand.cpp
- *  \brief  Source code of class GP::BitwiseNand.
+ *  \file   Beagle/GP/BitwiseNand.cpp
+ *  \brief  Implementation of the class GP::BitwiseNand.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
@@ -42,8 +42,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new boolean NAND primitive.
- *  \param inName Name of the addition primitive.
+ *  \brief Constructs a bitwise NAND primitive of two arguments.
+ *  \param inName Name of the primitive.
  */
 GP::BitwiseNand::BitwiseNand(std::string inName) :
 	Beagle::GP::Primitive(2, inName)
@@ -53,11 +53,10 @@ GP::BitwiseNand::BitwiseNand(std::string inName) :
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief  Return the tag of the type of data needed as input for the primitive BitwiseNand.
- *  \param  inN Index of the argument to get the type tag.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type needed.
- *  \throw  AssertException If the index inN given is greater than 1.
+ *  \brief Returns the type of an argument (strongly typed GP).
+ *  \param inN Index of the argument, 0 or 1 (checked in Debug builds only).
+ *  \param ioContext Unused.
+ *  \return The type_info of Beagle::Int.
  */
 const std::type_info* GP::BitwiseNand::getArgType([[maybe_unused]] unsigned int inN, GP::Context& /*ioContext*/) const
 {
@@ -69,9 +68,9 @@ const std::type_info* GP::BitwiseNand::getArgType([[maybe_unused]] unsigned int 
 
 
 /*!
- *  \brief  Return the tag of the type of data return by primitive BitwiseNand.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type returned.
+ *  \brief Returns the type of the value (strongly typed GP).
+ *  \param ioContext Unused.
+ *  \return The type_info of Beagle::Int.
  */
 const std::type_info* GP::BitwiseNand::getReturnType(GP::Context& /*ioContext*/) const
 {
@@ -84,9 +83,9 @@ const std::type_info* GP::BitwiseNand::getReturnType(GP::Context& /*ioContext*/)
 
 
 /*!
- *  \brief Execute the characteristic operation of logical NAND between two bools.
- *  \param outResult Result of the logical NAND.
- *  \param ioContext Evolutionary context.
+ *  \brief Computes `~(a & b)` on the values of the two children.
+ *  \param outResult Receives the result; it must be a Beagle::Int.
+ *  \param ioContext Context of the interpretation, set to this node.
  */
 void GP::BitwiseNand::execute(GP::Datum& outResult, GP::Context& ioContext)
 {

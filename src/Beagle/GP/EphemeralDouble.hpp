@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/EphemeralDouble.hpp
- *  \brief  Definition of the templated class GP::EphemeralDouble.
+ *  \file   Beagle/GP/EphemeralDouble.hpp
+ *  \brief  Definition of the class GP::EphemeralDouble.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::EphemeralDouble, the ephemeral random constant drawn
+ *  uniformly in [-1, 1).
  */
 
 #ifndef Beagle_GP_EphemeralDouble_hpp
@@ -57,11 +60,32 @@ namespace GP
 {
 
 /*!
- *  \class EphemeralDouble beagle/GP/EphemeralDouble.hpp "beagle/GP/EphemeralDouble.hpp"
- *  \brief Double ephemeral constants uniformly generated in [-1,1].
+ *  \class EphemeralDouble Beagle/GP/EphemeralDouble.hpp "Beagle/GP/EphemeralDouble.hpp"
+ *  \brief Ephemeral random constant: a Double drawn uniformly in [-1, 1) when the
+ *    node is created.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup FunctPrimit
+ *
+ *  An ephemeral random constant (Koza, 1992) is a terminal whose value is drawn
+ *  once, when the node is created, and then stays with the node. The instance put
+ *  in a primitive set has no value and is a generator: when an operator places it
+ *  in a tree, Beagle::GP::EphemeralT::giveReference() calls generate(), which
+ *  draws a value with the system's randomizer and returns a new EphemeralDouble
+ *  holding it. Executing the node returns its value. The rest of the behaviour
+ *  comes from Beagle::GP::EphemeralT.
+ *
+ *  The default name is `E`; the primitive super set predefines it under that
+ *  name, and the symbreg and coev_symbreg examples insert it in their primitive
+ *  sets. A node is written with its value, at full precision:
+ *  \code{.xml}
+ *  <E value="0.57033052993938327"/>
+ *  \endcode
+ *  Reading a tree restores the value without moving the randomizer (see
+ *  Beagle::GP::Tree). The value of an existing node is changed only by a mutation
+ *  such as Beagle::GP::MutationEphemeralDoubleOp.
+ *
+ *  \sa Beagle::GP::EphemeralT, Beagle::GP::MutationEphemeralDoubleOp
  */
 class EphemeralDouble : public EphemeralT<Double>
 {

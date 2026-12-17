@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/CrossoverOp.cpp
- *  \brief  Source code of class GP::CrossoverOp.
+ *  \file   Beagle/GP/CrossoverOp.cpp
+ *  \brief  Implementation of the class GP::CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -40,9 +40,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a GP crossover operator.
- *  \param inMatingPbName Individual mating probability parameter name used in register.
- *  \param inDistribPbName Distribution probability parameter name used in register.
+ *  \brief Constructs a GP crossover operator.
+ *  \param inMatingPbName Register key of the mating probability.
+ *  \param inDistribPbName Register key of the probability that a crossover point
+ *    is a branch.
  *  \param inName Name of the operator.
  */
 GP::CrossoverOp::CrossoverOp(std::string inMatingPbName,
@@ -54,8 +55,12 @@ GP::CrossoverOp::CrossoverOp(std::string inMatingPbName,
 
 
 /*!
- *  \brief Register the parameters of the GP crossover operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the parameters of the operator (see the class description).
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers the mating probability with the GP default 0.8 before calling
+ *  Beagle::EC::CrossoverOp::registerParams(), which then finds the key already
+ *  registered and keeps it.
  */
 void GP::CrossoverOp::registerParams(Beagle::System& ioSystem)
 {
@@ -110,10 +115,10 @@ void GP::CrossoverOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Initialize the GP crossover operator.
+ *  \brief Initializes the operator and checks the primitive sets.
  *  \param ioSystem System of the evolution.
  *  \throw Beagle::RunTimeException If a primitive set holds invokers or arguments (see
- *    checkNoInvokers).
+ *    checkNoInvokers()).
  */
 void GP::CrossoverOp::init(Beagle::System& ioSystem)
 {
@@ -125,9 +130,12 @@ void GP::CrossoverOp::init(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Stop when a primitive set holds invokers (ADFs, modules) or their arguments.
- *  \param ioSystem System of the evolution.
- *  \throw Beagle::RunTimeException If a primitive set holds a GP::Invoker or a GP::Argument.
+ *  \brief Stops when a primitive set holds invokers (ADFs, modules) or their arguments.
+ *  \param ioSystem System whose component `GP-PrimitiveSuperSet` is checked; the
+ *    check is skipped when there is none.
+ *  \throw Beagle::RunTimeException If a primitive set holds a Beagle::GP::Invoker or a
+ *    Beagle::GP::Argument; the message names the set, the primitives and the
+ *    operator to use instead.
  *
  *  This crossover exchanges subtrees between trees of the same primitive set without
  *  validating the result, so a subtree holding an ADF call, a module call or an argument
@@ -165,12 +173,21 @@ void GP::CrossoverOp::checkNoInvokers(Beagle::System& ioSystem) const
 
 
 /*!
- *  \brief Mate two GP individuals for a crossover.
- *  \param ioIndiv1   First individual to mate.
- *  \param ioContext1 Evolutionary context of the first individual.
- *  \param ioIndiv2   Second individual to mate.
- *  \param ioContext2 Evolutionary context of the second individual.
- *  \return True if the individuals are effectively mated, false if not.
+ *  \brief Exchanges a subtree of one GP individual with a subtree of another.
+ *  \param ioIndiv1 First parent, a Beagle::GP::Individual; modified in place.
+ *  \param ioContext1 Context of the first parent, a Beagle::GP::Context; its
+ *    randomizer draws the first point.
+ *  \param ioIndiv2 Second parent, a Beagle::GP::Individual; modified in place.
+ *  \param ioContext2 Context of the second parent; its randomizer draws the
+ *    second point.
+ *  \return True if an attempt succeeded and the subtrees were exchanged, false if
+ *    every attempt failed and the individuals are unchanged.
+ *  \throw Beagle::ValidationException If `gp.try` is 0.
+ *
+ *  Follows the algorithm of the class description. The two individuals must be
+ *  distinct objects and the first must hold at least one tree (checked in Debug
+ *  builds only). The genotype handles and indices of the contexts are restored;
+ *  their call stacks are left on the path to the last points examined.
  */
 bool GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
                            Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2)
@@ -357,13 +374,21 @@ bool GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
 
 
 /*!
- *  \brief  Mate two GP trees on given points.
- *  \param  ioTree1 First tree to mate.
- *  \param  inNode1 Node index of the croosover point in the first tree to mate.
- *  \param  ioContext1 Evolutionary context relatively to the first tree.
- *  \param  ioTree2 Second tree to mate.
- *  \param  inNode2 Node index of the croosover point in the second tree to mate.
- *  \param  ioContext2 Evolutionary context relatively to the second tree.
+ *  \brief Exchanges the subtrees rooted at two nodes of two trees and repairs the
+ *    subtree sizes of their ancestors.
+ *  \param ioTree1 First tree.
+ *  \param inNode1 Index of the first subtree's root in \p ioTree1.
+ *  \param ioContext1 Context whose call stack is the path from the root of
+ *    \p ioTree1 to \p inNode1 (Beagle::GP::Tree::setContextToNode()).
+ *  \param ioTree2 Second tree, a different object from \p ioTree1.
+ *  \param inNode2 Index of the second subtree's root in \p ioTree2.
+ *  \param ioContext2 Context whose call stack is the path to \p inNode2 in
+ *    \p ioTree2.
+ *
+ *  Swaps the common length of the two node ranges, moves the excess of the
+ *  longer range into the other tree with a vector insert and erase, and corrects
+ *  the ancestors' sizes from the call stacks, as described in the class
+ *  description. No primitive is validated.
  */
 void GP::CrossoverOp::mateTrees(GP::Tree& ioTree1, unsigned int inNode1, GP::Context& ioContext1,
                                 GP::Tree& ioTree2, unsigned int inNode2, GP::Context& ioContext2)
@@ -395,9 +420,15 @@ void GP::CrossoverOp::mateTrees(GP::Tree& ioTree1, unsigned int inNode1, GP::Con
 
 
 /*!
- *  \brief Read a crossover operator for XML subtree.
- *  \param inIter XML iterator to use to read crossover operator.
- *  \param System Evolutionary system.
+ *  \brief Reads the operator's element from a configuration file.
+ *  \param inIter XML element of the operator.
+ *  \param ioSystem Unused.
+ *  \throw Beagle::IOException If the element is not a tag of the operator's name.
+ *
+ *  Sets the register keys of the mating probability and of the branch
+ *  probability from the optional attributes `matingpb` and `distrpb`; an absent
+ *  attribute keeps the current key. Child elements (breeder children) are read
+ *  by the breeder tree, not here.
  */
 void GP::CrossoverOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -416,9 +447,10 @@ void GP::CrossoverOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& 
 
 
 /*!
- *  \brief Write crossover operator into XML streamer.
- *  \param ioStreamer XML streamer to write crossover operator into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the attributes `matingpb` and `distrpb`, the register keys of the
+ *    two probabilities.
+ *  \param ioStreamer XML streamer, inside the operator's element.
+ *  \param inIndent Whether the output is indented.
  */
 void GP::CrossoverOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

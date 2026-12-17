@@ -25,16 +25,37 @@
  */
 
 /*!
- *  \file   beagle/GP/AddT.hpp
- *  \brief  Definition of the templated class GP::AddT.
+ *  \file   Beagle/GP/AddT.hpp
+ *  \brief  Definition and implementation of the class template GP::AddT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::AddT, the addition primitive, and its Double form
+ *  Beagle::GP::Add. Also defines the documentation group MathPrimit.
  */
 
 /*!
  *  \defgroup MathPrimit Mathematical GP Primitives
  *  \ingroup Primit
- *  \brief Mathematical GP primitives library, part of the GP primitives module.
+ *  \brief Arithmetic and elementary functions, for symbolic regression and other
+ *    numerical problems.
+ *
+ *  The group holds the arithmetic primitives, templated on the value type
+ *  (Beagle::GP::AddT, Beagle::GP::SubtractT, Beagle::GP::MultiplyT,
+ *  Beagle::GP::DivideT, Beagle::GP::AbsT), and the functions of one Double
+ *  argument (Beagle::GP::Sin, Beagle::GP::Cos, Beagle::GP::Exp, Beagle::GP::Log).
+ *  Each primitive evaluates its children with Beagle::GP::Primitive::getArgument()
+ *  and its relatives and computes its value in place, in the result object it is
+ *  given. Division, logarithm and exponential are protected (Koza, 1992): where
+ *  the plain operation would give an infinity or a NaN, or overflow (a
+ *  denominator near 0, the logarithm of a value near 0, the exponential of 80 or
+ *  more), they return 1; the logarithm is taken of the absolute value.
+ *
+ *  The primitive super set (Beagle::GP::PrimitiveSuperSet) predefines them by name,
+ *  for primitive sets read from a configuration file: `ADD`, `SUB`, `MUL`, `DIV`,
+ *  `ABS`, `SIN`, `COS`, `EXP`, `LOG` on Double values, and `ADDI`, `SUBI`, `MULI`,
+ *  `ABSI` on Int values. With RTTI, each primitive declares the types of its
+ *  arguments and value for strongly typed GP.
  */
 
 #ifndef Beagle_GP_AddT_hpp
@@ -65,12 +86,20 @@ namespace GP
 {
 
 /*!
- *  \class AddT beagle/GP/AddT.hpp "beagle/GP/AddT.hpp"
- *  \brief GP generic 2 arguments addition primitive class.
- *  \param T Type of the data added. operator+ must be properly defined for this type.
+ *  \class AddT Beagle/GP/AddT.hpp "Beagle/GP/AddT.hpp"
+ *  \brief Addition of two values: \f$a + b\f$.
+ *  \tparam T Type of the values, a default-constructible Beagle::Object with
+ *    `operator+=` (for example Beagle::Double or Beagle::Int).
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup MathPrimit
+ *
+ *  A primitive of two arguments, named `ADD` by default. It evaluates its first
+ *  child into the result, its second child into a temporary, and adds the
+ *  second to the first. With RTTI, both arguments and the value are of type
+ *  \p T. deparse() writes `(a+b)`.
+ *
+ *  \sa Beagle::GP::Add, Beagle::GP::SubtractT
  */
 template <class T>
 class AddT : public Primitive
@@ -103,7 +132,7 @@ public:
 
 
 /*!
- *  \brief Add primitive for the double type.
+ *  \brief Addition of Double values, named `ADD`.
  */
 typedef AddT<Double>
 	Add;
@@ -113,8 +142,8 @@ typedef AddT<Double>
 
 
 /*!
- *  \brief Construct a new addition primitive.
- *  \param inName Name of the addition primitive.
+ *  \brief Constructs an addition primitive of two arguments.
+ *  \param inName Name of the primitive.
  */
 template <class T>
 Beagle::GP::AddT<T>::AddT(std::string inName) :
@@ -123,7 +152,9 @@ Beagle::GP::AddT<T>::AddT(std::string inName) :
 
 
 /*!
- *  \brief Write this primitive as a C function
+ *  \brief Writes the addition as an infix expression.
+ *  \param lSubTrees Expressions of the two children.
+ *  \return `(` first `+` second `)`, for example `(X+0.5)`.
  */
 template <class T>
 std::string Beagle::GP::AddT<T>::deparse(std::vector<std::string>& lSubTrees) const
@@ -139,11 +170,10 @@ std::string Beagle::GP::AddT<T>::deparse(std::vector<std::string>& lSubTrees) co
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief  Return the tag of the type of data needed as input for the primitive AddT.
- *  \param  inN Index of the argument to get the type tag.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type needed.
- *  \throw  AssertException If the index inN given is greater than 1.
+ *  \brief Returns the type of an argument (strongly typed GP).
+ *  \param inN Index of the argument, 0 or 1 (checked in Debug builds only).
+ *  \param ioContext Unused.
+ *  \return The type_info of \p T.
  */
 template <class T>
 const std::type_info* Beagle::GP::AddT<T>::getArgType([[maybe_unused]] unsigned int inN,
@@ -157,9 +187,9 @@ const std::type_info* Beagle::GP::AddT<T>::getArgType([[maybe_unused]] unsigned 
 
 
 /*!
- *  \brief  Return the tag of the type of data return by primitive AddT.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type returned.
+ *  \brief Returns the type of the value (strongly typed GP).
+ *  \param ioContext Unused.
+ *  \return The type_info of \p T.
  */
 template <class T>
 const std::type_info* Beagle::GP::AddT<T>::getReturnType(Beagle::GP::Context& /*ioContext*/) const
@@ -173,10 +203,9 @@ const std::type_info* Beagle::GP::AddT<T>::getReturnType(Beagle::GP::Context& /*
 
 
 /*!
- *  \brief Execute the characteristic operation of the addition primitive.
- *  \param outResult Result of the addition.
- *  \param ioContext Evolutionary context.
- *  \warning operator+= must be properly defined for the type T, the type of data added.
+ *  \brief Computes the sum of the two children.
+ *  \param outResult Receives the sum; it must be a \p T.
+ *  \param ioContext Context of the interpretation, set to this node.
  */
 template <class T>
 void Beagle::GP::AddT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)
