@@ -298,3 +298,47 @@ TEST_CASE("HierarchicalFairCompetitionOp refuses a percentile outside [0, 1)")
 		CHECK(messageOf([&]() { lOp.operate(*(*lVivarium)[1], *lContext); }).find("ec.hfc.percentile") != std::string::npos);
 	}
 }
+
+// ==== mucomma
+
+namespace
+{
+
+// A breeder that returns a new individual with a valid fitness.
+class EvaluatedChildOp : public Beagle::BreederOp
+{
+public:
+	EvaluatedChildOp() :
+		Beagle::BreederOp("EvaluatedChildOp")
+	{ }
+	Beagle::Individual::Handle breed(Beagle::Individual::Bag&, Beagle::BreederNode::Handle, Beagle::Context&) override
+	{
+		Beagle::Individual::Handle lChild = new Beagle::Individual;
+		lChild->setFitness(new Beagle::EC::FitnessSimple(1.0));
+		return lChild;
+	}
+	double getBreedingProba(Beagle::BreederNode::Handle) override
+	{
+		return 1.0;
+	}
+	void operate(Beagle::Deme&, Beagle::Context&) override
+	{ }
+};
+
+} // namespace
+
+TEST_CASE("MuCommaLambdaOp runs with no elitism and a ratio of 1")
+{
+	// Lambda then equals mu, and a Debug build stopped on an assertion that
+	// required more offspring than parents.
+	Beagle::System::Handle      lSystem = makeQuietSystem();
+	Beagle::EC::MuCommaLambdaOp lOp;
+	lOp.registerParams(*lSystem);
+	lOp.setRootNode(new Beagle::BreederNode(new EvaluatedChildOp));
+	entry<Beagle::UInt>(*lSystem, "ec.elite.keepsize")->getWrappedValue() = 0;
+	entry<Beagle::Float>(*lSystem, "ec.mulambda.ratio")->getWrappedValue() = 1.0f;
+	Beagle::Deme::Handle    lDeme = makeDeme({3.0, 4.0});
+	Beagle::Context::Handle lContext = makeContext(lSystem, lDeme);
+	CHECK_NOTHROW(lOp.operate(*lDeme, *lContext));
+	CHECK(lDeme->size() == 2);
+}
