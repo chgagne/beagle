@@ -33,7 +33,6 @@
 
 #include "Beagle/Core/XMLFinder.hpp"
 
-#include <stdexcept>
 
 using namespace Beagle::XML;
 
@@ -45,18 +44,19 @@ using namespace Beagle::XML;
  *    nothing matches. The other matches are returned by findNext().
  *
  *  The matches of a previous path not yet returned are discarded. The path is
- *  split into steps, then search() collects every match at once.
+ *  split into steps, then search() collects every match at once, each node once.
  */
 ConstIterator ConstFinder::find(const std::string& inPath)
 {
 	mSteps.clear();
 	mMatches = std::queue<ConstIterator>();
+	mFound.clear();
 	// Split the path into steps: a leading name makes the path relative ("*"
 	// first), a "//" adds an empty step (any number of levels).
 	std::string::size_type lPos = 0;
 	while(lPos < inPath.size()) {
 		if(inPath[lPos] != '/') {
-			if(!mSteps.empty()) throw std::runtime_error(std::string("ConstFinder::find() invalid search path: ") + inPath);
+			// Only at the start of the path: a name after a '/' is consumed below.
 			const std::string::size_type lEnd = inPath.find('/', lPos);
 			mSteps.push_back("*");
 			mSteps.push_back(inPath.substr(lPos, lEnd - lPos));
@@ -76,6 +76,7 @@ ConstIterator ConstFinder::find(const std::string& inPath)
 		}
 	}
 	search(mRoot, 0);
+	mFound.clear();
 	return findNext();
 }
 
@@ -93,6 +94,16 @@ ConstIterator ConstFinder::findNext()
 		mMatches.pop();
 	}
 	return lPos;
+}
+
+
+/*!
+ *  \brief Queues a match, unless the node is already queued for the current path.
+ *  \param inPos Node matched.
+ */
+void ConstFinder::addMatch(ConstIterator inPos)
+{
+	if(mFound.insert(&*inPos).second) mMatches.push(inPos);
 }
 
 
@@ -117,7 +128,7 @@ void ConstFinder::search(ConstIterator inPos, unsigned int inStep)
 						search(lPos, inStep + 1);
 				}
 			} else
-				mMatches.push(inPos->getParent());
+				addMatch(inPos->getParent());
 		}
 	} else if(mSteps[inStep] == "") {
 		std::queue<ConstIterator> lSearchQueue;
@@ -129,7 +140,7 @@ void ConstFinder::search(ConstIterator inPos, unsigned int inStep)
 			if(inStep + 1 < mSteps.size())
 				search(lPos, inStep + 1);
 			else
-				mMatches.push(lPos);
+				addMatch(lPos);
 		}
 	} else if((mSteps[inStep] == "*") || (inPos->getValue() == mSteps[inStep])) {
 		if(inStep + 1 < mSteps.size()) {
@@ -140,6 +151,6 @@ void ConstFinder::search(ConstIterator inPos, unsigned int inStep)
 					search(lPos, inStep + 1);
 			}
 		} else
-			mMatches.push(inPos);
+			addMatch(inPos);
 	}
 }

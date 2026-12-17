@@ -397,3 +397,16 @@ TEST_CASE("Vector::read refuses an element that is not a number")
 	CHECK(lVector.eigen()[1] == 2.5);
 	CHECK(lVector.eigen()[2] == -300.);
 }
+
+
+// [Core-7] With two '//' in a path, a node reachable along two routes was
+// returned once per route.
+TEST_CASE("XML::ConstFinder returns each match once")
+{
+	std::istringstream       lStream("<A><B><B><C/></B></B></A>");
+	Beagle::XML::Document    lDocument(lStream);
+	Beagle::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
+	unsigned int             lCount = 0;
+	for(Beagle::XML::ConstIterator lPos = lFinder.find("//B//C"); lPos; lPos = lFinder.findNext()) ++lCount;
+	CHECK(lCount == 1);
+}
