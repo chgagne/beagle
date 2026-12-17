@@ -116,8 +116,9 @@ const std::string& GP::FitnessKoza::getType() const
  *  \brief Reads a Koza fitness from its `Fitness` element.
  *  \param inIter The `Fitness` element.
  *  \throw Beagle::IOException If the element is not named `Fitness`, its `valid`
- *    attribute is not `yes`, `no` or absent, its `type` attribute is given and is
- *    not `GP-FitnessKoza`, or a measure element has no text value.
+ *    attribute is not `yes`, `no` or absent, or, for a valid fitness, its `type`
+ *    attribute is given and is not `GP-FitnessKoza` or a measure element has no
+ *    text value.
  *
  *  With `valid="no"`, the fitness is made invalid and the measures are left as
  *  they were. Otherwise (`yes` or no attribute) the child elements `Normalized`,
@@ -240,9 +241,9 @@ void GP::FitnessKoza::setFitness(float        inNormalizedFitness,
  *  \param inIndent Whether the output is indented; not used (the measures are
  *    written unindented).
  *
- *  Writes `Normalized`, `Adjusted`, `Standardized`, `Raw` (with
- *  `std::numeric_limits<double>::max_digits10` digits, so that reading gives the
- *  same values) and `Hits`. Called by Beagle::Fitness::write() for a valid
+ *  Writes `Normalized`, `Adjusted`, `Standardized` and `Raw`, each with
+ *  `std::numeric_limits<double>::max_digits10` digits so that reading gives the
+ *  same values, then `Hits`. Called by Beagle::Fitness::write() for a valid
  *  fitness only.
  */
 void GP::FitnessKoza::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const

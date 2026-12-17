@@ -170,10 +170,12 @@ unsigned int GP::Individual::chooseRandomNodeWithoutArgs(unsigned int inTree,
       return (X+X);
     }
     \endverbatim
- *  The functions have no return type and the ADF arguments are not declared,
- *  so the text is a readable form of the program rather than compilable code.
- *  The individual must have at least one tree (checked in Debug builds only);
- *  primitives whose deparse() throws make this method throw.
+ *  The functions have no return type and no parameters, so the text is a
+ *  readable form of the program rather than compilable code. The individual
+ *  must have at least one tree (checked in Debug builds only). A primitive whose
+ *  deparse() is not implemented makes this method throw: argument primitives
+ *  (Beagle::GP::ArgumentT) are among them, so an individual whose ADF trees use
+ *  their arguments cannot be deparsed.
  */
 std::string GP::Individual::deparse(GP::Context& /*ioContext*/,
                                     const std::string& inFunctionNamePrefix) const

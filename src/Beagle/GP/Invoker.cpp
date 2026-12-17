@@ -256,8 +256,8 @@ bool GP::Invoker::isSelectionWeightStable(unsigned int inNumberArguments) const
  *  \brief Reads the called tree's index and the arity from the node's element.
  *  \param inIter Element of the node, named after the primitive.
  *  \param ioContext Evolutionary context.
- *  \throw Beagle::IOException If the element's name is not the primitive's
- *    (from Beagle::GP::Primitive::readWithContext()).
+ *  \throw Beagle::IOException If \p inIter is not an element or its name is not
+ *    the primitive's (from Beagle::GP::Primitive::readWithContext()).
  *
  *  The attribute `id`, if present, sets the index; the arity is the number of
  *  child elements. Beagle::GP::Tree calls it on the instance returned by

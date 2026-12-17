@@ -56,6 +56,7 @@ GP::Exp::Exp(std::string inName) :
 /*!
  *  \brief Returns the type of the argument (strongly typed GP).
  *  \param inN Index of the argument, 0 (checked in Debug builds only).
+ *  \param ioContext Evolutionary context; not used.
  *  \return The type_info of Beagle::Double.
  */
 const std::type_info* GP::Exp::getArgType([[maybe_unused]] unsigned int inN, GP::Context&) const
@@ -69,6 +70,7 @@ const std::type_info* GP::Exp::getArgType([[maybe_unused]] unsigned int inN, GP:
 
 /*!
  *  \brief Returns the type of the value (strongly typed GP).
+ *  \param ioContext Evolutionary context; not used.
  *  \return The type_info of Beagle::Double.
  */
 const std::type_info* GP::Exp::getReturnType(GP::Context&) const

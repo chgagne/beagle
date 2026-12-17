@@ -63,9 +63,10 @@ namespace GP
  *  \ingroup GPOp
  *  \ingroup GPPop
  *
- *  The grow method of Koza (1992). Below the minimum depth a node can be a leaf or
- *  a branch, so the branches of a tree stop at different depths and the trees
- *  vary in shape and size. The rest of the initialization (number of trees,
+ *  The grow method of Koza (1992). Above the minimum depth every node is a
+ *  branch; from the minimum depth down, a node can be a leaf or a branch, so the
+ *  branches of a tree stop at different depths and the trees vary in shape and
+ *  size. The rest of the initialization (number of trees,
  *  arguments, the depth drawn for each tree) is done by
  *  Beagle::GP::InitializationOp; this class only implements initTree(), which
  *  Beagle::GP::MutationStandardOp also uses to grow its new subtrees.
@@ -90,9 +91,10 @@ namespace GP
  *  sees the same call stack as the root.
  *
  *  \par
- *  With `gp.init.kozagrow` set, initTree() raises the minimum depth to 2 (the
- *  root is always a branch, as in Koza's grow), except when the maximum depth is
- *  1, where the tree can only be a leaf. Otherwise the minimum depth is the one
+ *  With `gp.init.kozagrow` set, initTree() replaces the minimum depth by 2 (the
+ *  root is always a branch, as in Koza's grow), also when the minimum given is
+ *  larger, except when the maximum depth is 1, where the tree can only be a
+ *  leaf. Otherwise the minimum depth is the one
  *  given, `gp.init.mindepth` at initialization and 1 in a mutation.
  *
  *  \par Register parameters

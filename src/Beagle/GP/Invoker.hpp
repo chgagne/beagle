@@ -96,9 +96,10 @@ namespace GP
  *  execute() gets the called tree (getInvokedTree()). If the call has
  *  arguments, it looks up, in the called tree's primitive set, the argument
  *  primitive named getArgsName() and pushes an argument frame on it
- *  (Beagle::GP::Argument::pushExecutionContext(), which records this node's
- *  position so that the children can be evaluated, eagerly or lazily, when the
- *  called tree reads its arguments). It then calls invoke(), which the subclass
+ *  (Beagle::GP::Argument::pushExecutionContext(): depending on the argument's
+ *  evaluation mode, it evaluates the node's children right away, or keeps a
+ *  copy of the context set to this node so that the children are evaluated
+ *  when the called tree reads its arguments). It then calls invoke(), which the subclass
  *  defines to switch the context to the called tree and execute its root, and
  *  pops the argument frame. An exception thrown during the call leaves the frame
  *  pushed.
