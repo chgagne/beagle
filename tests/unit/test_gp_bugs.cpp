@@ -11,6 +11,7 @@
 #include <functional>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace
@@ -432,3 +433,66 @@ TEST_CASE("R2-1: GP::Individual, GP::Context and GP::Tree bounds assertions reje
 	CHECK_THROWS_AS(lTree.swap(0, 0), Beagle::AssertException);
 }
 #endif // BEAGLE_NDEBUG
+
+namespace
+{
+
+// A LinGP instruction that records the execution index and count it sees, then
+// executes the next instruction.
+class RecordInstruction : public Beagle::LinGP::Instruction
+{
+public:
+	explicit RecordInstruction(std::vector<std::pair<unsigned int, unsigned int>>& ioSeen) :
+		Beagle::LinGP::Instruction("Record"),
+		mSeen(ioSeen)
+	{ }
+	virtual void execute(Beagle::LinGP::Context& ioContext)
+	{
+		mSeen.push_back(std::make_pair(ioContext.getExecIndex(), ioContext.getExecCount()));
+		execNextInstruction(ioContext);
+	}
+
+private:
+	std::vector<std::pair<unsigned int, unsigned int>>& mSeen;
+};
+
+} // namespace
+
+TEST_CASE("sle-09: LinGP::Program::interpret resets the execution counter and counts the first instruction")
+{
+	std::vector<std::pair<unsigned int, unsigned int>> lSeen;
+	Beagle::LinGP::Program::Handle                     lProgram = new Beagle::LinGP::Program;
+	for(unsigned int i = 0; i < 5; ++i)
+		lProgram->push_back(new RecordInstruction(lSeen));
+	Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+	lIndividual->push_back(lProgram);
+	Beagle::LinGP::Context lContext;
+	lContext.setSystemHandle(new Beagle::System);
+	lContext.setIndividualHandle(lIndividual);
+
+	// No limit: the five instructions, at indices 0 to 4, counted 1 to 5.
+	lProgram->interpret(lContext);
+	REQUIRE(lSeen.size() == 5);
+	for(unsigned int i = 0; i < 5; ++i) {
+		CHECK(lSeen[i].first == i);
+		CHECK(lSeen[i].second == i + 1);
+	}
+	CHECK(lContext.getExecCount() == 5);
+
+	// A limit of 3 executes three instructions, the first included, and so does a
+	// second interpretation with the same context.
+	lContext.setExecLimit(3);
+	for(unsigned int lRun = 0; lRun < 2; ++lRun) {
+		lSeen.clear();
+		lProgram->interpret(lContext);
+		CHECK(lSeen.size() == 3);
+		CHECK(lContext.getExecCount() == 3);
+		CHECK(lContext.getExecIndex() == 0);
+	}
+
+	// A limit of 1 executes the first instruction only.
+	lContext.setExecLimit(1);
+	lSeen.clear();
+	lProgram->interpret(lContext);
+	CHECK(lSeen.size() == 1);
+}
