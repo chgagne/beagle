@@ -916,3 +916,22 @@ TEST_CASE("GP-4: GP::PrimitiveSet::insert makes the next selection see the new p
 	}
 	CHECK(lSawB);
 }
+
+TEST_CASE("STGP-1: the constrained initializations stop with a message when no valid tree exists")
+{
+	// Root type Bool; NOT takes a Bool, and the only leaf is a Double: no valid tree.
+	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet(&typeid(Beagle::Bool));
+	lSet->insert(new Beagle::GP::Not);
+	lSet->insert(new Beagle::GP::TokenT<Beagle::Double>("D", Beagle::Double(1.0)));
+	Beagle::System::Handle              lSystem = makeGPSystem(lSet);
+	Beagle::STGP::InitGrowConstrainedOp lGrowOp;
+	Beagle::STGP::InitFullConstrainedOp lFullOp;
+	initSystem(*lSystem, {&lGrowOp, &lFullOp});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	Beagle::GP::Context::Handle    lContext = makeContext(lSystem, lIndividual);
+	Beagle::GP::Tree::Handle       lTree = makeTree(0, {});
+	lContext->setGenotypeHandle(lTree);
+	lContext->setGenotypeIndex(0);
+	CHECK_THROWS_AS(lFullOp.initTree(*lTree, 1, 2, *lContext), Beagle::RunTimeException);
+	CHECK_THROWS_AS(lGrowOp.initTree(*lTree, 1, 2, *lContext), Beagle::RunTimeException);
+}
