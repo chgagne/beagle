@@ -79,8 +79,8 @@ namespace GP
  *  If `gp.ema.expandpb` is 0, nothing happens. Otherwise every node of every tree
  *  of every individual of the deme, in order, whose primitive is named
  *  `gp.ema.modulename`, is expanded with probability `gp.ema.expandpb`. The
- *  probability applies to each module call, not to each individual, as the
- *  register description says. Expanding the call at node \e i that invokes module
+ *  probability applies to each module call; the register description, which
+ *  speaks of the probability of an individual, is wrong on that point. Expanding the call at node \e i that invokes module
  *  \e k copies the nodes of module \e k in prefix order, replacing each `ARG`
  *  node of index \e j by a copy of the subtree of child \e j of the call; the
  *  result replaces the subtree at \e i, and the subtree sizes are recomputed with
@@ -92,10 +92,12 @@ namespace GP
  *
  *  \par
  *  Expansion does not check `gp.tree.maxdepth`: an expanded tree can be deeper
- *  than the limit (by the depth of the module minus 1, at each expanded call).
- *  The crossover and most mutations check the limit only along the path they
- *  change, so they can keep such a tree; Beagle::GP::MutationSwapSubtreeOp, which
- *  checks the depth of the whole tree, rejects every change to it.
+ *  than the limit. Each expanded call adds at most the depth of the module minus 2
+ *  levels (an argument at depth \e j of the module, root at depth 1, moves
+ *  \e j - 2 levels down; the example above adds none). The crossover and most
+ *  mutations check the limit only along the path they change, so they can keep
+ *  such a tree; Beagle::GP::MutationSwapSubtreeOp, which checks the depth of the
+ *  whole tree, rejects every change that leaves it deeper than the limit.
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |

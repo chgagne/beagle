@@ -117,8 +117,9 @@ void GP::MutationStandardOp::registerParams(Beagle::System& ioSystem)
  *  \brief Replaces the subtree at a random node of a GP individual by a new one.
  *  \param ioIndividual Individual to mutate; must be a Beagle::GP::Individual.
  *  \param ioContext Evolutionary context; must be a Beagle::GP::Context. Its
- *    genotype is set to the new tree while the subtree is grown and restored after;
- *    its call stack is set to the ancestors of the chosen node and not restored.
+ *    genotype is set to the new tree while the subtree is grown and restored after
+ *    a mutation; when the chosen node is too deep, it is left on the chosen tree.
+ *    Its call stack is set to the ancestors of the chosen node and not restored.
  *  \return True if the individual was mutated, false if the chosen node is deeper
  *    than `gp.tree.maxdepth`.
  *

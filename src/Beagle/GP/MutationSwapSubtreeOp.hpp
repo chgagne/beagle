@@ -121,7 +121,8 @@ namespace GP
  *
  *  \par
  *  The depth test covers the whole tree, so a tree already deeper than the limit
- *  (after a module expansion, for example) is never mutated. The operator does not
+ *  (after a module expansion, for example) is mutated only when the swap brings
+ *  it back within the limit. The operator does not
  *  check types (strongly typed GP) nor the position of ADF, module and argument
  *  primitives; use `GP-MutationSwapSubtreeConstrainedOp` (STGP library) in those
  *  cases.
@@ -151,7 +152,8 @@ namespace GP
  *  parameters are read from the register at each mutation. Each mutate() clones
  *  the context for the second copy of the tree. Under OpenMP,
  *  Beagle::EC::MutationOp::operate() mutates the individuals in parallel, each
- *  thread with its own context, and so its own randomizer and call stacks.
+ *  thread with its own context, and so its own call stacks; the system gives
+ *  each thread its own randomizer.
  *
  *  \sa Beagle::GP::MutationSwapOp, Beagle::GP::CrossoverOp, Beagle::EC::MutationOp
  */

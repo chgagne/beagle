@@ -131,8 +131,8 @@ namespace GP
  *  the initialization operator. The parameters are read from the register at each
  *  mutation. Under OpenMP, Beagle::EC::MutationOp::operate() mutates the
  *  individuals in parallel, each thread with its own context, and so its own
- *  randomizer and call stack; the initialization operator is shared, and its
- *  initTree() is const.
+ *  call stack, and with its own randomizer, which the system gives each thread;
+ *  the initialization operator is shared, and its initTree() is const.
  *
  *  \sa Beagle::GP::InitGrowOp, Beagle::GP::MutationShrinkOp,
  *      Beagle::GP::MutationInsertOp, Beagle::EC::MutationOp

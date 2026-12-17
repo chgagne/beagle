@@ -68,7 +68,7 @@ namespace GP
  *  so that it can be used next to another ephemeral mutation. Its factory name is
  *  `GP-MutationEphemeralDoubleOp` (since 4.0). With the default primitive name `E`,
  *  it mutates the constants of Beagle::GP::EphemeralDouble, each new value drawn
- *  uniformly in [-1, 1]. See Beagle::GP::MutationEphemeralOpT for the algorithm and
+ *  uniformly in [-1, 1). See Beagle::GP::MutationEphemeralOpT for the algorithm and
  *  the XML attributes.
  *
  *  \par Register parameters

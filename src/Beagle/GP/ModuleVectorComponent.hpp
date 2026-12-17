@@ -66,8 +66,9 @@ namespace GP
  *  slot is free. The slots are filled by Beagle::GP::ModuleCompressOp, which also
  *  empties those of the modules no longer called; Beagle::GP::Module reads them to
  *  run a module, to choose one to call (only non-NULL slots) and to validate a
- *  call. The vector only grows: a freed slot keeps its index and is reused, so the
- *  indices held by module nodes stay valid.
+ *  call. During a run the vector only grows (readWithSystem() replaces it): a
+ *  freed slot keeps its index and is reused, so the indices held by module nodes
+ *  stay valid.
  *
  *  A module tree is an ordinary Beagle::GP::Tree, with the primitive set index of
  *  the tree it was taken from and as many arguments as `ARG` nodes. It holds no

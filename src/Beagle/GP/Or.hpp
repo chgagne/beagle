@@ -70,7 +70,8 @@ namespace GP
  *
  *  A primitive of two arguments, named `OR` by default. It evaluates both
  *  children, the first into the result, even when the first is true. With RTTI,
- *  both arguments and the value are Beagle::Bool. Used by the parity, multiplexer and spambase examples.
+ *  both arguments and the value are Beagle::Bool. Used by the parity,
+ *  multiplexer and spambase examples.
  *
  *  \sa Beagle::GP::Nor, Beagle::GP::BitwiseOr
  */

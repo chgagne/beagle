@@ -82,8 +82,9 @@ namespace GP
  *  crossover and mutations; the symbreg-ema and parity-ema configurations place
  *  it right after Beagle::GP::ModuleExpandOp. A compression is meant to leave the
  *  program's value unchanged: the module holds the frozen part, each argument
- *  appears once in it, and the call evaluates the argument subtrees on demand, so
- *  the operator does not invalidate the fitness. Since crossover and mutation
+ *  appears once in it, and the call passes the values of the argument subtrees to
+ *  the module (evaluated when an `ARG` node needs them, in the default evaluation
+ *  mode of Beagle::GP::Argument), so the operator does not invalidate the fitness. Since crossover and mutation
  *  never edit the module trees, a compressed part is protected from them until it
  *  is expanded again.
  *

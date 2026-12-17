@@ -81,9 +81,10 @@ namespace GP
  *  one uniformly, and replaces its primitive by the one returned by the old
  *  constant's Beagle::GP::EphemeralT::generate(), which draws a new value
  *  independently of the old one (for Beagle::GP::EphemeralDouble, uniformly in
- *  [-1, 1]). Each mutation changes exactly one constant. An individual without
- *  such a node is not mutated (mutate() returns false). A node of that name whose
- *  primitive is not a Beagle::GP::EphemeralT<T> stops the run with an error.
+ *  [-1, 1)). Each mutation changes exactly one constant. An individual without
+ *  such a node is not mutated (mutate() returns false). If the drawn node's
+ *  primitive is not a Beagle::GP::EphemeralT<T>, the run stops with an error;
+ *  the other nodes of that name are not checked.
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |
@@ -107,7 +108,8 @@ namespace GP
  *  XML attributes, read before it, choose the keys it registers. The parameters
  *  are read from the register at each mutation. Under OpenMP,
  *  Beagle::EC::MutationOp::operate() mutates the individuals in parallel, each
- *  thread with its own context and so its own randomizer.
+ *  thread with its own context; the system gives each thread its own
+ *  randomizer.
  *
  *  \sa Beagle::GP::MutationEphemeralDoubleOp, Beagle::GP::EphemeralT,
  *      Beagle::EC::MutationOp

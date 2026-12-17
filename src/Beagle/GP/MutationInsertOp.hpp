@@ -119,7 +119,8 @@ namespace GP
  *  registerParams() runs once per System, when the evolver is initialized; the
  *  parameters are read from the register at each mutation. Under OpenMP,
  *  Beagle::EC::MutationOp::operate() mutates the individuals in parallel, each
- *  thread with its own context, and so its own randomizer and call stack.
+ *  thread with its own context, and so its own call stack; the system gives
+ *  each thread its own randomizer.
  *
  *  \sa Beagle::GP::MutationShrinkOp, Beagle::GP::MutationStandardOp,
  *      Beagle::EC::MutationOp
