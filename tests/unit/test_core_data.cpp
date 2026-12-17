@@ -410,3 +410,17 @@ TEST_CASE("XML::ConstFinder returns each match once")
 	for(Beagle::XML::ConstIterator lPos = lFinder.find("//B//C"); lPos; lPos = lFinder.findNext()) ++lCount;
 	CHECK(lCount == 1);
 }
+
+
+// [Core-7] A vivarium with several Population children kept the last one.
+TEST_CASE("Vivarium::readWithContext refuses several Population elements")
+{
+	Beagle::System::Handle  lSystem = makeBitStrSystem();
+	Beagle::Context::Handle lContext = makeContext(lSystem);
+	std::istringstream      lStream(
+		"<Vivarium><Population><Deme><Population/></Deme></Population>"
+		"<Population><Deme><Population/></Deme><Deme><Population/></Deme></Population></Vivarium>");
+	Beagle::XML::Document lDocument(lStream);
+	Beagle::Vivarium      lVivarium;
+	CHECK_THROWS_AS(lVivarium.readWithContext(lDocument.getFirstDataTag(), *lContext), Beagle::IOException);
+}
