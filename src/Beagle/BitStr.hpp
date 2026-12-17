@@ -69,8 +69,8 @@
  *  the `Genotype` concept and sets the default of `bitstr.init.numberbits`. The
  *  evaluation operator, written by the user, reads each individual's string,
  *  directly or decoded into real numbers with Beagle::BitStr::BitString::decode()
- *  or Beagle::BitStr::BitString::decodeGray(). The onemax, maxfct, zeromin,
- *  knapsack, ipd and island_maxfct examples use this library.
+ *  or Beagle::BitStr::BitString::decodeGray(). The onemax, onemax_api, maxfct,
+ *  zeromin, knapsack, ipd and island_maxfct examples use this library.
  *
  *  \par Legacy names
  *  Up to Open BEAGLE 4.0.0-alpha2 these classes were in the GA library, with

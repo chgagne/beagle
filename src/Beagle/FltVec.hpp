@@ -116,7 +116,8 @@
  *  concept and sets the default of `fltvec.init.vectorsize`. The maxfctfloat
  *  example uses this library, in the configurations
  *  `maxfctfloat-generational.conf` (blend crossover and Gaussian mutation),
- *  `maxfctfloat-sbx.conf` and `maxfctfloat-qr.conf`.
+ *  `maxfctfloat-sbx.conf` and `maxfctfloat-qr.conf`; coev_symbreg uses its
+ *  package and genotype.
  *
  *  \par Legacy names
  *  Up to Open BEAGLE 4.0.0-alpha2 these classes were in the GA library, with

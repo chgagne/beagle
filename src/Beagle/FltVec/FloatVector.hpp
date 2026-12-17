@@ -81,7 +81,8 @@ namespace FltVec
  *  is ignored, and an empty element gives an empty vector. The values may be
  *  separated by any single character. The text is not validated: a separator
  *  at the end, or text with only whitespace, adds a spurious last value
- *  (`DBL_MAX` with libc++, the value the element is preset to before each read),
+ *  (`DBL_MAX`, the value the element is preset to before each read, with both
+ *  libc++ and libstdc++),
  *  and text that is not a number adds a value (0) and stops the reading.
  *
  *  \sa Beagle::FltVec::Package, Beagle::FltVec::InitUniformOp,

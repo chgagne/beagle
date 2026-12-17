@@ -98,7 +98,7 @@ namespace FltVec
  *  probability (see Beagle::EC::InitializationOp).
  *
  *  \par Threading and life cycle
- *  registerParams() runs when the System is initialized, after the packages are
+ *  registerParams() runs in Beagle::Evolver::initialize(), after the packages are
  *  configured. Initialization runs on one thread, deme after deme, and draws
  *  from the system's randomizer.
  *
