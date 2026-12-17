@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/Coev/EvaluationOp.hpp
- *  \brief  Declaration of file Beagle::Coev::EvaluationOp.
+ *  \file   Beagle/Coev/EvaluationOp.hpp
+ *  \brief  Definition of the class Coev::EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Coev::EvaluationOp, the abstract base of co-evolutionary
+ *  evaluation operators, and its evaluation set, EvaluationOp::EvalSet.
  */
 
 #ifndef Beagle_Coev_EvaluationOp_hpp
@@ -54,37 +57,69 @@ namespace Coev
 class Exchange;
 
 /*!
- *  \class EvaluationOp beagle/Coev/EvaluationOp.hpp "beagle/Coev/EvaluationOp.hpp"
- *  \brief Abstract co-evolution evaluation operator class.
+ *  \class EvaluationOp Beagle/Coev/EvaluationOp.hpp "Beagle/Coev/EvaluationOp.hpp"
+ *  \brief Abstract co-evolutionary evaluation operator: evaluates individuals against those of other populations.
  *  \ingroup COEVF
+ *  \ingroup Op
  *
- *  For its application co-evolution fitness evaluation operators, the user must over-defined the pure 
- *  virtual methods makeSets and evaluateSets. The makeSets method is called to ask the evaluation
- *  operator to make evaluation sets from the actual deme. An evaluation set corresponds to a
- *  group of individuals than can be mated with groups of individual from other population for
- *  co-evolutionary fitness evaluation. The groups of individuals created in method makeSets are
- *  added to the shared structure by a call to the method addSets. This method takes a second
- *  optionnal argument which indicated whether or not the call is blocking. If the call is 
- *  blocking, the call to addSets will return only when the set will be evaluated. Otherwise, the
- *  evaluation set return immediatly after the set is added  to the shared structure. Once the 
- *  number of evaluation sets added to the shared structure is equal to the trigger value, the
- *  problem-specific co-evolutionary fitness evaluation is done by a call to the pure virtual method 
- *  evaluateSets.
+ *  A co-evolutionary evaluation operator takes the place of the evaluation
+ *  operator of each population of a co-evolution. Instead of evaluating
+ *  individuals one at a time (evaluate() is private and throws), it groups
+ *  them into evaluation sets that the Beagle::Coev::Exchange of the System
+ *  collects from all the populations, and fitness is computed when the sets of
+ *  every population are there. The user derives from it and defines two
+ *  problem-specific methods:
+ *  - makeSets(), called with the individuals to evaluate, builds the
+ *    evaluation sets (struct EvalSet: individuals, their context and an ID)
+ *    and gives each one to addSet();
+ *  - evaluateSets(), called when the number of sets in the exchange reaches
+ *    its trigger, with the sets of all the populations sorted by ID, computes
+ *    the fitnesses and gives each one to its individual with assignFitness().
  *
- *  Fitness value evaluated in method evaluateSets must be assigned to the individuals using
- *  the method assignFitness. If this method is not used, the statistics values will
- *  not be accurate.
+ *  \par Algorithm
+ *  operate() prepares the deme statistics counters (prepareStats(), see
+ *  Beagle::EvaluationOp), calls makeSets() with the whole deme, then updates
+ *  the deme and vivarium halls-of-fame with the deme. All the individuals of
+ *  the deme are passed, whether their fitness is valid or not; makeSets
+ *  decides what to evaluate. Used as a breeder (in a breeder tree), breed()
+ *  breeds one individual with its child breeder and, if its fitness is NULL or
+ *  invalid, calls makeSets() with a bag holding that individual alone, then
+ *  updates the halls-of-fame with it.
  *
- *  The sets are exchanged through the Coev::Exchange component of the System
- *  (see Exchange::find()), fetched in method init. The same Exchange must be
- *  added to the System of every population of the co-evolution; its trigger
- *  gives the number of evaluation sets that start an evaluation.
+ *  \par
+ *  The call to makeSets() must return only once the fitnesses are assigned,
+ *  since the halls-of-fame and the following operators use them: the last
+ *  addSet() of makeSets must be blocking (the default). Non-blocking calls
+ *  before it let a population add several sets without waiting for each. The
+ *  evaluation runs in the thread of the population that adds the last set,
+ *  with the evaluateSets() of that population's operator, so every
+ *  population's operator must be able to evaluate the sets of all the
+ *  populations. Give each population distinct set IDs: evaluateSets() finds
+ *  the sets by ID, and the sort makes their order, and seeded runs,
+ *  independent of the order in which the threads add them.
  *
- *  Before evaluateSets is called, the sets are sorted by the member mID of
- *  struct EvalSet (stable sort). Give each population a distinct ID to know
- *  where its sets are, and to get the same order, and so reproducible seeded
- *  runs, whatever the order in which the populations add their sets.
+ *  \par
+ *  assignFitness() sets the fitness, marks it valid and adds 1 to the four
+ *  evaluation counters of the given context (deme and vivarium, generation and
+ *  total), which the statistics and Beagle::EC::TermMaxEvalsOp read. Pass it
+ *  the context of the individual's own set (EvalSet::mContext): a fitness
+ *  assigned in another way leaves these counters short.
  *
+ *  \par Register parameters
+ *  None of its own. It uses `ec.hof.vivasize` and `ec.hof.demesize`,
+ *  registered by Beagle::EvaluationOp.
+ *
+ *  \par Threading and life cycle
+ *  init() runs when the evolver is initialized: it fetches the Exchange of
+ *  the System (Beagle::Coev::Exchange::find) into mExchange and checks that
+ *  `ec.pop.size` has a single entry. operate() runs in the population's own
+ *  thread; evaluateSets() may run in another population's thread, with the
+ *  exchange locked, while the threads that own the other sets wait in their
+ *  blocking addSet(). evaluateSets() therefore writes the individuals and
+ *  contexts of the other populations, and must use each set's own context.
+ *  The operator does not evaluate in parallel under OpenMP.
+ *
+ *  \sa Beagle::Coev::Exchange, Beagle::Coev::GPEvaluationOp, the COEVF group page.
  */
 class EvaluationOp : public Beagle::EvaluationOp
 {
@@ -102,14 +137,18 @@ public:
 		Bag;
 
 	/*!
-	 *  \struct EvalSet beagle/Coev/EvaluationOp.hpp "beagle/Coev/EvaluationOp.hpp"
-	 *  \brief Evaluation set association used in co-evolution evaluation operator.
+	 *  \struct EvalSet Beagle/Coev/EvaluationOp.hpp "Beagle/Coev/EvaluationOp.hpp"
+	 *  \brief Evaluation set: individuals of one population, their context and an ID.
+	 *
+	 *  Made by makeSets() and given to addSet(). The exchange stores a copy, but
+	 *  the copy shares the individuals and the context through their handles, so
+	 *  evaluateSets() writes the fitnesses into the population's own individuals.
 	 */
 	struct EvalSet
 	{
-		Beagle::Individual::Bag mIndividuals;    //!< Individuals of the evaluation set
-		Beagle::Context::Handle mContext;        //!< Context associated to the evaluation set
-		unsigned int            mID;             //!< Evaluation set ID
+		Beagle::Individual::Bag mIndividuals;    //!< Individuals of the evaluation set (handles shared with the population).
+		Beagle::Context::Handle mContext;        //!< Context of the population that made the set; pass it to assignFitness().
+		unsigned int            mID;             //!< Set ID; the sets reach evaluateSets() sorted by ID.
 
 		EvalSet();
 		EvalSet(Beagle::Individual::Bag& inIndividuals,
@@ -117,7 +156,7 @@ public:
 		        unsigned int             inID = 0);
 	};
 
-	//! Vector of evaluation set.
+	//! Vector of evaluation sets, as given to evaluateSets().
 	typedef std::vector<EvalSet> EvalSetVector;
 
 	explicit EvaluationOp(std::string inName = "Coev-EvaluationOp");
@@ -125,28 +164,32 @@ public:
 	{ }
 
 	/*!
-	 *  \brief Evaluate fitness of a bunch of individual in an evaluation sets.
-	 *  \param ioSets Sets to evaluate fitness.
+	 *  \brief Evaluates the individuals of the evaluation sets of all the populations.
+	 *  \param ioSets Pending sets of the exchange, as many as its trigger, sorted
+	 *    by EvalSet::mID (stable sort). The individuals are modified.
 	 *
-	 *  The sets are sorted by EvalSet::mID (stable sort). This method is called
-	 *  with the Coev::Exchange locked, in the thread of the population that added
-	 *  the last set.
-	 *
-	 *  Assign fitness value to individuals using method assignFitness, otherwise
-	 *  statistics value will be erroneous.
+	 *  Problem-specific. Called by Coev::Exchange::addSet with the exchange
+	 *  locked, in the thread of the population that added the last set, so it
+	 *  must handle the sets of every population. Assign each fitness with
+	 *  assignFitness() and the set's own context (EvalSet::mContext), so that
+	 *  the evaluation counters are right. It must not call addSet() (which
+	 *  throws) nor Coev::Exchange::broadcastTermination. An exception thrown here
+	 *  aborts the exchange; see Coev::Exchange.
 	 */
 	virtual void evaluateSets(EvalSetVector& ioSets) = 0;
 
 	/*!
-	 *  \brief Make evaluation sets from given deme.
-	 *  \param ioIndivBag Bag of individuals to evaluate.
-	 *  \param ioContext Evolutionary context.
+	 *  \brief Makes evaluation sets from individuals of the population and adds them to the exchange.
+	 *  \param ioIndivBag Individuals to evaluate: the whole deme when called by
+	 *    operate(), one bred individual when called by breed().
+	 *  \param ioContext Evolutionary context of the population; store it in the
+	 *    sets (EvalSet::mContext).
 	 *
-	 *  This method is call one time at each generation, for each evolving
-	 *  thread/population. This method is problem-specific and consists
-	 *  to make evaluation sets that are mated with other thread/population
-	 *  evaluation sets for co-evolutionary fitness evaluation. Sets are added
-	 *  into a shared structure with a call to method addSet.
+	 *  Problem-specific. Called by operate() once per generation in each
+	 *  population. Builds one or more EvalSet with IDs distinct from those of the
+	 *  other populations and gives each one to addSet(); the last call must be
+	 *  blocking, so that the fitnesses are assigned when this method returns.
+	 *  See the class description.
 	 */
 	virtual void makeSets(Beagle::Individual::Bag& ioIndivBag,
 	                      Beagle::Context::Handle  ioContext) = 0;

@@ -30,6 +30,9 @@
 /*!
  *  \file   Beagle/Coev/Exchange.cpp
  *  \brief  Source code of class Coev::Exchange.
+ *
+ *  The evaluation and termination protocols are described in the class
+ *  description, in Beagle/Coev/Exchange.hpp.
  */
 
 #include "Beagle/Coev.hpp"
@@ -43,11 +46,14 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a co-evolution exchange.
- *  \param inTrigger Number of evaluation sets that start an evaluation, usually
- *    the number of populations. Must be greater than zero.
- *  \param inName Name of the component.
- *  \throw Beagle::RunTimeException If inTrigger is zero.
+ *  \brief Constructs a co-evolution exchange.
+ *  \param inTrigger Number of evaluation sets that start an evaluation: the
+ *    total number of sets that all the populations add in one generation (the
+ *    number of populations when each adds one set). Must be greater than zero.
+ *  \param inName Name of the component, which is also the name of its milestone
+ *    element. Operators find an Exchange under any name when it is the only one
+ *    of its System (see find()).
+ *  \throw Beagle::RunTimeException If \p inTrigger is zero.
  *
  *  The exchange has nothing to register or initialize, and the same handle is
  *  added to several Systems, possibly initialized in different threads: it is
@@ -77,9 +83,9 @@ Coev::Exchange::Exchange(unsigned int inTrigger, std::string inName) :
 
 
 /*!
- *  \brief Find the Coev::Exchange of a System.
- *  \param ioSystem System of a population.
- *  \param inOperatorName Name of the operator that looks for it (for the messages).
+ *  \brief Finds the Coev::Exchange of a System.
+ *  \param ioSystem System of a population; its components are searched.
+ *  \param inOperatorName Name of the operator that looks for it, used in the messages.
  *  \return The component named "Coev-Exchange" if there is one, or else the
  *    only Coev::Exchange component of the System, whatever its name.
  *  \throw Beagle::RunTimeException If the System has no Coev::Exchange, or
@@ -117,16 +123,17 @@ Coev::Exchange::Handle Coev::Exchange::find(System& ioSystem, const std::string&
 
 
 /*!
- *  \brief Check that the population of a coevolving System has one deme.
+ *  \brief Checks that the population of a coevolving System has one deme.
  *
  *  The co-evolution rendezvous (evaluation trigger and termination round) is per
  *  generation, but the operators run once per deme: with several demes, a
  *  population would take part several times per generation and fall out of step
  *  with the others. Called by the init method of Coev::EvaluationOp and
- *  Coev::TermBroadcastOp. Nothing is checked if ec.pop.size is not registered.
- *  \param ioSystem System of the population.
- *  \param inOperatorName Name of the calling operator, for the message.
- *  \throw Beagle::RunTimeException If ec.pop.size has more than one entry.
+ *  Coev::TermBroadcastOp. Nothing is checked if `ec.pop.size` is not
+ *  registered or is not a UIntArray.
+ *  \param ioSystem System of the population; `ec.pop.size` is read from its register.
+ *  \param inOperatorName Name of the calling operator, used in the message.
+ *  \throw Beagle::RunTimeException If `ec.pop.size` has more than one entry.
  */
 void Coev::Exchange::checkOneDeme(System& ioSystem, const std::string& inOperatorName)
 {
@@ -148,10 +155,17 @@ void Coev::Exchange::checkOneDeme(System& ioSystem, const std::string& inOperato
 
 
 /*!
- *  \brief Abort the co-evolution.
+ *  \brief Aborts the co-evolution.
  *
  *  Threads waiting in addSet or broadcastTermination are released with a
- *  Beagle::RunTimeException, and so are later calls to these methods.
+ *  Beagle::RunTimeException, and so are later calls to these methods. Calling
+ *  it several times has no further effect.
+ *
+ *  Called from evaluateSets (in the evaluating thread, which holds the lock),
+ *  it only sets the flag: the threads waiting for that evaluation are released
+ *  normally when it ends, and those waiting at the termination rendezvous are
+ *  then woken and throw. Called from another thread while an evaluateSets
+ *  runs, it blocks until that evaluation ends.
  */
 void Coev::Exchange::abort()
 {
@@ -173,18 +187,23 @@ void Coev::Exchange::abort()
 
 
 /*!
- *  \brief Add an evaluation set, evaluating the pending sets when the trigger is reached.
+ *  \brief Adds an evaluation set, evaluating the pending sets when the trigger is reached.
  *  \param inEvaluator Evaluation operator whose evaluateSets method is called
  *    if this set reaches the trigger.
- *  \param inSet Evaluation set to add (copied).
- *  \param inBlocking If true, return only once the set is evaluated.
+ *  \param inSet Evaluation set to add. The set is copied, but the copy shares
+ *    the individuals and the context, which evaluateSets modifies.
+ *  \param inBlocking If true, returns only once the set is evaluated. The call
+ *    that reaches the trigger always returns after the evaluation.
  *  \throw Beagle::RunTimeException If the number of pending sets already equals
  *    the trigger, if the exchange is aborted, or (blocking call) if the
  *    evaluation of this set failed in another thread.
  *
  *  The sets are sorted by ID (stable sort) before evaluateSets is called, with
  *  the exchange locked. A set added from evaluateSets throws (the pending
- *  count equals the trigger) instead of waiting for the lock forever.
+ *  count equals the trigger) instead of waiting for the lock forever. If
+ *  evaluateSets throws, the exchange is aborted, the threads waiting for the
+ *  evaluation throw, and the exception is rethrown to the caller; see the
+ *  class description.
  */
 void Coev::Exchange::addSet(EvaluationOp& inEvaluator, EvaluationOp::EvalSet& inSet, bool inBlocking)
 {
@@ -258,14 +277,16 @@ void Coev::Exchange::addSet(EvaluationOp& inEvaluator, EvaluationOp::EvalSet& in
 
 
 /*!
- *  \brief Wait for every registered System's termination check and combine them.
+ *  \brief Waits for every registered System's termination check and combines them.
  *  \param inTermReached Whether the calling population reached its termination criterion.
  *  \return True if any registered population passed true in this round.
  *  \throw Beagle::RunTimeException If no System is registered, if the exchange is aborted,
  *    or if called from evaluateSets.
  *
  *  Each registered System's thread calls this method once per round
- *  (generation); the call returns when all of them have made it.
+ *  (generation); the call returns when all of them have made it. The round is
+ *  complete when the number of calls reaches the number of registered Systems,
+ *  whichever threads made them; see the class description.
  */
 bool Coev::Exchange::broadcastTermination(bool inTermReached)
 {
@@ -309,9 +330,13 @@ bool Coev::Exchange::broadcastTermination(bool inTermReached)
 
 
 /*!
- *  \brief Read the exchange from a milestone: an empty element.
+ *  \brief Reads the exchange from a milestone: an empty element.
  *  \param inIter XML iterator on the element.
- *  \param ioSystem Evolutionary system.
+ *  \param ioSystem Evolutionary system, unused.
+ *  \throw Beagle::IOException If the element is not named after the component.
+ *
+ *  Only the element name is checked (Beagle::Component::readWithSystem); the
+ *  exchange keeps its state.
  */
 void Coev::Exchange::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -322,8 +347,12 @@ void Coev::Exchange::readWithSystem(Beagle::XML::ConstIterator inIter, System& i
 
 
 /*!
- *  \brief Register a System in the termination rendezvous (once per System).
- *  \param inSystem System of a population taking part in the co-evolution.
+ *  \brief Registers a System in the termination rendezvous.
+ *  \param inSystem System of a population taking part in the co-evolution;
+ *    only its address is kept.
+ *
+ *  Registering the same System again has no effect. Called by
+ *  Coev::TermBroadcastOp::init.
  */
 void Coev::Exchange::registerSystem(const System& inSystem)
 {
@@ -335,7 +364,9 @@ void Coev::Exchange::registerSystem(const System& inSystem)
 
 
 /*!
- *  \brief Write the content of the exchange: nothing, its state is not saved.
+ *  \brief Writes the content of the exchange: nothing, its state is not saved.
+ *  \param ioStreamer XML streamer, unused.
+ *  \param inIndent Whether the output is indented, unused.
  */
 void Coev::Exchange::writeContent(Beagle::XML::Streamer&, bool) const
 { }

@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/Coev/src/TermBroadcastOp.cpp
- *  \brief  Source code of class TermBroadcastOp.
+ *  \file   Beagle/Coev/TermBroadcastOp.cpp
+ *  \brief  Source code of class Coev::TermBroadcastOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -37,7 +37,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a co-evolution broadcast termination stop operator.
+ *  \brief Constructs the co-evolution termination rendezvous operator.
  *  \param inName Name of the operator.
  */
 Coev::TermBroadcastOp::TermBroadcastOp(std::string inName) :
@@ -46,8 +46,11 @@ Coev::TermBroadcastOp::TermBroadcastOp(std::string inName) :
 
 
 /*!
- *  \brief Initialize the operator: register its System with the Coev::Exchange of the System.
- *  \param ioSystem System of the population.
+ *  \brief Initializes the operator: registers its System with the Coev::Exchange of the System.
+ *  \param ioSystem System of the population; registered in the termination rendezvous.
+ *
+ *  Calls Beagle::EC::TerminationOp::init, Coev::Exchange::find,
+ *  Coev::Exchange::checkOneDeme and Coev::Exchange::registerSystem, in that order.
  *  \throw Beagle::RunTimeException If the System has no Coev::Exchange component, or if its
  *    population has more than one deme (see Coev::Exchange::checkOneDeme).
  */
@@ -63,9 +66,16 @@ void Coev::TermBroadcastOp::init(System& ioSystem)
 
 
 /*!
- *  \brief Broadcast and receive termination criterion value along the running threads.
- *  \param ioContext Actual evolution context.
- *  \return True if the ending criterion is broadcasted, false if not.
+ *  \brief Takes part in the termination rendezvous of the co-evolution.
+ *  \param inDeme Deme of the population, unused.
+ *  \param ioContext Evolutionary context; its continue flag tells whether this
+ *    population reached its own criterion.
+ *  \return True if any population of the co-evolution reached its criterion
+ *    in this generation.
+ *  \throw Beagle::RunTimeException If the operator is not initialized, or if the
+ *    exchange is aborted (see Coev::Exchange::broadcastTermination).
+ *
+ *  Waits for every registered population; see the class description.
  */
 bool Coev::TermBroadcastOp::terminate(const Deme&, Context& ioContext)
 {

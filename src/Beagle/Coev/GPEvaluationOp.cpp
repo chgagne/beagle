@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/Coev/src/GPEvaluationOp.cpp
+ *  \file   Beagle/Coev/GPEvaluationOp.cpp
  *  \brief  Source code of class Coev::GPEvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -39,8 +39,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a co-evolutionary GP evaluation operator.
- *  \param inName Name of the co-evolutionary GP evaluation operator.
+ *  \brief Constructs a co-evolutionary GP evaluation operator.
+ *  \param inName Name of the operator.
  */
 Coev::GPEvaluationOp::GPEvaluationOp(std::string inName) :
 	Beagle::Coev::EvaluationOp(inName)
@@ -48,11 +48,20 @@ Coev::GPEvaluationOp::GPEvaluationOp(std::string inName) :
 
 
 /*!
- *  \brief Set the value of the named GP primitive of the primitive sets.
- *  \param inName Name of the variable to set.
- *  \param inValue Value of the primitive.
- *  \param ioContext Context of the evaluation.
- *  \throw Beagle::RunTimeException If the named primitive is not found in any sets.
+ *  \brief Sets the value of the primitives with a given name, in every primitive set.
+ *  \param inName Name of the primitives to set, such as a variable "X".
+ *  \param inValue Value given to each of them with Beagle::GP::Primitive::setValue.
+ *  \param ioContext GP context whose System holds the primitive super set
+ *    (component "GP-PrimitiveSuperSet").
+ *  \throw Beagle::RunTimeException If the System has no component
+ *    "GP-PrimitiveSuperSet" (thrown by Beagle::System::getComponent), or if no
+ *    primitive set holds a primitive named \p inName.
+ *
+ *  Looks the name up in each primitive set of the super set and sets every
+ *  primitive found. A primitive that does not override
+ *  Beagle::GP::Primitive::setValue throws Beagle::InternalException. For a
+ *  Beagle::GP::TokenT, a call outside an OpenMP parallel region sets the value
+ *  of every thread.
  */
 void Coev::GPEvaluationOp::setValue(std::string   inName,
                                     const Object& inValue,

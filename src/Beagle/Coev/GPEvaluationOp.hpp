@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/Coev/GPEvaluationOp.hpp
- *  \brief  Declaration of file Beagle::Coev::GPEvaluation.
+ *  \file   Beagle/Coev/GPEvaluationOp.hpp
+ *  \brief  Definition of the class Coev::GPEvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Coev::GPEvaluationOp, the abstract co-evolutionary
+ *  evaluation operator for GP populations.
  */
 
 #ifndef Beagle_Coev_GPEvaluation_hpp
@@ -53,9 +56,29 @@ namespace Coev
 {
 
 /*!
- *  \class GPEvaluationOp beagle/Coev/GPEvaluationOp.hpp "beagle/Coev/GPEvaluationOp.hpp"
- *  \brief Abstract co-evolution GP evaluation operator class.
+ *  \class GPEvaluationOp Beagle/Coev/GPEvaluationOp.hpp "Beagle/Coev/GPEvaluationOp.hpp"
+ *  \brief Abstract co-evolutionary evaluation operator for GP populations.
  *  \ingroup COEVF
+ *  \ingroup Op
+ *
+ *  A Beagle::Coev::EvaluationOp with setValue(), which sets the value of the
+ *  named primitives (usually the variables of the trees, such as a
+ *  Beagle::GP::TokenT named "X") before a tree is run in evaluateSets(), as
+ *  Beagle::GP::EvaluationOp::setValue does in a plain GP evaluation. The
+ *  protocol (makeSets(), evaluateSets(), sets, exchange) is that of
+ *  Coev::EvaluationOp, described there. The operators of the non-GP
+ *  populations of a co-evolution can derive from this class too, so that
+ *  every population's evaluateSets() can run the trees (the example
+ *  coev_symbreg does so for its population of training sets).
+ *
+ *  \par
+ *  setValue() writes the primitives of the System of the context it is given:
+ *  pass the context of the GP set (EvalSet::mContext), which is a
+ *  Beagle::GP::Context, also when evaluateSets() runs in another population's
+ *  thread. That thread then writes primitives of the GP population while the
+ *  GP population waits in its blocking addSet().
+ *
+ *  \sa Beagle::Coev::EvaluationOp, Beagle::GP::EvaluationOp
  */
 class GPEvaluationOp : public Beagle::Coev::EvaluationOp
 {
@@ -77,28 +100,20 @@ public:
 	{ }
 
 	/*!
-	 *  \brief Evaluate fitness of a bunch of individual in an evaluation sets.
-	 *  \param ioSets Sets to evaluate fitness.
+	 *  \brief Evaluates the individuals of the evaluation sets of all the populations.
+	 *  \param ioSets Pending sets of the exchange, sorted by EvalSet::mID.
 	 *
-	 *  The sets are sorted by EvalSet::mID (stable sort). This method is called
-	 *  with the Coev::Exchange locked, in the thread of the population that added
-	 *  the last set.
-	 *
-	 *  Assign fitness value to individuals using method assignFitness, otherwise
-	 *  statistics value will be erroneous.
+	 *  Problem-specific; same contract as Coev::EvaluationOp::evaluateSets. Use
+	 *  setValue() to set the variables of the trees before running them.
 	 */
 	virtual void evaluateSets(EvalSetVector& ioSets) = 0;
 
 	/*!
-	 *  \brief Make evaluation sets from given deme.
-	 *  \param ioIndivBag Bag of individuals to evaluate.
-	 *  \param ioContext Evolutionary context.
+	 *  \brief Makes evaluation sets from individuals of the population and adds them to the exchange.
+	 *  \param ioIndivBag Individuals to evaluate (the deme, or one bred individual).
+	 *  \param ioContext Evolutionary context of the population.
 	 *
-	 *  This method is call one time at each generation, for each evolving
-	 *  thread/population. This method is problem-specific and consists
-	 *  to make evaluation sets that are mated with other thread/population
-	 *  evaluation sets for co-evolutionary fitness evaluation. Sets are added
-	 *  into a shared structure with a call to method addSet.
+	 *  Problem-specific; same contract as Coev::EvaluationOp::makeSets.
 	 */
 	virtual void makeSets(Beagle::Individual::Bag& ioIndivBag,
 	                      Beagle::Context::Handle  ioContext) = 0;

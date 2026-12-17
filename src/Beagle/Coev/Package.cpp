@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/Coev/src/Package.cpp
+ *  \file   Beagle/Coev/Package.cpp
  *  \brief  Source code of class Coev::Package.
  *  \author Christian Gagne
  */
@@ -37,7 +37,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct package with island-model distribution basic objects.
+ *  \brief Constructs the co-evolution package, named "Coev-Package".
  */
 Coev::Package::Package() :
 	PackageAbstract("Coev-Package")
@@ -45,8 +45,10 @@ Coev::Package::Package() :
 
 
 /*!
- *  \brief Configure system by adding necessary components into it.
- *  \param ioSystem System to configure.
+ *  \brief Adds the co-evolution allocators to the factory of the System.
+ *  \param ioSystem System to configure; its factory receives the allocators
+ *    of Beagle::Coev::Package and Beagle::Coev::TermBroadcastOp, aliased
+ *    `Coev-Package` and `Coev-TermBroadcastOp`.
  */
 void Coev::Package::configure(System& ioSystem)
 {
@@ -66,10 +68,8 @@ void Coev::Package::configure(System& ioSystem)
 
 
 /*!
- *  \brief List packages which current package depends.
- *  \return Bag with the packages instanciation on which current package depends.
- *
- *  Coev::Package depends on EC::Package.
+ *  \brief Lists the packages this package depends on.
+ *  \return A bag holding a new Beagle::EC::Package.
  */
 PackageAbstract::Bag Coev::Package::listDependencies(void)
 {

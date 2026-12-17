@@ -25,9 +25,12 @@
  */
 
 /*!
- *  \file   beagle/Coev/Package.hpp
+ *  \file   Beagle/Coev/Package.hpp
  *  \brief  Definition of the class Coev::Package.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::Coev::Package, the package that makes the co-evolution
+ *  operators available to the factory of a System.
  */
 
 #ifndef Beagle_Coev_Package_hpp
@@ -50,9 +53,24 @@ namespace Coev
 {
 
 /*!
- *  \class Coev::Package beagle/Coev/Package.hpp "beagle/Coev/Package.hpp"
- *  \brief Package of coevolution evaluation and termination operators.
- *  \ingroup Coev
+ *  \class Package Beagle/Coev/Package.hpp "Beagle/Coev/Package.hpp"
+ *  \brief Package of the co-evolution termination operator.
+ *  \ingroup COEVF
+ *
+ *  Added to the System of each population of a co-evolution with
+ *  Beagle::System::addPackage(). It depends on Beagle::EC::Package, which
+ *  System::addPackage installs first. configure() adds to the factory the
+ *  allocators of Coev::Package and Beagle::Coev::TermBroadcastOp, with the
+ *  short names `Coev-Package` and `Coev-TermBroadcastOp`, so that
+ *  configuration files can name `<Coev-TermBroadcastOp/>`.
+ *
+ *  The package does not add the other pieces of a co-evolution: the
+ *  evaluation operators (Beagle::Coev::EvaluationOp is abstract; the program
+ *  registers its own subclass, for example with System::setEvaluationOp) and
+ *  the Beagle::Coev::Exchange, which the program creates with its trigger and
+ *  adds with System::addComponent.
+ *
+ *  \sa Beagle::PackageAbstract
  */
 class Package : public Beagle::PackageAbstract
 {

@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/Coev/src/EvaluationOp.cpp
+ *  \file   Beagle/Coev/EvaluationOp.cpp
  *  \brief  Source code of class Coev::EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -39,7 +39,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct an evaluation set.
+ *  \brief Constructs an empty evaluation set with ID 0 and no context.
  */
 Coev::EvaluationOp::EvalSet::EvalSet() :
 	mID(0)
@@ -47,9 +47,9 @@ Coev::EvaluationOp::EvalSet::EvalSet() :
 
 
 /*!
- *  \brief Construct an evaluation set.
- *  \param inIndividuals Individual bag of the evaluation set.
- *  \param inContext Evolutionary context.
+ *  \brief Constructs an evaluation set.
+ *  \param inIndividuals Individuals of the set; the bag is copied, the individuals are shared.
+ *  \param inContext Evolutionary context of the population that makes the set.
  *  \param inID ID of the evaluation set; the sets are given to evaluateSets sorted by ID.
  */
 Coev::EvaluationOp::EvalSet::EvalSet(Individual::Bag& inIndividuals,
@@ -62,11 +62,11 @@ Coev::EvaluationOp::EvalSet::EvalSet(Individual::Bag& inIndividuals,
 
 
 /*!
- *  \brief Construct a co-evolutionary evaluation operator.
- *  \param inName Name of the co-evolutionary evaluation operator.
+ *  \brief Constructs a co-evolutionary evaluation operator.
+ *  \param inName Name of the operator.
  *
- *  The trigger (number of sets that start an evaluation) is given to the
- *  Coev::Exchange added to the System.
+ *  The trigger (number of sets that start an evaluation) is not an argument
+ *  here: it is given to the Coev::Exchange added to the System.
  */
 Coev::EvaluationOp::EvaluationOp(std::string inName) :
 	Beagle::EvaluationOp(inName)
@@ -74,10 +74,16 @@ Coev::EvaluationOp::EvaluationOp(std::string inName) :
 
 
 /*!
- *  \brief Add evaluation set to the co-evolution exchange.
- *  \param inEvalSet Evaluation set to add.
- *  \param inBlocking If true, the add set operation block until fitness evaluation is done.
- *  \throw Beagle::RunTimeException If the operator is not initialized, or see Coev::Exchange::addSet.
+ *  \brief Adds an evaluation set to the co-evolution exchange.
+ *  \param inEvalSet Evaluation set to add (copied by the exchange).
+ *  \param inBlocking If true, returns only once the set is evaluated. Otherwise
+ *    returns at once, unless this set reaches the trigger, in which case this
+ *    thread evaluates all the sets before returning.
+ *  \throw Beagle::RunTimeException If the operator is not initialized (no
+ *    exchange), or in the cases listed in Coev::Exchange::addSet.
+ *
+ *  Calls Coev::Exchange::addSet with this operator as the evaluator: if this
+ *  set reaches the trigger, this operator's evaluateSets() is called.
  */
 void Coev::EvaluationOp::addSet(EvalSet& inEvalSet, bool inBlocking)
 {
@@ -92,8 +98,11 @@ void Coev::EvaluationOp::addSet(EvalSet& inEvalSet, bool inBlocking)
 
 
 /*!
- *  \brief Initialize the operator: fetch the Coev::Exchange of the System.
+ *  \brief Initializes the operator: fetches the Coev::Exchange of the System.
  *  \param ioSystem System of the population.
+ *
+ *  Calls Beagle::EvaluationOp::init, then Coev::Exchange::find and
+ *  Coev::Exchange::checkOneDeme.
  *  \throw Beagle::RunTimeException If the System has no Coev::Exchange component, or if its
  *    population has more than one deme (see Coev::Exchange::checkOneDeme).
  */
@@ -108,10 +117,14 @@ void Coev::EvaluationOp::init(System& ioSystem)
 
 
 /*!
- *  \brief Set fitness value of an individual.
- *  \param inFitness New fitness value of the individual.
- *  \param ioIndividual Individual which fitness value is set.
- *  \param ioContext Evolutionary context.
+ *  \brief Gives a fitness to an individual and counts the evaluation.
+ *  \param inFitness New fitness of the individual; it is marked valid.
+ *  \param ioIndividual Individual whose fitness is set; it keeps the handle.
+ *  \param ioContext Context of the individual's population (the EvalSet::mContext
+ *    of its set); its four evaluation counters (processed and total, deme and
+ *    vivarium) are incremented.
+ *
+ *  Use it in evaluateSets() for every fitness; see the class description.
  */
 void Coev::EvaluationOp::assignFitness(Fitness::Handle inFitness,
                                        Individual&     ioIndividual,
@@ -129,11 +142,22 @@ void Coev::EvaluationOp::assignFitness(Fitness::Handle inFitness,
 
 
 /*!
- *  \brief Apply the evaluation operation on a breeding pool, returning a evaluated bred individual.
- *  \param inBreedingPool Breeding pool to use for the breeding operation.
- *  \param inChild Node handle associated to child node in the breeder tree.
- *  \param ioContext Evolutionary context of the breeding operation.
- *  \return Evaluated bred individual.
+ *  \brief Breeds one individual with the child breeder and evaluates it through the exchange if needed.
+ *  \param inBreedingPool Breeding pool, passed to the child breeder.
+ *  \param inChild Node of this operator in the breeder tree; its first child is
+ *    the breeder that produces the individual. Must not be NULL.
+ *  \param ioContext Evolutionary context; its deme handle must be set.
+ *  \return The bred individual.
+ *
+ *  On the first call of a generation (deme statistics missing or still valid),
+ *  calls prepareStats(). When the bred individual's fitness is NULL or invalid,
+ *  calls makeSets() with a bag holding that individual alone, then updates the
+ *  deme and vivarium halls-of-fame with it (allocating them through the
+ *  factory's `HallOfFame` concept when missing). The fitness is valid on
+ *  return only if makeSets() ended with a blocking addSet(). Each call takes
+ *  part in a round of the exchange, so the other populations must add the
+ *  matching sets for each bred individual. An individual with a valid fitness
+ *  is returned as is.
  */
 Individual::Handle Coev::EvaluationOp::breed(Individual::Bag&    inBreedingPool,
                                              BreederNode::Handle inChild,
@@ -200,8 +224,11 @@ Individual::Handle Coev::EvaluationOp::breed(Individual::Bag&    inBreedingPool,
 
 
 /*!
- *  \brief Evaluating an individual in co-evolution is not that simple. Define makeSets and
- *     evaluateSets methods instead.
+ *  \brief Throws: a co-evolutionary operator does not evaluate individuals one at a time.
+ *  \param inIndividual Unused.
+ *  \param ioContext Unused.
+ *  \return Never returns.
+ *  \throw Beagle::InternalException Always; define makeSets() and evaluateSets() instead.
  */
 Fitness::Handle Coev::EvaluationOp::evaluate(Individual&, Context&)
 {
@@ -212,9 +239,16 @@ Fitness::Handle Coev::EvaluationOp::evaluate(Individual&, Context&)
 
 
 /*!
- *  \brief Apply co-evolutionary evaluation operation on the deme.
- *  \param ioDeme Deme to evaluate fitness.
- *  \param ioContext Evolutionary context.
+ *  \brief Evaluates the deme through the co-evolution exchange.
+ *  \param ioDeme Deme to evaluate; passed whole to makeSets().
+ *  \param ioContext Evolutionary context of the population.
+ *
+ *  Calls prepareStats(), then makeSets() with the deme, then updates the
+ *  deme and vivarium halls-of-fame with the deme when `ec.hof.demesize` or
+ *  `ec.hof.vivasize` is greater than 0 (allocating them through the factory's
+ *  `HallOfFame` concept when missing). Unlike Beagle::EvaluationOp::operate,
+ *  it neither skips individuals with a valid fitness (makeSets decides), nor
+ *  traces the History, nor evaluates in parallel. See the class description.
  */
 void Coev::EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 {
