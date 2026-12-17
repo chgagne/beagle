@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/PrimitiveMap.hpp
+ *  \file   Beagle/GP/PrimitiveMap.hpp
  *  \brief  Definition of class GP::PrimitiveMap.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::PrimitiveMap, a map of primitives by name.
  */
 
 #ifndef Beagle_GP_PrimitiveMap_hpp
@@ -49,11 +51,17 @@ namespace GP
 {
 
 /*!
- *  \class PrimitiveMap beagle/GP/PrimitiveMap.hpp "beagle/GP/PrimitiveMap.hpp"
- *  \brief Associative container using a string as key accessors to the
- *    GP::Primitive::Handle instances.
+ *  \class PrimitiveMap Beagle/GP/PrimitiveMap.hpp "Beagle/GP/PrimitiveMap.hpp"
+ *  \brief Map from primitive names to primitive handles.
  *  \ingroup GPF
  *  \ingroup Primit
+ *
+ *  A Beagle::Map (a `std::map` from string to Beagle::Object handle) whose values are
+ *  primitives. Its operator[] returns the value as a primitive handle; the other
+ *  members are those of Beagle::Map and return Object handles, which callers cast
+ *  with castHandleT. Beagle::GP::PrimitiveSet uses one to find its primitives by
+ *  name, and Beagle::GP::PrimitiveSuperSet one for all the primitives known by name
+ *  to the System.
  */
 class PrimitiveMap : public Map
 {
@@ -76,9 +84,10 @@ public:
 	{ }
 
 	/*!
-	 *  \brief Get primitive from the map.
-	 *  \param inKey Key associated to the primitive.
-	 *  \return Smart pointer to the primitive.
+	 *  \brief Returns the entry of a name, as a primitive handle.
+	 *  \param inKey Name of the primitive.
+	 *  \return Reference to the handle stored under \p inKey. As with `std::map`, a
+	 *    missing key is inserted with a NULL handle, which can then be assigned.
 	 */
 	inline GP::Primitive::Handle& operator[](std::string inKey)
 	{

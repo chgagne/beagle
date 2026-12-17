@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/TermMaxHitsOp.cpp
+ *  \file   Beagle/GP/TermMaxHitsOp.cpp
  *  \brief  Implementation of the class TermMaxHitsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -39,9 +39,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new TermMaxHitsOp termination operator.
- *  \param inMaxHits Number of hits required to stop the evolution.
- *  \param inName Name of the evaluation operator.
+ *  \brief Constructs the termination operator.
+ *  \param inMaxHits Default value of `gp.term.maxhits`, the number of hits that stops
+ *    the run; 0 disables the criterion.
+ *  \param inName Name of the operator.
  */
 GP::TermMaxHitsOp::TermMaxHitsOp(unsigned int inMaxHits, std::string inName) :
 	EC::TerminationOp(inName),
@@ -51,8 +52,11 @@ GP::TermMaxHitsOp::TermMaxHitsOp(unsigned int inMaxHits, std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem System used to initialize the operator.
+ *  \brief Registers `gp.term.maxhits` and the parameters of the base class.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  The default value is the constructor's value, or the XML attribute `hits` if it
+ *  was read first. If the key is already registered, the existing entry is used.
  */
 void GP::TermMaxHitsOp::registerParams(Beagle::System& ioSystem)
 {
@@ -74,10 +78,13 @@ void GP::TermMaxHitsOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Read a max hits termination operator from a XML subtree.
- *  \param inIter XML iterator from which the operator is read.
- *  \param ioSystem Evolutionary system.
- *  \throw IOException If a reading error occurs.
+ *  \brief Reads the operator's element and its optional attribute `hits`.
+ *  \param inIter Element of the operator.
+ *  \param ioSystem Unused.
+ *  \throw Beagle::IOException If the element's tag is not the operator's name.
+ *
+ *  A non-empty `hits` becomes the default of `gp.term.maxhits`, and its value if the
+ *  key is already registered (see the class description).
  */
 void GP::TermMaxHitsOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -97,10 +104,16 @@ void GP::TermMaxHitsOp::readWithSystem(Beagle::XML::ConstIterator inIter, System
 
 
 /*!
- *  \brief Check if the evolution must terminate.
- *  \param inDeme Actual deme of the evolution.
- *  \param ioContext Actual evolution context.
- *  \return True if the ending criterion is reached, false if not.
+ *  \brief Tells whether an individual of the deme has at least `gp.term.maxhits` hits.
+ *  \param inDeme Deme being processed.
+ *  \param ioContext Evolutionary context; marked successful when the target is reached.
+ *  \return True if `gp.term.maxhits` is not 0 and an individual reaches it; false
+ *    otherwise.
+ *  \throw Beagle::RunTimeException If an individual's fitness is not a
+ *    Beagle::GP::FitnessKoza (or is NULL), when the criterion is enabled.
+ *
+ *  Individuals are tested in order, and the first one that reaches the target ends
+ *  the test; an individual after it is not checked for its fitness class.
  */
 bool GP::TermMaxHitsOp::terminate(const Beagle::Deme& inDeme, Beagle::Context& ioContext)
 {
@@ -141,9 +154,12 @@ bool GP::TermMaxHitsOp::terminate(const Beagle::Deme& inDeme, Beagle::Context& i
 
 
 /*!
- *  \brief Write an max hits termination operator into a XML stream.
+ *  \brief Writes the operator's element with the attribute `hits`.
  *  \param ioStreamer XML streamer in which the operator is written.
  *  \param inIndent Whether XML output should be indented.
+ *
+ *  `hits` is the current value of `gp.term.maxhits`, or the default before
+ *  registerParams().
  */
 void GP::TermMaxHitsOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

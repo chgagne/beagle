@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/ResourcesExceededExecutionException.hpp
+ *  \file   Beagle/GP/ResourcesExceededExecutionException.hpp
  *  \brief  Definition of class GP::ResourcesExceededExecutionException.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *
+ *  Declares Beagle::GP::ResourcesExceededExecutionException, the base class of the
+ *  exceptions thrown when the interpretation of a tree exceeds a limit.
  */
 
 #ifndef Beagle_GP_ResourcesExceededExecutionException_hpp
@@ -52,11 +55,23 @@ namespace GP
 {
 
 /*!
- *  \class ResourcesExceededExecutionException beagle/GP/ResourcesExceededExecutionException.hpp 
- *     "beagle/GP/ResourcesExceededExecutionException.hpp"
- *  \brief Basic GP exception related to resources management in individuals execution.
+ *  \class ResourcesExceededExecutionException Beagle/GP/ResourcesExceededExecutionException.hpp "Beagle/GP/ResourcesExceededExecutionException.hpp"
+ *  \brief Base class of the exceptions that stop the interpretation of a tree when it
+ *    exceeds a resource limit.
  *  \ingroup GPF
  *  \ingroup Except
+ *
+ *  A Beagle::GP::Context can limit the interpretation of a tree to a number of
+ *  executed nodes and to a time (Beagle::GP::Context::setAllowedNodesExecution(),
+ *  Beagle::GP::Context::setAllowedExecutionTime()); by default there is no limit.
+ *  The argument methods of Beagle::GP::Primitive check both limits before executing
+ *  each child, and throw a Beagle::GP::MaxNodesExecutionException or a
+ *  Beagle::GP::MaxTimeExecutionException, the two subclasses. Catching this class
+ *  catches both: an evaluation operator that sets a limit (for programs that may
+ *  loop or grow without bound) catches it around the interpretation and gives the
+ *  individual a penalty fitness. No library operator or shipped example catches it.
+ *
+ *  \sa Beagle::GP::ExecutionException, Beagle::GP::Context
  */
 class ResourcesExceededExecutionException : public ExecutionException
 {

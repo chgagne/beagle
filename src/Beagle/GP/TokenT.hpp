@@ -25,17 +25,38 @@
  */
 
 /*!
- *  \file   beagle/GP/TokenT.hpp
- *  \brief  Definition of the templated class GP::TokenT.
+ *  \file   Beagle/GP/TokenT.hpp
+ *  \brief  Definition and implementation of the class template GP::TokenT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::TokenT, the terminal that returns a value set by the program.
+ *  Also defines the documentation group FunctPrimit.
  */
 
 /*!
  *  \defgroup FunctPrimit Functional GP Primitives
  *  \ingroup Primit
- *  \brief Various GP primitives for different purpose (terminals, ADF, randomly generated
- *    ephemerals), part of the GP primitives module.
+ *  \brief Terminals that hold values, random constants, and the primitives that make
+ *    a tree call another one.
+ *
+ *  These primitives compute nothing themselves; they give trees access to data and
+ *  to the other trees of the individual.
+ *
+ *  Beagle::GP::TokenT is a terminal whose value is set by the program: the problem
+ *  variables (`X` in symbreg, the inputs of parity and multiplexer), which the
+ *  evaluation operator sets before interpreting the tree for each fitness case,
+ *  and named constants. Beagle::GP::EphemeralT and Beagle::GP::EphemeralDouble are
+ *  ephemeral random constants (Koza, 1992): the primitive in the set is a
+ *  generator, and each node created from it receives its own instance with a value
+ *  drawn at creation, written in the node's XML.
+ *
+ *  Automatically defined functions (ADFs) let the main tree call the other trees
+ *  of the individual as functions. Beagle::GP::Invoker is the base of the calling
+ *  primitives, and Beagle::GP::ADF calls a tree of the same individual; inside the
+ *  called tree, the generic arguments Beagle::GP::Argument and Beagle::GP::ArgumentT
+ *  return the values of the caller's children. Each of these is a generator: the
+ *  instance in a node knows which tree it calls or which argument it reads.
  */
 
 #ifndef Beagle_GP_TokenT_hpp
@@ -70,12 +91,42 @@ namespace GP
 {
 
 /*!
- *  \class TokenT beagle/GP/TokenT.hpp "beagle/GP/TokenT.hpp"
- *  \brief GP simple token terminal primitive class.
- *  \param T Type of the token contained.
+ *  \class TokenT Beagle/GP/TokenT.hpp "Beagle/GP/TokenT.hpp"
+ *  \brief Terminal that returns a value held by the primitive: a problem variable or a
+ *    named constant.
+ *  \tparam T Type of the value, a copyable Beagle::Object (Beagle::Double,
+ *    Beagle::Bool, Beagle::Int...).
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup FunctPrimit
+ *
+ *  A primitive of no argument. Executing it copies its value into the result. The
+ *  value is shared by all the nodes holding the token, since giveReference()
+ *  returns the primitive itself. A program uses it in two ways:
+ *  - **Variables.** The program inserts one token per input, for example
+ *    `new GP::TokenT<Double>("X")`. For each fitness case, the evaluation operator
+ *    sets the value by name with Beagle::GP::EvaluationOp::setValue(), which calls
+ *    setValue() on the primitive of that name in every primitive set, and then
+ *    interprets the tree.
+ *  - **Constants.** A token built with a value, such as
+ *    `GP::TokenT<Double>("Pi", Double(M_PI))`, keeps it.
+ *
+ *  \par Threading
+ *  Under OpenMP, the individuals of a deme are evaluated in parallel, each thread
+ *  setting the variables for its own fitness cases. The value is therefore held
+ *  per thread in a Beagle::PerThreadT: execute(), getValue(), getToken() and deparse()
+ *  use the calling thread's value. setToken() and setValue() write only the calling
+ *  thread's value inside a parallel region, and every thread's value outside one,
+ *  so that a value set before the evaluation (a constant) is seen by all threads.
+ *  setNumberOfThreads(), called by Beagle::GP::EvaluationOp through the super set
+ *  before each evaluation, resizes the per-thread storage; new slots copy the
+ *  value of slot 0.
+ *
+ *  \par XML
+ *  A node is written as an empty element named after the token, `<X/>`; the value
+ *  is not written.
+ *
+ *  \sa Beagle::GP::EphemeralT, Beagle::GP::EvaluationOp, Beagle::PerThreadT
  */
 template <class T>
 class TokenT : public Primitive
@@ -110,8 +161,8 @@ public:
 	virtual void        setValue(const Object& inValue);
 
 	/*!
-	 *  \brief Get the value of the token for the calling thread (const version).
-	 *  \return The token value.
+	 *  \brief Returns the calling thread's value (const version).
+	 *  \return The value.
 	 */
 	inline const T& getToken() const
 	{
@@ -121,8 +172,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Get the value of the token for the calling thread.
-	 *  \return The token value.
+	 *  \brief Returns the calling thread's value.
+	 *  \return The value, which may be changed in place (for this thread only).
 	 */
 	inline T& getToken()
 	{
@@ -132,8 +183,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the value of the token.
-	 *  \param inToken Value of the token.
+	 *  \brief Sets the value of the token.
+	 *  \param inToken New value.
 	 *
 	 *  Inside a parallel region only the calling thread's value is written. Outside, every
 	 *  thread's value is written, so a serial update is seen by all threads afterwards.
@@ -154,7 +205,7 @@ public:
 
 protected:
 
-	PerThreadT<T> mToken;  //!< Value of the token, one per thread.
+	PerThreadT<T> mToken;  //!< Value of the token, one slot per thread (see the class description).
 };
 
 }
@@ -162,8 +213,8 @@ protected:
 
 
 /*!
- *  \brief Construct a new token terminal primitive.
- *  \param inName Name of the token terminal primitive.
+ *  \brief Constructs a token whose value is a default-constructed \p T.
+ *  \param inName Name of the token, as in the primitive sets and the XML of trees.
  */
 template <class T>
 Beagle::GP::TokenT<T>::TokenT(std::string inName) :
@@ -172,9 +223,10 @@ Beagle::GP::TokenT<T>::TokenT(std::string inName) :
 
 
 /*!
- *  \brief Construct a new token terminal primitive.
- *  \param inName Name of the token terminal primitive.
- *  \param inToken Initial value of the token terminal.
+ *  \brief Constructs a token with an initial value.
+ *  \param inName Name of the token, as in the primitive sets and the XML of trees.
+ *  \param inToken Initial value, copied to every thread's slot when
+ *    setNumberOfThreads() adds slots.
  */
 template <class T>
 Beagle::GP::TokenT<T>::TokenT(std::string inName, const T& inToken) :
@@ -184,7 +236,10 @@ Beagle::GP::TokenT<T>::TokenT(std::string inName, const T& inToken) :
 
 
 /*!
- *  \brief Write this primitive as a C function
+ *  \brief Writes the token in an expression as its current value.
+ *  \param lSubTrees Unused (a token has no child).
+ *  \return The calling thread's value, as written by its serialize() (for example
+ *    `0.5`), not the token's name.
  */
 template <class T>
 std::string Beagle::GP::TokenT<T>::deparse(std::vector<std::string>& /*lSubTrees*/) const
@@ -196,9 +251,9 @@ std::string Beagle::GP::TokenT<T>::deparse(std::vector<std::string>& /*lSubTrees
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief  Return the tag of the type of data return by primitive TokenT.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type returned.
+ *  \brief Returns the type of the value (strongly typed GP).
+ *  \param ioContext Unused.
+ *  \return The type_info of \p T.
  */
 template <class T>
 const std::type_info* Beagle::GP::TokenT<T>::getReturnType(Beagle::GP::Context& /*ioContext*/) const
@@ -212,8 +267,8 @@ const std::type_info* Beagle::GP::TokenT<T>::getReturnType(Beagle::GP::Context& 
 
 
 /*!
- *  \brief Get the primitive value.
- *  \param outValue Object in which the actual primitive value is written.
+ *  \brief Copies the calling thread's value.
+ *  \param outValue Receives the value; it must be a \p T.
  */
 template <class T>
 void Beagle::GP::TokenT<T>::getValue(Beagle::Object& outValue)
@@ -226,9 +281,9 @@ void Beagle::GP::TokenT<T>::getValue(Beagle::Object& outValue)
 
 
 /*!
- *  \brief Execute the characteristic operation of the token terminal.
- *  \param outResult Result of the operation (copy of the token).
- *  \param ioContext Evolutionary context.
+ *  \brief Copies the calling thread's value into the result.
+ *  \param outResult Receives the value; it must be a \p T.
+ *  \param ioContext Unused.
  */
 template <class T>
 void Beagle::GP::TokenT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& /*ioContext*/)
@@ -241,8 +296,8 @@ void Beagle::GP::TokenT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Co
 
 
 /*!
- *  \brief Return whether token primitive have value.
- *  \return Always true.
+ *  \brief Tells that the token holds a value (getValue() and setValue() work).
+ *  \return True.
  */
 template <class T>
 bool Beagle::GP::TokenT<T>::haveValue() const
@@ -254,7 +309,7 @@ bool Beagle::GP::TokenT<T>::haveValue() const
 
 
 /*!
- *  \brief Set the number of threads that will execute this token.
+ *  \brief Sets the number of threads that will execute this token.
  *  \param inCount Number of threads of the coming parallel evaluations.
  *
  *  New slots copy the value of slot 0. Call only outside parallel regions.
@@ -269,8 +324,8 @@ void Beagle::GP::TokenT<T>::setNumberOfThreads(unsigned int inCount)
 
 
 /*!
- *  \brief Set the value of the variable, in this case the value of the token.
- *  \param inValue Value of the variable.
+ *  \brief Sets the value of the token.
+ *  \param inValue New value; it must be a \p T.
  *
  *  Same rule as setToken(): all threads' values outside a parallel region, the calling
  *  thread's value inside one.

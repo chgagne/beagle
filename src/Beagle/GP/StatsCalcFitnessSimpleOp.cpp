@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/StatsCalcFitnessSimpleOp.cpp
+ *  \file   Beagle/GP/StatsCalcFitnessSimpleOp.cpp
  *  \brief  Source code of class GP::StatsCalcFitnessSimpleOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -41,7 +41,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a calculate stats operator.
+ *  \brief Constructs the GP statistics operator.
  *  \param inName Name of the operator.
  */
 GP::StatsCalcFitnessSimpleOp::StatsCalcFitnessSimpleOp(std::string inName) :
@@ -50,10 +50,14 @@ GP::StatsCalcFitnessSimpleOp::StatsCalcFitnessSimpleOp(std::string inName) :
 
 
 /*!
- *  \brief Calculate statistics of a given GP deme.
- *  \param outStats Evaluated statistics.
- *  \param ioDeme Deme to evalute the statistics.
- *  \param ioContext Context of the evolution.
+ *  \brief Computes the `fitness`, `treedepth` and `treesize` measures of a GP deme.
+ *  \param outStats Statistics to fill; their measures and items are cleared first.
+ *  \param ioDeme Deme of Beagle::GP::Individual; it is not modified.
+ *  \param ioContext Context of the evolution; gives the deme index, the generation and
+ *    the evaluation counts.
+ *
+ *  See the class description for the measures and the formulas. The statistics
+ *  are named `deme` followed by the deme index, with the deme's size as population.
  */
 void GP::StatsCalcFitnessSimpleOp::calculateStatsDeme(Beagle::Stats&   outStats,
                                                       Beagle::Deme&    ioDeme,

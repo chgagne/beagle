@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/StatsCalcFitnessSimpleOp.hpp
+ *  \file   Beagle/GP/StatsCalcFitnessSimpleOp.hpp
  *  \brief  Definition of the class GP::StatsCalcFitnessSimpleOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::StatsCalcFitnessSimpleOp, the statistics of a GP deme with a
+ *  single fitness value, with tree depth and size.
  */
 
 #ifndef Beagle_GP_StatsCalcFitnessSimpleOp_hpp
@@ -57,11 +60,46 @@ namespace GP
 {
 
 /*!
- *  \class StatsCalcFitnessSimpleOp beagle/GP/StatsCalcFitnessSimpleOp.hpp
- *     "beagle/GP/StatsCalcFitnessSimpleOp.hpp"
- *  \brief Calculate statistics of a deme operator class for individual fitness is of the
- *     type FitnessSimple with individuals made of GP trees.
+ *  \class StatsCalcFitnessSimpleOp Beagle/GP/StatsCalcFitnessSimpleOp.hpp "Beagle/GP/StatsCalcFitnessSimpleOp.hpp"
+ *  \brief Statistics of a GP deme whose individuals have a single fitness value: the
+ *    fitness, the tree depth and the tree size.
  *  \ingroup GPF
+ *  \ingroup GPOp
+ *
+ *  The default concept `StatsCalculateOp` of the GP package
+ *  (Beagle::GP::PackageBase), named in the configurations of the GP examples. It replaces
+ *  calculateStatsDeme() of Beagle::EC::StatsCalcFitnessSimpleOp to add two measures
+ *  of the programs; the rest (when it runs, the vivarium statistics) is done by
+ *  Beagle::EC::StatsCalculateOp.
+ *
+ *  \par Algorithm
+ *  One pass over the deme computes three measures, each with its mean, sample
+ *  standard deviation, maximum and minimum:
+ *  | Measure | Value per individual |
+ *  |---|---|
+ *  | `fitness` | Beagle::EC::FitnessSimple::getValue() |
+ *  | `treedepth` | Depth of the deepest tree of the individual (Beagle::GP::Individual::getMaxTreeDepth(); depth counts from 1) |
+ *  | `treesize` | Number of nodes of all the trees of the individual (Beagle::GP::Individual::getTotalNodes()) |
+ *  For each measure, with \f$x_i\f$ the values of the \e n individuals,
+ *  \f[ \bar{x} = \frac{1}{n}\sum_i x_i, \qquad
+ *      s = \sqrt{\max\left(\frac{\sum_i x_i^2 - (\sum_i x_i)^2 / n}{n - 1},\ 0\right)} \f]
+ *  The fitness is accumulated in double precision; the depth and size statistics
+ *  are rounded to float. A deme of one individual has deviations of 0; an empty
+ *  deme gives measures of zeros. The items `processed` and `total-processed` hold
+ *  the deme's evaluation counts. Every individual must be a Beagle::GP::Individual
+ *  with a non-NULL fitness of class Beagle::EC::FitnessSimple or a subclass; this is
+ *  not checked, and the validity of the fitness is not tested.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <GP-StatsCalcFitnessSimpleOp/>
+ *  \endcode
+ *
+ *  \par Threading
+ *  Unlike its EC base, the pass over the deme runs in one thread, so the results do
+ *  not depend on the number of threads.
+ *
+ *  \sa Beagle::EC::StatsCalcFitnessSimpleOp, Beagle::GP::StatsCalcFitnessKozaOp
  */
 class StatsCalcFitnessSimpleOp : public Beagle::EC::StatsCalcFitnessSimpleOp
 {

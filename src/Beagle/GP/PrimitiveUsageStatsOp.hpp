@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/PrimitiveUsageStatsOp.hpp
+ *  \file   Beagle/GP/PrimitiveUsageStatsOp.hpp
  *  \brief  Definition of the class PrimitiveUsageStatsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::PrimitiveUsageStatsOp, the operator that logs how often each
+ *  primitive appears in the trees of a deme.
  */
 
 #ifndef Beagle_GP_PrimitiveUsageStatsOp_hpp
@@ -45,10 +48,50 @@ namespace GP
 
 
 /*!
- *  \class PrimitiveUsageStatsOp beagle/GP/PrimitiveUsageStatsOp.hpp "beagle/GP/PrimitiveUsageStatsOp.hpp"
- *  \brief The GP primitive usage statistics operator class. Report usage of primitives.
+ *  \class PrimitiveUsageStatsOp Beagle/GP/PrimitiveUsageStatsOp.hpp "Beagle/GP/PrimitiveUsageStatsOp.hpp"
+ *  \brief Logs, for each tree position, how many nodes of the deme hold each primitive.
  *  \ingroup GPF
+ *  \ingroup GPOp
  *  \ingroup Primit
+ *
+ *  An operator of the main loop (and usually of the bootstrap set), placed after
+ *  the statistics operator. It changes nothing in the deme: it counts the nodes of
+ *  every tree of every individual of the deme, separately for each tree index
+ *  (tree 0 is the main tree, the others the ADFs), and writes the counts to the log
+ *  at the statistics level. The ADF and EMA configurations of the symbreg and parity
+ *  examples use it.
+ *
+ *  \par Algorithm
+ *  For each individual and each of its trees \e j, every node adds 1 to the count of
+ *  its primitive's key in the table of tree \e j. The key is the primitive's name,
+ *  or, with `gp.usage.detail` set, the node's primitive with its attributes, as
+ *  written by Beagle::GP::Primitive::serialize() and shortened by cleanSerialized()
+ *  (for example `E value='0.5'` rather than `E`), so that each distinct ephemeral
+ *  value or argument index is counted apart. The tables are as many as the largest
+ *  number of trees in the deme. The cost is linear in the number of nodes.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `gp.usage.detail` | Bool | 0 | Count primitive instances with their attributes rather than names alone. |
+ *
+ *  \par XML
+ *  The operator appears in an operator set as `<GP-PrimitiveUsageStatsOp/>`, with no
+ *  attribute. The log entry it writes, sorted by key, looks like this:
+ *  \code{.xml}
+ *  <PrimitiveUsageStats deme="0" generation="5">
+ *    <Tree index="0">
+ *      <Primitive name="ADD" count="412"/>
+ *      <Primitive name="X" count="530"/>
+ *      <Total count="942"/>
+ *    </Tree>
+ *  </PrimitiveUsageStats>
+ *  \endcode
+ *
+ *  \par Threading
+ *  operate() runs on the deme in one thread and only reads the trees.
+ *
+ *  \sa Beagle::GP::StatsCalcFitnessSimpleOp
  */
 class PrimitiveUsageStatsOp : public Beagle::Operator
 {
@@ -75,7 +118,7 @@ public:
 protected:
 	std::string cleanSerialized(const std::string& inString);
 
-	Bool::Handle mDetailedPrimitives; //!< Flag for whether primitives are stored with their attributes or just their names
+	Bool::Handle mDetailedPrimitives; //!< Value of `gp.usage.detail`: count by serialized node rather than by name.
 };
 
 }

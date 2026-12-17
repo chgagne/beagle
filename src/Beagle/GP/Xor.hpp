@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/Xor.hpp
- *  \brief  Definition of the templated class GP::Xor.
+ *  \file   Beagle/GP/Xor.hpp
+ *  \brief  Definition of the class GP::Xor.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::Xor, the Boolean exclusive OR primitive.
  */
 
 #ifndef Beagle_GP_Xor_hpp
@@ -60,11 +62,18 @@ namespace GP
 {
 
 /*!
- *  \class Xor beagle/GP/Xor.hpp "beagle/GP/Xor.hpp"
- *  \brief GP boolean XOR primitive class.
+ *  \class Xor Beagle/GP/Xor.hpp "Beagle/GP/Xor.hpp"
+ *  \brief Logical exclusive OR of two Bool values: \f$a \oplus b\f$.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup BoolPrimit
+ *
+ *  A primitive of two arguments, named `XOR` by default. It evaluates both
+ *  children, the first into the result, and returns true when exactly one of them
+ *  is true. With RTTI, both arguments and the value are Beagle::Bool. No shipped
+ *  example or configuration puts it in a primitive set.
+ *
+ *  \sa Beagle::GP::BitwiseXor
  */
 class Xor : public Primitive
 {

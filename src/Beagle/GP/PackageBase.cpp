@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/PackageBase.cpp
+ *  \file   Beagle/GP/PackageBase.cpp
  *  \brief  Source code of class GP::PackageBase.
  *  \author Christian Gagne
  */
@@ -36,7 +36,11 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct package with basic GP objects.
+ *  \brief Constructs the GP package with an empty primitive super set.
+ *
+ *  The super set holds no primitive set: the sets must come from a configuration
+ *  file (a `GP-PrimitiveSuperSet` element of the `System`) or be inserted in code
+ *  before the evolution starts.
  */
 GP::PackageBase::PackageBase() :
 	Beagle::PackageAbstract("GP-PackageBase"),
@@ -45,8 +49,9 @@ GP::PackageBase::PackageBase() :
 
 
 /*!
- *  \brief Construct package with basic GP objects.
- *  \param inPrimitiveSuperSet Super set of primitives to use.
+ *  \brief Constructs the GP package with a primitive super set built by the caller.
+ *  \param inPrimitiveSuperSet Super set added to the System by configure(); use this
+ *    form when the individuals have several trees (ADFs), one primitive set each.
  */
 GP::PackageBase::PackageBase(GP::PrimitiveSuperSet::Handle inPrimitiveSuperSet) :
 	Beagle::PackageAbstract("GP-PackageBase"),
@@ -55,8 +60,10 @@ GP::PackageBase::PackageBase(GP::PrimitiveSuperSet::Handle inPrimitiveSuperSet) 
 
 
 /*!
- *  \brief Construct package with basic GP objects.
- *  \param inPrimitiveSet Set of primitives to use.
+ *  \brief Constructs the GP package with a new super set holding one primitive set.
+ *  \param inPrimitiveSet Primitive set of the trees, inserted as the only set of a new
+ *    Beagle::GP::PrimitiveSuperSet (its primitives also go into the super set's
+ *    map of primitives by name).
  */
 GP::PackageBase::PackageBase(GP::PrimitiveSet::Handle inPrimitiveSet) :
 	Beagle::PackageAbstract("GP-PackageBase"),
@@ -69,8 +76,14 @@ GP::PackageBase::PackageBase(GP::PrimitiveSet::Handle inPrimitiveSet) :
 
 
 /*!
- *  \brief Configure system by adding necessary components into it.
+ *  \brief Adds the GP allocators, concepts, components and default values to a System.
  *  \param ioSystem System to configure.
+ *
+ *  See the class description for the list. Called once by
+ *  Beagle::System::addPackage(), after the EC package has been configured.
+ *  The default values are set with Beagle::Register::setEntryDefaultValue(),
+ *  which throws if `ec.pop.size` or `ec.sel.tournsize` is already registered, so
+ *  the package must be added before the System registers its parameters.
  */
 void GP::PackageBase::configure(Beagle::System& ioSystem)
 {
@@ -197,10 +210,9 @@ void GP::PackageBase::configure(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief List packages on which current package depends.
- *  \return Bag with the packages instanciation on which current package depends.
- *
- *  GP::PackageBase depends on Beagle::PackageBase.
+ *  \brief Lists the packages the GP package depends on.
+ *  \return A bag holding a new Beagle::EC::Package, added to the System before this
+ *    package.
  */
 Beagle::PackageAbstract::Bag GP::PackageBase::listDependencies(void)
 {
