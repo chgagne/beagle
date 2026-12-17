@@ -79,8 +79,11 @@ namespace EC
  *  -# computes \f$n_i = \sum_j M_{ij}\f$, the number of emigrants, and throws
  *     if the deme holds fewer individuals;
  *  -# selects \f$n_i\f$ indices with the selection operator
- *     (selectManyIndividuals(), with replacement, so an individual can be
- *     chosen more than once) and shuffles them with the system's randomizer;
+ *     (selectManyIndividuals(); with the default implementation of
+ *     Beagle::EC::SelectionOp, used by SelectRandomOp and SelectTournamentOp,
+ *     the draws are independent, so an individual can be chosen more than once,
+ *     while SelectBestOp, SelectWorstOp, SelectFirstOp and SelectRouletteOp
+ *     override it) and shuffles them with the system's randomizer;
  *  -# takes the same list as the indices to replace, or selects and shuffles
  *     \f$n_i\f$ other indices with the replacement operator;
  *  -# hands both lists to the deme's Beagle::EC::MigrationBuffer (created if

@@ -65,9 +65,9 @@ namespace EC
  *  The comparison is textual: the register entry is serialized
  *  (Beagle::Object::serialize(), the text written in a configuration file) and
  *  compared with the condition value as strings. A Bool therefore compares as
- *  `0` or `1`, and a floating-point value as printed with 17 significant digits
- *  (0.1 prints as `0.10000000000000001`), so a condition on a Float or Double
- *  rarely holds. The key must be registered when operate() runs, otherwise a
+ *  `0` or `1`, and a floating-point value as printed with `max_digits10`
+ *  significant digits, 17 for a Double and 9 for a Float (a Double 0.1 prints as
+ *  `0.10000000000000001`), so a condition on a Float or Double rarely holds. The key must be registered when operate() runs, otherwise a
  *  Beagle::RunTimeException is thrown; the test is made at each call, so a
  *  parameter changed during the run switches the branch from the next call.
  *

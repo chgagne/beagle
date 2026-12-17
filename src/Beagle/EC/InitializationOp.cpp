@@ -42,28 +42,19 @@
 using namespace Beagle;
 using namespace Beagle::EC;
 
-// Doxygen 1.18 does not match the definitions of this file to the class when
-// the GP library is in its input (it reports each one as "not declared"), so
-// each method is documented with \fn and its definition is hidden from Doxygen
-// between \cond and \endcond.
-
 /*!
- *  \fn Beagle::EC::InitializationOp::InitializationOp(std::string inReproProbaName, std::string inName)
  *  \brief Constructs an initialization operator.
  *  \param inReproProbaName Register key of the breeding probability; it can also
  *    be set by the XML attribute `repropb`.
  *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
-//! \cond
 InitializationOp::InitializationOp(std::string inReproProbaName, std::string inName) :
 	Beagle::BreederOp(inName),
 	mReproProbaName(inReproProbaName)
 { }
-//! \endcond
 
 
 /*!
- *  \fn Beagle::Individual::Handle Beagle::EC::InitializationOp::breed(Beagle::Individual::Bag& inBreedingPool, Beagle::BreederNode::Handle inChild, Beagle::Context& ioContext)
  *  \brief Creates one new individual, as a breeder.
  *  \param inBreedingPool Breeding pool; ignored.
  *  \param inChild Child node in the breeder tree; ignored (the operator is a leaf).
@@ -75,7 +66,6 @@ InitializationOp::InitializationOp(std::string inReproProbaName, std::string inN
  *  initIndividual(), invalidates its fitness and, with a Beagle::History
  *  component, traces the action `initialization`. Seeds are not used.
  */
-//! \cond
 Individual::Handle InitializationOp::breed(Individual::Bag& /*inBreedingPool*/,
                                            BreederNode::Handle /*inChild*/,
                                            Context& ioContext)
@@ -96,27 +86,22 @@ Individual::Handle InitializationOp::breed(Individual::Bag& /*inBreedingPool*/,
 	return lNewIndiv;
 	Beagle_StackTraceEndM();
 }
-//! \endcond
 
 
 /*!
- *  \fn double Beagle::EC::InitializationOp::getBreedingProba(Beagle::BreederNode::Handle inChild)
  *  \brief Returns the probability of choosing this operator among its siblings.
  *  \param inChild Child node in the breeder tree; ignored.
  *  \return Value of the breeding probability key (`ec.repro.prob` by default).
  */
-//! \cond
 double InitializationOp::getBreedingProba(BreederNode::Handle)
 {
 	Beagle_StackTraceBeginM();
 	return mReproductionProba->getWrappedValue();
 	Beagle_StackTraceEndM();
 }
-//! \endcond
 
 
 /*!
- *  \fn void Beagle::EC::InitializationOp::registerParams(Beagle::System& ioSystem)
  *  \brief Registers the breeding probability, the deme sizes and the seeds file.
  *  \param ioSystem System whose register receives the parameters.
  *
@@ -124,7 +109,6 @@ double InitializationOp::getBreedingProba(BreederNode::Handle)
  *  `ec.pop.size` (UIntArray, default 100) and `ec.init.seedsfile` (String,
  *  default empty), or takes the existing entries.
  */
-//! \cond
 void InitializationOp::registerParams(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
@@ -171,11 +155,9 @@ void InitializationOp::registerParams(System& ioSystem)
 	}
 	Beagle_StackTraceEndM();
 }
-//! \endcond
 
 
 /*!
- *  \fn void Beagle::EC::InitializationOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext)
  *  \brief Replaces the content of the deme by new individuals.
  *  \param ioDeme Deme to fill; its previous individuals are discarded.
  *  \param ioContext Evolutionary context; its deme index selects the entry of
@@ -183,7 +165,6 @@ void InitializationOp::registerParams(System& ioSystem)
  *
  *  Follows the steps given in the class description.
  */
-//! \cond
 void InitializationOp::operate(Deme& ioDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
@@ -257,11 +238,9 @@ void InitializationOp::operate(Deme& ioDeme, Context& ioContext)
 
 	Beagle_StackTraceEndM();
 }
-//! \endcond
 
 
 /*!
- *  \fn unsigned int Beagle::EC::InitializationOp::readSeeds(std::string inFileName, Beagle::Deme& ioDeme, Beagle::Context& ioContext)
  *  \brief Reads seed individuals from a file into the first positions of a deme.
  *  \param inFileName Name of the seeds file. When Beagle is built with zlib, the
  *    file is read through a gzip stream, so it may be compressed.
@@ -290,7 +269,6 @@ void InitializationOp::operate(Deme& ioDeme, Context& ioContext)
  *  deme reads the same file, so with several demes each one starts with the same
  *  seeds.
  */
-//! \cond
 unsigned int InitializationOp::readSeeds(std::string inFileName,
                                          Deme&       ioDeme,
                                          Context&    ioContext)
@@ -341,11 +319,9 @@ unsigned int InitializationOp::readSeeds(std::string inFileName,
 	return lReadIndividuals;
 	Beagle_StackTraceEndM();
 }
-//! \endcond
 
 
 /*!
- *  \fn void Beagle::EC::InitializationOp::readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem)
  *  \brief Reads the operator's XML element.
  *  \param inIter XML element of the operator; its tag must be the operator's name.
  *  \param ioSystem Evolutionary system; not used.
@@ -355,7 +331,6 @@ unsigned int InitializationOp::readSeeds(std::string inFileName,
  *  probability. It must be read before registerParams() runs to take effect, as
  *  it does when the operator comes from a configuration file.
  */
-//! \cond
 void InitializationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
@@ -368,20 +343,16 @@ void InitializationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System&
 	if(mReproProbaReadName.empty() == false) mReproProbaName = mReproProbaReadName;
 	Beagle_StackTraceEndM();
 }
-//! \endcond
 
 
 /*!
- *  \fn void Beagle::EC::InitializationOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
  *  \brief Writes the attribute `repropb` of the operator's XML element.
  *  \param ioStreamer XML streamer the attribute is written into.
  *  \param inIndent Not used.
  */
-//! \cond
 void InitializationOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("repropb", mReproProbaName);
 	Beagle_StackTraceEndM();
 }
-//! \endcond

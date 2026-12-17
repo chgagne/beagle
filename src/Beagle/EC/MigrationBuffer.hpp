@@ -71,9 +71,10 @@ namespace EC
  *  | #mEmigrants | Copies of individuals of this deme, waiting to leave. | insertEmigrants() | moveMigrants() |
  *  | #mImmigrants | Individuals that arrived from other demes, waiting for a slot. | moveMigrants() of the source deme's buffer | mergeImmigrantsToDeme() |
  *  | #mReplacedIndices | Indices in this deme of the individuals the next immigrants replace. | insertReplaced() | mergeImmigrantsToDeme() |
- *  The invariant kept by mergeImmigrantsToDeme() is that, after each call, at
- *  least one of #mImmigrants and #mReplacedIndices is empty: an immigrant and a
- *  free slot are matched as soon as both exist, in arrival order.
+ *  The invariant kept by mergeImmigrantsToDeme() is that, after each call on a
+ *  non-empty deme, at least one of #mImmigrants and #mReplacedIndices is
+ *  empty: an immigrant and a free slot are matched as soon as both exist, in
+ *  arrival order.
  *
  *  \par Protocol
  *  When deme \e d migrates, MigrationMapOp::migrate():
@@ -105,9 +106,10 @@ namespace EC
  *  example after deme 0 with `ms.write.perdeme`, holds the waiting slots and
  *  immigrants, and readWithContext() reads them back.
  *
- *  Indices are selected with replacement by the selection operators, so the
- *  same individual can leave more than once, and the same slot can be listed
- *  twice: the second immigrant placed there then overwrites the first.
+ *  The selection operators may choose an index more than once (the default
+ *  Beagle::EC::SelectionOp::selectManyIndividuals() draws with replacement), so
+ *  the same individual can leave more than once, and the same slot can be
+ *  listed twice: the second immigrant placed there then overwrites the first.
  *
  *  \par XML
  *  The buffer is written within its deme's members:

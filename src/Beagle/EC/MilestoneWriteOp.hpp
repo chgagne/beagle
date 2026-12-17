@@ -58,10 +58,10 @@ namespace EC
  *  System (register, randomizer states, other components), the Evolver (its
  *  operator sets) and the Vivarium (its demes with their individuals and
  *  members, such as statistics, halls of fame and migration buffers). A run
- *  restarts from one
- *  with the option `-OBrestart=<file>`: Beagle::Evolver reads the three
- *  parts, then the attributes `generation` and `deme` of the root element, and
- *  continues with the deme after the one that wrote the file. MilestoneWriteOp
+ *  restarts from one with the option `-OBrestart=<file>`: Beagle::Evolver
+ *  reads the attributes `generation` and `deme` of the root element and the
+ *  three parts, and continues with the deme after the one that wrote the file
+ *  (deme 0 of the next generation after the last deme). MilestoneWriteOp
  *  is placed in the bootstrap and main-loop sets, usually last, after the
  *  termination operators.
  *
