@@ -77,7 +77,8 @@ namespace FltVec
  *  (`std::numeric_limits<double>::max_digits10`), so that they read back
  *  exactly and a run restarted from a milestone continues as the uninterrupted
  *  one. On reading, `type` is optional (if present it must be
- *  `FltVec-FloatVector`, so the legacy name `GA-FloatVector` is rejected), `size`
+ *  `FltVec-FloatVector` or the name written up to 4.0.0-alpha2,
+ *  `GA-FloatVector`; writing always uses `FltVec-FloatVector`), `size`
  *  is ignored, and an empty element gives an empty vector. The values may be
  *  separated by any single character. The text is not validated: a separator
  *  at the end, or text with only whitespace, adds a spurious last value

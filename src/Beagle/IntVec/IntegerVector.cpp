@@ -145,8 +145,8 @@ bool IntVec::IntegerVector::isLess(const Object& inRightObj) const
  *  \param inIter XML element to read, `<Genotype>`.
  *  \param ioContext Evolutionary context; not used.
  *  \throw Beagle::IOException If the element is not `<Genotype>`, if its `type`
- *    attribute is present and differs from getType(), or if its first child is
- *    not text.
+ *    attribute is present and is neither getType() nor `GA-IntegerVector`, or
+ *    if its first child is not text.
  *
  *  Replaces the values by those of the text content (see the class
  *  description). Each value is read as an `int` (leading whitespace skipped),
@@ -164,7 +164,7 @@ void IntVec::IntegerVector::readWithContext(Beagle::XML::ConstIterator inIter, C
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Genotype> expected!");
 	}
 	std::string lGenotypeType = inIter->getAttribute("type");
-	if((lGenotypeType.empty() == false) && (lGenotypeType != getType())) {
+	if((lGenotypeType.empty() == false) && (lGenotypeType != getType()) && (lGenotypeType != "GA-IntegerVector")) {
 		std::ostringstream lOSS;
 		lOSS << "type given '" << lGenotypeType << "' mismatch type of the genotype '";
 		lOSS << getType() << "'!";

@@ -145,8 +145,8 @@ bool FltVec::FloatVector::isLess(const Object& inRightObj) const
  *  \param inIter XML node of the `Genotype` element.
  *  \param ioContext Evolutionary context (unused).
  *  \throw Beagle::IOException If the node is not a `Genotype` element, if its
- *    `type` attribute is present and differs from getType(), or if its content
- *    is not text.
+ *    `type` attribute is present and is neither getType() nor `GA-FloatVector`,
+ *    or if its content is not text.
  *
  *  The previous values are discarded. The text is read as a sequence of numbers,
  *  each followed by one separator character (`;` when written by
@@ -161,7 +161,7 @@ void FltVec::FloatVector::readWithContext(Beagle::XML::ConstIterator inIter, Con
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Genotype> expected!");
 	}
 	std::string lGenotypeType = inIter->getAttribute("type");
-	if((lGenotypeType.empty() == false) && (lGenotypeType != getType())) {
+	if((lGenotypeType.empty() == false) && (lGenotypeType != getType()) && (lGenotypeType != "GA-FloatVector")) {
 		std::ostringstream lOSS;
 		lOSS << "type given '" << lGenotypeType << "' mismatch type of the genotype '";
 		lOSS << getType() << "'!";

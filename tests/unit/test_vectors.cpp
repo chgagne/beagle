@@ -225,3 +225,51 @@ TEST_CASE("IntegerVector::readWithContext names the integer vector when the cont
 		CHECK(inException.getMessage().find("integer vector") != std::string::npos);
 	}
 }
+
+TEST_CASE("BitString, FloatVector and IntegerVector read genotypes written with the 3.x type names")
+{
+	// Ruling D5: the 3.x and 4.0.0-alpha2 releases wrote the types GA-BitString,
+	// GA-FloatVector and GA-IntegerVector (branch legacy, GA/*::writeContent).
+	// The factory maps them to the 4.0 allocators; read must accept them too.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::BitStr::Package(1));
+	lSystem->addPackage(new Beagle::FltVec::Package(1));
+	lSystem->addPackage(new Beagle::IntVec::Package(1));
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	const Beagle::Factory& lFactory = lSystem->getFactory();
+
+	auto lRead = [&](const std::string& inType, const std::string& inXML) {
+		Beagle::Genotype::Alloc::Handle lAlloc =
+			Beagle::castHandleT<Beagle::Genotype::Alloc>(lFactory.getAllocator(inType));
+		REQUIRE((lAlloc != NULL));
+		Beagle::Genotype::Handle lGenotype = Beagle::castHandleT<Beagle::Genotype>(lAlloc->allocate());
+		std::istringstream       lISS(inXML);
+		Beagle::XML::Document    lDocument(lISS);
+		lGenotype->readWithContext(lDocument.getFirstDataTag(), lContext);
+		return lGenotype;
+	};
+
+	Beagle::Genotype::Handle lBits = lRead("GA-BitString", "<Genotype type=\"GA-BitString\" size=\"4\">0110</Genotype>");
+	CHECK(lBits->getType() == "BitStr-BitString");
+	CHECK(Beagle::castObjectT<const Beagle::BitStr::BitString&>(*lBits) == std::vector<bool>({false, true, true, false}));
+
+	Beagle::Genotype::Handle lFloats = lRead("GA-FloatVector", "<Genotype type=\"GA-FloatVector\" size=\"3\">0.5;-1.25;3</Genotype>");
+	CHECK(lFloats->getType() == "FltVec-FloatVector");
+	CHECK(Beagle::castObjectT<const Beagle::FltVec::FloatVector&>(*lFloats) == std::vector<double>({0.5, -1.25, 3.0}));
+
+	Beagle::Genotype::Handle lInts = lRead("GA-IntegerVector", "<Genotype type=\"GA-IntegerVector\" size=\"3\">4;0;-7</Genotype>");
+	CHECK(lInts->getType() == "IntVec-IntegerVector");
+	CHECK(Beagle::castObjectT<const Beagle::IntVec::IntegerVector&>(*lInts) == std::vector<int>({4, 0, -7}));
+
+	// Writing keeps the 4.0 names.
+	std::ostringstream lOSS;
+	{
+		Beagle::XML::Streamer lStreamer(lOSS);
+		lBits->write(lStreamer, false);
+	}
+	CHECK(lOSS.str().find("type=\"BitStr-BitString\"") != std::string::npos);
+
+	// Another type is still refused.
+	CHECK_THROWS_AS(lRead("BitStr-BitString", "<Genotype type=\"GA-FloatVector\">0</Genotype>"), Beagle::IOException);
+}

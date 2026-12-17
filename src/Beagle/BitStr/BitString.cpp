@@ -311,8 +311,9 @@ bool BitStr::BitString::isLess(const Object& inRightObj) const
  *  \param inIter XML node of the `Genotype` element.
  *  \param ioContext Evolutionary context (unused).
  *  \throw Beagle::IOException If the node is not a `Genotype` element, if its
- *    `type` attribute is present and differs from getType(), if its content is
- *    not text, or if the text holds a character other than 0, 1 and whitespace.
+ *    `type` attribute is present and is neither getType() nor `GA-BitString`,
+ *    if its content is not text, or if the text holds a character other than
+ *    0, 1 and whitespace.
  *
  *  The previous bits are discarded; the new length is the number of digits read,
  *  the `size` attribute is not used. An element without content gives an empty
@@ -325,7 +326,7 @@ void BitStr::BitString::readWithContext(Beagle::XML::ConstIterator inIter, Conte
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Genotype> expected!");
 	}
 	std::string lGenotypeType = inIter->getAttribute("type");
-	if((lGenotypeType.empty() == false) && (lGenotypeType != getType())) {
+	if((lGenotypeType.empty() == false) && (lGenotypeType != getType()) && (lGenotypeType != "GA-BitString")) {
 		std::ostringstream lOSS;
 		lOSS << "type given '" << lGenotypeType << "' mismatch type of the genotype '";
 		lOSS << getType() << "'!";

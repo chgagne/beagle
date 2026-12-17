@@ -107,10 +107,10 @@ namespace BitStr
  *  On reading, `type` is optional (if present it must be `BitStr-BitString`)
  *  and `size` is ignored: the length is the number of digits read. Whitespace
  *  between the digits is skipped, any other character than 0 or 1 is an error,
- *  and an empty element gives an empty string. The `type` attribute is compared
- *  as written: the legacy name `GA-BitString` lets Beagle::Individual allocate a
- *  bit string through the factory, but readWithContext() then rejects it as a
- *  type mismatch.
+ *  and an empty element gives an empty string. The `type` attribute, if
+ *  present, must be `BitStr-BitString` or the name written up to 4.0.0-alpha2,
+ *  `GA-BitString` (a legacy alias in the factory as well); writing always uses
+ *  `BitStr-BitString`.
  *
  *  \sa Beagle::BitStr::Package, Beagle::BitStr::InitUniformOp,
  *      Beagle::BitStr::MutationFlipBitOp
