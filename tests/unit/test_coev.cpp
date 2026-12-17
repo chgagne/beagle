@@ -542,3 +542,41 @@ TEST_CASE("Coev operators find a Coev::Exchange added under another name")
 	CHECK(lMessage.find("ExchangeA") != std::string::npos);
 	CHECK(lMessage.find("ExchangeB") != std::string::npos);
 }
+
+TEST_CASE("coev-island-01: Coev operators reject a population with several demes at init")
+{
+	// The evaluation trigger and the termination rendezvous are per generation,
+	// while the operators run once per deme.
+	Record                    lRecord;
+	Exchange::Handle          lExchange = new Exchange(1);
+	Beagle::System::Handle    lSystem = makeSystem(lExchange);
+	Beagle::UIntArray::Handle lPopSize = new Beagle::UIntArray(1, 10);
+	lSystem->getRegister().insertEntry("ec.pop.size", lPopSize,
+	                                   Beagle::Register::Description("Population size", "UIntArray", "10", ""));
+
+	// One deme: accepted.
+	TestEvalOp lOp(lRecord, "op");
+	CHECK_NOTHROW(lOp.init(*lSystem));
+
+	// Two demes: both operators stop with a message that explains why.
+	lPopSize->push_back(10);
+	TestEvalOp  lOp2(lRecord, "op2");
+	std::string lMessage;
+	try {
+		lOp2.init(*lSystem);
+	} catch(Beagle::RunTimeException& inException) {
+		lMessage = inException.getMessage();
+	}
+	CHECK(lMessage.find("'op2'") != std::string::npos);
+	CHECK(lMessage.find("ec.pop.size has 2 entries (10, 10)") != std::string::npos);
+	CHECK(lMessage.find("per generation") != std::string::npos);
+
+	Beagle::Coev::TermBroadcastOp lTermOp;
+	lMessage.clear();
+	try {
+		lTermOp.init(*lSystem);
+	} catch(Beagle::RunTimeException& inException) {
+		lMessage = inException.getMessage();
+	}
+	CHECK(lMessage.find("must have one deme") != std::string::npos);
+}

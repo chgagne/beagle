@@ -48,13 +48,15 @@ Coev::TermBroadcastOp::TermBroadcastOp(std::string inName) :
 /*!
  *  \brief Initialize the operator: register its System with the Coev::Exchange of the System.
  *  \param ioSystem System of the population.
- *  \throw Beagle::RunTimeException If the System has no Coev::Exchange component.
+ *  \throw Beagle::RunTimeException If the System has no Coev::Exchange component, or if its
+ *    population has more than one deme (see Coev::Exchange::checkOneDeme).
  */
 void Coev::TermBroadcastOp::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	EC::TerminationOp::init(ioSystem);
 	mExchange = Exchange::find(ioSystem, getName());
+	Exchange::checkOneDeme(ioSystem, getName());
 	mExchange->registerSystem(ioSystem);
 	Beagle_StackTraceEndM();
 }

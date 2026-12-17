@@ -117,6 +117,37 @@ Coev::Exchange::Handle Coev::Exchange::find(System& ioSystem, const std::string&
 
 
 /*!
+ *  \brief Check that the population of a coevolving System has one deme.
+ *
+ *  The co-evolution rendezvous (evaluation trigger and termination round) is per
+ *  generation, but the operators run once per deme: with several demes, a
+ *  population would take part several times per generation and fall out of step
+ *  with the others. Called by the init method of Coev::EvaluationOp and
+ *  Coev::TermBroadcastOp. Nothing is checked if ec.pop.size is not registered.
+ *  \param ioSystem System of the population.
+ *  \param inOperatorName Name of the calling operator, for the message.
+ *  \throw Beagle::RunTimeException If ec.pop.size has more than one entry.
+ */
+void Coev::Exchange::checkOneDeme(System& ioSystem, const std::string& inOperatorName)
+{
+	Beagle_StackTraceBeginM();
+	if(ioSystem.getRegister().isRegistered("ec.pop.size") == false) return;
+	const UIntArray* lPopSize = dynamic_cast<const UIntArray*>(ioSystem.getRegister()["ec.pop.size"].getPointer());
+	if((lPopSize == NULL) || (lPopSize->size() <= 1)) return;
+	std::ostringstream lOSS;
+	lOSS << "co-evolution operator '" << inOperatorName << "': the population of a coevolving System ";
+	lOSS << "must have one deme, but ec.pop.size has " << lPopSize->size() << " entries (";
+	for(unsigned int i = 0; i < lPopSize->size(); ++i) lOSS << (i == 0 ? "" : ", ") << (*lPopSize)[i];
+	lOSS << "). The co-evolution rendezvous ";
+	lOSS << "(evaluation sets and termination) is per generation, and the operators run once per deme: ";
+	lOSS << "with several demes, the population would fall out of step with the others. ";
+	lOSS << "Give ec.pop.size a single value!";
+	throw Beagle_RunTimeExceptionM(lOSS.str());
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Abort the co-evolution.
  *
  *  Threads waiting in addSet or broadcastTermination are released with a

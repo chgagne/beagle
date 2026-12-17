@@ -105,6 +105,12 @@ namespace Coev
  *  round, as in coev_symbreg: 4 sets from 2 populations): otherwise the
  *  termination rendezvous can complete before all Systems have registered.
  *
+ *  One deme per population: the evaluation trigger and the termination
+ *  rendezvous count one round per generation, while the operators run once per
+ *  deme. A population with several demes would add several sets and make several
+ *  termination calls per generation and fall out of step with the others, so
+ *  the operators check at init (checkOneDeme) that ec.pop.size has one entry.
+ *
  *  The Exchange has no parameters and no state worth saving: it writes an
  *  empty element in milestones and reads it back.
  */
@@ -137,6 +143,7 @@ public:
 	}
 
 	static Handle find(System& ioSystem, const std::string& inOperatorName);
+	static void   checkOneDeme(System& ioSystem, const std::string& inOperatorName);
 
 	void abort();
 	void addSet(EvaluationOp& inEvaluator, EvaluationOp::EvalSet& inSet, bool inBlocking);
