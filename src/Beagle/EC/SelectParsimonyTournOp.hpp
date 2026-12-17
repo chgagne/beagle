@@ -32,7 +32,8 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *
- *  Declares Beagle::EC::SelectParsimonyTournOp, the tournament selection with lexicographic parsimony pressure.
+ *  Declares Beagle::EC::SelectParsimonyTournOp, the tournament selection with
+ *  lexicographic parsimony pressure.
  */
 
 #ifndef Beagle_EC_SelectParsimonyTournOp_hpp
@@ -51,8 +52,7 @@ namespace EC
 {
 
 /*!
- *  \class SelectParsimonyTournOp Beagle/EC/SelectParsimonyTournOp.hpp
- *     "Beagle/EC/SelectParsimonyTournOp.hpp"
+ *  \class SelectParsimonyTournOp Beagle/EC/SelectParsimonyTournOp.hpp "Beagle/EC/SelectParsimonyTournOp.hpp"
  *  \brief Tournament selection that breaks fitness ties in favour of the smaller
  *    individual.
  *  \ingroup EC

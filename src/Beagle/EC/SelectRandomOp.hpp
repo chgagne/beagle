@@ -62,8 +62,9 @@ namespace EC
  *  \f$(\mu, \lambda)\f$ or \f$(\mu + \lambda)\f$ evolution strategy
  *  (Beagle::EC::MuCommaLambdaOp, Beagle::EC::MuPlusLambdaOp), where the
  *  replacement does the selection, in Beagle::EMO::AlgoNSGA2, and as the default
- *  emigrant selection of Beagle::EC::MigrationRingOp. It is the same as Beagle::EC::SelectTournamentOp with a tournament of
- *  one participant, without the register parameter.
+ *  emigrant selection of Beagle::EC::MigrationRingOp. It selects with the same
+ *  distribution as Beagle::EC::SelectTournamentOp with a tournament of one
+ *  participant, without the register parameter.
  *
  *  A pool of 0 or 1 individual gives index 0 without drawing a random number; the
  *  pool should not be empty.

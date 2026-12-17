@@ -32,7 +32,8 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *
- *  Declares Beagle::EC::RandomShuffleDemeOp, the operator that shuffles the order of a deme.
+ *  Declares Beagle::EC::RandomShuffleDemeOp, the operator that shuffles the order
+ *  of a deme.
  */
 
 #ifndef Beagle_EC_RandomShuffleDemeOp_hpp

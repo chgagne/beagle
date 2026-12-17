@@ -32,7 +32,8 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *
- *  Declares Beagle::EC::OversizeOp, the replacement strategy that adds bred individuals to a deme.
+ *  Declares Beagle::EC::OversizeOp, the replacement strategy that adds bred
+ *  individuals to a deme.
  */
 
 
@@ -77,8 +78,8 @@ namespace EC
  *    Beagle::RunTimeException (use Beagle::EC::DecimateOp to shrink a deme).
  *
  *  Each of the \f$\lambda\f$ individuals is bred by a child breeder drawn with the
- *  probabilities of the replacement strategy (Beagle::ReplacementStrategyOp::buildRoulette()),
- *  from the deme as it was before the operator ran; they are appended only after
+ *  probabilities of the replacement strategy
+ *  (Beagle::ReplacementStrategyOp::buildRoulette()), from the deme as it was before the operator ran; they are appended only after
  *  all have been bred. They are not evaluated unless the breeder tree contains an
  *  evaluation operator.
  *

@@ -31,7 +31,8 @@
  *  \brief  Definition of the class Package.
  *  \author Christian Gagne
  *
- *  Declares Beagle::EC::Package, the package that installs the EC library in a System.
+ *  Declares Beagle::EC::Package, the package that installs the EC library in a
+ *  System.
  */
 
 #ifndef Beagle_EC_Package_hpp
@@ -61,8 +62,9 @@ namespace EC
  *
  *  configure() does three things:
  *  - it registers an allocator in the factory for the instantiable classes of the
- *    library (operators, algorithms, fitness classes, the migration buffer), under its full name (`Beagle::EC::SelectTournamentOp`) and under
- *    its short name, used in configuration files (`SelectTournamentOp`; the
+ *    library (operators, algorithms, fitness classes, the migration buffer),
+ *    under its full name (`Beagle::EC::SelectTournamentOp`) and under its short
+ *    name, used in configuration files (`SelectTournamentOp`; the
  *    package itself is `EC-Package`);
  *  - it sets the default class of these concepts:
  *    | Concept | Class |
@@ -76,8 +78,8 @@ namespace EC
  *    | `Algorithm` | AlgoSequential |
  *    A package added afterwards (a representation package, EMO, GP) may set them
  *    again;
- *  - it declares the legacy register keys `ec.rec.nbrind` and `ec.rec.prob` (4.0.0-alpha2
- *    and earlier) as names of `ec.recomb.nbrind` and `ec.recomb.prob`
+ *  - it declares the legacy register keys `ec.rec.nbrind` and `ec.rec.prob`
+ *    (4.0.0-alpha2 and earlier) as names of `ec.recomb.nbrind` and `ec.recomb.prob`
  *    (Beagle::Register::aliasLegacyKey()).
  *
  *  \sa Beagle::PackageAbstract, Beagle::Package, Beagle::System

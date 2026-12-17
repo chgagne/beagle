@@ -32,7 +32,8 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *
- *  Declares Beagle::EC::RegisterReadOp, the operator that rereads the register from a file during a run.
+ *  Declares Beagle::EC::RegisterReadOp, the operator that rereads the register
+ *  from a file during a run.
  */
 
 #ifndef Beagle_EC_RegisterReadOp_hpp

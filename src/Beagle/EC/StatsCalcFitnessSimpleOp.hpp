@@ -50,8 +50,7 @@ namespace EC
 {
 
 /*!
- *  \class StatsCalcFitnessSimpleOp Beagle/EC/StatsCalcFitnessSimpleOp.hpp
- *     "Beagle/EC/StatsCalcFitnessSimpleOp.hpp"
+ *  \class StatsCalcFitnessSimpleOp Beagle/EC/StatsCalcFitnessSimpleOp.hpp "Beagle/EC/StatsCalcFitnessSimpleOp.hpp"
  *  \brief Statistics of a deme whose individuals have a single fitness value
  *    (Beagle::EC::FitnessSimple).
  *  \ingroup EC

@@ -90,8 +90,9 @@ namespace EC
  *  are equal (they printed `nan` before 4.0). The maximum and minimum are the
  *  extremes of the demes' maxima and minima, starting from those of the first
  *  deme, even when it is empty (its statistics then hold zeros). Empty demes add
- *  nothing to the sums; a population of 0 gives zeros, of 1 a deviation of 0. Every deme must have statistics with the same measures,
- *  in the same order, as the first one. The vivarium statistics also carry the
+ *  nothing to the sums; a population of 0 gives zeros, of 1 a deviation of 0.
+ *  Every deme must have statistics with the same measures, in the same order, as
+ *  the first one. The vivarium statistics also carry the
  *  items `processed` and `total-processed`, the evaluation counts of the context.
  *
  *  \par Register parameters

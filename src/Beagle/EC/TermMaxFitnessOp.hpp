@@ -65,9 +65,10 @@ namespace EC
  *  processed.
  *
  *  The comparison is on the raw value, whatever the fitness class: the operator is
- *  meant for a fitness whose value is maximized (Beagle::EC::FitnessSimple and its subclasses other than Beagle::EC::FitnessSimpleMin);
- *  use Beagle::EC::TermMinFitnessOp for the other direction. The fitness of each individual
- *  must be a Beagle::EC::FitnessSimple or a subclass, and must not be NULL: the
+ *  meant for a fitness whose value is maximized (Beagle::EC::FitnessSimple and
+ *  its subclasses other than Beagle::EC::FitnessSimpleMin); use
+ *  Beagle::EC::TermMinFitnessOp for the other direction. The fitness of each
+ *  individual must be a Beagle::EC::FitnessSimple or a subclass, and must not be NULL: the
  *  operator is placed after an evaluation operator. Neither condition is checked.
  *
  *  \par Register parameters
@@ -86,8 +87,9 @@ namespace EC
  *  The attribute is read before the parameters are registered, so it becomes the
  *  default value of `ec.term.maxfitness`; an entry of the key in the register of
  *  a configuration file or on the command line, read afterwards, overrides it. If
- *  the key is already registered when the attribute is read (another
- *  TermMaxFitnessOp registered it first), the attribute sets its value.
+ *  this operator has already registered the key when the attribute is read, the
+ *  attribute also sets the register value. When several TermMaxFitnessOp share
+ *  the key, the first one to register it gives its default.
  *
  *  \sa Beagle::EC::TerminationOp, Beagle::EC::TermMinFitnessOp
  */

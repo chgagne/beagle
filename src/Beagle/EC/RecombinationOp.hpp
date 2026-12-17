@@ -76,7 +76,8 @@ namespace EC
  *    they are the pool's own individuals, not copies.
  *  - **As a standard operator** (operate()): for each slot \e i of the deme, with
  *    the recombination probability, a child is made from \e n distinct parents
- *    drawn at random from the deme. The children are kept aside and replace their
+ *    of the deme, drawn at random as above, or the whole deme when \f$n = P\f$.
+ *    The children are kept aside and replace their
  *    slots only at the end, so that all the parents come from the deme as it was
  *    before the operator ran.
  *

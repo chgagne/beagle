@@ -63,7 +63,9 @@ namespace EC
  *  somewhat more evaluations than the limit: those of the deme, or the
  *  generation, during which it was reached. A limit of 0 disables the criterion.
  *  The run is not marked successful. In a run restarted from a milestone, the
- *  total is rebuilt from the milestone's statistics (Beagle::Evolver::evolve()).
+ *  total is rebuilt from the milestone's statistics (by Beagle::Evolver::evolve()
+ *  for a milestone written within a generation, by Beagle::EvaluationOp
+ *  otherwise).
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |

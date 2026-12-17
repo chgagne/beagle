@@ -189,7 +189,8 @@ void RecombinationOp::registerParams(System& ioSystem)
  *  \throw Beagle::ValidationException If the recombination probability is negative.
  *
  *  For each slot, draws a uniform number in [0, 1); if it is not greater than the
- *  probability, draws distinct parents from the deme and calls recombine(). The
+ *  probability, draws distinct parents from the deme (all of them when the number
+ *  of parents is the deme size) and calls recombine(). The
  *  replacements are made after all the children are built; see the class
  *  description.
  */

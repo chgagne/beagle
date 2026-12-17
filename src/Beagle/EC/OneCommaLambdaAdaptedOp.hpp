@@ -31,7 +31,8 @@
  *  \brief  Definition of the class OneCommaLambdaAdaptedOp.
  *  \author Christian Gagne
  *
- *  Declares Beagle::EC::OneCommaLambdaAdaptedOp, the (1, lambda) replacement strategy whose lambda adapts to the success rate.
+ *  Declares Beagle::EC::OneCommaLambdaAdaptedOp, the (1, lambda) replacement
+ *  strategy whose lambda adapts to the success rate.
  */
 
 
@@ -68,8 +69,8 @@ namespace EC
  *     `ec.1cladp.lambdainit`, clamped to [`ec.1cladp.minlambda`,
  *     `ec.1cladp.maxlambda`].
  *  -# \f$\lambda\f$ children are bred: for each, a child breeder is drawn with the
- *     probabilities of the replacement strategy (Beagle::ReplacementStrategyOp::buildRoulette())
- *     and asked for one individual from the deme. Each child must come back with a
+ *     probabilities of the replacement strategy
+ *     (Beagle::ReplacementStrategyOp::buildRoulette()) and asked for one individual from the deme. Each child must come back with a
  *     valid fitness, so the breeder trees have an evaluation operator at their
  *     root; otherwise a Beagle::RunTimeException is thrown.
  *  -# The best child (the first one on a tie) and the number \e s of children

@@ -32,7 +32,8 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *
- *  Declares Beagle::EC::SelectRouletteOp, the fitness-proportional (roulette wheel) selection.
+ *  Declares Beagle::EC::SelectRouletteOp, the fitness-proportional (roulette
+ *  wheel) selection.
  */
 
 #ifndef Beagle_EC_SelectRouletteOp_hpp

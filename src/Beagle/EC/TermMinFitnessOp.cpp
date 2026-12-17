@@ -81,8 +81,8 @@ void TermMinFitnessOp::registerParams(System& ioSystem)
  *  \param ioSystem Evolutionary system; not used.
  *  \throw Beagle::IOException If the element is not a tag named after the operator.
  *
- *  A non-empty `fitness` attribute becomes the default target and, if
- *  `ec.term.minfitness` is already registered, its value; see the class
+ *  A non-empty `fitness` attribute becomes the default target and, if this
+ *  operator has already registered `ec.term.minfitness`, its value; see the class
  *  description.
  */
 void TermMinFitnessOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
