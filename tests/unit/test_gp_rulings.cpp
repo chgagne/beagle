@@ -220,3 +220,47 @@ TEST_CASE("sle-03: STGP::CrossoverConstrainedOp limits the depth with the condit
 		}
 	}
 }
+
+TEST_CASE("gp-12: GP::ModuleCompressOp gives the reserved module slot back when it skips an individual")
+{
+	// One module slot (gp.ema.maxmodules=1), compression probability 1, and five
+	// individuals: four single-node trees, which are skipped, and one that can be
+	// compressed. Skipping an individual used to lose the slot, so that the compression
+	// happened only when the shuffle put the compressible individual first.
+	for(unsigned int lTrial = 0; lTrial < 10; ++lTrial) {
+		Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+		lSet->insert(new Beagle::GP::Module);
+		lSet->insert(new Beagle::GP::ArgumentT<Beagle::Bool>);
+		Beagle::System::Handle       lSystem = makeGPSystem(lSet);
+		Beagle::GP::ModuleCompressOp lCompressOp;
+		initSystem(*lSystem, {&lCompressOp}, [](Beagle::Register& ioRegister) {
+			entry<Beagle::UInt>(ioRegister, "gp.ema.maxmodules").getWrappedValue() = 1;
+			entry<Beagle::Float>(ioRegister, "gp.ema.compresspb").getWrappedValue() = 1.0f;
+		});
+		const Beagle::GP::Node lA(lSet->getPrimitiveByName("A"), 1);
+		const Beagle::GP::Node lB(lSet->getPrimitiveByName("B"), 1);
+		Beagle::Deme::Handle   lDeme = new Beagle::Deme;
+		for(unsigned int i = 0; i < 4; ++i) {
+			Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+			lIndividual->push_back(makeTree(0, {lA}));
+			lDeme->push_back(lIndividual);
+		}
+		Beagle::GP::Individual::Handle lCompressible = new Beagle::GP::Individual;
+		lCompressible->push_back(makeTree(0, {Beagle::GP::Node(lSet->getPrimitiveByName("AND"), 6), Beagle::GP::Node(lSet->getPrimitiveByName("OR"), 3), lA, lB, Beagle::GP::Node(lSet->getPrimitiveByName("NOT"), 2), lB}));
+		lDeme->push_back(lCompressible);
+		Beagle::GP::Context::Handle lContext = makeContext(lSystem, lCompressible);
+		lContext->setDemeHandle(lDeme);
+		lContext->setDemeIndex(1); // Not the first deme: no clean-up of the module vector.
+		lCompressOp.operate(*lDeme, *lContext);
+
+		Beagle::GP::ModuleVectorComponent::Handle lModules =
+			Beagle::castHandleT<Beagle::GP::ModuleVectorComponent>(lSystem->getComponent("GP-ModuleVector"));
+		REQUIRE(lModules->size() == 1);
+		CHECK((*lModules)[0].getPointer() != nullptr);
+		bool lHasModule = false;
+		for(unsigned int i = 0; i < (*lCompressible)[0]->size(); ++i) {
+			if((*(*lCompressible)[0])[i].mPrimitive->getName() == "MODULE") lHasModule = true;
+		}
+		CHECK(lHasModule);
+	}
+}
