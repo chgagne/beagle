@@ -273,3 +273,44 @@ TEST_CASE("BitString, FloatVector and IntegerVector read genotypes written with 
 	// Another type is still refused.
 	CHECK_THROWS_AS(lRead("BitStr-BitString", "<Genotype type=\"GA-FloatVector\">0</Genotype>"), Beagle::IOException);
 }
+
+namespace
+{
+
+// Read inXML into ioGenotype.
+void readXML(Beagle::Genotype& ioGenotype, const std::string& inXML, Beagle::Context& ioContext)
+{
+	std::istringstream    lISS(inXML);
+	Beagle::XML::Document lDocument(lISS);
+	ioGenotype.readWithContext(lDocument.getFirstDataTag(), ioContext);
+}
+
+} // namespace
+
+TEST_CASE("IntegerVector and FloatVector read refuses malformed content")
+{
+	// [IntVec] [BitStr-FltVec] The reading was lenient: '1;2;' gave an extra
+	// INT_MAX (DBL_MAX), '1;x;3' gave 1, 0 and stopped.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::Context        lContext;
+	lContext.setSystemHandle(lSystem);
+
+	Beagle::IntVec::IntegerVector lInts;
+	CHECK_THROWS_AS(readXML(lInts, "<Genotype>1;2;</Genotype>", lContext), Beagle::IOException);
+	CHECK_THROWS_AS(readXML(lInts, "<Genotype>1;x;3</Genotype>", lContext), Beagle::IOException);
+	CHECK_THROWS_AS(readXML(lInts, "<Genotype>1;2.5</Genotype>", lContext), Beagle::IOException);
+	readXML(lInts, "<Genotype>4;0;-7</Genotype>", lContext);
+	CHECK(lInts == std::vector<int>({4, 0, -7}));
+	readXML(lInts, "<Genotype>4 0 -7 </Genotype>", lContext);
+	CHECK(lInts == std::vector<int>({4, 0, -7}));
+	readXML(lInts, "<Genotype> 4, 0, -7</Genotype>", lContext);
+	CHECK(lInts == std::vector<int>({4, 0, -7}));
+
+	Beagle::FltVec::FloatVector lFloats;
+	CHECK_THROWS_AS(readXML(lFloats, "<Genotype>0.5;1;</Genotype>", lContext), Beagle::IOException);
+	CHECK_THROWS_AS(readXML(lFloats, "<Genotype>0.5;x;3</Genotype>", lContext), Beagle::IOException);
+	readXML(lFloats, "<Genotype>0.5;-1.25;3e-2</Genotype>", lContext);
+	CHECK(lFloats == std::vector<double>({0.5, -1.25, 3e-2}));
+	readXML(lFloats, "<Genotype>0.5 -1.25 3 </Genotype>", lContext);
+	CHECK(lFloats == std::vector<double>({0.5, -1.25, 3.0}));
+}

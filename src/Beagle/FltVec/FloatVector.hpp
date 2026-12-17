@@ -80,11 +80,11 @@ namespace FltVec
  *  `FltVec-FloatVector` or the name written up to 4.0.0-alpha2,
  *  `GA-FloatVector`; writing always uses `FltVec-FloatVector`), `size`
  *  is ignored, and an empty element gives an empty vector. The values may be
- *  separated by any single character. The text is not validated: a separator
- *  at the end, or text with only whitespace, adds a spurious last value
- *  (`DBL_MAX`, the value the element is preset to before each read, with both
- *  libc++ and libstdc++),
- *  and text that is not a number adds a value (0) and stops the reading.
+ *  separated by whitespace or by one character that cannot be part of a number,
+ *  with optional whitespace around it. Malformed text throws a
+ *  Beagle::IOException (since 4.0; before, a separator at the end added a
+ *  spurious `DBL_MAX`, and text that is not a number added 0 and stopped the
+ *  reading).
  *
  *  \sa Beagle::FltVec::Package, Beagle::FltVec::InitUniformOp,
  *      Beagle::FltVec::MutationGaussianOp

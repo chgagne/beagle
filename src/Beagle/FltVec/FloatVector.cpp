@@ -34,6 +34,9 @@
 #include "Beagle/FltVec.hpp"
 
 #include <algorithm>
+#include <cctype>
+#include <sstream>
+#include <string>
 #include <cfloat>
 #include <float.h>    // To get FLT_MAX on Borland C++ Builder
 
@@ -146,13 +149,14 @@ bool FltVec::FloatVector::isLess(const Object& inRightObj) const
  *  \param ioContext Evolutionary context (unused).
  *  \throw Beagle::IOException If the node is not a `Genotype` element, if its
  *    `type` attribute is present and is neither getType() nor `GA-FloatVector`,
- *    or if its content is not text.
+ *    if its content is not text, or if the text is malformed.
  *
- *  The previous values are discarded. The text is read as a sequence of numbers,
- *  each followed by one separator character (`;` when written by
- *  writeContent()); the `size` attribute is not used. An element without
- *  content gives an empty vector. The numbers are not validated: see the class
- *  description for what malformed text gives.
+ *  The previous values are discarded. The text is read as a sequence of numbers
+ *  separated by whitespace or by one character that cannot be part of a number
+ *  (`;` when written by writeContent()), with optional whitespace around it;
+ *  the `size` attribute is not used. An element without content, or with
+ *  whitespace only, gives an empty vector. Malformed text throws (see the class
+ *  description).
  */
 void FltVec::FloatVector::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
@@ -178,13 +182,26 @@ void FltVec::FloatVector::readWithContext(Beagle::XML::ConstIterator inIter, Con
 
 	clear();
 	std::istringstream lISS(lChild->getValue());
-	while(lISS.good()) {
-		double lValue = DBL_MAX;
+	lISS >> std::ws;
+	while(lISS.peek() != std::char_traits<char>::eof()) {
+		double lValue = 0;
 		lISS >> lValue;
+		if(lISS.fail()) throw Beagle_IOExceptionNodeM(*lChild, "float value expected!");
 		push_back(lValue);
-		if(lISS.good() == false) break;
-		int lDelim = lISS.get();
-		if((lISS.good() == false) || (lDelim == -1)) break;
+		// A separator is whitespace, or one character that cannot be part of a
+		// number, with optional whitespace around it; none after the last value.
+		const bool lSpace = std::isspace(lISS.peek()) != 0;
+		lISS >> std::ws;
+		const int lNext = lISS.peek();
+		if(lNext == std::char_traits<char>::eof()) break;
+		if(std::isalnum(lNext) || (lNext == '.') || (lNext == '+') || (lNext == '-')) {
+			if(lSpace) continue;
+			throw Beagle_IOExceptionNodeM(*lChild, "malformed float value!");
+		}
+		lISS.get();
+		lISS >> std::ws;
+		if(lISS.peek() == std::char_traits<char>::eof())
+			throw Beagle_IOExceptionNodeM(*lChild, "float value expected after the separator!");
 	}
 
 	Beagle_StackTraceEndM();

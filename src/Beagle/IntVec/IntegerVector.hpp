@@ -76,8 +76,10 @@ namespace IntVec
  *  or the name written up to 4.0.0-alpha2, `GA-IntegerVector`; writing always
  *  uses `IntVec-IntegerVector`)
  *  and `size` is ignored: the vector takes as many values as the content holds.
- *  Values can be separated by any single character. An empty vector is written
- *  with no content and reads back as empty.
+ *  Values are separated by whitespace or by one character that cannot be part
+ *  of a number, with optional whitespace around it; malformed text throws a
+ *  Beagle::IOException (since 4.0; see readWithContext()). An empty vector is
+ *  written with no content and reads back as empty.
  *
  *  \sa Beagle::IntVec::InitializationOp, Beagle::IntVec::InitIndicesOp
  */
