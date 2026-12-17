@@ -1084,8 +1084,6 @@ void Evolver::showHelp(System& ioSystem, const std::string& inProgram, std::ostr
  *  \param ioSystem Evolutionary system whose register is listed.
  *  \param inProgram Program name, shown in the usage lines.
  *  \param outStream Output stream (the standard error by default).
- *
- *  The list of common options omits `-OBconf`, which showHelp() includes.
  */
 void Evolver::showUsage(System& ioSystem, const std::string& inProgram, std::ostream& outStream) const
 {
@@ -1097,6 +1095,7 @@ void Evolver::showUsage(System& ioSystem, const std::string& inProgram, std::ost
 	outStream << "Common options:" << std::endl;
 	outStream << "--------------" << std::endl;
 	outStream << std::endl;
+	outStream << "-OBconf=String         Read configuration file" << std::endl;
 	outStream << "-OBdump=String         Dump configuration file" << std::endl;
 	outStream << "-OBevolver=String      Load evolver from file" << std::endl;
 	outStream << "-OBhelp                Show detailed help" << std::endl;

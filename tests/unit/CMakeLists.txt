@@ -123,6 +123,14 @@ if(TARGET onemax)
     set_tests_properties(cmdline_malformed_${cmdline_index} PROPERTIES LABELS unit TIMEOUT 60)
   endforeach()
 
+  # The usage printed after a malformed option lists -OBconf, the option that
+  # loads a configuration file.
+  add_test(NAME cmdline_usage_lists_conf
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:onemax>" "-DARGUMENT=-OBno.such.keyword=1"
+      "-DREGEX=-OBconf=String"
+      -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake")
+  set_tests_properties(cmdline_usage_lists_conf PROPERTIES LABELS unit TIMEOUT 60)
+
   # A configuration file that is not well-formed XML (truncated, or a root tag
   # closed by another name) stops the program with a message that names the file
   # and the line. The data files are in tests/data/malformed-conf. (A well-formed
