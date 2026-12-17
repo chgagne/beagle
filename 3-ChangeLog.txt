@@ -737,9 +737,9 @@ Open BEAGLE Change Log
     TermMaxHitsOp, and a missing argument primitive in an invoker stop with
     a message instead of crashing. Reading a primitive super set keeps the
     root types set in code. DivideT on an integer type divided by zero.
-    gp.try is validated in the STGP shrink mutation and constrained inits
-    (Debug builds). LinGP::EvaluationOp's constructor was not defined, so
-    subclasses did not link; the LinGP init size check compared the
+    gp.try is validated in the STGP shrink mutation and constrained inits.
+    LinGP::EvaluationOp's constructor was not defined, so subclasses did not
+    link; the LinGP init size check compared the
     maximum with itself; InstructionSuperSet::read is bounded.
   * Also: Debug bounds assertions on empty containers, hall-of-fame, GP
     individuals, contexts and trees, and vector swaps fire; IndividualBag
@@ -750,6 +750,108 @@ Open BEAGLE Change Log
   * Examples: ant could not restart from some milestones (the eaten piece
     under the ant was lost). spambase read out of range on a data set of
     fewer than 400 rows. The knapsack size message names the right keys.
+
+- Restarts reproduce uninterrupted runs
+  Every double read back from a milestone is written with 17 significant
+  digits (9 for float), the minimum for an exact round trip: Double, Float
+  and their arrays, Vector and Matrix (CMA-ES state), fitness values,
+  FloatVector and PairVector genes, data set values, the Koza measures.
+  They were written with 6, 12 or 15 digits, so a restarted float, ES,
+  CMA-ES or GP run drifted from the uninterrupted one. Reading a GP tree no
+  longer draws random numbers (ephemeral constants and generic arguments
+  drew a value that the read then overwrote, which moved the restored
+  generator). Milestones and logs print longer numbers, for example 0.1 as
+  0.10000000000000001; uninterrupted runs evolve as before. New tests
+  restart float 1+1-ES, CMA-ES, SA-ES and symbreg runs and compare them
+  with uninterrupted runs.
+
+- Register values are read strictly
+  A Bool, integer or floating-point register value must be one number of
+  its type, in range, with only blanks around it; Bool takes 0, 1, false or
+  true. "abc", "12abc", "1e3" for an Int, "-1" or "5000000000" for a UInt
+  now stop the program with an error naming the value and the key (and the
+  legacy key when one was used); they were read as 0, 12, 1 and
+  4294967295. Array elements are checked the same way. String values are
+  unchanged.
+
+- Parameter checks in every build
+  Beagle_ValidateParameterM (ec.sel.tournsize > 0, gp.try > 0 and 26 other
+  checks) was compiled in Debug builds only. Release builds now stop with
+  "The parameter X is invalid" instead of hanging or crashing on an invalid
+  value. Every shipped configuration passes.
+
+- Algorithms corrected (seeded results change)
+  * Evaluation counters: a second evaluation operator in a generation (the
+    island examples evaluate immigrants after breeding) reset the
+    processed and total-processed statistics, so they counted only the
+    last operator's evaluations, and TermMaxEvalsOp could not stop such a
+    run. Statistics of island_maxfct change.
+  * SA-ES recombination started each child strategy at 1.0 instead of 0,
+    so the averaged step size was (1 + sum)/n (maxfctes-recombination).
+    SA-ES mutation now draws the step with an independent N(0,1), as
+    Schwefel's self-adaptation does; it reused the draw of the strategy
+    update (every SA-ES run changes; the quasi-random variant uses 2n+1
+    components). The SA-ES quasi-random initialization draws N(mean,
+    strategy) as documented; it drew mean + U[0,1)*strategy (maxfctes-qr).
+  * ES 1/5th success rule: sigma adapts at the end of every period from
+    that period's success rate, then the counters reset (Rechenberg,
+    Schwefel). The counters never reset and sigma changed only after a
+    successful mutation. The 3-generation tests do not reach a period end;
+    longer maxfctfloat-1+1-es runs change.
+  * CMA-ES: with the default one-individual initialization, the first
+    update used mu_eff = 1 with the full weight vector (maxfctfloat-cmaes,
+    -cmaes-qr).
+  * ES and SA-ES weighted recombination apply the rank weights to the pool
+    sorted by fitness; they used pool order.
+  * NSGA-II crowding distance is divided by each objective's range on the
+    front (Deb et al. 2002), skipping a zero range (knapsack NSGA-II
+    configurations). NPGA2 skipped a list element after removing a
+    dominated one, so a dominated individual could win (knapsack-npga2).
+    The EMO package sets the SelectionOp concept to SelectTournamentOp; it
+    named NPGA2Op, which is not a selection operator (the concept line of
+    knapsack milestones changes).
+  * GP modules: GP::Module::validate counted the module being validated
+    as an enclosing module and always failed, so the constrained operators
+    rejected every subtree holding a module call (parity-ema,
+    symbreg-ema). ModuleCompressOp lost a reserved module slot when it
+    skipped an individual.
+  * STGP constrained crossover uses the depth conditions of
+    GP::CrossoverOp; it applied a bound that was one too strict and
+    rejected valid exchanges (spambase-steadystate with Apple clang).
+    STGP swap-subtree mutation draws its first node among all nodes; it
+    drew among the tree count (no shipped configuration enables it).
+  * IntVec PMX is Goldberg and Lingle's PMX; the former operator swapped
+    values with the parents' copies and often left the section unchanged.
+    The IntVec quasi-random operators draw from [min, max] inclusive like
+    the others, and accept min == max. IntVec shuffle mutation handles
+    vectors of size 2.
+  * FltVec blend crossover clamps to the bounds, then rounds to
+    fltvec.float.inc, as the Gaussian mutation does.
+  * Multi-genotype one-point crossover crosses the concatenation of the
+    genotypes; it swapped only inside the genotype holding the cut point.
+  * A hall-of-fame that is not full accepts every new individual.
+  * Standard deviations are clamped at 0 before the square root (equal
+    fitnesses printed nan).
+  * LinGP: the execution limit counts every instruction of one
+    interpretation and restarts at each interpretation.
+  * ipd example: standard prisoner's dilemma payoffs (T=5, R=3, P=1,
+    S=0); with mutual cooperation paying 5, cooperation dominated. The
+    ReadMe had the strategy bits backwards.
+
+- Other behaviour and API changes from the review
+  * Plain GP::CrossoverOp stops at init when a primitive set holds ADFs,
+    arguments or modules, naming GP-CrossoverConstrainedOp (it crashed).
+  * Coevolution operators stop at init when a coevolving population has
+    more than one deme (the rendezvous is per generation).
+  * RegisterReadOp reads ec.conf.reread.file; ec.conf.file stays its
+    legacy key in configuration files (on the command line it is still
+    the deprecated name of conf).
+  * ec.hfc.size is described as unused: HFC moves every individual above
+    the threshold.
+  * GP-MutationEphemeralDoubleOp can be named in configuration files.
+  * IntVec::InitializationOp::setIntVectorSize; getIntVectorSize(unsigned)
+    is its deprecated alias.
+  * Probability defaults are exact doubles (new Double(0.1), was 0.1f).
 
 - Issue #6 fixed
   The 2009-2017 CMakeLists.txt reset CMAKE_REQUIRED_FLAGS after the PACC
@@ -1016,11 +1118,10 @@ Open BEAGLE Change Log
     * In a program that loads both the integer and the float vector
       packages, ga.init.minvalue and ga.init.maxvalue set both the integer
       key (intvec.init.*) and the real key (fltvec.initunif.*). The integer
-      keys are integer arrays: the reader takes the character after each
-      number as a separator, so a fractional value such as 3.5 is not
-      truncated to 3 but read as the two components 3 and 5 (the first
-      vector component gets 3, the others 5). In such programs, use the current
-      keys or integer values.
+      keys are integer arrays, so a fractional value such as 3.5 stops the
+      program with an error naming the integer key and the legacy key (see
+      "Register values are read strictly"). In such programs, use the
+      current keys or integer values.
     * intvec.mutshuf.intpb and intvec.mutunif.intpb are now Double (were
       Float); saes.init.strategy and saes.mut.minstrategy are now
       DoubleArray (were Double), and a single value applies to every
