@@ -16,7 +16,7 @@ TAB_SIZE               = 2
 INLINE_INHERITED_MEMB  = YES
 
 # Document everything that is declared, with or without a comment.
-EXTRACT_ALL            = YES
+EXTRACT_ALL            = NO
 EXTRACT_STATIC         = YES
 
 # Built modules only. Not built (deferred past 4.0): HPC, Master, the Island
@@ -39,9 +39,9 @@ SOURCE_BROWSER         = YES
 # Warnings go to a file in the build directory and never fail the build.
 QUIET                  = YES
 WARNINGS               = YES
-WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_UNDOCUMENTED   = YES
 WARN_IF_DOC_ERROR      = YES
-WARN_NO_PARAMDOC       = NO
+WARN_NO_PARAMDOC       = YES
 WARN_LOGFILE           = "@BEAGLE_DOXYGEN_OUTPUT_DIR@/doxygen-warnings.log"
 
 GENERATE_HTML          = YES

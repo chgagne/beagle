@@ -61,6 +61,19 @@ jobs:
       - name: Build the reference manual
         run: cmake --build "build dir" --target beagle_doc
 
+      # Every class, member and parameter must be documented (Doxyfile.in sets
+      # WARN_IF_UNDOCUMENTED and WARN_NO_PARAMDOC). The only warnings allowed are
+      # Doxygen's "potential recursive class relation" notes on the nested Bag and
+      # Handle typedefs of ContainerT and PointerT, which no comment can remove.
+      - name: Check the Doxygen warnings
+        run: |
+          log="build dir/doc/doxygen-warnings.log"
+          if grep -v -e "Detected potential recursive class relation" -e '^[[:space:]]' "$log" | grep -q .; then
+            echo "Doxygen warnings (docs/doxygen-style.md):"
+            grep -v "Detected potential recursive class relation" "$log"
+            exit 1
+          fi
+
       - name: Add the reference manual to the site
         run: |
           # jekyll-build-pages runs as root, so _site may not be ours.
