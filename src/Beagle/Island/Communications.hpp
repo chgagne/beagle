@@ -121,16 +121,17 @@ namespace Island
  *  is not the generation and deme it expects, so that islands out of step
  *  (different numbers of demes or migration intervals) stop with an error
  *  instead of exchanging the wrong messages. Asynchronous messages carry no
- *  stamp. The stamp is not written to logs or milestones.
+ *  stamp.
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |
  *  |---|---|---|---|
  *  | `ec.transport.sync` | Bool | 1 | Synchronous migration (see the Island group page). |
  *  | `ec.transport.timeout` | Double | 60 | Longest wait of waitForMessage(), in seconds, counted from its start; must be greater than 0 in synchronous migration (init() throws). |
- *  Both are registered by registerSyncParam() and registerTimeoutParam(),
- *  which the island operators also call, so that the first one registers the
- *  entry and the others share it. In a synchronous cycle of N islands, an
+ *  Both are registered by registerSyncParam() and registerTimeoutParam().
+ *  The island operators also call registerSyncParam(), so that whichever
+ *  runs first registers `ec.transport.sync` and the others share the entry;
+ *  `ec.transport.timeout` is registered by the component only. In a synchronous cycle of N islands, an
  *  island can lag its successor by up to N-1 migration intervals, so the
  *  timeout must exceed that time.
  *

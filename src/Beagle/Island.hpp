@@ -121,9 +121,9 @@
  *  \par Synchronous and asynchronous migration
  *  With `ec.transport.sync` true (the default), every send step sends
  *  exactly one message to each `SendTo` island, even an empty bag, and every
- *  receive step waits for exactly one message from each `ReceiveFrom` island,
- *  in the `ReceiveFrom` order (Communications::receiveFrom(), bounded by
- *  `ec.transport.timeout`). Each message starts with the sender's generation
+ *  receive step waits for exactly one message from each `ReceiveFrom` island
+ *  not known to have stopped, in the `ReceiveFrom` order
+ *  (Communications::receiveFrom(), bounded by `ec.transport.timeout`). Each message starts with the sender's generation
  *  and deme ("<generation>/<deme>"), and the receiver checks it, so islands
  *  out of step stop with an error instead of pairing the wrong messages.
  *  Together with the stable sort of the immigrants, this makes a seeded run
@@ -186,9 +186,10 @@
  *  calls lNetwork->abort() so that the other islands stop with an exception
  *  instead of waiting for the failed one. Each thread works on its own
  *  System and Evolver; the LocalNetwork, which locks its own data, is the
- *  only Island object the threads share. With MPI, each process builds one System with
- *  Island::PackageMPI, between MPI_Init and MPI_Finalize (see
- *  Beagle::Island::CommunicationsMPI).
+ *  only Island object the threads share. With MPI, each process builds one
+ *  System, between MPI_Init and MPI_Finalize, with Island::PackageMPI or, as
+ *  island_maxfct does, with Island::Package and a CommunicationsMPI that the
+ *  program fills with addAddress() (see Beagle::Island::CommunicationsMPI).
  *
  *  \par Limits
  *  Synchronous islands need the same number of demes and the same migration

@@ -169,8 +169,9 @@ namespace Island
  *
  *  \par Copies
  *  A copy (copy constructor, assignment) takes the addresses and the
- *  members of Beagle::Island::Communications (local queue, address, stopped
- *  islands, parameter handles, do-not-purge list); the MPI state (messages
+ *  members of Beagle::Island::Communications (local queue and its valid
+ *  flag, address, stopped islands, TransportSendOp islands, parameter
+ *  handles, do-not-purge list); the MPI state (messages
  *  received in mArrived, pending sends, goodbyes, rank, closed flag) is not
  *  copied. A copy-constructed transport is not initialized (it sends no
  *  goodbye) until its init(); an assigned one keeps its own MPI state.
