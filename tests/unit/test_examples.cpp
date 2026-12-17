@@ -116,3 +116,29 @@ TEST_CASE("KnapsackEvalOp refuses a bit string longer than the object vectors")
 	CHECK_THROWS_AS(lOp.evaluate(lIndividual, lContext), Beagle::RunTimeException);
 }
 
+TEST_CASE("TSPDistanceMap refuses a matrix read with another number of towns than tsp.map.size")
+{
+	// [Examples-2] The size of a matrix read from a file was not checked; the
+	// vector size is set from tsp.map.size, so a smaller matrix was read out of
+	// bounds.
+	Beagle::System::Handle    lSystem = new Beagle::System;
+	TSPDistanceMap::Handle    lMap = new TSPDistanceMap(25);
+	lSystem->addComponent(lMap);
+	lSystem->registerComponentParams();
+	std::istringstream    lISS("<TSPDistanceMap><TSPDistanceMatrix rows=\"3\" cols=\"3\">0,1,2;1,0,3;2,3,0</TSPDistanceMatrix></TSPDistanceMap>");
+	Beagle::XML::Document lDocument(lISS);
+	lMap->readWithSystem(lDocument.getFirstDataTag(), *lSystem);
+	CHECK_THROWS_AS(lMap->init(*lSystem), Beagle::RunTimeException);
+}
+
+TEST_CASE("TSPEvalOp refuses a TSPDistanceMap component of another type")
+{
+	// [Examples-2] The NULL check after castHandleT() was dead.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addComponent(new Beagle::Component("TSPDistanceMap"));
+	lSystem->addPackage(new Beagle::IntVec::Package(24));
+	TSPEvalOp lOp;
+	lSystem->registerComponentParams();
+	lOp.registerParams(*lSystem);
+	CHECK_THROWS_WITH_AS(lOp.init(*lSystem), doctest::Contains("TSPDistanceMap"), Beagle::RunTimeException);
+}
