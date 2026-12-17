@@ -25,10 +25,10 @@
  */
 
 /*!
- *  \file   beagle/LinGP/src/Package.cpp
+ *  \file   Beagle/LinGP/Package.cpp
  *  \brief  Source code of class LinGP::Package.
- *  \author Christian Gagne <cgagne@gmail.com>
- *  \author Alain-Daniel Bourdage <adb@btc.bm>
+ *  \author Christian Gagne
+ *  \author Alain-Daniel Bourdage
  */
 
 #include "Beagle/LinGP.hpp"
@@ -37,7 +37,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct package with LinGP objects.
+ *  \brief Constructs the package, named `LinGP-Package`.
  */
 LinGP::Package::Package() :
 	PackageAbstract("LinGP-Package")
@@ -45,8 +45,10 @@ LinGP::Package::Package() :
 
 
 /*!
- *  \brief Configure system by adding necessary components into it.
- *  \param ioSystem System to configure.
+ *  \brief Registers the LinGP classes, concepts, legacy key and instruction super set.
+ *  \param ioSystem System configured.
+ *
+ *  See the class description for what is added.
  */
 void LinGP::Package::configure(Beagle::System& ioSystem)
 {
@@ -100,10 +102,8 @@ void LinGP::Package::configure(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief List packages on which current package depends.
- *  \return Bag with the packages instanciation on which current package depends.
- *
- *  LinGP::Package depends on PackageBase.
+ *  \brief Lists the packages this package depends on.
+ *  \return A bag holding a new Beagle::EC::Package.
  */
 PackageAbstract::Bag LinGP::Package::listDependencies(void)
 {

@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/LinGP/Initialization.hpp
+ *  \file   Beagle/LinGP/InitializationOp.hpp
  *  \brief  Definition of the class LinGP::InitializationOp.
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  \author Alain-Daniel Bourdage <adb@btc.bm>
+ *  \author Christian Gagne
+ *  \author Alain-Daniel Bourdage
+ *
+ *  Declares Beagle::LinGP::InitializationOp, the random initialization of linear
+ *  GP individuals.
  */
 
 #ifndef Beagle_LinGP_InitializationOp_hpp
@@ -52,9 +55,61 @@ namespace LinGP
 {
 
 /*!
- *  \class InitializationOp beagle/LinGP/InitializationOp.hpp "beagle/LinGP/InitializationOp.hpp"
- *  \brief Linear GP initialization operator class.
+ *  \class InitializationOp Beagle/LinGP/InitializationOp.hpp "Beagle/LinGP/InitializationOp.hpp"
+ *  \brief Linear GP initialization: programs of random length filled with random
+ *    instructions.
  *  \ingroup LinGPF
+ *  \ingroup LinGPOp
+ *
+ *  The default `InitializationOp` of the LinGP package. Beagle::EC::InitializationOp
+ *  sizes the demes, reads seed individuals if a seeds file is given, and calls
+ *  initIndividual() for each other individual; this class implements
+ *  initIndividual(). The lengths drawn here are final: no LinGP operator changes
+ *  the length of a program afterwards.
+ *
+ *  \par Algorithm
+ *  The number of values \e m of `lingp.init.minsize` is the number of programs
+ *  per individual. initIndividual() resizes the individual to \e m genotypes and,
+ *  for each program \e i:
+ *  1. allocates a program with the factory's `Genotype` concept
+ *     (`LinGP-Program` by default);
+ *  2. draws its length \e n uniformly in \f$[\mathrm{min}_i, \mathrm{max}_i]\f$,
+ *     both included, the \e i-th values of `lingp.init.minsize` and
+ *     `lingp.init.maxsize`;
+ *  3. fills its \e n positions with instructions drawn uniformly from
+ *     instruction set \e i of the Beagle::LinGP::InstructionSuperSet, each through
+ *     its giveReference().
+ *
+ *  \par
+ *  For example, with `lingp.init.minsize` = `2/5` and `lingp.init.maxsize` =
+ *  `10/5`, each individual has two programs, the first of 2 to 10 instructions
+ *  and the second of exactly 5.
+ *
+ *  \par
+ *  In a Debug build, initIndividual() first checks that both parameters have at
+ *  least one value and the same number of values, and that each pair of values
+ *  satisfies \f$0 < \mathrm{min}_i \le \mathrm{max}_i\f$; it throws a
+ *  Beagle::RunTimeException otherwise. A Release build makes none of these
+ *  checks. Neither build checks that the super set has \e m non-empty
+ *  instruction sets.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `lingp.init.minsize` | IntArray | 2 | Minimum length of each program at initialization, one value per program (`S1/S2/.../Sn`). |
+ *  | `lingp.init.maxsize` | IntArray | 10 | Maximum length of each program at initialization, one value per program. |
+ *  The defaults are the constructor arguments. The operator also uses the
+ *  parameters registered by Beagle::EC::InitializationOp: `ec.repro.prob`,
+ *  `ec.pop.size` and `ec.init.seedsfile`.
+ *
+ *  \par XML
+ *  As for Beagle::EC::InitializationOp, for example `<LinGP-InitializationOp/>`.
+ *
+ *  \par Threading and life cycle
+ *  registerParams() runs once per system; the sizes are read from the register
+ *  at each call of initIndividual(), and the draws use the system's randomizer.
+ *
+ *  \sa Beagle::EC::InitializationOp, Beagle::LinGP::InstructionSet
  */
 class InitializationOp : public EC::InitializationOp
 {
@@ -78,7 +133,9 @@ public:
 	virtual void initIndividual(Beagle::Individual& outIndividual, Beagle::Context& ioContext);
 
 	/*!
-	 *  \return Minimum individual initialization size.
+	 *  \brief Returns the minimum program lengths, one per program.
+	 *  \return Constant reference to the value of `lingp.init.minsize` once
+	 *    registerParams() has run, to the constructor's value before.
 	 */
 	const IntArray& getMinInitSize() const
 	{
@@ -86,7 +143,9 @@ public:
 	}
 
 	/*!
-	 *  \return Minimum individual initialization size.
+	 *  \brief Returns the minimum program lengths, one per program.
+	 *  \return Reference to the value of `lingp.init.minsize` once registerParams()
+	 *    has run, to the constructor's value before.
 	 */
 	IntArray& getMinInitSize()
 	{
@@ -94,7 +153,9 @@ public:
 	}
 
 	/*!
-	 *  \return Maximum individual initialization size.
+	 *  \brief Returns the maximum program lengths, one per program.
+	 *  \return Constant reference to the value of `lingp.init.maxsize` once
+	 *    registerParams() has run, to the constructor's value before.
 	 */
 	const IntArray& getMaxInitSize() const
 	{
@@ -102,7 +163,9 @@ public:
 	}
 
 	/*!
-	 *  \return Maximum individual initialization size.
+	 *  \brief Returns the maximum program lengths, one per program.
+	 *  \return Reference to the value of `lingp.init.maxsize` once registerParams()
+	 *    has run, to the constructor's value before.
 	 */
 	IntArray& getMaxInitSize()
 	{
@@ -111,8 +174,8 @@ public:
 
 protected:
 
-	IntArray::Handle mMinInitSize;  //!< Minimum program size at initialization.
-	IntArray::Handle mMaxInitSize;  //!< Maximum program size at initialization.
+	IntArray::Handle mMinInitSize;  //!< Minimum program lengths (`lingp.init.minsize`); its size is the number of programs.
+	IntArray::Handle mMaxInitSize;  //!< Maximum program lengths (`lingp.init.maxsize`).
 };
 
 }

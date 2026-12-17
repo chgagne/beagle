@@ -25,10 +25,10 @@
  */
 
 /*!
- *  \file   beagle/LinGP/src/InstructionSuperSet.cpp
+ *  \file   Beagle/LinGP/InstructionSuperSet.cpp
  *  \brief  Implementation of the type LinGP::InstructionSuperSet.
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  \author Alain-Daniel Bourdage <adb@btc.bm>
+ *  \author Christian Gagne
+ *  \author Alain-Daniel Bourdage
  */
 
 #include "Beagle/LinGP.hpp"
@@ -37,7 +37,11 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Initialize the super set of instructions.
+ *  \brief Registers the parameters of the instructions of every set.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::LinGP::InstructionSet::registerParams() on each set, in order.
+ *  The system calls it once, when it registers the parameters of its components.
  */
 void LinGP::InstructionSuperSet::registerParams(System& ioSystem)
 {
@@ -48,8 +52,8 @@ void LinGP::InstructionSuperSet::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Insert a nes set of instructions in the super set.
- *  \param inInstructionSet Inserted instruction set.
+ *  \brief Appends an instruction set; the set gets the next program index.
+ *  \param inInstructionSet Instruction set appended; it is not checked for NULL.
  */
 void LinGP::InstructionSuperSet::insert(LinGP::InstructionSet::Handle inInstructionSet)
 {
@@ -57,9 +61,15 @@ void LinGP::InstructionSuperSet::insert(LinGP::InstructionSet::Handle inInstruct
 }
 
 /*!
- *  \brief Read an instruction super set from a Beagle XML stream.
- *  \param inIter XML node used to read the super set from.
- *  \throw Beagle::IOException If size atribute not present.
+ *  \brief Reads the state of the instruction sets from an `InstructionSuperSet` element.
+ *  \param inIter XML element of the super set.
+ *  \throw Beagle::IOException If the element is not `InstructionSuperSet`, or it
+ *    has more `InstructionSet` children than the super set has sets.
+ *
+ *  Gives the \e k-th `InstructionSet` child to
+ *  Beagle::LinGP::InstructionSet::read() of the \e k-th set; other children are
+ *  skipped, and sets without a child element are left unchanged. Sets are not
+ *  created or removed.
  */
 void LinGP::InstructionSuperSet::read(Beagle::XML::ConstIterator inIter)
 {
@@ -81,9 +91,10 @@ void LinGP::InstructionSuperSet::read(Beagle::XML::ConstIterator inIter)
 
 
 /*!
- *  \brief Write an instruction super set into a Beagle XML stream.
- *  \param ioStreamer XMl streamer to write the super set into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the super set as an `InstructionSuperSet` element holding its sets.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the `InstructionSuperSet` tag is indented; the sets
+ *    are always written indented.
  */
 void LinGP::InstructionSuperSet::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

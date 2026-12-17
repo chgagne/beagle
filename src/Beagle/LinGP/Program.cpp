@@ -25,10 +25,10 @@
  */
 
 /*!
- *  \file   beagle/LinGP/src/Program.cpp
+ *  \file   Beagle/LinGP/Program.cpp
  *  \brief  Implementation of the type LinGP::Program.
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  \author Alain-Daniel Bourdage <adb@btc.bm>
+ *  \author Christian Gagne
+ *  \author Alain-Daniel Bourdage
  */
 
 #include <algorithm>
@@ -39,8 +39,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a linear GP program of the size given.
- *  \param inSize Size of the Program.
+ *  \brief Constructs a program of \p inSize instructions, all NULL handles.
+ *  \param inSize Number of instructions; the caller fills them before the program
+ *    is used.
  */
 LinGP::Program::Program(unsigned int inSize) :
 	std::vector<Instruction::Handle>(inSize)
@@ -48,9 +49,12 @@ LinGP::Program::Program(unsigned int inSize) :
 
 
 /*!
- *  \brief Copy linear GP program into current.
- *  \param inOriginal Program to copy.
- *  \param ioSystem Evolutionary system to use for making the copy.
+ *  \brief Makes this program a copy of another one.
+ *  \param inOriginal Program copied; it must be a Beagle::LinGP::Program.
+ *  \param ioSystem Evolutionary system; unused.
+ *
+ *  Copies the instruction handles, not the instructions (see the class
+ *  description).
  */
 void LinGP::Program::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
@@ -62,8 +66,8 @@ void LinGP::Program::copy(const Member& inOriginal, System& /*ioSystem*/)
 
 
 /*!
- *  \brief Get exact type of the genotype.
- *  \return Exact type of the genotype.
+ *  \brief Returns the type name of the genotype.
+ *  \return `LinGP-Program`, its factory alias and the `type` attribute of its XML element.
  */
 const std::string& LinGP::Program::getType() const
 {
@@ -75,17 +79,27 @@ const std::string& LinGP::Program::getType() const
 
 
 /*!
- *  \brief Interpret the linear GP program.
+ *  \brief Runs the program, starting with its first instruction.
+ *  \param ioContext Linear GP context; its individual must hold this program.
+ *  \throw Beagle::ObjectException If the program is empty, or if it is not one of
+ *    the genotypes of the context's individual.
+ *  \throw Beagle::AssertException If the context has no individual.
  *
- *  The execution index and the execution counter of the context are reset at the
- *  start (index 0, count 1 for the first instruction), so that the execution limit
- *  (LinGP::Context::setExecLimit, 0 for no limit) bounds the number of instructions
- *  executed by this interpretation, the first one included. After the call, the
- *  execution index is restored and the counter holds the number of instructions
- *  executed.
- *  \param ioContext GP evolutionary context.
- *  \throw Beagle::ObjectException When Program is empty or not in contextual individual.
- *  \throw Beagle::AssertException When the contextual individual is a NULL pointer.
+ *  Steps:
+ *  1. Finds the index of this program in the context's individual, by address.
+ *  2. Makes this program the context's current genotype (handle and index),
+ *     saving the previous ones.
+ *  3. Saves the execution index, sets it to 0 and the execution count to 1,
+ *     and executes the first instruction. The instructions continue the
+ *     program themselves (see Beagle::LinGP::Instruction), and the call
+ *     returns when the last one returns.
+ *  4. Restores the execution index and the previous current genotype.
+ *
+ *  The execution count is reset at the start of each call, so the execution
+ *  limit (Beagle::LinGP::Context::setExecLimit(), 0 for no limit) bounds the
+ *  number of instructions executed by this interpretation, the first one
+ *  included; after the call the count holds that number. The program and the
+ *  individual are logged at the verbose and debug levels.
  */
 void LinGP::Program::interpret(LinGP::Context& ioContext)
 {
@@ -126,9 +140,15 @@ void LinGP::Program::interpret(LinGP::Context& ioContext)
 
 
 /*!
- *  \brief Compare the equality of two linear GP programs.
- *  \param inRightObj Right program to be compare to tha actual one.
- *  \return True if the programs are identical, false if not.
+ *  \brief Tests whether two programs hold the same instruction instances.
+ *  \param inRightObj Program compared with this one.
+ *  \return True if both have the same length and, at each position, handles to
+ *    the same instruction object; false otherwise.
+ *
+ *  The handles are compared by address, not with
+ *  Beagle::LinGP::Instruction::isEqual(): two programs whose instructions have
+ *  private instances (see the class description) are equal only if they share
+ *  those instances, for example after a copy.
  */
 bool LinGP::Program::isEqual(const Object& inRightObj) const
 {
@@ -139,9 +159,22 @@ bool LinGP::Program::isEqual(const Object& inRightObj) const
 
 
 /*!
- *  \brief Read a linear GP program from an XML node.
- *  \param inIter XML node to use to read the program from.
- *  \param ioContext Context to use to read the program.
+ *  \brief Reads a program from its `Genotype` element.
+ *  \param inIter XML element of the genotype.
+ *  \param ioContext Context of the reading; it must be a Beagle::LinGP::Context,
+ *    and its genotype index selects the instruction set used.
+ *  \throw Beagle::IOException If the element is not `Genotype`, its `type` is
+ *    present and not `LinGP-Program`, a child is not an element, or a child names
+ *    no instruction of the instruction set.
+ *  \throw Beagle::RunTimeException If the system has no component named
+ *    `LinGP-InstructionSuperSet`.
+ *
+ *  Clears the program, then, for each child element, looks up the instruction
+ *  of that name in instruction set number `ioContext.getGenotypeIndex()` of the
+ *  instruction super set, appends the handle returned by its giveReference(),
+ *  and calls read() on that handle with the child element. The `size` attribute
+ *  is ignored. Beagle::Individual sets the genotype index before reading each
+ *  genotype.
  */
 void LinGP::Program::readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Context& ioContext)
 {
@@ -181,9 +214,10 @@ void LinGP::Program::readWithContext(Beagle::XML::ConstIterator inIter, Beagle::
 
 
 /*!
- *  \brief Write a GP Program into a XML streamer.
- *  \param ioStreamer XML streamer to write the program into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the `size` attribute and the instructions of the program.
+ *  \param ioStreamer XML streamer written to, inside the `Genotype` element
+ *    opened by Beagle::Genotype::write().
+ *  \param inIndent Whether the output is indented.
  */
 void LinGP::Program::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

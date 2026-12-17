@@ -25,10 +25,14 @@
  */
 
 /*!
- *  \file   beagle/LinGP/PrimitiveInline.hpp
- *  \brief  Implementation of some inlined methods of LinGP::Instruction.
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  \author Alain-Daniel Bourdage <adb@btc.bm>
+ *  \file   Beagle/LinGP/InstructionInline.hpp
+ *  \brief  Implementation of the inline methods of LinGP::Instruction.
+ *  \author Christian Gagne
+ *  \author Alain-Daniel Bourdage
+ *
+ *  Defines Beagle::LinGP::Instruction::execNextInstruction() and
+ *  Beagle::LinGP::Instruction::execInstruction(), which need the complete
+ *  Beagle::LinGP::Context and Beagle::LinGP::Program types.
  */
 
 #ifndef Beagle_LinGP_InstructionInline_hpp
@@ -40,9 +44,16 @@
 
 
 /*!
- *  \brief Execute next instruction.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::AssertException If Argument index is invalid.
+ *  \brief Executes the instruction that follows the current one.
+ *  \param ioContext Linear GP context of the interpretation.
+ *
+ *  Does nothing, with a debug log message, if the current instruction (the
+ *  context's execution index) is the last of the program, or if an execution
+ *  limit is set (not 0) and the execution count has reached it. Otherwise
+ *  increments the execution index and the execution count, executes the
+ *  instruction at the new index, and restores the execution index when it
+ *  returns; the count is not restored. See Beagle::LinGP::Instruction for the
+ *  execution model.
  */
 inline void Beagle::LinGP::Instruction::execNextInstruction(LinGP::Context& ioContext)
 {
@@ -69,10 +80,15 @@ inline void Beagle::LinGP::Instruction::execNextInstruction(LinGP::Context& ioCo
 
 
 /*!
- *  \brief Execute instruction specified by index.
- *  \param inIndex Execute instruction at specified index.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::AssertException If Argument index is invalid.
+ *  \brief Executes the instruction at a given index of the program: a jump.
+ *  \param inIndex Index of the instruction to execute, forward or backward.
+ *  \param ioContext Linear GP context of the interpretation.
+ *
+ *  Does nothing, with a debug log message, if \p inIndex is past the last
+ *  instruction, or if an execution limit is set (not 0) and the execution count
+ *  has reached it. Otherwise sets the execution index to \p inIndex, increments
+ *  the execution count, executes the instruction, and restores the previous
+ *  execution index when it returns; the count is not restored.
  */
 inline void Beagle::LinGP::Instruction::execInstruction(unsigned int    inIndex,
                                                         LinGP::Context& ioContext)

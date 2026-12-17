@@ -25,9 +25,12 @@
  */
 
 /*!
- *  \file   beagle/LinGP/Package.hpp
+ *  \file   Beagle/LinGP/Package.hpp
  *  \brief  Definition of the class LinGP::Package.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::LinGP::Package, the package that sets up a system for
+ *  linear GP.
  */
 
 #ifndef Beagle_LinGP_Package_hpp
@@ -50,9 +53,37 @@ namespace LinGP
 {
 
 /*!
- *  \class LinGP::Package beagle/LinGP/Package.hpp "beagle/LinGP/Package.hpp"
- *  \brief Package for adding objects related to LinGP.
+ *  \class Package Beagle/LinGP/Package.hpp "Beagle/LinGP/Package.hpp"
+ *  \brief Package that sets up a system for linear GP.
  *  \ingroup LinGPF
+ *
+ *  A linear GP program adds this package to its Beagle::System
+ *  (`addPackage(new LinGP::Package)`); the system then adds its dependency,
+ *  Beagle::EC::Package, and calls configure(), which:
+ *  - registers the allocators of the LinGP classes in the factory, under their
+ *    full names (`Beagle::LinGP::Program`) and short aliases (`LinGP-Program`):
+ *    Context, the three crossovers, InitializationOp, InstructionSet,
+ *    InstructionSuperSet, Memory, MutationOp, Package and Program;
+ *  - makes five of them the defaults of their concepts (table below);
+ *  - declares `LinGP-InitializationOp` a legacy register key of
+ *    `ec.repro.prob` (before 4.0 the initialization operator registered the
+ *    reproduction probability under its own name);
+ *  - adds an empty Beagle::LinGP::InstructionSuperSet to the system, unless a
+ *    component named `LinGP-InstructionSuperSet` is already there (see the
+ *    warning in Beagle::LinGP::InstructionSuperSet about its name).
+ *
+ *  | Concept | Default |
+ *  |---|---|
+ *  | `Context` | `LinGP-Context` |
+ *  | `CrossoverOp` | `LinGP-CrossoverOnePointOp` |
+ *  | `Genotype` | `LinGP-Program` |
+ *  | `InitializationOp` | `LinGP-InitializationOp` |
+ *  | `MutationOp` | `LinGP-MutationOp` |
+ *
+ *  The evaluation operator is not registered: it is the user's
+ *  Beagle::LinGP::EvaluationOp subclass.
+ *
+ *  \sa Beagle::EC::Package, Beagle::PackageAbstract
  */
 class Package : public PackageAbstract
 {

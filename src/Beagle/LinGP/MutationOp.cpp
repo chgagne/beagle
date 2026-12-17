@@ -25,10 +25,10 @@
  */
 
 /*!
- *  \file   beagle/LinGP/src/MutationOp.cpp
+ *  \file   Beagle/LinGP/MutationOp.cpp
  *  \brief  Source code of class LinGP::MutationOp.
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  \author Alain-Daniel Bourdage <adb@btc.bm>
+ *  \author Christian Gagne
+ *  \author Alain-Daniel Bourdage
  */
 
 #include <algorithm>
@@ -40,10 +40,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a linear GP mutation operator.
- *  \param inMutationPbName Mutation probability parameter name used in register.
- *  \param inInstructMutatePbName Instruction mutation probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs a linear GP mutation operator.
+ *  \param inMutationPbName Register key of the individual mutation probability;
+ *    the XML attribute `mutationpb` can replace it.
+ *  \param inInstructMutatePbName Register key of the instruction mutation
+ *    probability; the XML attribute `mutinstructpb` can replace it.
+ *  \param inName Name of the operator, its XML tag and factory name.
  */
 LinGP::MutationOp::MutationOp(std::string inMutationPbName,
                               std::string inInstructMutatePbName,
@@ -54,8 +56,14 @@ LinGP::MutationOp::MutationOp(std::string inMutationPbName,
 
 
 /*!
- *  \brief Register parameters of the linear GP mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the individual and instruction mutation probabilities.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers the individual mutation probability (Double, default 1.0) first,
+ *  then calls Beagle::EC::MutationOp::registerParams(), which finds the entry
+ *  already there, then registers the instruction mutation probability (Float,
+ *  default 0.05). An entry registered earlier by another operator is taken as
+ *  is.
  */
 void LinGP::MutationOp::registerParams(Beagle::System& ioSystem)
 {
@@ -82,10 +90,20 @@ void LinGP::MutationOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Mutate a linear GP individual.
- *  \param ioIndividual Linear GP individual to mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Redraws each instruction of each program with the instruction mutation probability.
+ *  \param ioIndividual Individual mutated in place; its genotypes are programs.
+ *  \param ioContext Evolutionary context; it must be a Beagle::LinGP::Context. The
+ *    system's randomizer, logger and instruction super set are used.
+ *  \return True if at least one instruction was redrawn (possibly to the same
+ *    instruction), false otherwise.
+ *  \throw Beagle::ValidationException If the instruction mutation probability is
+ *    negative.
+ *  \throw Beagle::RunTimeException If the system has no component named
+ *    `LinGP-InstructionSuperSet`.
+ *
+ *  See the class description for the algorithm. The verbose log line after each
+ *  program reports whether any program so far was mutated, not that program
+ *  alone.
  */
 bool LinGP::MutationOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {
@@ -135,9 +153,15 @@ bool LinGP::MutationOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context
 
 
 /*!
- *  \brief Read a linear GP mutation operator from XML tree.
- *  \param inNode XML node to use to read mutation operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's element and its optional attributes.
+ *  \param inIter XML element of the operator.
+ *  \param ioSystem Evolutionary system; unused.
+ *  \throw Beagle::IOException If the element's tag is not the operator's name.
+ *
+ *  A non-empty `mutationpb` replaces the register key of the individual mutation
+ *  probability, and a non-empty `mutinstructpb` the key of the instruction
+ *  mutation probability. The tag check and `mutationpb` repeat what
+ *  Beagle::EC::MutationOp::readWithSystem() does; the base method is not called.
  */
 void LinGP::MutationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -154,9 +178,9 @@ void LinGP::MutationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System
 
 
 /*!
- *  \brief Write linear GP mutation operator into XML streamer.
- *  \param ioStreamer XML streamer to write mutation operator into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the `mutationpb` and `mutinstructpb` attributes.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
  */
 void LinGP::MutationOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

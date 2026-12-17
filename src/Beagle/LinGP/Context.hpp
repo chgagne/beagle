@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   beagle/LinGP/Context.hpp
+ *  \file   Beagle/LinGP/Context.hpp
  *  \brief  Definition of the type LinGP::Context.
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  \author Alain-Daniel Bourdage <adb@btc.bm>
+ *  \author Christian Gagne
+ *  \author Alain-Daniel Bourdage
+ *
+ *  Declares Beagle::LinGP::Context, the evolutionary context of linear GP.
  */
 
 #ifndef Beagle_LinGP_Context_hpp
@@ -52,10 +54,45 @@ namespace LinGP
 
 
 /*!
- *  \class Context beagle/LinGP/Context.hpp "beagle/LinGP/Context.hpp"
- *  \brief The linear GP context class.
+ *  \class Context Beagle/LinGP/Context.hpp "Beagle/LinGP/Context.hpp"
+ *  \brief Evolutionary context of linear GP, with the state of a program's
+ *    interpretation.
  *  \ingroup LinGPF
  *  \ingroup LinGPSys
+ *
+ *  Beagle::LinGP::Package makes `LinGP-Context` the `Context` concept, so the
+ *  evolver allocates this class. Besides what Beagle::Context holds (system,
+ *  deme, individual, current genotype and its index), it keeps three counters
+ *  used while a program is interpreted, and a bag of shared memories:
+ *
+ *  | Member | Set by | Meaning |
+ *  |---|---|---|
+ *  | execution index | Program::interpret(), Instruction::execNextInstruction(), Instruction::execInstruction() | Index, in the program, of the instruction being executed. |
+ *  | execution count | the same | Number of instructions executed by the current interpretation, the current one included. |
+ *  | execution limit | the user (setExecLimit()) | Maximum number of instructions one interpretation executes; 0, the default, means no limit. |
+ *  | shared memories | the user | A bag of Beagle::LinGP::Memory; the library neither fills nor reads it. |
+ *
+ *  \par Interpretation state
+ *  Beagle::LinGP::Program::interpret() sets the current genotype to the program,
+ *  the execution index to 0 and the execution count to 1, then executes the first
+ *  instruction; each transfer of control increments the count and moves the
+ *  index (see Beagle::LinGP::Instruction). When interpret() returns, the
+ *  execution index and the current genotype are restored and the count holds
+ *  the number of instructions executed. The limit is never changed by the
+ *  library: an evaluation operator sets it, typically once, before interpreting.
+ *  Because interpret() restarts the count, a program interpreted from inside an
+ *  instruction of another program with the same context restarts the count of
+ *  the outer interpretation as well.
+ *
+ *  \par Threading
+ *  A context is used by one thread at a time. Under OpenMP, Beagle::EvaluationOp
+ *  gives each thread a clone of the context, made by the copy constructor: the
+ *  counters and the limit are copied, so interpretations in different threads
+ *  do not share counters, but the bag of shared memories is copied handle by
+ *  handle, so the Beagle::LinGP::Memory objects in it are shared between the
+ *  threads.
+ *
+ *  \sa Beagle::LinGP::Program, Beagle::LinGP::Instruction, Beagle::LinGP::Memory
  */
 class Context : public Beagle::Context
 {
@@ -70,7 +107,8 @@ public:
 	typedef ContainerT<Context, Beagle::Context::Bag> Bag;
 
 	/*!
-	 *  \brief Construct a linear GP context.
+	 *  \brief Constructs a linear GP context with index 0, count 0, no execution
+	 *    limit and no shared memory.
 	 */
 	Context() :
 		mExecIndex(0),
@@ -82,8 +120,8 @@ public:
 	{ }
 
 	/*!
-	 *  \brief Return execution index in the genotype.
-	 *  \return Index to the instruction in the genotype actually executed.
+	 *  \brief Returns the index of the instruction being executed.
+	 *  \return Index of the instruction being executed in the current program.
 	 */
 	inline unsigned int getExecIndex() const
 	{
@@ -91,8 +129,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return number of instructions executed.
-	 *  \return Number of instructions actually executed.
+	 *  \brief Returns the number of instructions executed by the current or last
+	 *    interpretation.
+	 *  \return Execution count, the first instruction included.
 	 */
 	inline unsigned int getExecCount() const
 	{
@@ -100,8 +139,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return maximum number of instructions allowed.
-	 *  \return Maximum number of instructions allowed.
+	 *  \brief Returns the maximum number of instructions one interpretation executes.
+	 *  \return Execution limit; 0 means no limit.
 	 */
 	inline unsigned int getExecLimit() const
 	{
@@ -109,8 +148,10 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a constant reference to the actual linear GP program.
-	 *  \return Actual linear GP program constant reference.
+	 *  \brief Returns the current genotype as a linear GP program.
+	 *  \return Constant reference to the current program.
+	 *  \throw Beagle::BadCastException In a Debug build, if the current genotype is
+	 *    not a Beagle::LinGP::Program.
 	 */
 	inline const LinGP::Program& getGenotype() const
 	{
@@ -118,8 +159,10 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a reference to the actual linear GP program.
-	 *  \return Actual linear GP program reference.
+	 *  \brief Returns the current genotype as a linear GP program.
+	 *  \return Reference to the current program.
+	 *  \throw Beagle::BadCastException In a Debug build, if the current genotype is
+	 *    not a Beagle::LinGP::Program.
 	 */
 	inline LinGP::Program& getGenotype()
 	{
@@ -127,8 +170,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a handle to the actual linear GP program.
-	 *  \return Actual linear GP program handle.
+	 *  \brief Returns a handle to the current genotype as a linear GP program.
+	 *  \return Handle to the current program; NULL if no genotype is set.
 	 */
 	LinGP::Program::Handle getGenotypeHandle()
 	{
@@ -136,7 +179,7 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a constant reference to the shared memories.
+	 *  \brief Returns the bag of shared memories.
 	 *  \return Constant reference to the shared memories.
 	 */
 	inline const Memory::Bag& getSharedMemories() const
@@ -145,7 +188,7 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a reference to the shared memories.
+	 *  \brief Returns the bag of shared memories, for instructions to fill or use.
 	 *  \return Reference to the shared memories.
 	 */
 	inline Memory::Bag& getSharedMemories()
@@ -154,8 +197,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set index of instruction actually executed in genotype.
-	 *  \param inExecIndex Execution index value.
+	 *  \brief Sets the index of the instruction being executed.
+	 *  \param inExecIndex New execution index.
 	 */
 	inline void setExecIndex(unsigned int inExecIndex)
 	{
@@ -163,8 +206,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Number of instructions actually executed.
-	 *  \param inExecCount Number of instructions actually executed.
+	 *  \brief Sets the number of instructions executed.
+	 *  \param inExecCount New execution count.
 	 */
 	inline void setExecCount(unsigned int inExecCount)
 	{
@@ -172,8 +215,11 @@ public:
 	}
 
 	/*!
-	 *  \brief Maximum number of instruction executions.
-	 *  \param inExecLimit Maximum number of instruction executions.
+	 *  \brief Sets the maximum number of instructions one interpretation executes.
+	 *  \param inExecLimit New execution limit; 0 removes the limit.
+	 *
+	 *  The limit applies from the next transfer of control: an interpretation
+	 *  executes at most \p inExecLimit instructions, the first one included.
 	 */
 	inline void setExecLimit(unsigned int inExecLimit)
 	{
@@ -181,8 +227,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set an handle to the actual linear GP program.
-	 *  \param inTreeHandle Actual linear GP program handle.
+	 *  \brief Sets the current genotype to a linear GP program.
+	 *  \param inProgramHandle Handle to the program.
 	 */
 	inline void setGenotypeHandle(LinGP::Program::Handle inProgramHandle)
 	{
@@ -191,10 +237,10 @@ public:
 
 protected:
 
-	Memory::Bag  mSharedMemories;    // Memories shared in the context.
-	unsigned int mExecIndex;         // Index of the instruction actually executed in the genotype
-	unsigned int mExecCount;         // Number of instructions executed
-	unsigned int mExecLimit;         // Maximum number of instructions allowed.
+	Memory::Bag  mSharedMemories;    //!< Memories shared by the instructions using this context; empty unless the user fills it.
+	unsigned int mExecIndex;         //!< Index of the instruction being executed in the current program.
+	unsigned int mExecCount;         //!< Number of instructions executed by the current interpretation.
+	unsigned int mExecLimit;         //!< Maximum number of instructions per interpretation; 0 for no limit.
 };
 
 }

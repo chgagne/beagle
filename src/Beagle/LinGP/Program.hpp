@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   beagle/LinGP/Program.hpp
+ *  \file   Beagle/LinGP/Program.hpp
  *  \brief  Definition of the type LinGP::Program.
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  \author Alain-Daniel Bourdage <adb@btc.bm>
+ *  \author Christian Gagne
+ *  \author Alain-Daniel Bourdage
+ *
+ *  Declares Beagle::LinGP::Program, the genotype of linear GP.
  */
 
 #ifndef Beagle_LinGP_Program_hpp
@@ -53,10 +55,61 @@ namespace LinGP
 
 
 /*!
- *  \class Program beagle/LinGP/Program.hpp "beagle/LinGP/Program.hpp"
- *  \brief The linear GP program class, the genotype used in linear GP.
+ *  \class Program Beagle/LinGP/Program.hpp "Beagle/LinGP/Program.hpp"
+ *  \brief Linear GP program: the genotype of linear GP, a vector of instruction handles.
  *  \ingroup LinGPF
  *  \ingroup LinGPPop
+ *
+ *  A linear GP individual is a plain Beagle::Individual whose genotypes are
+ *  programs; Beagle::LinGP::Package makes `LinGP-Program` the `Genotype` concept.
+ *  Program \e i of an individual uses instruction set \e i of the system's
+ *  Beagle::LinGP::InstructionSuperSet: the initialization and mutation operators
+ *  draw its instructions from that set, and reading looks its instruction names
+ *  up there.
+ *
+ *  \par Representation
+ *  The program is a `std::vector` of Beagle::LinGP::Instruction handles, in
+ *  execution order, and nothing else: no operands, no jump targets, no
+ *  registers. Whatever an instruction reads or writes, and where it jumps, is
+ *  decided by the instruction itself (see Beagle::LinGP::Instruction). Most
+ *  handles point to the instance held by the instruction set, so one instance
+ *  appears at many positions and in many programs; an instruction that
+ *  overrides Beagle::LinGP::Instruction::giveReference() has its own instance at
+ *  each position. For example, with an instruction set {Load, Add, Const} where
+ *  only Const returns new instances:
+ *  \verbatim
+    index  handle                     instance
+      0    Load                       the set's Load
+      1    Add                        the set's Add
+      2    Add                        the set's Add (the same object as at 1)
+      3    Const (value 2.5)          its own instance
+    \endverbatim
+ *  Copying a program (copy(), or the vector copy) copies the handles, not the
+ *  instructions, so a copy shares even the private instances of the original.
+ *  The variation operators of the library keep the length of a program: the
+ *  crossovers exchange handles position by position and the mutation replaces
+ *  a handle in place.
+ *
+ *  \par Interpretation
+ *  interpret() runs the program with a Beagle::LinGP::Context: it executes the
+ *  first instruction, and the instructions pass control to one another until
+ *  one of them stops, the end of the program is reached or the context's
+ *  execution limit is hit. See Beagle::LinGP::Instruction for the execution
+ *  model and Beagle::LinGP::Context for the counters.
+ *
+ *  \par XML
+ *  A program is a `Genotype` element whose children are its instructions, in
+ *  order, each written by Beagle::LinGP::Instruction::write() (an element named
+ *  after the instruction, with the instruction's own attributes). With the
+ *  instruction names of the example above:
+ *  \code{.xml}
+ *  <Genotype type="LinGP-Program" size="4"><Load/><Add/><Add/><Const value="2.5"/></Genotype>
+ *  \endcode
+ *  `size` is written for the reader's convenience and ignored on reading; `type`
+ *  is optional on reading but must be `LinGP-Program` when present.
+ *
+ *  \sa Beagle::LinGP::Instruction, Beagle::LinGP::InstructionSet,
+ *      Beagle::LinGP::Context
  */
 class Program : public Genotype, public std::vector<Instruction::Handle>
 {

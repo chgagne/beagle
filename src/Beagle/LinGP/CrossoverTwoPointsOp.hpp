@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/LinGP/CrossoverTwoPointsOp.hpp
+ *  \file   Beagle/LinGP/CrossoverTwoPointsOp.hpp
  *  \brief  Definition of the class LinGP::CrossoverTwoPointsOp.
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  \author Alain-Daniel Bourdage <adb@btc.bm>
+ *  \author Christian Gagne
+ *  \author Alain-Daniel Bourdage
+ *
+ *  Declares Beagle::LinGP::CrossoverTwoPointsOp, the two-point crossover of
+ *  linear GP programs.
  */
 
 #ifndef Beagle_LinGP_CrossoverTwoPointsOp_hpp
@@ -49,10 +52,33 @@ namespace LinGP
 {
 
 /*!
- *  \class CrossoverTwoPointsOp beagle/LinGP/CrossoverTwoPointsOp.hpp
- *    "beagle/LinGP/CrossoverTwoPointsOp.hpp"
- *  \brief Linear GP two points crossover operator class.
+ *  \class CrossoverTwoPointsOp Beagle/LinGP/CrossoverTwoPointsOp.hpp
+ *    "Beagle/LinGP/CrossoverTwoPointsOp.hpp"
+ *  \brief Two-point crossover of linear GP programs.
  *  \ingroup LinGPF
+ *  \ingroup LinGPOp
+ *
+ *  Beagle::EC::CrossoverTwoPointsOpT applied to Beagle::LinGP::Program, with its
+ *  own register key; the algorithm, the XML element and the threading are
+ *  described there. The parents exchange the segment of instruction handles
+ *  between two cut points; when an individual has several programs, one
+ *  program, chosen with probability proportional to its usable length, is
+ *  crossed and the others are left unchanged.
+ *
+ *  \par
+ *  Program lengths never change: positions are exchanged one for one, and
+ *  only the positions that exist in both parents (up to the shorter program)
+ *  take part, so a longer program keeps its tail. With the mutation, which also
+ *  replaces in place, a program keeps the length it received at
+ *  initialization for the whole run.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `lingp.cx2p.prob` | Double | 0.3 | Mating probability (see Beagle::EC::CrossoverOp). |
+ *  The key is the constructor argument `inMatingPbName`.
+ *
+ *  \sa Beagle::LinGP::CrossoverOnePointOp, Beagle::LinGP::CrossoverUniformOp
  */
 class CrossoverTwoPointsOp : public EC::CrossoverTwoPointsOpT<Program>
 {
@@ -67,9 +93,10 @@ public:
 	typedef ContainerT<CrossoverTwoPointsOp, EC::CrossoverTwoPointsOpT<Program>::Bag> Bag;
 
 	/*!
-	 *  \brief Construct linear GP two points crossover operator.
-	 *  \param inMatingPbName Name of the mating probability parameter used in the register.
-	 *  \param inName Name of the linear GP two points crossover operator.
+	 *  \brief Constructs a linear GP two-point crossover operator.
+	 *  \param inMatingPbName Register key of the mating probability; the XML
+	 *    attribute `matingpb` can replace it.
+	 *  \param inName Name of the operator, its XML tag and factory name.
 	 */
 	explicit CrossoverTwoPointsOp(std::string inMatingPbName = "lingp.cx2p.prob",
 	                              std::string inName = "LinGP-CrossoverTwoPointsOp") :

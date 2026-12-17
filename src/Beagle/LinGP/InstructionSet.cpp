@@ -25,10 +25,10 @@
  */
 
 /*!
- *  \file   beagle/LinGP/src/InstructionSet.cpp
+ *  \file   Beagle/LinGP/InstructionSet.cpp
  *  \brief  Implementation of the type LinGP::InstructionSet.
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  \author Alain-Daniel Bourdage <adb@btc.bm>
+ *  \author Christian Gagne
+ *  \author Alain-Daniel Bourdage
  */
 
 #include "Beagle/LinGP.hpp"
@@ -37,9 +37,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Get the instruction of the name given.
- *  \param inName Name of the instruction to get.
- *  \return Handle to the named instruction, NULL handle if there is no given named instruction.
+ *  \brief Returns the instruction of a given name.
+ *  \param inName Name of the instruction.
+ *  \return Handle to the instruction of the set, or a NULL handle if the set has
+ *    no instruction of that name.
  */
 LinGP::Instruction::Handle LinGP::InstructionSet::getInstructionByName(std::string inName) const
 {
@@ -50,8 +51,11 @@ LinGP::Instruction::Handle LinGP::InstructionSet::getInstructionByName(std::stri
 
 
 /*!
- *  \brief Initialize the set of instruction.
- *  \param ioSystem System used to initialize the instruction set.
+ *  \brief Registers the parameters of every instruction of the set.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::LinGP::Instruction::registerParams() on each instruction, in
+ *  insertion order.
  */
 void LinGP::InstructionSet::registerParams(System& ioSystem)
 {
@@ -60,10 +64,11 @@ void LinGP::InstructionSet::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Insert a new instruction in the set.
- *  \param inInstruction Handle to the instruction to insert.
- *  \throw AssertException If the given handle is NULL.
- *  \throw RunTimeException If a Instruction of the same name is already in the set.
+ *  \brief Appends an instruction to the set and to its look-up table.
+ *  \param inInstruction Instruction inserted.
+ *  \throw Beagle::AssertException If \p inInstruction is NULL.
+ *  \throw Beagle::RunTimeException If the set already has an instruction of the
+ *    same name.
  */
 void LinGP::InstructionSet::insert(LinGP::Instruction::Handle inInstruction)
 {
@@ -80,9 +85,10 @@ void LinGP::InstructionSet::insert(LinGP::Instruction::Handle inInstruction)
 
 
 /*!
- *  \brief Select randomly an instruction.
- *  \param ioSystem Reference to the evolution system.
- *  \return Handle to the selected instruction.
+ *  \brief Draws an instruction of the set uniformly at random.
+ *  \param ioSystem System whose randomizer is used.
+ *  \return Handle to the instruction drawn (the set's instance, not the result of
+ *    giveReference()), or a NULL handle if the set is empty.
  */
 LinGP::Instruction::Handle
 LinGP::InstructionSet::selectRandomInstruction(System& ioSystem) const
@@ -93,9 +99,13 @@ LinGP::InstructionSet::selectRandomInstruction(System& ioSystem) const
 
 
 /*!
- *  \brief Read an instruction set from a XML node.
- *  \param inIter XML node to read the instruction set from.
- *  \throw IOException If size atribute not present or if the size mismatch.
+ *  \brief Reads the state of the set's instructions from an `InstructionSet` element.
+ *  \param inIter XML element of the set.
+ *  \throw Beagle::IOException If the element is not `InstructionSet`, or a child
+ *    element names no instruction of the set.
+ *
+ *  For each child element, calls read() on the instruction of that name; the
+ *  set's content and order are not changed. Non-element children are skipped.
  */
 void LinGP::InstructionSet::read(Beagle::XML::ConstIterator inIter)
 {
@@ -117,9 +127,9 @@ void LinGP::InstructionSet::read(Beagle::XML::ConstIterator inIter)
 
 
 /*!
- *  \brief Write an instruction set into a XML streamer.
- *  \param ioStreamer XML streamer to use to read the instruction set into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the set as an `InstructionSet` element holding its instructions.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
  */
 void LinGP::InstructionSet::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

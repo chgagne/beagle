@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/LinGP/InstructionSuperSet.hpp
+ *  \file   Beagle/LinGP/InstructionSuperSet.hpp
  *  \brief  Definition of the type LinGP::InstructionSuperSet.
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  \author Alain-Daniel Bourdage <adb@btc.bm>
+ *  \author Christian Gagne
+ *  \author Alain-Daniel Bourdage
+ *
+ *  Declares Beagle::LinGP::InstructionSuperSet, the system component that holds
+ *  the instruction sets of linear GP.
  */
 
 
@@ -50,12 +53,50 @@ namespace LinGP
 {
 
 /*!
- *  \class InstructionSuperSet beagle/LinGP/InstructionSuperSet.hpp
- *    "beagle/LinGP/InstructionSuperSet.hpp"
- *  \brief Linear GP instruction super set class.
+ *  \class InstructionSuperSet Beagle/LinGP/InstructionSuperSet.hpp
+ *    "Beagle/LinGP/InstructionSuperSet.hpp"
+ *  \brief System component holding the instruction sets, one per program of an
+ *    individual.
  *  \ingroup LinGPF
  *  \ingroup Instructions
  *  \ingroup LinGPSys
+ *
+ *  The super set is an ordered bag of Beagle::LinGP::InstructionSet: set \e i
+ *  provides the instructions of program \e i of every individual. The
+ *  initialization operator, the mutation operator and
+ *  Beagle::LinGP::Program::readWithContext() fetch it from the system with
+ *  `getComponent("LinGP-InstructionSuperSet")` and index its sets by program
+ *  number; none of them checks that the index is in range, so the super set
+ *  must hold at least as many sets as there are programs (the number of values
+ *  of `lingp.init.minsize`).
+ *
+ *  \par Life cycle
+ *  Beagle::LinGP::Package::configure() adds an empty super set to the system
+ *  unless a component named `LinGP-InstructionSuperSet` is already there. The
+ *  program then inserts its instruction sets, in program order, before the
+ *  system is initialized; registerParams(), called by the system for each of
+ *  its components, registers the parameters of every instruction.
+ *
+ *  \warning The constructor does not name the component: it keeps the default
+ *  name of Beagle::Component, `Unnamed component`, and that is the name under
+ *  which Beagle::System::addComponent() installs it. The look-ups by the name
+ *  `LinGP-InstructionSuperSet` (in the package, the operators and the program
+ *  reader) therefore do not find it.
+ *
+ *  \par XML
+ *  write() writes an `InstructionSuperSet` element holding the element of each
+ *  set (see Beagle::LinGP::InstructionSet), for example
+ *  \code{.xml}
+ *  <InstructionSuperSet>
+ *    <InstructionSet><Load/><Add/><Const/></InstructionSet>
+ *  </InstructionSuperSet>
+ *  \endcode
+ *  read() reads such an element, giving the \e k-th `InstructionSet` child to
+ *  the \e k-th set. The class overrides read(), not readWithSystem(), so
+ *  Beagle::System::read() does not use it: the system reads a component
+ *  through Beagle::Component::readWithSystem(), by the component's name.
+ *
+ *  \sa Beagle::LinGP::InstructionSet, Beagle::LinGP::Package
  */
 class InstructionSuperSet : public Component
 {
@@ -80,7 +121,8 @@ public:
 	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \return Constant reference to the sets of instructions.
+	 *  \brief Returns the instruction sets, in program order.
+	 *  \return Constant reference to the bag of instruction sets.
 	 */
 	inline const InstructionSet::Bag& getInstructionSets() const
 	{
@@ -90,7 +132,8 @@ public:
 	}
 
 	/*!
-	 *  \return Reference to the sets of instructions.
+	 *  \brief Returns the instruction sets, in program order.
+	 *  \return Reference to the bag of instruction sets.
 	 */
 	inline InstructionSet::Bag& getInstructionSets()
 	{
@@ -101,7 +144,7 @@ public:
 
 protected:
 
-	InstructionSet::Bag mInstructionSets;  //!< Sets of instructions.
+	InstructionSet::Bag mInstructionSets;  //!< Instruction sets; set i serves program i.
 };
 
 }
