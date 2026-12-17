@@ -74,21 +74,18 @@ namespace EC
  *  When it acts and a History component is installed, it calls
  *  Beagle::History::flush(), which drops the stored traces and makes the next
  *  identifier the first one that later traces may use. Then, for each
- *  individual of the current deme, it allocates a new history identifier
+ *  individual of every deme of the vivarium, deme by deme, it allocates a new history identifier
  *  (Beagle::History::allocateNewID()) and records a trace with action `flush`
  *  whose parent is the individual's previous identifier. These traces link the
  *  individuals of the next milestone to those of the previous one, so the
  *  genealogy can be followed across milestones. Without a History component the
  *  operator only logs its message.
  *
- *  Only the individuals of the current deme receive a new identifier. With
- *  several demes, those of the other demes keep identifiers below the new first
- *  identifier: until the operator reaches their deme when `ms.write.perdeme` is
- *  true, for good when it is false (the operator then acts on the last deme
- *  only). Beagle::History::trace() throws a Beagle::RunTimeException for an
- *  individual whose identifier is below the first one, so a trace of such an
- *  individual that keeps its identifier (a variation, for example) fails. The
- *  operator is therefore safe with a single deme only.
+ *  Every deme receives new identifiers, not only the current one:
+ *  Beagle::History::trace() throws a Beagle::RunTimeException for an
+ *  individual whose identifier is below the first one, so an individual of
+ *  another deme that kept its identifier could no longer be traced. The traces
+ *  of a deme carry its index.
  *
  *  \par Register parameters
  *  The operator registers the same keys as MilestoneWriteOp, with the same

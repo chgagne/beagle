@@ -127,15 +127,16 @@ void HistoryFlushOp::registerParams(System& ioSystem)
 
 /*!
  *  \brief Flushes the history if a milestone has just been written.
- *  \param ioDeme Current deme; each of its individuals receives a new history
- *    identifier and a `flush` trace.
+ *  \param ioDeme Current deme; it is one of the vivarium's demes, whose
+ *    individuals all receive a new history identifier and a `flush` trace.
  *  \param ioContext Evolutionary context; its generation, deme index, continue
- *    flag and System (History component, logger) are used.
+ *    flag, vivarium and System (History component, logger) are used. Its deme
+ *    index and deme handle are changed during the traces, then restored.
  *
  *  Applies the test and the steps given in the class description. Does nothing
  *  when no Beagle::History component is installed, apart from the log message.
  */
-void HistoryFlushOp::operate(Deme& ioDeme, Context& ioContext)
+void HistoryFlushOp::operate(Deme& /*ioDeme*/, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 
@@ -154,13 +155,25 @@ void HistoryFlushOp::operate(Deme& ioDeme, Context& ioContext)
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 	if(lHistory != NULL) {
 		lHistory->flush();
-		for(unsigned int i = 0; i < ioDeme.size(); i++) {
-			std::vector<HistoryID> lParent;
-			HistoryID::Handle      lHID = castHandleT<HistoryID>(ioDeme[i]->getMember("HistoryID"));
-			if(lHID != NULL) lParent.push_back(*lHID);
-			lHistory->allocateNewID(*ioDeme[i]);
-			lHistory->trace(ioContext, lParent, ioDeme[i], getName(), "flush");
+		// Every deme of the vivarium receives new identifiers, not only the current
+		// one: an identifier below the new first one cannot be traced any more.
+		const unsigned int lDemeIndex = ioContext.getDemeIndex();
+		Deme::Handle       lDemeHandle = ioContext.getDemeHandle();
+		Vivarium&          lVivarium = ioContext.getVivarium();
+		for(unsigned int d = 0; d < lVivarium.size(); ++d) {
+			Deme& lDeme = *lVivarium[d];
+			ioContext.setDemeIndex(d);
+			ioContext.setDemeHandle(lVivarium[d]);
+			for(unsigned int i = 0; i < lDeme.size(); i++) {
+				std::vector<HistoryID> lParent;
+				HistoryID::Handle      lHID = castHandleT<HistoryID>(lDeme[i]->getMember("HistoryID"));
+				if(lHID != NULL) lParent.push_back(*lHID);
+				lHistory->allocateNewID(*lDeme[i]);
+				lHistory->trace(ioContext, lParent, lDeme[i], getName(), "flush");
+			}
 		}
+		ioContext.setDemeIndex(lDemeIndex);
+		ioContext.setDemeHandle(lDemeHandle);
 	}
 
 	Beagle_StackTraceEndM();

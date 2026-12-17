@@ -396,3 +396,28 @@ TEST_CASE("IfThenElseOp compares the parameter's value, not its text")
 	Beagle::EC::IfThenElseOp lInvalid("test.ifthenelse", "abc");
 	CHECK(messageOf([&]() { lInvalid.operate(*lDeme, *lContext); }).find("test.ifthenelse") != std::string::npos);
 }
+
+// ==== historyflush
+
+TEST_CASE("HistoryFlushOp gives new history IDs to every deme when it flushes once per generation")
+{
+	// With ms.write.perdeme off, the flush at the last deme gave new IDs to that
+	// deme only; tracing an individual of another deme then threw.
+	Beagle::System::Handle     lSystem = makeQuietSystem(true);
+	Beagle::EC::HistoryFlushOp lOp;
+	lOp.registerParams(*lSystem);
+	*entry<Beagle::UIntArray>(*lSystem, "ec.pop.size") = Beagle::UIntArray(2, 2);
+	entry<Beagle::UInt>(*lSystem, "ms.write.interval")->getWrappedValue() = 1;
+	Beagle::History::Handle lHistory =
+		Beagle::castHandleT<Beagle::History>(lSystem->getComponent("History"));
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	lVivarium->push_back(makeDeme({1.0, 2.0}));
+	lVivarium->push_back(makeDeme({3.0, 4.0}));
+	for(unsigned int i = 0; i < lVivarium->size(); ++i) {
+		for(unsigned int j = 0; j < (*lVivarium)[i]->size(); ++j) lHistory->allocateID(*(*(*lVivarium)[i])[j]);
+	}
+	Beagle::Context::Handle lLast = makeContext(lSystem, lVivarium, 1);
+	lOp.operate(*(*lVivarium)[1], *lLast);
+	Beagle::Context::Handle lFirst = makeContext(lSystem, lVivarium, 0);
+	CHECK_NOTHROW(lHistory->trace(*lFirst, std::vector<Beagle::HistoryID>(), (*(*lVivarium)[0])[0], "TestOp", "test"));
+}
