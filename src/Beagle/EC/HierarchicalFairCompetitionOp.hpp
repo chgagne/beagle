@@ -107,11 +107,16 @@ namespace EC
  *  deme is empty, or if `ec.hfc.interval` is 0.
  *
  *  \par
- *  The operator is inspired by the adaptive HFC model of Hu and Goodman, whose
- *  admission thresholds follow the fitness of the demes during the run; here
- *  each threshold is a percentile of its deme's fitness, recomputed at every HFC
- *  step. Reference: J. Hu and E. Goodman, "Adaptive Hierarchical Fair
- *  Competition Model for Parallel Evolutionary Algorithms", GECCO 2002.
+ *  The operator is inspired by the adaptive HFC model (Hu, Goodman, Seo and
+ *  Pei, 2002), whose admission thresholds follow the fitness of the demes during
+ *  the run; here each threshold is a percentile of its deme's fitness,
+ *  recomputed at every HFC step. It departs from the model in one more way: in
+ *  the model only the bottom level receives new random individuals, while here
+ *  every deme that falls below its size is refilled by the breeder tree.
+ *  References: J. Hu and E. D. Goodman, "The Hierarchical Fair Competition (HFC)
+ *  Model for Parallel Evolutionary Algorithms", CEC 2002; J. Hu, E. D. Goodman,
+ *  K. Seo and M. Pei, "Adaptive Hierarchical Fair Competition (AHFC) Model for
+ *  Parallel Evolutionary Algorithms", GECCO 2002.
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |

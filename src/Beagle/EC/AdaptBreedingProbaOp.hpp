@@ -136,7 +136,8 @@ namespace EC
  *  \endcode
  *
  *  \par Threading and life cycle
- *  registerParams() runs once per System. The probabilities are initialized at
+ *  registerParams() runs once per instance, when the evolver is initialized;
+ *  the instances share the register entries. The probabilities are initialized at
  *  the first breed(), not at init(). Replacement strategies breed sequentially,
  *  so the shared arrays are updated by one thread at a time.
  *

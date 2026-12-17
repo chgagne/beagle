@@ -61,7 +61,7 @@ namespace EC
  *  \ingroup Op
  *
  *  The representation libraries derive their uniform crossovers from this
- *  template (BitStr, IntVec, FltVec), giving their own keys and name. Pairing,
+ *  template (BitStr, IntVec, FltVec, LinGP), giving their own keys and name. Pairing,
  *  fitness invalidation and History come from Beagle::EC::CrossoverOp; this
  *  class implements mate() and adds a second probability.
  *

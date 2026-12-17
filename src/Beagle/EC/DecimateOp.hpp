@@ -60,9 +60,10 @@ namespace EC
  *  with new individuals, the other cuts it back to its best ones. Together they
  *  make a (\f$\mu + \lambda\f$)-style truncation in a sequence of deme
  *  operators, or a large random start, as in the hill-climbing configurations
- *  of the symbreg and spambase examples, whose bootstrap set draws 1 + 100
- *  random individuals (`ec.pop.size` 1, `ec.oversize.ratio` 100), evaluates them
- *  and keeps the best one:
+ *  of the symbreg and spambase examples, whose bootstrap set makes 100 random
+ *  individuals (`ec.pop.size` 1, then 99 more from Beagle::EC::OversizeOp with
+ *  `ec.oversize.ratio` 100, which makes the deme 100 times larger), evaluates
+ *  them and keeps the best one:
  *  \code{.xml}
  *  <GP-InitHalfOp/>
  *  <OversizeOp><GP-InitHalfOp/></OversizeOp>

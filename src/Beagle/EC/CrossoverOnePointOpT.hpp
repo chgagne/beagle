@@ -61,7 +61,8 @@ namespace EC
  *
  *  The representation libraries derive their one-point crossovers from this
  *  template (Beagle::BitStr::CrossoverOnePointOp, Beagle::IntVec::CrossoverOnePointOp,
- *  Beagle::FltVec::CrossoverOnePointOp), giving their own key and name. Pairing,
+ *  Beagle::FltVec::CrossoverOnePointOp, Beagle::LinGP::CrossoverOnePointOp), giving
+ *  their own key and name. Pairing,
  *  fitness invalidation and History come from Beagle::EC::CrossoverOp; this class
  *  implements mate().
  *
@@ -98,7 +99,8 @@ namespace EC
  *  |---|---|---|---|
  *  | `ec.cx1p.prob` | Double | 0.3 | Mating probability (see Beagle::EC::CrossoverOp). |
  *  The key is the constructor argument; the representation subclasses use
- *  their own (`bitstr.cx1p.prob`, `intvec.cx1p.prob`, `fltvec.cx1p.prob`).
+ *  their own (`bitstr.cx1p.prob`, `intvec.cx1p.prob`, `fltvec.cx1p.prob`,
+ *  `lingp.cx1p.prob`).
  *
  *  \par XML
  *  As for Beagle::EC::CrossoverOp: the operator's name with an optional

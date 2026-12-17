@@ -95,7 +95,8 @@ namespace EC
  *  \endcode
  *
  *  \par Threading and life cycle
- *  registerParams() runs once per System; the probability is read from the
+ *  registerParams() runs once per instance, when the evolver is initialized;
+ *  the probability is read from the
  *  register at each use. As a breeder, the operator runs in the replacement
  *  strategy's thread. In operate(), the pairs are drawn and shuffled with the
  *  calling thread's randomizer; under OpenMP (`BEAGLE_OMP_MODE` STATIC or

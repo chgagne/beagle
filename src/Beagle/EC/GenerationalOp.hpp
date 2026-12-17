@@ -116,8 +116,9 @@ namespace EC
  *  individual with its fitness.
  *
  *  \par Threading and life cycle
- *  registerParams() runs once per System. operate() runs once per deme and
- *  generation and breeds sequentially, with the context's randomizer, even under
+ *  registerParams() runs once per instance, when the evolver is initialized.
+ *  operate() runs once per deme and generation and breeds sequentially, with
+ *  the randomizer of the calling thread (Beagle::System::getRandomizer()), even under
  *  OpenMP.
  *
  *  \sa Beagle::ReplacementStrategyOp, Beagle::EC::SteadyStateOp,
