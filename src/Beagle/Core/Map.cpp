@@ -47,7 +47,8 @@ using namespace Beagle;
  *    iteration order, are pairwise equal by Beagle::IsEqualMapPairPredicate (same
  *    key, objects both null or equal by Beagle::Object::isEqual()); false
  *    otherwise.
- *  \throw Beagle::BadCastException If \p inRightObj is not a Beagle::Map.
+ *  \throw Beagle::BadCastException In builds without BEAGLE_NDEBUG, if
+ *    \p inRightObj is not a Beagle::Map.
  *
  *  The entries are compared in iteration order, which is the key order with the
  *  `std::map` base that is compiled (see the class description).
@@ -66,13 +67,13 @@ bool Map::isEqual(const Object& inRightObj) const
  *  \brief Tests whether this map comes before another in lexicographic order.
  *  \param inRightObj Map to compare with; must be a Beagle::Map.
  *  \return True if this map is less than \p inRightObj, false otherwise.
- *  \throw Beagle::BadCastException If \p inRightObj is not a Beagle::Map.
+ *  \throw Beagle::BadCastException In builds without BEAGLE_NDEBUG, if
+ *    \p inRightObj is not a Beagle::Map.
  *
  *  Both maps are taken in increasing key order and compared entry by entry with
  *  std::lexicographical_compare() and Beagle::IsLessMapPairPredicate (by key, then
  *  by object). The first differing entry decides; if one map is a prefix of the
- *  other, the shorter one is less. Over the whole maps, not only their first
- *  min(size) entries.
+ *  other, the shorter one is less.
  */
 bool Map::isLess(const Object& inRightObj) const
 {

@@ -75,8 +75,9 @@ namespace Beagle
  *  \f[ \left( \begin{array}{ccc} 1 & 2 & 3 \\ 4 & 5 & 6 \end{array} \right) \f]
  *  is written `1,2,3;4,5,6`. When reading, commas and white space both separate
  *  elements, so `1 2 3 ; 4 5 6` is the same matrix. A matrix with no element
- *  (zero rows or zero columns) is written as an empty string and read back as a
- *  0 x 0 matrix.
+ *  (zero rows or zero columns) is written as an empty string, which parse()
+ *  turns into a 0 x 0 matrix. An element left with no text, however, is not read
+ *  as an empty matrix: read() then keeps the matrix's previous values.
  *
  *  \par XML
  *  write() writes only the text, inside an element opened by the caller; the

@@ -93,7 +93,8 @@ void Matrix::setName(const std::string& inName)
  *  \return True if the dimensions are equal and every element compares equal with
  *    `==` (so a NaN element makes the matrices unequal), false otherwise. The
  *    names are not compared.
- *  \throw Beagle::BadCastException If \p inRightObj is not a Beagle::Matrix.
+ *  \throw Beagle::BadCastException In builds without BEAGLE_NDEBUG, if
+ *    \p inRightObj is not a Beagle::Matrix.
  */
 bool Matrix::isEqual(const Object& inRightObj) const
 {

@@ -97,8 +97,11 @@ namespace Beagle
  *  Beagle::System::initComponents() calls init() first among the components.
  *  Writes to each device are serialized by an OpenMP critical section of its own
  *  (`Beagle_Logger_Log_Console`, `Beagle_Logger_Log_File`), so OpenMP threads can
- *  log concurrently. Loggers of different systems share std::cout without a
- *  lock. The library never calls terminate() during a run: the destructor
+ *  log concurrently. The sections are named, so they are shared by every
+ *  LoggerXML of the program, not held per instance. In a build without OpenMP
+ *  the pragmas are ignored and nothing serializes the writes: loggers of
+ *  systems run in separate std::thread (Beagle::Coev) then write to std::cout
+ *  without a lock. The library never calls terminate() during a run: the destructor
  *  does, which closes the documents and the file when the system is destroyed.
  *  The logger cannot be copied.
  *

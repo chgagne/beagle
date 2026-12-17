@@ -57,8 +57,9 @@ namespace Beagle
  *
  *  The reverse of Beagle::IsLessPointerPredicate: the left object is "more" than
  *  the right one when the right one's Beagle::Object::isLess() says it is less.
- *  For individuals, this sorts the best first: std::sort() with it gives a deme in
- *  decreasing order of fitness, as Beagle::CMA::MuWCommaLambdaCMAFltVecOp and
+ *  For individuals, this sorts the best first: std::sort() or std::stable_sort()
+ *  with it gives a deme in decreasing order of fitness, as
+ *  Beagle::CMA::MuWCommaLambdaCMAFltVecOp, Beagle::ES::RecombinationWeightedOp and
  *  Beagle::SAES::RecombinationWeightedOp do before weighting the best parents, and
  *  std::make_heap() with it puts the worst individual at the front
  *  (Beagle::EC::HierarchicalFairCompetitionOp).

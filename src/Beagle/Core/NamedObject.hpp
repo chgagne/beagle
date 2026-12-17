@@ -67,7 +67,8 @@ namespace Beagle
  *  base of Beagle::Component (the name is the component's key in its
  *  Beagle::System, such as `Register` or `Logger`), Beagle::Operator (the name is
  *  the operator's XML tag and factory name, such as `SelectTournamentOp`),
- *  Beagle::Algorithm and Beagle::PackageAbstract. The algorithms call setName()
+ *  Beagle::GP::Primitive (the name is the primitive's symbol), Beagle::Algorithm
+ *  and Beagle::PackageAbstract. The algorithms call setName()
  *  to give the operators they build the names under which the configuration
  *  refers to them (for example Beagle::EMO::AlgoNSGA2).
  */

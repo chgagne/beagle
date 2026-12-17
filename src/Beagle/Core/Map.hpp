@@ -74,8 +74,8 @@ namespace Beagle
  *  a handle) and a standard associative container from `std::string` keys to
  *  Beagle::Object::Handle values, whose whole interface (find(), operator[](),
  *  insert(), iteration) it inherits. It is the base of Beagle::MemberMap (the
- *  members of individuals and vivaria), Beagle::ComponentMap (the components of
- *  a Beagle::System, keyed by name), Beagle::OperatorMap and
+ *  members of individuals, demes and vivaria), Beagle::ComponentMap (the
+ *  components of a Beagle::System, keyed by name), Beagle::OperatorMap and
  *  Beagle::GP::PrimitiveMap.
  *
  *  The base container is chosen by configuration macros: a hash map when

@@ -52,7 +52,7 @@ namespace Beagle
 {
 
 /*!
- *  \brief Wrapper of a `int`: a Beagle::Object holding one value.
+ *  \brief Wrapper of an `int`: a Beagle::Object holding one value.
  *  \ingroup Adapt
  *
  *  Registered in the factory as `Beagle::Int` (alias `Int`). Written in XML as the
