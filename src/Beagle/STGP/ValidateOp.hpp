@@ -60,8 +60,9 @@ namespace STGP
  *  \code{.xml}
  *  <GP-ValidateOp/>
  *  \endcode
- *  The reasons for a failure are logged at the verbose level by the validation
- *  methods.
+ *  The reasons for a failure are logged by the validation methods, at the
+ *  verbose level (types, failing node and tree) or the debug level (ADF
+ *  checks).
  */
 class ValidateOp : public Operator
 {

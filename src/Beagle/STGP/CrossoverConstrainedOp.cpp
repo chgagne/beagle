@@ -226,8 +226,9 @@ unsigned int STGP::CrossoverConstrainedOp::buildRouletteWithType(
  *  \throw Beagle::ValidationException If `gp.try` is 0.
  *
  *  Follows the algorithm of the class description. The genotype handles and
- *  indices of the contexts are restored; their call stacks are left on the path
- *  to the last points examined.
+ *  indices of the contexts are restored; their call stacks are not (they hold
+ *  the path to the last points examined, or are empty when the second point
+ *  could not be drawn).
  */
 bool STGP::CrossoverConstrainedOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
                                         Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2)

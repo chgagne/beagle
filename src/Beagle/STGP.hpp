@@ -57,9 +57,12 @@
  *  - **Strongly typed GP** (Montana, 1995): each primitive declares the type it
  *    returns (Beagle::GP::Primitive::getReturnType()) and the type of each argument
  *    (Beagle::GP::Primitive::getArgType()), as `std::type_info` pointers; NULL
- *    means "any type". A node is valid when its return type equals the type its
- *    parent expects at that argument, or, at the root, the tree's root type
- *    (Beagle::GP::Tree::getRootType()).
+ *    means "any type". Below the root, a node is valid when its return type
+ *    equals the type its parent expects at that argument, or when either type is
+ *    NULL. At the root, it must return the tree's root type
+ *    (Beagle::GP::Tree::getRootType()); a tree without a root type (NULL)
+ *    accepts any root, but a root returning NULL is refused when the tree has
+ *    one.
  *  - **Automatically defined functions** (Beagle::GP::ADF): an ADF node of tree
  *    \e i may only call a tree \e j > \e i of the individual that has as many
  *    arguments as the call; an argument node (Beagle::GP::Argument) may only appear

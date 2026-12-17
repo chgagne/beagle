@@ -87,7 +87,8 @@ namespace STGP
  *
  *  \par
  *  The primitive drawn can be the original one; the mutation then succeeds
- *  without a change.
+ *  without a change, except for an ephemeral constant, whose generator gives a
+ *  new value (Beagle::GP::EphemeralT::giveReference()).
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |
