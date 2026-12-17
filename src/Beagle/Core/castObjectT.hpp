@@ -31,6 +31,22 @@
  *  \brief  Implementation of castObjectT templated functions.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::castObjectT() and Beagle::castHandleT(), the downcasts from
+ *  Beagle::Object pointers, references and handles to a derived type, checked
+ *  in Debug builds and unchecked otherwise.
+ *
+ *  Every cast has two behaviours, chosen at compile time:
+ *  | Build | Pointer | Reference | Handle |
+ *  |---|---|---|---|
+ *  | Debug (BEAGLE_NDEBUG not defined) | `dynamic_cast`: NULL if the object is not of the type | `dynamic_cast`: Beagle::BadCastException if not of the type | checked with `dynamic_cast`: Beagle::BadCastException if not of the type; a NULL handle passes |
+ *  | Release (BEAGLE_NDEBUG defined) | `static_cast`, unchecked | `static_cast`, unchecked | `static_cast`, unchecked |
+ *  BEAGLE_NDEBUG is defined by the Beagle::Core target in every configuration
+ *  but Debug, and `Beagle/config.hpp` always defines BEAGLE_HAVE_DYNAMIC_CAST;
+ *  without it, the Debug build would also use `static_cast`. In a Release build
+ *  a cast to the wrong type is undefined behaviour: a crash that looks unrelated
+ *  is worth a Debug run, which turns it into an exception that names both types
+ *  (as mangled by `typeid(...).name()`).
  */
 
 #ifndef Beagle_Core_castObjectT_hpp
@@ -51,12 +67,13 @@ namespace Beagle
 
 
 /*!
- *  \brief   Cast a Beagle::Object pointer into a CastType pointer.
- *  \param   inObject Object pointer to be casted.
- *  \return  Casted pointer to the object.
+ *  \brief   Casts a Beagle::Object pointer to a pointer of a derived type.
+ *  \tparam  CastPointerType Pointer type wanted, such as `Beagle::Individual*`.
+ *  \param   inObject Pointer cast.
+ *  \return  The pointer, as a \p CastPointerType. In a Debug build, NULL if the
+ *    object is not of that type; in a Release build the cast is not checked.
  *  \relates Beagle::Object
  *  \ingroup ObjPt
- *  \warning If RTTI is enabled and the typecast is invalid, the function return a NULL pointer.
  */
 template <class CastPointerType>
 inline CastPointerType castObjectT(Beagle::Object* inObject)
@@ -76,12 +93,13 @@ inline CastPointerType castObjectT(Beagle::Object* inObject)
 
 
 /*!
- *  \brief   Cast a Beagle::Object constant pointer into a CastType constant pointer.
- *  \param   inObject Object constant pointer to be casted.
- *  \return  Casted constant pointer to the object.
+ *  \brief   Casts a const Beagle::Object pointer to a const pointer of a derived type.
+ *  \tparam  CastPointerType Pointer type wanted, such as `const Beagle::Individual*`.
+ *  \param   inObject Pointer cast.
+ *  \return  The pointer, as a \p CastPointerType. In a Debug build, NULL if the
+ *    object is not of that type; in a Release build the cast is not checked.
  *  \relates Beagle::Object
  *  \ingroup ObjPt
- *  \warning If RTTI is enabled and the typecast is invalid, the function return a NULL pointer.
  */
 template <class CastPointerType>
 inline CastPointerType castObjectT(const Beagle::Object* inObject)
@@ -101,10 +119,12 @@ inline CastPointerType castObjectT(const Beagle::Object* inObject)
 
 
 /*!
- *  \brief   Cast a Beagle::Object reference into a CastType reference.
- *  \param   inObject Object reference to be casted.
- *  \return  Casted reference to the object.
- *  \throw   Beagle::BadCastException If RTTI is enabled and the typecast is invalid.
+ *  \brief   Casts a Beagle::Object reference to a reference of a derived type.
+ *  \tparam  CastRefType Reference type wanted, such as `Beagle::Individual&`.
+ *  \param   inObject Object cast.
+ *  \return  The object, as a \p CastRefType.
+ *  \throw   Beagle::BadCastException In a Debug build, if the object is not of that
+ *    type; the message names both types. In a Release build the cast is not checked.
  *  \relates Beagle::Object
  *  \ingroup ObjPt
  */
@@ -138,12 +158,17 @@ inline CastRefType castObjectT(Beagle::Object& inObject)
 
 
 /*!
- *  \brief   Cast a Beagle::Object constant reference into a CastType constant reference.
- *  \param   inObject Object constant reference to be casted.
- *  \return  Casted constant reference to the object.
- *  \throw   Beagle::BadCastException If RTTI is enabled and the typecast is invalid.
+ *  \brief   Casts a const Beagle::Object reference to a const reference of a derived type.
+ *  \tparam  CastConstRefType Reference type wanted, such as `const Beagle::Individual&`.
+ *  \param   inObject Object cast.
+ *  \return  The object, as a \p CastConstRefType.
+ *  \throw   Beagle::BadCastException In a Debug build, if the object is not of that
+ *    type; the message names both types. In a Release build the cast is not checked.
  *  \relates Beagle::Object
  *  \ingroup ObjPt
+ *
+ *  The isEqual() and isLess() methods of Beagle objects use it to reach the
+ *  derived type of their argument.
  */
 template <class CastConstRefType>
 inline CastConstRefType castObjectT(const Beagle::Object& inObject)
@@ -175,12 +200,21 @@ inline CastConstRefType castObjectT(const Beagle::Object& inObject)
 
 
 /*!
- *  \brief   Cast a Beagle::Object smart pointer into a CastType handle type.
- *  \param   inObject Object smart pointer to be casted.
- *  \return  Casted smart pointer to the object.
- *  \throw   Beagle::BadCastException If RTTI is enabled and the typecast is invalid.
+ *  \brief   Casts a Beagle::Object handle to the handle type of a derived class.
+ *  \tparam  CastType Class wanted, such as Beagle::Individual; the result is a
+ *    `CastType::Handle`.
+ *  \param   inObject Handle cast.
+ *  \return  A reference to \p inObject itself, seen as a `CastType::Handle`: no new
+ *    handle is made and the reference count does not change.
+ *  \throw   Beagle::BadCastException In a Debug build, if the handle is not NULL and
+ *    the object is not a \p CastType; the message names both types. In a Release
+ *    build the cast is not checked.
  *  \relates Beagle::Object
  *  \ingroup ObjPt
+ *
+ *  This is the usual way to read a typed value from a generic container, for
+ *  example `castHandleT<UIntArray>(lRegister["ec.pop.size"])`. A NULL handle casts
+ *  to a NULL handle.
  */
 template <class CastType>
 inline typename CastType::Handle& castHandleT(Beagle::Object::Handle& inObject)
@@ -213,10 +247,13 @@ inline typename CastType::Handle& castHandleT(Beagle::Object::Handle& inObject)
 
 
 /*!
- *  \brief   Cast a constant Beagle::Object smart pointer into a constant CastType handle type.
- *  \param   inObject Constant Object smart pointer to be casted.
- *  \return  Casted constant smart pointer to the object.
- *  \throw   Beagle::BadCastException If RTTI is enabled and the typecast is invalid.
+ *  \brief   Casts a const Beagle::Object handle to the const handle type of a derived class.
+ *  \tparam  CastType Class wanted; the result is a `const CastType::Handle&`.
+ *  \param   inObject Handle cast.
+ *  \return  A reference to \p inObject itself, seen as a `CastType::Handle`.
+ *  \throw   Beagle::BadCastException In a Debug build, if the handle is not NULL and
+ *    the object is not a \p CastType; the message names both types. In a Release
+ *    build the cast is not checked.
  *  \relates Beagle::Object
  *  \ingroup ObjPt
  */

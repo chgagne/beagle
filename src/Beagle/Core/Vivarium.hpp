@@ -31,6 +31,9 @@
  *  \brief  Definition of the class Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Vivarium, the whole population of an evolution, and the
+ *  documentation group Pop of the population classes.
  */
 
 /*!
@@ -38,21 +41,36 @@
  *  \ingroup Core
  *  \brief Components of the population, part of the Core library.
  *
- *  The population is structured into four layers: a vivarium, the demes, the individuals and the
- *  genotypes. The first layer, the vivarium, comprises the whole population of a specific evolution,
- *  that is, an aggregate of one or more demes. A deme is a population that evolves
- *  in an independent environment. Generally, at each generation, there are some individuals that
- *  migrate between the demes that compose a vivarium. A deme is implemented in class Beagle::Deme.
- *  The class provides and implements an interface of standard methods necessary to evolve its own
- *  population. The class Beagle::Vivarium describes a bag of demes, which is itself an bag of
- *  individuals. Each deme also has a hall-of-fame where the best-of-run individuals are conserved,
- *  and its statistics.
+ *  The population of an evolution is organized in four nested layers, each a
+ *  bag (a vector of handles, Beagle::ContainerT) of the layer below:
+ *  \verbatim
+    Vivarium              the whole population: a bag of demes
+      Deme                a sub-population: a bag of individuals
+        Individual        a solution: a bag of genotypes
+          Genotype        one part of the genome (bit string, tree, vector...)
+    \endverbatim
  *
- *  The next underlying layer, the individual, is defined in class Beagle::Individual. It is an bag
- *  of genotypes, the parts that compose a genome. The genotypes are tightly related to the
- *  representation of the individuals for a given EC algorithm. The genotype interface is declared in
- *  the abstract class Beagle::Genotype.
+ *  Beagle::Vivarium holds the whole population of one evolution. Its demes,
+ *  Beagle::Deme, are sub-populations that evolve separately: the evolver applies
+ *  its operators to each deme in turn, and individuals move between demes only
+ *  through migration operators. The number of demes and their sizes come from
+ *  the register key `ec.pop.size`, an array with one size per deme.
  *
+ *  A Beagle::Individual is a bag of genotypes plus a fitness. The genotype,
+ *  derived from the abstract Beagle::Genotype, is the representation that the
+ *  EC library in use defines: a bit string, an integer or float vector, a GP
+ *  tree. Most individuals hold one genotype; GP individuals hold one tree per
+ *  automatically defined function.
+ *
+ *  The vivarium, the demes and the individuals also hold **members**,
+ *  Beagle::Member objects stored by name for the data that belong to the layer as
+ *  a whole: the statistics (Beagle::Stats), the hall-of-fame of the best
+ *  individuals found so far (Beagle::HallOfFame), migration buffers on demes.
+ *  The members and the population are written together in milestones and read
+ *  back on a restart.
+ *
+ *  \sa Beagle::Vivarium, Beagle::Deme, Beagle::Individual, Beagle::Genotype,
+ *      Beagle::Member
  */
 
 
@@ -79,9 +97,54 @@ namespace Beagle
 
 /*!
  *  \class Vivarium Beagle/Core/Vivarium.hpp "Beagle/Core/Vivarium.hpp"
- *  \brief A vivarium is a bag of demes and a map of members.
+ *  \brief The whole population of an evolution: a bag of demes and a map of named members.
  *  \ingroup Core
  *  \ingroup Pop
+ *
+ *  The vivarium is the top layer of the population (see the group Pop). It is a
+ *  Beagle::Deme::Bag, so its demes are accessed as the elements of a vector of
+ *  Beagle::Deme handles, and it holds a map of **members**, Beagle::Member
+ *  objects stored under their name, for the data that cover all demes. The
+ *  members in the shipped code are:
+ *  | Name | Class | Added by |
+ *  |---|---|---|
+ *  | `Stats` | Beagle::Stats | the evaluation operators, on deme 0, to count the evaluations, and Beagle::EC::StatsCalculateOp, once the statistics of every deme are computed |
+ *  | `HallOfFame` | Beagle::HallOfFame | the evaluation operators, when `ec.hof.vivasize` is not 0 (default 1); replaced by a Beagle::EMO::ParetoFrontHOF by Beagle::EMO::ParetoFrontCalculateOp |
+ *  getStats(), getHallOfFame() and getMember() look a member up by name and
+ *  return a NULL handle when it is absent; addMember() and removeMember() change
+ *  the map. Member names are unique.
+ *
+ *  \par Life cycle
+ *  The program creates the vivarium, empty, and gives it to
+ *  Beagle::Evolver::evolve(). The evolver then either fills it with one deme per
+ *  entry of `ec.pop.size`, each allocated by the factory under the concept
+ *  `Deme`, or, on a restart (`-OBrestart=`), reads it from the milestone with
+ *  readWithContext(). The context gives operators the vivarium
+ *  (Beagle::Context::getVivarium()) together with the deme being processed.
+ *
+ *  \par XML
+ *  A vivarium is written as a `<Vivarium>` element with a `type` attribute,
+ *  its members, each in an element named after the member and carrying the
+ *  member's `type`, in alphabetical order of the names, then a `<Population>`
+ *  element with a `size` attribute (the number of demes) and one `<Deme>`
+ *  element per deme:
+ *  \code{.xml}
+ *  <Vivarium type="Vivarium">
+ *    <HallOfFame type="HallOfFame" size="1">...</HallOfFame>
+ *    <Stats type="Stats" id="vivarium" generation="5" popsize="100">...</Stats>
+ *    <Population size="1">
+ *      <Deme type="Deme">...</Deme>
+ *    </Population>
+ *  </Vivarium>
+ *  \endcode
+ *  readWithContext() replaces the whole member map by the members found in the
+ *  element, then the demes by those of `<Population>`. A missing `type`
+ *  attribute makes the reader use the factory's concept allocator (the member's
+ *  name, or `Deme`). The `size` attribute of `<Population>` is not checked on
+ *  reading. The context-free read() is not available and throws.
+ *
+ *  \sa Beagle::Deme, Beagle::Evolver, Beagle::Member, Beagle::Stats,
+ *      Beagle::HallOfFame
  */
 class Vivarium : public Beagle::Deme::Bag
 {
@@ -113,8 +176,8 @@ public:
 	virtual void               writePopulation(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief Get an handle to the hall-of-fame.
-	 *  \return Handle to the hall-of-fame, a NULL handle if no hall-of-fame is present.
+	 *  \brief Returns the vivarium's hall-of-fame, the member named `HallOfFame`.
+	 *  \return Handle to the hall-of-fame, or a NULL handle if the vivarium has none.
 	 */
 	inline const HallOfFame::Handle getHallOfFame() const
 	{
@@ -125,8 +188,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Get an handle to the hall-of-fame.
-	 *  \return Handle to the hall-of-fame, a NULL handle if no hall-of-fame is present.
+	 *  \brief Returns the vivarium's hall-of-fame, the member named `HallOfFame`.
+	 *  \return Handle to the hall-of-fame, or a NULL handle if the vivarium has none.
 	 */
 	inline HallOfFame::Handle getHallOfFame()
 	{
@@ -137,9 +200,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Get a member by its name.
-	 *  \param inName Name of the member to obtain.
-	 *  \return Reference to the member, a NULL pointer if there is no member with given name.
+	 *  \brief Returns the member stored under a name.
+	 *  \param inName Name of the member.
+	 *  \return Handle to the member, or a NULL handle if there is no member of that name.
 	 */
 	inline const Member::Handle getMember(const std::string& inName) const
 	{
@@ -150,9 +213,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Get a member by its name.
-	 *  \param inName Name of the member to obtain.
-	 *  \return Reference to the member, a NULL pointer if there is no member with given name.
+	 *  \brief Returns the member stored under a name.
+	 *  \param inName Name of the member.
+	 *  \return Handle to the member, or a NULL handle if there is no member of that name.
 	 */
 	inline Member::Handle getMember(const std::string& inName)
 	{
@@ -163,8 +226,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Get an handle to the statistics.
-	 *  \return Handle to the statistics, a NULL handle if no statistics is present.
+	 *  \brief Returns the vivarium's statistics, the member named `Stats`.
+	 *  \return Handle to the statistics, or a NULL handle if the vivarium has none.
 	 */
 	inline const Stats::Handle getStats() const
 	{
@@ -175,8 +238,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Get an handle to the statistics.
-	 *  \return Handle to the statistics, a NULL handle if no statistics is present.
+	 *  \brief Returns the vivarium's statistics, the member named `Stats`.
+	 *  \return Handle to the statistics, or a NULL handle if the vivarium has none.
 	 */
 	inline Stats::Handle getStats()
 	{
@@ -188,7 +251,7 @@ public:
 
 protected:
 
-	MemberMap mMemberMap;     //!< Members of the vivarium.
+	MemberMap mMemberMap;     //!< Members of the vivarium, by name.
 
 public:
 

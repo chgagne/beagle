@@ -31,6 +31,14 @@
  *  \brief  Definition of the type UShort and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::UShort and Beagle::UShortArray, the Beagle::Object wrappers of
+ *  `unsigned short` and of a vector of `unsigned short`, with the comparison and
+ *  arithmetic operators that let a Beagle::UShort be used like the value it wraps.
+ *  The binary operators compute in `int` (the operands are promoted) and convert
+ *  the result back to `unsigned short`, so results wrap modulo \f$2^{16}\f$ on the
+ *  usual platforms: subtracting a larger value gives a large positive number.
+ *  Division truncates, and division by zero is undefined behaviour.
  */
 
 #ifndef Beagle_Core_UShort_hpp
@@ -46,15 +54,22 @@ namespace Beagle
 {
 
 /*!
- *  \brief Beagle wrapper of the atomic unsigned short type.
+ *  \brief Wrapper of an `unsigned short`: a Beagle::Object holding one value.
  *  \ingroup Adapt
+ *
+ *  Registered in the factory as `Beagle::UShort` (alias `UShort`). Written in XML as the
+ *  decimal value; see Beagle::WrapperT for reading, comparison and conversion.
  */
 typedef WrapperT<unsigned short>
 	UShort;
 
 /*!
- *  \brief Beagle array of the atomic unsigned short type.
+ *  \brief Array of `unsigned short`: a Beagle::Object that is also a `std::vector<unsigned short>`.
  *  \ingroup Adapt
+ *
+ *  Registered in the factory as `Beagle::UShortArray` (alias `UShortArray`). Written in
+ *  XML as the values separated by commas, for example `1,2,3`; see
+ *  Beagle::ArrayT.
  */
 typedef ArrayT<unsigned short>
 	UShortArray;
@@ -63,12 +78,12 @@ typedef ArrayT<unsigned short>
 
 
 /*!
- *  \brief  Test whether an unsigned short is less than another.
- *  \param  inLeftUShort  Left unsigned short compared.
- *  \param  inRightUShort Right unsigned short compared.
- *  \return True if left unsigned short is less than the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isLess of Beagle::UShort.
+ *  \brief Tests whether a Beagle::UShort is less than another.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return True if the left wrapped value is less than the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess().
  */
 inline bool operator<(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -79,12 +94,12 @@ inline bool operator<(const Beagle::UShort& inLeftUShort, const Beagle::UShort& 
 
 
 /*!
- *  \brief  Test whether an unsigned short is less than, or equal to another.
- *  \param  inLeftUShort  Left unsigned short compared.
- *  \param  inRightUShort Right unsigned short compared.
- *  \return True if left unsigned short is less than, or equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::UShort.
+ *  \brief Tests whether a Beagle::UShort is less than or equal to another.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return True if the left wrapped value is less than or equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess() or isEqual().
  */
 inline bool operator<=(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -95,12 +110,12 @@ inline bool operator<=(const Beagle::UShort& inLeftUShort, const Beagle::UShort&
 
 
 /*!
- *  \brief  Test whether an unsigned short is more than another.
- *  \param  inLeftUShort  Left unsigned short compared.
- *  \param  inRightUShort Right unsigned short compared.
- *  \return True if left unsigned short is more than the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isLess of Beagle::UShort.
+ *  \brief Tests whether a Beagle::UShort is greater than another.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return True if the left wrapped value is greater than the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess() with the operands swapped.
  */
 inline bool operator>(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -111,12 +126,12 @@ inline bool operator>(const Beagle::UShort& inLeftUShort, const Beagle::UShort& 
 
 
 /*!
- *  \brief  Test whether an unsigned short is more than, or equal to another.
- *  \param  inLeftUShort  Left unsigned short compared.
- *  \param  inRightUShort Right unsigned short compared.
- *  \return True if left unsigned short is more than, or equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::UShort.
+ *  \brief Tests whether a Beagle::UShort is greater than or equal to another.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return True if the left wrapped value is greater than or equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess() with the operands swapped, or isEqual().
  */
 inline bool operator>=(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -127,12 +142,12 @@ inline bool operator>=(const Beagle::UShort& inLeftUShort, const Beagle::UShort&
 
 
 /*!
- *  \brief  Test whether an unsigned short is equal to another.
- *  \param  inLeftUShort  Left unsigned short compared.
- *  \param  inRightUShort Right unsigned short compared.
- *  \return True if left unsigned short is equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::UShort.
+ *  \brief Tests whether a Beagle::UShort is equal to another.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return True if the left wrapped value is equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isEqual().
  */
 inline bool operator==(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -143,12 +158,12 @@ inline bool operator==(const Beagle::UShort& inLeftUShort, const Beagle::UShort&
 
 
 /*!
- *  \brief  Test whether an unsigned short is not equal to another.
- *  \param  inLeftUShort  Left unsigned short compared.
- *  \param  inRightUShort Right unsigned short compared.
- *  \return True if left unsigned short is not equal to the right one, false if it is.
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::UShort.
+ *  \brief Tests whether a Beagle::UShort is not equal to another.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return True if the left wrapped value is not equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isEqual(), negated.
  */
 inline bool operator!=(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -159,10 +174,10 @@ inline bool operator!=(const Beagle::UShort& inLeftUShort, const Beagle::UShort&
 
 
 /*!
- *  \brief Compare equality of a UShort with a unsigned short.
- *  \param inLeftUShort Left value to compare.
- *  \param inRightUShort Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::UShort is equal to an unsigned short.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return True if the wrapped value is equal to \p inRightUShort.
  */
 inline bool operator==(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
@@ -173,10 +188,10 @@ inline bool operator==(const Beagle::UShort& inLeftUShort, unsigned short inRigh
 
 
 /*!
- *  \brief Compare inequality of a UShort with a unsigned short.
- *  \param inLeftUShort Left value to compare.
- *  \param inRightUShort Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::UShort is not equal to an unsigned short.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return True if the wrapped value is not equal to \p inRightUShort.
  */
 inline bool operator!=(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
@@ -187,10 +202,10 @@ inline bool operator!=(const Beagle::UShort& inLeftUShort, unsigned short inRigh
 
 
 /*!
- *  \brief Test if a UShort is < than a unsigned short.
- *  \param inLeftUShort Left value to compare.
- *  \param inRightUShort Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::UShort is less than an unsigned short.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return True if the wrapped value is less than \p inRightUShort.
  */
 inline bool operator<(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
@@ -201,10 +216,10 @@ inline bool operator<(const Beagle::UShort& inLeftUShort, unsigned short inRight
 
 
 /*!
- *  \brief Test if a UShort is <= than a unsigned short.
- *  \param inLeftUShort Left value to compare.
- *  \param inRightUShort Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::UShort is less than or equal to an unsigned short.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return True if the wrapped value is less than or equal to \p inRightUShort.
  */
 inline bool operator<=(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
@@ -215,10 +230,10 @@ inline bool operator<=(const Beagle::UShort& inLeftUShort, unsigned short inRigh
 
 
 /*!
- *  \brief Test if a UShort is > than a unsigned short.
- *  \param inLeftUShort Left value to compare.
- *  \param inRightUShort Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::UShort is greater than an unsigned short.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return True if the wrapped value is greater than \p inRightUShort.
  */
 inline bool operator>(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
@@ -229,10 +244,10 @@ inline bool operator>(const Beagle::UShort& inLeftUShort, unsigned short inRight
 
 
 /*!
- *  \brief Test if a UShort is >= than a unsigned short.
- *  \param inLeftUShort Left value to compare.
- *  \param inRightUShort Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::UShort is greater than or equal to an unsigned short.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return True if the wrapped value is greater than or equal to \p inRightUShort.
  */
 inline bool operator>=(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
@@ -243,9 +258,9 @@ inline bool operator>=(const Beagle::UShort& inLeftUShort, unsigned short inRigh
 
 
 /*!
- *  \brief Increment a UShort (prefix version).
- *  \param inUShort UShort to increment.
- *  \return UShort incremented.
+ *  \brief Increments a Beagle::UShort by one (prefix form).
+ *  \param inUShort Wrapper modified.
+ *  \return Reference to \p inUShort, after the change.
  */
 inline Beagle::UShort& operator++(Beagle::UShort& inUShort)
 {
@@ -257,9 +272,9 @@ inline Beagle::UShort& operator++(Beagle::UShort& inUShort)
 
 
 /*!
- *  \brief Increment a UShort (postfix version).
- *  \param inUShort UShort to increment.
- *  \return UShort before being incremented.
+ *  \brief Increments a Beagle::UShort by one (postfix form).
+ *  \param inUShort Wrapper modified.
+ *  \return A copy of \p inUShort taken before the change.
  */
 inline Beagle::UShort operator++(Beagle::UShort& inUShort, int)
 {
@@ -272,10 +287,10 @@ inline Beagle::UShort operator++(Beagle::UShort& inUShort, int)
 
 
 /*!
- *  \brief Add two UShort.
- *  \param inLeftUShort Left value to add.
- *  \param inRightUShort Right value to add.
- *  \return Result of the addition.
+ *  \brief Adds two values: a Beagle::UShort and a Beagle::UShort.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return A new Beagle::UShort holding the sum of the wrapped values.
  */
 inline Beagle::UShort operator+(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -286,10 +301,10 @@ inline Beagle::UShort operator+(const Beagle::UShort& inLeftUShort, const Beagle
 
 
 /*!
- *  \brief Add a UShort with a unsigned short.
- *  \param inLeftUShort Left value to add.
- *  \param inRightUShort Right value to add.
- *  \return Result of the addition.
+ *  \brief Adds two values: a Beagle::UShort and an unsigned short.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return A new Beagle::UShort holding the sum of the wrapped values.
  */
 inline Beagle::UShort operator+(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
@@ -300,10 +315,10 @@ inline Beagle::UShort operator+(const Beagle::UShort& inLeftUShort, unsigned sho
 
 
 /*!
- *  \brief Add a UShort to a UShort.
- *  \param inLeftUShort Left value to which the right one is added.
- *  \param inRightUShort Value to add.
- *  \return Result of the addition.
+ *  \brief Adds a Beagle::UShort to a Beagle::UShort, in place.
+ *  \param inLeftUShort Wrapper modified.
+ *  \param inRightUShort Right operand.
+ *  \return Reference to \p inLeftUShort, after the change.
  */
 inline Beagle::UShort& operator+=(Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -315,10 +330,10 @@ inline Beagle::UShort& operator+=(Beagle::UShort& inLeftUShort, const Beagle::US
 
 
 /*!
- *  \brief Add a unsigned short to a UShort.
- *  \param inLeftUShort Left value to which the right one is added.
- *  \param inRightUShort Value to add.
- *  \return Result of the addition.
+ *  \brief Adds an unsigned short to a Beagle::UShort, in place.
+ *  \param inLeftUShort Wrapper modified.
+ *  \param inRightUShort Right operand.
+ *  \return Reference to \p inLeftUShort, after the change.
  */
 inline Beagle::UShort& operator+=(Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
@@ -330,9 +345,9 @@ inline Beagle::UShort& operator+=(Beagle::UShort& inLeftUShort, unsigned short i
 
 
 /*!
- *  \brief Decrement a UShort (prefix version).
- *  \param inUShort UShort to decrement.
- *  \return UShort decremented.
+ *  \brief Decrements a Beagle::UShort by one (prefix form).
+ *  \param inUShort Wrapper modified.
+ *  \return Reference to \p inUShort, after the change.
  */
 inline Beagle::UShort& operator--(Beagle::UShort& inUShort)
 {
@@ -344,9 +359,9 @@ inline Beagle::UShort& operator--(Beagle::UShort& inUShort)
 
 
 /*!
- *  \brief Decrement a UShort (postfix version).
- *  \param inUShort UShort to decrement.
- *  \return UShort before being decremented.
+ *  \brief Decrements a Beagle::UShort by one (postfix form).
+ *  \param inUShort Wrapper modified.
+ *  \return A copy of \p inUShort taken before the change.
  */
 inline Beagle::UShort operator--(Beagle::UShort& inUShort, int)
 {
@@ -359,10 +374,10 @@ inline Beagle::UShort operator--(Beagle::UShort& inUShort, int)
 
 
 /*!
- *  \brief Subtract two UShort.
- *  \param inLeftUShort Left value to subtract.
- *  \param inRightUShort Right value to subtract.
- *  \return Result of the subtract.
+ *  \brief Subtracts a Beagle::UShort from a Beagle::UShort.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return A new Beagle::UShort holding the difference of the wrapped values.
  */
 inline Beagle::UShort operator-(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -373,10 +388,10 @@ inline Beagle::UShort operator-(const Beagle::UShort& inLeftUShort, const Beagle
 
 
 /*!
- *  \brief Subtract a unsigned short from a UShort.
- *  \param inLeftUShort Left value to subtract.
- *  \param inRightUShort Right value to subtract.
- *  \return Result of the subtract.
+ *  \brief Subtracts an unsigned short from a Beagle::UShort.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return A new Beagle::UShort holding the difference of the wrapped values.
  */
 inline Beagle::UShort operator-(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
@@ -387,10 +402,10 @@ inline Beagle::UShort operator-(const Beagle::UShort& inLeftUShort, unsigned sho
 
 
 /*!
- *  \brief Subtract a UShort from a UShort.
- *  \param inLeftUShort Left value from which the right unsigned short is subtracted.
- *  \param inRightUShort Value to subtract.
- *  \return Result of the subtraction.
+ *  \brief Subtracts a Beagle::UShort from a Beagle::UShort, in place.
+ *  \param inLeftUShort Wrapper modified.
+ *  \param inRightUShort Right operand.
+ *  \return Reference to \p inLeftUShort, after the change.
  */
 inline Beagle::UShort& operator-=(Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -402,10 +417,10 @@ inline Beagle::UShort& operator-=(Beagle::UShort& inLeftUShort, const Beagle::US
 
 
 /*!
- *  \brief Subtract a unsigned short from a UShort.
- *  \param inLeftUShort Left value from which the right unsigned short is subtracted.
- *  \param inRightUShort Value to subtract.
- *  \return Result of the subtraction.
+ *  \brief Subtracts an unsigned short from a Beagle::UShort, in place.
+ *  \param inLeftUShort Wrapper modified.
+ *  \param inRightUShort Right operand.
+ *  \return Reference to \p inLeftUShort, after the change.
  */
 inline Beagle::UShort& operator-=(Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
@@ -417,10 +432,10 @@ inline Beagle::UShort& operator-=(Beagle::UShort& inLeftUShort, unsigned short i
 
 
 /*!
- *  \brief Multiply two UShort.
- *  \param inLeftUShort Left value to multiply.
- *  \param inRightUShort Right value to multiply.
- *  \return Result of the multiply.
+ *  \brief Multiplies a Beagle::UShort by a Beagle::UShort.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return A new Beagle::UShort holding the product of the wrapped values.
  */
 inline Beagle::UShort operator*(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -431,10 +446,10 @@ inline Beagle::UShort operator*(const Beagle::UShort& inLeftUShort, const Beagle
 
 
 /*!
- *  \brief Multiply a UShort with a unsigned short.
- *  \param inLeftUShort Left value to multiply.
- *  \param inRightUShort Right value to multiply.
- *  \return Result of the multiply.
+ *  \brief Multiplies a Beagle::UShort by an unsigned short.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return A new Beagle::UShort holding the product of the wrapped values.
  */
 inline Beagle::UShort operator*(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
@@ -445,10 +460,10 @@ inline Beagle::UShort operator*(const Beagle::UShort& inLeftUShort, unsigned sho
 
 
 /*!
- *  \brief Multiply a UShort with a UShort.
- *  \param inLeftUShort Left value to which the right unsigned short is multiplied.
- *  \param inRightUShort Right value to multiply.
- *  \return Result of the multiplication.
+ *  \brief Multiplies a Beagle::UShort by a Beagle::UShort, in place.
+ *  \param inLeftUShort Wrapper modified.
+ *  \param inRightUShort Right operand.
+ *  \return Reference to \p inLeftUShort, after the change.
  */
 inline Beagle::UShort& operator*=(Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -460,10 +475,10 @@ inline Beagle::UShort& operator*=(Beagle::UShort& inLeftUShort, const Beagle::US
 
 
 /*!
- *  \brief Multiply a UShort with a unsigned short.
- *  \param inLeftUShort Left value from which the right unsigned short is multiplied.
- *  \param inRightUShort Right value to multiply.
- *  \return Result of the multiplication.
+ *  \brief Multiplies a Beagle::UShort by an unsigned short, in place.
+ *  \param inLeftUShort Wrapper modified.
+ *  \param inRightUShort Right operand.
+ *  \return Reference to \p inLeftUShort, after the change.
  */
 inline Beagle::UShort& operator*=(Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
@@ -475,10 +490,10 @@ inline Beagle::UShort& operator*=(Beagle::UShort& inLeftUShort, unsigned short i
 
 
 /*!
- *  \brief Divide two UShort.
- *  \param inLeftUShort Left value to divide.
- *  \param inRightUShort Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::UShort by a Beagle::UShort.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return A new Beagle::UShort holding the quotient of the wrapped values. Integer division, truncated.
  */
 inline Beagle::UShort operator/(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -489,10 +504,10 @@ inline Beagle::UShort operator/(const Beagle::UShort& inLeftUShort, const Beagle
 
 
 /*!
- *  \brief Divide a UShort with a unsigned short.
- *  \param inLeftUShort Left value to divide.
- *  \param inRightUShort Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::UShort by an unsigned short.
+ *  \param inLeftUShort Left operand.
+ *  \param inRightUShort Right operand.
+ *  \return A new Beagle::UShort holding the quotient of the wrapped values. Integer division, truncated.
  */
 inline Beagle::UShort operator/(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
@@ -503,10 +518,12 @@ inline Beagle::UShort operator/(const Beagle::UShort& inLeftUShort, unsigned sho
 
 
 /*!
- *  \brief Divide a UShort with a UShort.
- *  \param inLeftUShort Left value to which the right unsigned short is divided.
- *  \param inRightUShort Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::UShort by a Beagle::UShort, in place.
+ *  \param inLeftUShort Wrapper modified.
+ *  \param inRightUShort Right operand.
+ *  \return Reference to \p inLeftUShort, after the change.
+ *
+ *  Integer division, truncated.
  */
 inline Beagle::UShort& operator/=(Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -518,10 +535,13 @@ inline Beagle::UShort& operator/=(Beagle::UShort& inLeftUShort, const Beagle::US
 
 
 /*!
- *  \brief Divide a UShort with a unsigned short.
- *  \param inLeftUShort Left value from which the right unsigned short is divided.
- *  \param inRightUShort Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::UShort by an unsigned short, in place.
+ *  \param inLeftUShort Wrapper modified.
+ *  \param inRightUShort Right operand.
+ *  \return A copy of \p inLeftUShort after the change. Unlike the other compound
+ *    assignments, this one returns a copy, not a reference.
+ *
+ *  Integer division, truncated.
  */
 inline Beagle::UShort operator/=(Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {

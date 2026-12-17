@@ -56,6 +56,9 @@ using namespace Beagle::XML;
 namespace
 {
 
+/*!
+ *  \brief An open element of a Streamer: its node in the pending tree and its state.
+ */
 struct OpenElement
 {
 	pugi::xml_node mNode;    //!< Element in the pending tree.
@@ -64,9 +67,13 @@ struct OpenElement
 	bool           mIndent;  //!< False: written on one line when it closes.
 };
 
-// Writes pugixml output into a std::ostream. pugixml's own std::ostream
-// overloads are not used: a system pugixml built against another C++ standard
-// library (libc++ for Homebrew, used with g++) does not link with them.
+/*!
+ *  \brief pugixml writer that writes into a std::ostream.
+ *
+ *  pugixml's own std::ostream overloads are not used: a system pugixml built
+ *  against another C++ standard library (libc++ for Homebrew, used with g++)
+ *  does not link with them.
+ */
 class StreamWriter : public pugi::xml_writer
 {
 public:
@@ -81,8 +88,9 @@ private:
 	std::ostream& mStream;
 };
 
-// Fragment parsing for unconverted content: like Document::parse, without
-// declaration and document type.
+/*!
+ *  \brief pugixml options to parse unconverted content: those of Document::parse, without declaration and document type.
+ */
 const unsigned int kFragmentOptions =
 	pugi::parse_cdata | pugi::parse_escapes | pugi::parse_eol | pugi::parse_comments |
 	pugi::parse_pi | pugi::parse_fragment;
@@ -90,33 +98,63 @@ const unsigned int kFragmentOptions =
 } // namespace
 
 
+/*!
+ *  \brief State and printing code of a Beagle::XML::Streamer.
+ *
+ *  The open elements are nodes of the pugixml document mDocument, nested as in
+ *  the output; mOpen lists them from the outermost to the innermost, with
+ *  whether each opening tag is printed. Depth \f$d\f$ in the output is the
+ *  index in mOpen, and is indented by \f$d\f$ copies of mIndent. See the class
+ *  description of Beagle::XML::Streamer for when nodes are printed.
+ */
 struct Streamer::Impl
 {
 	pugi::xml_document       mDocument; //!< Pending tree of the open elements.
 	std::vector<OpenElement> mOpen;     //!< Open elements, outermost first.
 
-	std::ostream& mStream;
+	std::ostream& mStream;  //!< Output stream, the Streamer's.
 	std::string   mIndent;  //!< One indentation step.
 	bool          mOneLine; //!< Indentation width 0.
 
+	/*!
+	 *  \brief Constructs the state of a Streamer with no open element.
+	 *  \param inStream Output stream.
+	 *  \param inWidth Number of spaces of one indentation level; 0 for one-line output.
+	 */
 	Impl(std::ostream& inStream, unsigned int inWidth) :
 		mStream(inStream),
 		mIndent(inWidth, ' '),
 		mOneLine(inWidth == 0)
 	{ }
 
+	/*!
+	 *  \brief Prints the indentation of a depth, unless the output is on one line.
+	 *  \param inDepth Depth, the number of indentation levels.
+	 */
 	void writeIndent(std::size_t inDepth)
 	{
 		if(mOneLine) return;
 		for(std::size_t i = 0; i < inDepth; ++i) mStream << mIndent;
 	}
 
+	/*!
+	 *  \brief Prints a line feed, unless the output is on one line.
+	 */
 	void writeNewline()
 	{
 		if(!mOneLine) mStream << '\n';
 	}
 
-	// Print node inNode (any type) and its subtree at depth inDepth.
+	/*!
+	 *  \brief Prints a node (any type) and its subtree.
+	 *  \param inNode Node printed.
+	 *  \param inDepth Depth of the node.
+	 *  \param inOneLine Whether to print the subtree on one line.
+	 *
+	 *  An element is printed by pugixml with indentation, unless \p inOneLine is
+	 *  true or the output is on one line; other nodes are printed raw on one
+	 *  indented line.
+	 */
 	void writeNode(const pugi::xml_node& inNode, std::size_t inDepth, bool inOneLine)
 	{
 		if(mOneLine || inOneLine || (inNode.type() != pugi::node_element)) {
@@ -130,8 +168,17 @@ struct Streamer::Impl
 		}
 	}
 
-	// Print the opening tag of open element ioElement at depth inDepth, then the
-	// content it holds before inStop (an open child or the closing element).
+	/*!
+	 *  \brief Prints the opening tag of an open element, then the content it holds before a given child.
+	 *  \param ioElement Open element; marked as printed.
+	 *  \param inDepth Depth of the element.
+	 *  \param inStop Child before which printing stops (the next open element, or
+	 *    the element about to close); the children before it are printed at
+	 *    depth \p inDepth + 1 and removed from the pending tree.
+	 *
+	 *  The tag is obtained by printing a childless copy of the element with
+	 *  pugixml, without the empty-element form, and cutting the closing tag.
+	 */
 	void writeOpening(OpenElement& ioElement, std::size_t inDepth, const pugi::xml_node& inStop)
 	{
 		pugi::xml_document lCopy;
@@ -157,8 +204,11 @@ struct Streamer::Impl
 		}
 	}
 
-	// Write the opening tags of the open elements not written yet; inLast is the
-	// child of the innermost open element about to be printed.
+	/*!
+	 *  \brief Prints the opening tags, and pending content, of the open elements not printed yet.
+	 *  \param inLast Child of the innermost open element that is about to be
+	 *    printed; the content of that element is printed up to it.
+	 */
 	void writeAncestors(const pugi::xml_node& inLast)
 	{
 		for(std::size_t i = 0; i < mOpen.size(); ++i) {
@@ -168,8 +218,17 @@ struct Streamer::Impl
 		}
 	}
 
-	// Append the nodes of content inContent to the innermost open element, and
-	// print them at once if its opening tag is written.
+	/*!
+	 *  \brief Adds content to the innermost open element, printing it at once if the element's opening tag is printed.
+	 *  \param inType pugixml node type of the content (text, CDATA, comment).
+	 *  \param inContent The content.
+	 *  \param inMarkup Whether \p inContent is markup to insert as nodes; when it
+	 *    does not parse as a well-formed fragment, it is inserted as text.
+	 *
+	 *  Text added to an indented element whose last pending child is text is
+	 *  joined to it with a line break and the indentation (see the class
+	 *  description of Beagle::XML::Streamer).
+	 */
 	void appendContent(pugi::xml_node_type inType, const std::string& inContent, bool inMarkup)
 	{
 		OpenElement&   lTop = mOpen.back();
@@ -216,7 +275,11 @@ struct Streamer::Impl
 		}
 	}
 
-	// Print a node of type inType with value inContent outside any element.
+	/*!
+	 *  \brief Prints a node outside any element.
+	 *  \param inType pugixml node type.
+	 *  \param inContent Value of the node, escaped as its type requires.
+	 */
 	void writeTopLevel(pugi::xml_node_type inType, const std::string& inContent)
 	{
 		pugi::xml_document lDocument;
@@ -228,18 +291,28 @@ struct Streamer::Impl
 };
 
 
+/*!
+ *  \brief Constructs a streamer that writes into a stream.
+ *  \param inStream Output stream; it must outlive the Streamer. Its precision and
+ *    flags format the numbers given to the template insertAttribute().
+ *  \param inWidth Number of spaces of one indentation level; 0 writes everything
+ *    on one line.
+ */
 Streamer::Streamer(std::ostream& inStream, unsigned int inWidth) :
 	mStream(inStream),
 	mImpl(new Impl(inStream, inWidth))
 { }
 
 
+/*!
+ *  \brief Destroys the streamer; elements still open are not printed (call closeAll() first).
+ */
 Streamer::~Streamer()
 { }
 
 
 /*!
- *  \brief Close every open element.
+ *  \brief Closes every open element, innermost first.
  */
 void Streamer::closeAll()
 {
@@ -248,8 +321,13 @@ void Streamer::closeAll()
 
 
 /*!
- *  \brief Close the innermost open element; write it unless an enclosing element is one-line.
+ *  \brief Closes the innermost open element and prints what can be printed.
  *  \throw std::logic_error If no element is open.
+ *
+ *  If the element's opening tag is printed, its closing tag is printed.
+ *  Otherwise, if the enclosing element is one-line, nothing is printed yet: the
+ *  element is printed with it. Otherwise the opening tags of the ancestors not
+ *  printed yet are printed, then the whole element. The stream is then flushed.
  */
 void Streamer::closeTag()
 {
@@ -276,8 +354,11 @@ void Streamer::closeTag()
 
 
 /*!
- *  \brief Insert attribute \c inName with value \c inValue into the innermost open element.
- *  \throw std::logic_error If no element is open, or its opening tag is already written.
+ *  \brief Adds an attribute to the innermost open element.
+ *  \param inName Name of the attribute.
+ *  \param inValue Value, as text; escaped by pugixml.
+ *  \throw std::logic_error If no element is open, or if its opening tag is already
+ *    printed (a child element has closed).
  */
 void Streamer::insertAttribute(const std::string& inName, const std::string& inValue)
 {
@@ -290,6 +371,10 @@ void Streamer::insertAttribute(const std::string& inName, const std::string& inV
 }
 
 
+/*!
+ *  \brief Adds a CDATA section to the innermost open element, or prints it if no element is open.
+ *  \param inCDATA Content of the section.
+ */
 void Streamer::insertCDATA(const std::string& inCDATA)
 {
 	if(mImpl->mOpen.empty())
@@ -299,6 +384,10 @@ void Streamer::insertCDATA(const std::string& inCDATA)
 }
 
 
+/*!
+ *  \brief Adds a comment to the innermost open element, or prints it on its own line if no element is open.
+ *  \param inComment Text of the comment.
+ */
 void Streamer::insertComment(const std::string& inComment)
 {
 	if(mImpl->mOpen.empty()) {
@@ -310,8 +399,12 @@ void Streamer::insertComment(const std::string& inComment)
 
 
 /*!
- *  \brief Write the XML declaration <?xml version="1.0"?> (the output is UTF-8).
- *  \throw std::invalid_argument If \c inEncoding is neither empty nor UTF-8.
+ *  \brief Prints the XML declaration `<?xml version="1.0"?>` and a line feed.
+ *  \param inEncoding Kept for PACC compatibility: must be empty or name UTF-8
+ *    ("utf-8" or "utf8", any case). The output is always UTF-8, which needs no
+ *    encoding declaration.
+ *  \throw std::invalid_argument If \p inEncoding is neither empty nor UTF-8: declaring,
+ *    say, ISO-8859-1 over UTF-8 bytes would make readers decode them twice.
  */
 void Streamer::insertHeader(const std::string& inEncoding)
 {
@@ -332,6 +425,17 @@ void Streamer::insertHeader(const std::string& inEncoding)
 }
 
 
+/*!
+ *  \brief Adds text or markup to the innermost open element.
+ *  \param inContent Content; an empty string adds nothing.
+ *  \param inConvert True: \p inContent is text, escaped on output. False: it is
+ *    markup, as PACC wrote it unchanged; if it holds '<' or '&' and parses as a
+ *    well-formed XML fragment, its nodes are inserted, otherwise it is inserted
+ *    as text.
+ *
+ *  Outside any element (Beagle::Object::serialize() of a value), the content is
+ *  printed at once, escaped if \p inConvert is true and unchanged otherwise.
+ */
 void Streamer::insertStringContent(const std::string& inContent, bool inConvert)
 {
 	if(inContent.empty()) return;
@@ -349,8 +453,14 @@ void Streamer::insertStringContent(const std::string& inContent, bool inConvert)
 
 
 /*!
- *  \brief Open element \c inName (escaped as _xHHHH_ sequences if it is not a valid XML name).
+ *  \brief Opens an element inside the innermost open element (or at the top level).
+ *  \param inName Name of the element; escaped as `_xHHHH_` sequences if it is not a
+ *    valid XML name (`Beagle::XML::detail::encodeName()`).
+ *  \param inIndent False to write the element, and everything inside it, on one
+ *    line. Inside a one-line element, the element is one-line whatever this value.
  *  \throw std::logic_error If the name is empty.
+ *
+ *  Nothing is printed yet (see the class description).
  */
 void Streamer::openTag(const std::string& inName, bool inIndent)
 {

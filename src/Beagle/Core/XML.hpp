@@ -29,6 +29,10 @@
 /*!
  *  \file   Beagle/Core/XML.hpp
  *  \brief  Beagle::XML, the XML layer: Document, Node, ConstIterator, ConstFinder, Streamer.
+ *
+ *  Includes the headers of the namespace Beagle::XML, which reads and writes
+ *  the XML of configuration files, milestones and logs; see the namespace
+ *  description for an overview.
  */
 
 #ifndef Beagle_Core_XML_hpp

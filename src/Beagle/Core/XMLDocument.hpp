@@ -29,6 +29,9 @@
 /*!
  *  \file   Beagle/Core/XMLDocument.hpp
  *  \brief  Definition of the class Beagle::XML::Document.
+ *
+ *  Declares Beagle::XML::Document, which parses XML text into a tree of
+ *  Beagle::XML::Node for reading.
  */
 
 #ifndef Beagle_Core_XMLDocument_hpp
@@ -48,43 +51,68 @@ namespace XML
 
 /*!
  *  \class Document Beagle/Core/XMLDocument.hpp "Beagle/Core/XMLDocument.hpp"
- *  \brief Parsed XML document (as Beagle::XML::Document, for reading).
+ *  \brief Parsed XML document, kept as a tree of Beagle::XML::Node for reading.
  *  \ingroup Core
  *
- *  pugixml parses the text, and the result is kept as a tree of Node. The
- *  document holds a list of root nodes: the declaration, comments, and the
- *  root element; getFirstDataTag() returns the root element.
+ *  A Document is how configuration files and milestones are read: parse() a
+ *  stream or a file, take the root element with getFirstDataTag(), and give an
+ *  iterator on it, or on a node found with Beagle::XML::ConstFinder, to the
+ *  objects' read methods. Beagle::Evolver::readVivarium(), for example, does
+ *  \code
+ *  Beagle::XML::Document      lDocument(lStream, inFileName);
+ *  Beagle::XML::ConstFinder   lFinder(lDocument.getFirstDataTag());
+ *  Beagle::XML::ConstIterator lPos = lFinder.find("/Beagle/Vivarium");
+ *  \endcode
+ *  The document owns the tree: iterators on it are valid until the document is
+ *  destroyed, parsed again, or emptied with eraseRoots().
  *
- *  Encodings: UTF-8 (the default), files declared ISO-8859-1 or latin1 (as
- *  PACC wrote them; converted to UTF-8), and UTF-16/32 with a byte order mark.
- *  Element names written by earlier versions that are not valid XML names
- *  (<0/>) are escaped before parsing and decoded in the tree (see
- *  decodeName()), so getValue() returns "0" as before. Errors throw std::runtime_error with the stream name and the line.
+ *  \par Parsing
+ *  parse() reads the whole stream into memory, then:
+ *  1. Text that starts with a UTF-16 or UTF-32 byte order mark, or with a zero
+ *     byte in its first two bytes, is handed to pugixml as it is, which detects
+ *     and converts the encoding. Other text is 8-bit: if its XML declaration
+ *     names ISO-8859-1 or latin1 (as PACC wrote it), it is converted to UTF-8;
+ *     otherwise it is taken as UTF-8.
+ *  2. In 8-bit text, element names that are not valid XML names, such as `<0/>`
+ *     written by versions before 4.0, are escaped (`<_x0030_/>`) by
+ *     `Beagle::XML::detail::encodeInvalidTagNames()`.
+ *  3. pugixml parses the text as a fragment, keeping every node type, decoding
+ *     entities and normalizing line ends, but leaving attribute values as
+ *     written. As a fragment, text outside any element is kept: a bare value such
+ *     as "0.485843" parses to one text root, which Beagle::GP::EphemeralT::read()
+ *     relies on.
+ *  4. The pugixml tree is copied into Node objects: element names are decoded
+ *     (Beagle::XML::decodeName(), so getValue() returns "0" as before), text is
+ *     trimmed of leading and trailing white space, and text that is only white
+ *     space is dropped, as PACC did.
+ *
+ *  The roots of the document (the declaration, comments, the root element) are
+ *  the children of an internal node of type eRoot; getFirstRoot() returns the
+ *  first of them. A parse error throws std::runtime_error with the stream name
+ *  and the line number.
+ *
+ *  \sa Beagle::XML::Node, Beagle::XML::ConstIterator, Beagle::XML::Streamer
  */
 class Document
 {
 public:
 
-	//! Construct an empty document.
 	Document();
-	//! Construct a document by parsing \c inStream (named \c inName in error messages).
 	Document(std::istream& inStream, const std::string& inName = "");
 	~Document();
 
-	//! Return the first root element (type eData) of the document, or an invalid iterator.
 	ConstIterator getFirstDataTag() const;
-	//! Return the first root node of the document (usually the declaration).
 	ConstIterator getFirstRoot() const;
-	//! Parse the file named \c inFileName.
+
 	void parse(const std::string& inFileName);
-	//! Parse stream \c inStream, named \c inName in error messages.
+
 	void parse(std::istream& inStream, const std::string& inName = "");
-	//! Delete every root node.
+
 	void eraseRoots();
 
 private:
 
-	Node mRoot; //!< Root (type eRoot) holding the root nodes.
+	Node mRoot; //!< Internal node (type eRoot) whose children are the roots of the document.
 };
 
 } // namespace XML

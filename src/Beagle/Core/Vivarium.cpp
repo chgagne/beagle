@@ -41,9 +41,11 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a vivarium.
- *  \param inN Initial number of demes in vivarium.
- *  \param inModel Initial value of demes handles.
+ *  \brief Constructs a vivarium of \p inN demes with no member.
+ *  \param inN Number of demes.
+ *  \param inModel Handle stored in every element; with the default NULL, the
+ *    elements are NULL handles. The deme is not copied: a non-NULL model makes
+ *    all elements point to the same deme.
  */
 Vivarium::Vivarium(unsigned int inN, Deme::Handle inModel) :
 	Deme::Bag(inN, inModel)
@@ -51,8 +53,10 @@ Vivarium::Vivarium(unsigned int inN, Deme::Handle inModel) :
 
 
 /*!
- *  \brief Add a member to the vivarium.
+ *  \brief Adds a member, stored under its name (Beagle::Member::getName()).
  *  \param inMember Member to add.
+ *  \throw Beagle::RunTimeException If a member of that name is already present;
+ *    remove it first with removeMember() to replace it.
  */
 void Vivarium::addMember(Member::Handle inMember)
 {
@@ -71,9 +75,15 @@ void Vivarium::addMember(Member::Handle inMember)
 
 
 /*!
- *  \brief Copy vivarium using the system.
- *  \param inOriginal Vivarium to copy into current one.
- *  \param ioSystem Evolutionary system.
+ *  \brief Makes this vivarium a deep copy of another.
+ *  \param inOriginal Vivarium copied.
+ *  \param ioSystem Evolutionary system; its factory allocates the copies.
+ *
+ *  The member map is cleared, then each member of \p inOriginal is copied into
+ *  a new object allocated by the factory under the member's type, with
+ *  Beagle::Member::copy(). The vivarium is then resized to the number of demes
+ *  of \p inOriginal, and each deme is replaced by a new deme of the same type,
+ *  filled with Beagle::Deme::copy(). No object is shared with \p inOriginal.
  */
 void Vivarium::copy(const Vivarium& inOriginal, System& ioSystem)
 {
@@ -109,8 +119,8 @@ void Vivarium::copy(const Vivarium& inOriginal, System& ioSystem)
 
 
 /*!
- *  \brief Get exact name of the vivarium.
- *  \return Exact name of the vivarium.
+ *  \brief Returns the name of the vivarium.
+ *  \return The string "Vivarium".
  */
 const std::string& Vivarium::getName() const
 {
@@ -122,8 +132,8 @@ const std::string& Vivarium::getName() const
 
 
 /*!
- *  \brief Get exact type of the vivarium.
- *  \return Exact type of the vivarium.
+ *  \brief Returns the type of the vivarium, written as its `type` attribute.
+ *  \return The string "Vivarium", the name of its allocator in the factory.
  */
 const std::string& Vivarium::getType() const
 {
@@ -135,7 +145,9 @@ const std::string& Vivarium::getType() const
 
 
 /*!
- *  \brief Reading a vivarium with method read is undefined. Use readWithContext instead.
+ *  \brief Not available: a vivarium is read with readWithContext().
+ *  \param inIter Not used.
+ *  \throw Beagle::InternalException Always.
  */
 void Vivarium::read(Beagle::XML::ConstIterator)
 {
@@ -146,10 +158,20 @@ void Vivarium::read(Beagle::XML::ConstIterator)
 
 
 /*!
- *  \brief Read members of a vivarium from an XML iterator.
- *  \param inIter XML iterator to read the members from.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::IOException If the format is not respected.
+ *  \brief Reads the members of the vivarium, replacing those it holds.
+ *  \param inIter Iterator on the first child of the `<Vivarium>` element; the
+ *    method goes through it and its following siblings.
+ *  \param ioContext Evolutionary context; gives the factory and is passed to
+ *    each member's readWithContext().
+ *  \throw Beagle::IOException If a member has no `type` attribute and no concept
+ *    allocator is registered under its name, or if its type is not known to the
+ *    factory.
+ *
+ *  The member map is cleared first. Every element other than `<Population>` is
+ *  a member: its tag is the member's name and its `type` attribute the
+ *  allocator's name. Without `type`, the factory's concept allocator for the
+ *  name is used, so that `<Stats>` gives the class registered for the concept
+ *  `Stats`. Text nodes and comments are skipped.
  */
 void Vivarium::readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
@@ -189,10 +211,19 @@ void Vivarium::readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext
 
 
 /*!
- *  \brief Read a vivarium population from an XML iterator.
- *  \param inIter XML iterator to read the vivarium population from.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::IOException If the format is not respected.
+ *  \brief Reads the demes of the vivarium, replacing those it holds.
+ *  \param inIter Iterator on the `<Population>` element.
+ *  \param ioContext Evolutionary context; its deme handle and index are set to
+ *    each deme while it is read, and restored afterwards.
+ *  \throw Beagle::IOException If \p inIter is not a `<Population>` element, or
+ *    if a deme's type cannot be allocated (no `type` attribute and no concept
+ *    allocator `Deme`, or a type unknown to the factory).
+ *
+ *  The vivarium is emptied, then each `<Deme>` child is allocated by the factory
+ *  (under its `type` attribute, or the concept `Deme` when absent), appended,
+ *  and read with Beagle::Deme::readWithContext(). The deme is appended before it
+ *  is read, so that the context's deme index is its position. Other children
+ *  are skipped.
  */
 void Vivarium::readPopulation(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
@@ -239,10 +270,18 @@ void Vivarium::readPopulation(Beagle::XML::ConstIterator inIter, Context& ioCont
 
 
 /*!
- *  \brief Read a vivarium from an XML node.
- *  \param inIter XML iterator to read the vivarium from.
- *  \param ioContext Evolutionary context to use to read the vivarium.
- *  \throw Beagle::IOException If the format is not respected.
+ *  \brief Reads the vivarium, members and demes, from a `<Vivarium>` element.
+ *  \param inIter Iterator on the `<Vivarium>` element.
+ *  \param ioContext Evolutionary context, passed to the member and deme readers.
+ *  \throw Beagle::IOException If \p inIter is not a `<Vivarium>` element, if its
+ *    `type` attribute is given and differs from getType(), or if a member or
+ *    deme cannot be read.
+ *
+ *  Calls readMembers() on the children, then readPopulation() on each
+ *  `<Population>` child; with several, each replaces the demes read before, so
+ *  the last one is kept. Beagle::Evolver::readVivarium() calls it when the
+ *  evolution restarts from a milestone. See the class description for the
+ *  format.
  */
 void Vivarium::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
@@ -271,10 +310,10 @@ void Vivarium::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioCon
 
 
 /*!
- *  \brief Remove given member from the vivarium's member map.
+ *  \brief Removes the member stored under a name.
  *  \param inName Name of the member to remove.
- *  \return Handle to the member removed from the vivarium,
- *     NULL pointer if there was no member with given name.
+ *  \return Handle to the member removed, or a NULL handle if there was no member
+ *    of that name.
  */
 Member::Handle Vivarium::removeMember(const std::string& inName)
 {
@@ -289,9 +328,13 @@ Member::Handle Vivarium::removeMember(const std::string& inName)
 
 
 /*!
- *  \brief Write the vivarium in a XML streamer.
- *  \param ioStreamer XML streamer to write the vivarium into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the vivarium as a `<Vivarium>` element.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  Opens `<Vivarium type="...">` (with getType()), writes the members and
+ *  demes with writeContent(), and closes the element. See the class
+ *  description for the format.
  */
 void Vivarium::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -305,9 +348,9 @@ void Vivarium::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 
 
 /*!
- *  \brief Write content of the vivarium in a XML streamer.
- *  \param ioStreamer XML streamer to write the vivarium into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the content of the `<Vivarium>` element: members, then demes.
+ *  \param ioStreamer XML streamer written to, inside the open `<Vivarium>` element.
+ *  \param inIndent Whether the output is indented.
  */
 void Vivarium::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -319,9 +362,13 @@ void Vivarium::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) co
 
 
 /*!
- *  \brief Write members of the vivarium in a XML streamer.
- *  \param ioStreamer XML streamer to write the members into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes each member as an element named after it.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  The members are written in the order of the map, alphabetical by name; each
+ *  element carries the member's `type` attribute and holds what
+ *  Beagle::Member::writeContent() writes.
  */
 void Vivarium::writeMembers(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -339,9 +386,13 @@ void Vivarium::writeMembers(Beagle::XML::Streamer& ioStreamer, bool inIndent) co
 
 
 /*!
- *  \brief Write the actual vivarium population in a XML streamer.
- *  \param ioStreamer XML streamer to write the vivarium population into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the demes in a `<Population>` element.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  The element's `size` attribute is the number of demes; each deme writes its
+ *  own `<Deme>` element with Beagle::Deme::write(). The demes must not be NULL
+ *  handles (asserted in debug builds).
  */
 void Vivarium::writePopulation(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

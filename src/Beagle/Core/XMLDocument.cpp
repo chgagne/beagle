@@ -49,14 +49,20 @@ using namespace Beagle::XML;
 namespace
 {
 
-// pugixml options: every node type, entity decoding, end-of-line normalization;
-// attribute white space is kept as written (PACC did not normalize it). Parsed as a
-// fragment, as PACC did: text outside any element is kept, so that a bare value such
-// as "0.485843" parses to one string root (GP::EphemeralT::read() relies on it).
+/*!
+ *  \brief pugixml options: every node type, entity decoding, end-of-line normalization.
+ *
+ *  Attribute white space is kept as written (PACC did not normalize it). Parsed as
+ *  a fragment, as PACC did: text outside any element is kept, so that a bare value
+ *  such as "0.485843" parses to one string root (GP::EphemeralT::read() relies on it).
+ */
 const unsigned int kParseOptions = (pugi::parse_full | pugi::parse_fragment) & ~pugi::parse_wconv_attribute;
 
-// True if the buffer starts with a UTF-16 or UTF-32 byte order mark or pattern;
-// such text is left to pugixml's own detection and conversion.
+/*!
+ *  \brief Tests whether the text starts with a UTF-16 byte order mark or has a zero byte in its first two bytes.
+ *
+ *  Such text (UTF-16 or UTF-32) is left to pugixml's own detection and conversion.
+ */
 bool isWideEncoding(const std::string& inText)
 {
 	if(inText.size() < 2) return false;
@@ -65,8 +71,13 @@ bool isWideEncoding(const std::string& inText)
 		(lC0 == 0) || (lC1 == 0);
 }
 
-// True if the XML declaration at the start of the text names ISO-8859-1 (latin1),
-// the encoding PACC declared.
+/*!
+ *  \brief Tests whether the XML declaration at the start of the text names ISO-8859-1 (latin1), the encoding PACC declared.
+ *
+ *  Text with a UTF-8 byte order mark, or without a declaration, is not latin1.
+ *  The comparison ignores case and accepts the spellings iso-8859-1, iso_8859-1,
+ *  iso8859-1, latin1, latin-1 and l1.
+ */
 bool isDeclaredLatin1(const std::string& inText)
 {
 	if(inText.compare(0, 3, "\xEF\xBB\xBF") == 0) return false; // UTF-8 byte order mark
@@ -89,6 +100,9 @@ bool isDeclaredLatin1(const std::string& inText)
 		(lEncoding == "latin1") || (lEncoding == "latin-1") || (lEncoding == "l1");
 }
 
+/*!
+ *  \brief Converts ISO-8859-1 text to UTF-8: bytes of 0x80 and above become two bytes.
+ */
 std::string latin1ToUTF8(const std::string& inText)
 {
 	std::string lResult;
@@ -105,6 +119,9 @@ std::string latin1ToUTF8(const std::string& inText)
 	return lResult;
 }
 
+/*!
+ *  \brief Returns the text without leading and trailing blanks (space, tab, carriage return, line feed).
+ */
 std::string trim(const char* inText)
 {
 	const std::string            lText(inText);
@@ -114,7 +131,12 @@ std::string trim(const char* inText)
 	return lText.substr(lBegin, lEnd - lBegin + 1);
 }
 
-// Copy the children of pugixml node inSource under ioDestination.
+/*!
+ *  \brief Copies the children of pugixml node \p inSource, recursively, under \p ioDestination.
+ *
+ *  Element names are decoded, text is trimmed and dropped when empty, and
+ *  node types without a Beagle::XML::NodeType equivalent are skipped.
+ */
 void convertChildren(const pugi::xml_node& inSource, Node& ioDestination)
 {
 	for(pugi::xml_node lChild = inSource.first_child(); lChild; lChild = lChild.next_sibling()) {
@@ -164,26 +186,47 @@ void convertChildren(const pugi::xml_node& inSource, Node& ioDestination)
 } // namespace
 
 
+/*!
+ *  \brief Constructs an empty document, with no root.
+ */
 Document::Document()
 { }
 
 
+/*!
+ *  \brief Constructs a document by parsing a stream.
+ *  \param inStream Stream read to its end.
+ *  \param inName Name of the stream (usually the file name), used in error
+ *    messages; may be empty.
+ *  \throw std::runtime_error If the stream holds malformed XML (see parse()).
+ */
 Document::Document(std::istream& inStream, const std::string& inName)
 {
 	parse(inStream, inName);
 }
 
 
+/*!
+ *  \brief Destroys the document and its tree; iterators on it become invalid.
+ */
 Document::~Document()
 { }
 
 
+/*!
+ *  \brief Deletes every root node, leaving an empty document.
+ */
 void Document::eraseRoots()
 {
 	mRoot.eraseChildren();
 }
 
 
+/*!
+ *  \brief Returns the first root element (the first root of type eData).
+ *  \return Iterator on the root element, or an iterator that points to no node
+ *    if the document has no element.
+ */
 ConstIterator Document::getFirstDataTag() const
 {
 	for(ConstIterator lTag = mRoot.getFirstChild(); lTag; ++lTag) {
@@ -193,6 +236,11 @@ ConstIterator Document::getFirstDataTag() const
 }
 
 
+/*!
+ *  \brief Returns the first root node, whatever its type.
+ *  \return Iterator on the first root (the declaration, when there is one), or an
+ *    iterator that points to no node for an empty document.
+ */
 ConstIterator Document::getFirstRoot() const
 {
 	return mRoot.getFirstChild();
@@ -200,7 +248,8 @@ ConstIterator Document::getFirstRoot() const
 
 
 /*!
- *  \brief Parse the file named \c inFileName.
+ *  \brief Parses a file, replacing the content of the document.
+ *  \param inFileName Name of the file, opened in binary mode.
  *  \throw std::runtime_error If the file cannot be opened or holds malformed XML.
  */
 void Document::parse(const std::string& inFileName)
@@ -212,11 +261,17 @@ void Document::parse(const std::string& inFileName)
 
 
 /*!
- *  \brief Parse stream \c inStream, named \c inName in error messages.
- *  \throw std::runtime_error If the stream holds malformed XML.
+ *  \brief Parses a stream, replacing the content of the document.
+ *  \param inStream Stream read to its end.
+ *  \param inName Name of the stream (usually the file name), used in error
+ *    messages; may be empty.
+ *  \throw std::runtime_error If the stream holds malformed XML; the message gives
+ *    \p inName, the line number and pugixml's description of the error.
  *
- *  An empty stream, or one with no element, gives a document without any data
- *  tag, as with PACC.
+ *  The previous roots are deleted first. The steps (encoding, name escaping,
+ *  parsing, conversion to Node objects) are given in the class description. An
+ *  empty stream, or one with no element, gives a document without any data tag,
+ *  as with PACC.
  */
 void Document::parse(std::istream& inStream, const std::string& inName)
 {
