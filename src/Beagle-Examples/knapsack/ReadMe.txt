@@ -33,6 +33,17 @@ Fitness
 =======
 
   First objective is the maximization of the knapsack's objects value. The
-  second objective is the maximization of  (maximum knapsack weight -
-  objects weight), that is the minimization of the weight.
+  second objective is the maximization of (sum of the weights of all the
+  objects - weight of the objects in the knapsack), that is the minimization
+  of the weight.
+
+Hall-of-fame
+============
+
+  The configurations set 'ec.hof.vivasize' to 1: with the multiobjective
+  package, the hall-of-fame is a Pareto front hall-of-fame (ParetoFrontHOF)
+  that keeps the non-dominated individuals of the whole run, whatever the size
+  given. The NSGA-II and NPGA2 operators still log a warning that a
+  hall-of-fame is not meaningful in a multiobjective context; it can be
+  ignored.
 

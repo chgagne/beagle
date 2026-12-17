@@ -42,7 +42,9 @@ Automatically defined functions
 
   None with the default configuration (beagle.conf: one tree per
   individual). With parity-adfs.conf, an individual has 1 to 4 trees: the
-  main tree and up to three ADFs of 2 to 4 arguments.
+  main tree and up to three ADFs of 2 to 4 arguments. The program also adds an
+  ADF pair ADFP/ARGP to the primitive super set; no shipped configuration uses
+  it (they list ADFB and ARGB).
 
 Fitness cases
 =============

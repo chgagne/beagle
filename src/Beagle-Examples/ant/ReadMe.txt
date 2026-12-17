@@ -30,16 +30,16 @@ Terminal set
 Function set
 ============
 
-  IFA: If there is food sensed on front case execute second argument, else
-       execute third argument
+  IFA: If there is food sensed on front case execute first argument, else
+       execute second argument
   P2: PROGN2 lisp function, execute first argument then second argument.
   P3: PROGN3 lisp function, execute first, second, and then third arguments.
 
 Fitness
 =======
 
-  Number of pieces of food picked up before the ant times out with 400
-  operations.
+  Number of pieces of food picked up before the ant times out with 600
+  operations (moves and turns; the 'moves-max' attribute of santafe.trail).
 
 Stopping criteria
 =================

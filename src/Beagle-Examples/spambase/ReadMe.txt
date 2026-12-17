@@ -45,15 +45,17 @@ Function set
 ============
 
  AND               [Inputs: Bool,   Output: Bool]
- OR                [Input:  Bool,   Output: Bool]
- NOT               [Inputs: Bool,   Output: Bool]
- +                 [Inputs: Double, Output: Double]
- -                 [Inputs: Double, Output: Double]
- *                 [Inputs: Double, Output: Double]
- /                 [Inputs: Double, Output: Double]
- <                 [Inputs: Double, Output: Bool]
- ==                [Inputs: Double, Output: Bool]
- if-then-else      [1st Input: Bool, 2nd & 3rd Input: Double, Output: Double]
+ OR                [Inputs: Bool,   Output: Bool]
+ NOT               [Input:  Bool,   Output: Bool]
+ ADD (+)           [Inputs: Double, Output: Double]
+ SUB (-)           [Inputs: Double, Output: Double]
+ MUL (*)           [Inputs: Double, Output: Double]
+ DIV (/)           [Inputs: Double, Output: Double]
+ LT (<)            [Inputs: Double, Output: Bool]
+ EQ (==)           [Inputs: Double, Output: Bool]
+ IF (if-then-else) [1st Input: Bool, 2nd & 3rd Input: Double, Output: Double]
+
+ The names are those of the primitives in the trees and in milestones.
 
 Fitness cases
 =============
