@@ -280,3 +280,19 @@ TEST_CASE("IntVec::MutationShuffleOp mutates vectors of size 2 and skips only si
 	CHECK_FALSE(lOp.mutate(lSingle, lSystem.mContext));
 	CHECK(values(lSingle) == std::vector<int>({0}));
 }
+
+TEST_CASE("IntVec::InitializationOp::setIntVectorSize sets the vector size, as the deprecated getIntVectorSize(unsigned) still does")
+{
+	IntVecSystem                     lSystem(5);
+	Beagle::IntVec::InitializationOp lOp;
+	lOp.registerParams(*lSystem.mSystem);
+	lSystem.init();
+	CHECK(lOp.getIntVectorSize() == 5);
+	lOp.setIntVectorSize(7);
+	CHECK(lOp.getIntVectorSize() == 7);
+	Beagle::Individual lIndividual;
+	lOp.initIndividual(lIndividual, lSystem.mContext);
+	CHECK(values(lIndividual).size() == 7);
+	lOp.getIntVectorSize(3);
+	CHECK(lOp.getIntVectorSize() == 3);
+}

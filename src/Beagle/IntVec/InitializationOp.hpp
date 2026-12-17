@@ -87,10 +87,23 @@ public:
 	 *  \brief Set integer vector size to use for initialization.
 	 *  \param inIntVectorSize New integer vector size.
 	 */
-	void getIntVectorSize(unsigned int inIntVectorSize)
+	void setIntVectorSize(unsigned int inIntVectorSize)
 	{
 		Beagle_StackTraceBeginM();
 		mIntVectorSize->getWrappedValue() = inIntVectorSize;
+		Beagle_StackTraceEndM();
+	}
+
+	/*!
+	 *  \brief Set integer vector size to use for initialization.
+	 *  \param inIntVectorSize New integer vector size.
+	 *  \deprecated Misnamed setter, kept for source compatibility with Open BEAGLE 3;
+	 *    use setIntVectorSize instead.
+	 */
+	void getIntVectorSize(unsigned int inIntVectorSize)
+	{
+		Beagle_StackTraceBeginM();
+		setIntVectorSize(inIntVectorSize);
 		Beagle_StackTraceEndM();
 	}
 
