@@ -264,3 +264,41 @@ TEST_CASE("gp-12: GP::ModuleCompressOp gives the reserved module slot back when 
 		CHECK(lHasModule);
 	}
 }
+
+TEST_CASE("gp-08: GP::CrossoverOp stops at init when the primitive sets hold invokers or arguments")
+{
+	struct Case
+	{
+		const char*                   mName;
+		Beagle::GP::Primitive::Handle mPrimitive;
+	};
+	const std::vector<Case> lCases = {
+		{"ADF", new Beagle::GP::ADF},
+		{"MODULE", new Beagle::GP::Module},
+		{"ARG", new Beagle::GP::ArgumentT<Beagle::Bool>}};
+	for(const Case& lCase : lCases) {
+		CAPTURE(lCase.mName);
+		Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+		lSet->insert(lCase.mPrimitive);
+		Beagle::System::Handle  lSystem = makeGPSystem(lSet);
+		Beagle::GP::CrossoverOp lCrossoverOp;
+		std::string             lMessage;
+		try {
+			initSystem(*lSystem, {&lCrossoverOp});
+		} catch(Beagle::RunTimeException& inException) {
+			lMessage = inException.getMessage();
+		}
+		CHECK(lMessage.find(std::string("'") + lCase.mName + "'") != std::string::npos);
+		CHECK(lMessage.find("GP-CrossoverConstrainedOp") != std::string::npos);
+
+		// The constrained crossover validates each exchange and accepts these sets.
+		Beagle::System::Handle               lSystem2 = makeGPSystem(lSet);
+		Beagle::STGP::CrossoverConstrainedOp lConstrainedOp;
+		CHECK_NOTHROW(initSystem(*lSystem2, {&lConstrainedOp}));
+	}
+
+	// Without invokers or arguments, the plain crossover initializes.
+	Beagle::System::Handle  lSystem = makeGPSystem(makeBoolSet());
+	Beagle::GP::CrossoverOp lCrossoverOp;
+	CHECK_NOTHROW(initSystem(*lSystem, {&lCrossoverOp}));
+}

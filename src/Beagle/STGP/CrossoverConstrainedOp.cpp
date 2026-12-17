@@ -53,6 +53,21 @@ STGP::CrossoverConstrainedOp::CrossoverConstrainedOp(std::string inMatingPbName,
 
 
 /*!
+ *  \brief Initialize the constrained GP crossover operator.
+ *  \param ioSystem System of the evolution.
+ *
+ *  Unlike GP::CrossoverOp::init, accepts invokers and arguments in the primitive sets:
+ *  this operator validates each exchange.
+ */
+void STGP::CrossoverConstrainedOp::init(Beagle::System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+	Beagle::EC::CrossoverOp::init(ioSystem);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Build a roulette of nodes that can be selected following the constraints penalties.
  *  \param ioRoulette Roulette of nodes that can be selected following the constraints given.
  *  \param inSelectABranch True if node to select must be a branch, false if it must a leaf.

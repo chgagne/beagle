@@ -84,6 +84,7 @@ public:
 	virtual ~CrossoverConstrainedOp()
 	{ }
 
+	virtual void init(Beagle::System& ioSystem);
 	virtual bool mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
 	                  Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2);
 
