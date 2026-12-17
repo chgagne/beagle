@@ -391,3 +391,62 @@ TEST_CASE("IntVec::CrossoverIndicesOp refuses an index that fits in neither vect
 	CHECK_THROWS_AS(mateVectors(lOp, lSystem.mContext, lIndiv1, lIndiv2), Beagle::RunTimeException);
 }
 
+TEST_CASE("IntVec sequence mutations skip an empty integer vector")
+{
+	// [IntVec] The cut points were drawn in [0, size - 1], which wrapped for size 0.
+	IntVecSystem                              lSystem(4);
+	Beagle::IntVec::MutationMoveSequenceOp    lMove;
+	Beagle::IntVec::MutationReverseSequenceOp lReverse;
+	Beagle::IntVec::MutationShuffleSequenceOp lShuffle;
+	lSystem.init();
+	Beagle::EC::MutationOp* lOps[] = {&lMove, &lReverse, &lShuffle};
+	for(Beagle::EC::MutationOp* lOp : lOps) {
+		CAPTURE(lOp->getName());
+		Beagle::Individual lIndividual = makeIndividual({});
+		CHECK_FALSE(lOp->mutate(lIndividual, lSystem.mContext));
+		CHECK(values(lIndividual).empty());
+	}
+}
+
+#ifndef BEAGLE_NDEBUG
+TEST_CASE("IntVec sequence mutations log the outcome of each genotype (Debug)")
+{
+	// [IntVec rev] The flag was not reset per genotype: once a genotype was
+	// mutated, every later one was logged as mutated. The second genotype has
+	// one value and is never mutated. Verbose logs are compiled in Debug only.
+	Beagle::IntVec::MutationMoveSequenceOp    lMove;
+	Beagle::IntVec::MutationReverseSequenceOp lReverse;
+	Beagle::IntVec::MutationShuffleSequenceOp lShuffle;
+	Beagle::EC::MutationOp*                   lOps[] = {&lMove, &lReverse, &lShuffle};
+	for(Beagle::EC::MutationOp* lOp : lOps) {
+		CAPTURE(lOp->getName());
+		IntVecSystem lSystem(4);
+		quietSeeded(*lSystem.mSystem);
+		entry<Beagle::UInt>(lSystem.getRegister(), "lg.console.level").setWrappedValue(Beagle::Logger::eVerbose);
+		std::ostringstream lCapture;
+		std::streambuf*    lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+		bool               lMutated = false;
+		try {
+			lSystem.mSystem->initComponents();
+			lSystem.mContext.setSystemHandle(lSystem.mSystem);
+			std::vector<int> lLong(40);
+			for(unsigned int i = 0; i < lLong.size(); ++i) lLong[i] = i;
+			Beagle::Individual lIndividual = makeIndividual(lLong);
+			lIndividual.push_back(new Beagle::IntVec::IntegerVector(1, 0));
+			lMutated = lOp->mutate(lIndividual, lSystem.mContext);
+			lSystem.mSystem->getLogger().terminate();
+		} catch(...) {
+			std::cout.rdbuf(lOldBuf);
+			throw;
+		}
+		std::cout.rdbuf(lOldBuf);
+		const std::string lOut = lCapture.str();
+		INFO(lOut);
+		REQUIRE(lMutated);
+		const std::string::size_type lSecond = lOut.find("2nd");
+		REQUIRE(lSecond != std::string::npos);
+		CHECK(lOut.find("has not been mutated", lSecond) != std::string::npos);
+	}
+}
+#endif // BEAGLE_NDEBUG
+
