@@ -339,6 +339,16 @@ if(BEAGLE_BUILD_TESTS)
             -OBlg.file.name=example_spambase_short_data.log
     WORKING_DIRECTORY "${_short_dir}")
   set_tests_properties(example_spambase_short_data PROPERTIES TIMEOUT 120 LABELS example)
+  # An empty data file stops with a message (the fitness used to be 0/0, NaN).
+  set(_empty_dir "${PROJECT_BINARY_DIR}/bin/spambase/empty-data")
+  file(MAKE_DIRECTORY "${_empty_dir}")
+  file(WRITE "${_empty_dir}/spambase.data" "")
+  add_test(NAME example_spambase_empty_data
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:spambase>" "-DARGUMENT=-OBec.term.maxgen=1"
+            "-DREGEX=data set is empty" -DALLOW_ABORT=ON
+            -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake"
+    WORKING_DIRECTORY "${_empty_dir}")
+  set_tests_properties(example_spambase_empty_data PROPERTIES TIMEOUT 60 LABELS example)
 endif()
 
 # symbreg

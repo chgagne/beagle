@@ -154,8 +154,8 @@
  *
  *  A sample with no feature (a line of the data file that holds only blanks or a
  *  carriage return) sets no token: the program then runs on the token values of
- *  the previous sample. An empty data set gives an empty sample and a fitness
- *  of 0/0, a NaN.
+ *  the previous sample. An empty data set throws a Beagle::RunTimeException
+ *  (since 4.0; it gave an empty sample and a fitness of 0/0, a NaN).
  *
  *  \par Threading and life cycle
  *  The data set is only read, the token values are kept per thread
