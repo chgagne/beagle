@@ -93,8 +93,10 @@ void StatsCalculateOp::calculateStatsVivarium(Stats&    outStats,
 	for(unsigned int i = 0; i < outStats.size(); ++i) {
 		double lSumXi = 0.0;
 		double lSumXiPow2 = 0.0;
-		double lMax = (*ioVivarium[0]->getStats())[i].mMax;
-		double lMin = (*ioVivarium[0]->getStats())[i].mMin;
+		// The maximum and minimum come from the non-empty demes only.
+		bool   lFirstDeme = true;
+		double lMax = 0.0;
+		double lMin = 0.0;
 
 		for(unsigned int j = 0; j < ioVivarium.size(); ++j) {
 			Beagle_AssertM(outStats.size() == ioVivarium[j]->getStats()->size());
@@ -106,8 +108,9 @@ void StatsCalculateOp::calculateStatsVivarium(Stats&    outStats,
 				double lTmpVar2 = pow2Of<double>(lMeasure.mStd) * (lDemeSize - 1);
 				lSumXi += lSumFit;
 				lSumXiPow2 += lTmpVar1 + lTmpVar2;
-				lMax = maxOf<double>(lMax, lMeasure.mMax);
-				lMin = minOf<double>(lMin, lMeasure.mMin);
+				lMax = lFirstDeme ? lMeasure.mMax : maxOf<double>(lMax, lMeasure.mMax);
+				lMin = lFirstDeme ? lMeasure.mMin : minOf<double>(lMin, lMeasure.mMin);
+				lFirstDeme = false;
 			}
 		}
 

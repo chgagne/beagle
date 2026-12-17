@@ -507,3 +507,33 @@ TEST_CASE("SelectRouletteOp refuses a negative fitness in every build")
 	CHECK_THROWS_AS(lOp.selectOneIndividual(*lPool, lContext), Beagle::RunTimeException);
 	CHECK_THROWS_AS(lOp.selectManyIndividuals(2, *lPool, lContext, lSelections), Beagle::RunTimeException);
 }
+
+// ==== statsviva
+
+TEST_CASE("StatsCalcFitnessSimpleOp takes the vivarium maximum and minimum from non-empty demes")
+{
+	// An empty first deme (statistics 0) gave a maximum of 0 to a vivarium of
+	// negative fitnesses.
+	Beagle::Vivarium lVivarium;
+	{
+		Beagle::Deme::Handle  lDeme = new Beagle::Deme;
+		Beagle::Stats::Handle lStats = new Beagle::Stats("", 0, 0, true);
+		lStats->push_back(Beagle::Measure("fitness", 0.0, 0.0, 0.0, 0.0));
+		lDeme->addMember(lStats);
+		lVivarium.push_back(lDeme);
+	}
+	{
+		Beagle::Deme::Handle  lDeme = new Beagle::Deme;
+		Beagle::Stats::Handle lStats = new Beagle::Stats("", 0, 2, true);
+		lStats->push_back(Beagle::Measure("fitness", -2.0, 1.0, -1.0, -3.0));
+		lDeme->addMember(lStats);
+		lVivarium.push_back(lDeme);
+	}
+	Beagle::Context                      lContext;
+	Beagle::Stats                        lStats;
+	Beagle::EC::StatsCalcFitnessSimpleOp lOp;
+	lOp.calculateStatsVivarium(lStats, lVivarium, lContext);
+	REQUIRE(lStats.size() == 1);
+	CHECK(lStats[0].mMax == -1.0);
+	CHECK(lStats[0].mMin == -3.0);
+}
