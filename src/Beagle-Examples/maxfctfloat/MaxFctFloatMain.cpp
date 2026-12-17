@@ -2,7 +2,7 @@
  *  Function maximization with real-valued GA (MaxFctFloat):
  *  A simple real-valued GA example with Open BEAGLE
  *
- *  Copyright (C) 2001-2006 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by

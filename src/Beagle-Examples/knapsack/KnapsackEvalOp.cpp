@@ -2,7 +2,7 @@
  *  Multiobjective 0/1 Knapsack (knapsack):
  *  Multiobjective GA example
  *
- *  Copyright (C) 2003-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2003-2026 by Christian Gagne and Marc Parizeau
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by

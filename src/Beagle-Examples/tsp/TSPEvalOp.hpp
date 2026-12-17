@@ -2,7 +2,7 @@
  *  Traveling Salesman Problem (tsp):
  *  Indices integer vector GA example
  *
- *  Copyright (C) 2005-2006 by Christian Gagne
+ *  Copyright (C) 2005-2026 by Christian Gagne
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by

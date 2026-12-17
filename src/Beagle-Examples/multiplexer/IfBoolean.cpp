@@ -1,7 +1,7 @@
 /*
  *  Boolean 11-multiplexer (multiplexer)
  *
- *  Copyright (C) 2006 by Christian Gagne
+ *  Copyright (C) 2006-2026 by Christian Gagne
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
