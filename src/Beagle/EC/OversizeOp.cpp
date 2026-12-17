@@ -88,7 +88,8 @@ void OversizeOp::registerParams(System& ioSystem)
  *  \param ioDeme Deme to enlarge.
  *  \param ioContext Evolutionary context of the operation; its deme index selects
  *    the entry of `ec.pop.size` when the ratio is -1.
- *  \throw Beagle::ValidationException If the ratio is neither at least 1 nor -1.
+ *  \throw Beagle::ValidationException If the ratio is neither at least 1 nor -1,
+ *    or if it is -1 and `ec.pop.size` has no entry for the deme.
  *  \throw Beagle::RunTimeException If the ratio is -1 and `ec.pop.size` is not
  *    registered, or gives a size smaller than the current deme.
  *
@@ -120,8 +121,11 @@ void OversizeOp::operate(Deme& ioDeme, Context& ioContext)
 			throw Beagle_RunTimeExceptionM(getName() + " requires register variable 'ec.pop.size'");
 		}
 		UIntArray::Handle lPopSize = castHandleT<UIntArray>(ioContext.getSystem().getRegister().getEntry("ec.pop.size"));
-		unsigned int      lSpecifiedDemeSize = (*lPopSize)[ioContext.getDemeIndex()];
-		unsigned int      lCurrentDemeSize = ioDeme.size();
+		Beagle_ValidateParameterM(ioContext.getDemeIndex() < lPopSize->size(),
+		                          "ec.pop.size",
+		                          std::string("it has no size for the ") + uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
+		unsigned int lSpecifiedDemeSize = (*lPopSize)[ioContext.getDemeIndex()];
+		unsigned int lCurrentDemeSize = ioDeme.size();
 		if(lSpecifiedDemeSize < lCurrentDemeSize) {
 			throw Beagle_RunTimeExceptionM(std::string("For the ") + uint2ordinal(ioContext.getDemeIndex() + 1) +
 			                               " deme, the size specified in 'ec.pop.size' (" + uint2str(lSpecifiedDemeSize) +

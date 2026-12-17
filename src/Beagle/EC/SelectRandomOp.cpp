@@ -55,11 +55,13 @@ SelectRandomOp::SelectRandomOp(std::string inReproProbaName, std::string inName)
  *  \param ioPool Pool of individuals; it is not modified.
  *  \param ioContext Evolutionary context; its system's randomizer is used.
  *  \return An index drawn uniformly in [0, size - 1]; 0, without a draw, when the
- *    pool holds fewer than 2 individuals.
+ *    pool holds one individual.
+ *  \throw Beagle::RunTimeException If the pool is empty.
  */
 unsigned int SelectRandomOp::selectOneIndividual(Individual::Bag& ioPool, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
+	if(ioPool.empty()) throw Beagle_RunTimeExceptionM("Pool for selection is empty!");
 	if(ioPool.size() < 2) return 0;
 	return ioContext.getSystem().getRandomizer().rollInteger(0, ioPool.size() - 1);
 	Beagle_StackTraceEndM();

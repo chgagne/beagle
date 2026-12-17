@@ -150,6 +150,8 @@ void AdaptBreedingProbaOp::registerParams(System& ioSystem)
  *  \param ioContext Evolutionary context; its randomizer draws the branch, and its
  *    individual index, set by the branch's selection, names the parent.
  *  \return The individual bred by the chosen branch.
+ *  \throw Beagle::ValidationException If `ec.adaptbreed.proba` is not empty
+ *    and does not hold one probability per child branch.
  *
  *  Runs the four steps of the class description: initializes the probabilities
  *  on the first call, chooses a branch, counts the variation and its success,
@@ -188,10 +190,25 @@ Individual::Handle AdaptBreedingProbaOp::breed(Individual::Bag&    inBreedingPoo
 			for(unsigned int i = 0; i < mAdaptedProbas->size(); ++i) (*mAdaptedProbas)[i] /= lSum;
 		}
 	}
-	Beagle_AssertM(mAdaptedProbas->size() == mSuccessCount->size());
-	Beagle_AssertM(mAdaptedProbas->size() == mVariationCount->size());
+
+	// One probability per child is required; counters missing or of another size
+	// (probabilities given alone in a configuration file) start from zero.
+	unsigned int lNbChildren = 0;
+	for(BreederNode::Handle lNode = inChild; lNode != NULL; lNode = lNode->getNextSibling()) ++lNbChildren;
+	Beagle_ValidateParameterM(mAdaptedProbas->size() == lNbChildren,
+	                          "ec.adaptbreed.proba",
+	                          std::string("it must hold one probability per child branch, ") + uint2str(lNbChildren) +
+	                              std::string(" here, but holds ") + uint2str(mAdaptedProbas->size()));
+	if((mSuccessCount->size() != lNbChildren) || (mVariationCount->size() != lNbChildren)) {
+		Beagle_LogDetailedM(
+			ioContext.getSystem().getLogger(),
+			"Breeding probabilities given without matching counters, the success and variation counters start from zero");
+		mSuccessCount->assign(lNbChildren, 0);
+		mVariationCount->assign(lNbChildren, 0);
+	}
 
 	// Get the variation operation to do from breeding probabilities and generate new individual.
+	// If rounding leaves the sum of the probabilities below the draw, the last child is chosen.
 	Individual::Handle lIndiv = NULL;
 	const double       lRndSelVarOp = ioContext.getSystem().getRandomizer().rollUniform(0., 1.);
 	unsigned int       lIndexThisVarOp = 0;
@@ -199,7 +216,7 @@ Individual::Handle AdaptBreedingProbaOp::breed(Individual::Bag&    inBreedingPoo
 	for(BreederNode::Handle lNode = inChild; lNode != NULL; lNode = lNode->getNextSibling()) {
 		Beagle_NonNullPointerAssertM(lNode->getBreederOp());
 		lSum += (*mAdaptedProbas)[lIndexThisVarOp];
-		if(lRndSelVarOp <= lSum) {
+		if((lRndSelVarOp <= lSum) || (lNode->getNextSibling() == NULL)) {
 			std::ostringstream lOSS;
 			lOSS << "Selecting '" << lNode->getBreederOp()->getName();
 			lOSS << "' as variation operator";
@@ -214,9 +231,10 @@ Individual::Handle AdaptBreedingProbaOp::breed(Individual::Bag&    inBreedingPoo
 
 	// Look whether the mutation is successful.
 	++(*mVariationCount)[lIndexThisVarOp];
+	Beagle_NonNullPointerAssertM(lIndiv);
 	Fitness::Handle lFitParent = inBreedingPool[ioContext.getIndividualIndex()]->getFitness();
 	Fitness::Handle lFitChild = lIndiv->getFitness();
-	if(lFitParent->isLess(*lFitChild)) {
+	if((lFitParent != NULL) && (lFitChild != NULL) && lFitParent->isLess(*lFitChild)) {
 		Beagle_LogVerboseM(
 			ioContext.getSystem().getLogger(),
 			"Variation operation successful, the offspring's fitness is better than the parent's fitness");

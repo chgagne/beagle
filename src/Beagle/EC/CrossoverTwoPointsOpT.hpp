@@ -216,7 +216,7 @@ bool Beagle::EC::CrossoverTwoPointsOpT<T>::mate(Beagle::Individual& ioIndiv1,
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype2);
 		Beagle_LogVerboseM(
 			ioContext1.getSystem().getLogger(),
-			"Mating individuals after the " << uint2ordinal(lMatingPoint1 + 1) << " element and before the" << uint2ordinal(lMatingPoint2 + 1) << " element");
+			"Mating individuals after the " << uint2ordinal(lMatingPoint1) << " element and before the " << uint2ordinal(lMatingPoint2 + 1) << " element");
 
 		for(unsigned int i = lMatingPoint1; i < lMatingPoint2; ++i) {
 			typename T::value_type lTemp = (*lGenotype1)[i];
@@ -261,7 +261,7 @@ bool Beagle::EC::CrossoverTwoPointsOpT<T>::mate(Beagle::Individual& ioIndiv1,
 
 		Beagle_LogVerboseM(
 			ioContext1.getSystem().getLogger(),
-			"Mating the " << uint2ordinal(lMatingGenotype + 1) << " genotypes after the " << uint2ordinal(lMatingPoint1 + 1) << " element and before the " << uint2ordinal(lMatingPoint2 + 1) << " element");
+			"Mating the " << uint2ordinal(lMatingGenotype + 1) << " genotypes after the " << uint2ordinal(lMatingPoint1) << " element and before the " << uint2ordinal(lMatingPoint2 + 1) << " element");
 
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype1);
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype2);

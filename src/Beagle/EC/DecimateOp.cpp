@@ -102,7 +102,8 @@ void DecimateOp::registerParams(System& ioSystem)
  *  \param ioDeme Deme to shrink; its individuals must have a valid fitness.
  *  \param ioContext Evolutionary context; its deme index selects the entry of
  *    `ec.pop.size`.
- *  \throw Beagle::ValidationException If the ratio is greater than 1.
+ *  \throw Beagle::ValidationException If the ratio is greater than 1, or
+ *    negative and not -1.
  *
  *  Computes the number of individuals to keep and keeps them, as in the class
  *  description. Leaves the deme unchanged, with a warning, if that number is
@@ -114,6 +115,9 @@ void DecimateOp::operate(Deme& ioDeme, Context& ioContext)
 	Beagle_ValidateParameterM((mDecimationRatio->getWrappedValue() <= 1.0),
 	                          mDecimationRatioName,
 	                          "The decimation ratio must be less than or equal to 1.0.");
+	Beagle_ValidateParameterM((mDecimationRatio->getWrappedValue() >= 0.0) || (mDecimationRatio->getWrappedValue() == -1.0),
+	                          mDecimationRatioName,
+	                          "The decimation ratio must be at least 0.0, or equal to -1.0.");
 
 	Beagle_LogTraceM(
 		ioContext.getSystem().getLogger(),

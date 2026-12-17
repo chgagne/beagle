@@ -131,6 +131,9 @@ void HierarchicalFairCompetitionOp::registerParams(System& ioSystem)
  *  \param ioContext Evolutionary context; its deme index places the deme on the
  *    ladder, and the vivarium gives the next deme.
  *
+ *  \throw Beagle::ValidationException If `ec.hfc.percentile` is not in [0, 1)
+ *    when a threshold is computed (every deme but the first).
+ *
  *  Follows the algorithm of the class description. The threshold table is
  *  emptied at generation 0 and resized to the number of demes minus one. The
  *  deme's order is not kept: ranking uses heaps, and immigrants and newcomers
@@ -156,14 +159,16 @@ void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
 	// Log some information.
 	Beagle_LogTraceM(
 		ioContext.getSystem().getLogger(),
-		"Applying HFC migration to the " << uint2ordinal(ioContext.getDemeIndex()) << " deme");
+		"Applying HFC migration to the " << uint2ordinal(ioContext.getDemeIndex() + 1) << " deme");
 
 	// If the deme is changed.
 	bool lChanged = false;
 
 	// Update fitness threshold.
 	if(ioContext.getDemeIndex() != 0) {
-		Beagle_AssertM(mHFCPercentile->getWrappedValue() < 1.0);
+		Beagle_ValidateParameterM((mHFCPercentile->getWrappedValue() >= 0.0) && (mHFCPercentile->getWrappedValue() < 1.0),
+		                          "ec.hfc.percentile",
+		                          "The HFC percentile must be at least 0.0 and less than 1.0.");
 		const unsigned int lThresholdIndex =
 			(unsigned int)std::ceil((1.0 - mHFCPercentile->getWrappedValue()) * float(ioDeme.size() - 1));
 		std::make_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
@@ -283,7 +288,7 @@ HierarchicalFairCompetitionOp::generateIndividuals(unsigned int inN,
 	Beagle_NonNullPointerAssertM(getRootNode());
 	Beagle_LogTraceM(
 		ioContext.getSystem().getLogger(),
-		"Processing using HFC replacement strategy the" << uint2ordinal(ioContext.getDemeIndex() + 1) << " deme");
+		"Processing using HFC replacement strategy the " << uint2ordinal(ioContext.getDemeIndex() + 1) << " deme");
 	Beagle_LogTraceM(ioContext.getSystem().getLogger(), (*this));
 
 	RouletteT<unsigned int> lRoulette;

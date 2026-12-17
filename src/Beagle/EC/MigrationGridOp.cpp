@@ -230,6 +230,10 @@ void MigrationGridOp::init(System& ioSystem)
 		}
 	}
 
+	// A row or a column of one deme wraps onto itself on a torus: a deme does not
+	// send migrants to itself.
+	for(unsigned int i = 0; i < lNbDemes; ++i) mMigrationMap[i][i] = 0;
+
 	// Call MigrationMapOp post-initialization and exit.
 	MigrationMapOp::init(ioSystem);
 	Beagle_StackTraceEndM();

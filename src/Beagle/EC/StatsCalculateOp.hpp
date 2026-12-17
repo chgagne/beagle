@@ -88,8 +88,8 @@ namespace EC
  *  that is, the mean and the sample standard deviation of the whole population. The
  *  clamp at 0 removes the small negative values that rounding gives when all values
  *  are equal (they printed `nan` before 4.0). The maximum and minimum are the
- *  extremes of the demes' maxima and minima, starting from those of the first
- *  deme, even when it is empty (its statistics then hold zeros). Empty demes add
+ *  extremes of the maxima and minima of the non-empty demes (an empty deme's
+ *  statistics hold zeros, which are ignored). Empty demes add
  *  nothing to the sums; a population of 0 gives zeros, of 1 a deviation of 0.
  *  Every deme must have statistics with the same measures, in the same order, as
  *  the first one. The vivarium statistics also carry the

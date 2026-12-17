@@ -190,7 +190,7 @@ void SelectionOp::registerParams(System& ioSystem)
  *  \param ioContext Evolutionary context.
  *
  *  Makes \e N selections, \e N being the deme size, with selectManyIndividuals(),
- *  split between threads under OpenMP, then rebuilds the deme by active and passive
+ *  split between threads under OpenMP unless isDeterministic(), then rebuilds the deme by active and passive
  *  copies; see the class description for the algorithm and an example. The
  *  selection counts are logged at the verbose level, the copies at the debug
  *  level.
@@ -207,39 +207,44 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 		Beagle_LogTraceM(
 			ioContext.getSystem().getLogger(),
 			std::string("Note that the reproduction probability parameter named '") + mReproProbaName +
-				std::string("' is ignored when no breeder is set in the evolver, as it seems ") +
-				" actually the case.");
+				std::string("' is not used by this operator, which is applied to the whole deme; ") +
+				"it is used only when the operator is in a breeder tree.");
 	}
 
 	// Select individuals
 	std::vector<unsigned int> lIndices(ioDeme.size(), 0);
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-	OpenMP::Handle         lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
-	int                    lNumThreads = lOpenMP->getMaxNumThreads();
-	int                    lSize = ioDeme.size();
-	const Factory&         lFactory = ioContext.getSystem().getFactory();
-	const std::string&     lContextName = lFactory.getConceptTypeName("Context");
-	Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getAllocator(lContextName));
-	Context::Bag           lContexts(lNumThreads);
-	for(int i = 0; i < lNumThreads; ++i)
-		lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
+	// A deterministic operator would make the same selections in every thread.
+	if(isDeterministic()) {
+		selectManyIndividuals(ioDeme.size(), ioDeme, ioContext, lIndices);
+	} else {
+		OpenMP::Handle         lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
+		int                    lNumThreads = lOpenMP->getMaxNumThreads();
+		int                    lSize = ioDeme.size();
+		const Factory&         lFactory = ioContext.getSystem().getFactory();
+		const std::string&     lContextName = lFactory.getConceptTypeName("Context");
+		Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getAllocator(lContextName));
+		Context::Bag           lContexts(lNumThreads);
+		for(int i = 0; i < lNumThreads; ++i)
+			lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
 
-	unsigned int lNbIndividualInt = ioDeme.size() / lNumThreads;
-	unsigned int lNbIndividualFrac = ioDeme.size() % lNumThreads;
-	//	lIndices.resize(ioDeme.size(), 0);
+		unsigned int lNbIndividualInt = ioDeme.size() / lNumThreads;
+		unsigned int lNbIndividualFrac = ioDeme.size() % lNumThreads;
+		//	lIndices.resize(ioDeme.size(), 0);
 
 #pragma omp parallel shared(lIndices, lContexts, lNumThreads)
-	{
-		std::vector<unsigned int> lIndicesVector(lSize, 0);
-		unsigned int              lNbIndividual = lNbIndividualInt;
-		if(lOpenMP->getThreadNum() < lNbIndividualFrac)
-			++lNbIndividual;
-		selectManyIndividuals(lNbIndividual, ioDeme, *lContexts[lOpenMP->getThreadNum()], lIndicesVector);
+		{
+			std::vector<unsigned int> lIndicesVector(lSize, 0);
+			unsigned int              lNbIndividual = lNbIndividualInt;
+			if(lOpenMP->getThreadNum() < lNbIndividualFrac)
+				++lNbIndividual;
+			selectManyIndividuals(lNbIndividual, ioDeme, *lContexts[lOpenMP->getThreadNum()], lIndicesVector);
 
 #pragma omp critical(Beagle_SelectionOp_Reduce_Indices)
-		{
-			for(int i = 0; i < lSize; ++i)
-				lIndices[i] += lIndicesVector[i];
+			{
+				for(int i = 0; i < lSize; ++i)
+					lIndices[i] += lIndicesVector[i];
+			}
 		}
 	}
 

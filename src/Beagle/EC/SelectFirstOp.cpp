@@ -52,13 +52,15 @@ SelectFirstOp::SelectFirstOp(std::string inReproProbaName, std::string inName) :
 
 /*!
  *  \brief Returns the index of the first individual.
- *  \param ioPool Pool of individuals; not used.
+ *  \param ioPool Pool of individuals; only its emptiness is tested.
  *  \param ioContext Evolutionary context; not used.
  *  \return Always 0.
+ *  \throw Beagle::RunTimeException If the pool is empty.
  */
-unsigned int SelectFirstOp::selectOneIndividual(Individual::Bag& /*ioPool*/, Context& /*ioContext*/)
+unsigned int SelectFirstOp::selectOneIndividual(Individual::Bag& ioPool, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
+	if(ioPool.empty()) throw Beagle_RunTimeExceptionM("Pool for selection is empty!");
 	return 0;
 	Beagle_StackTraceEndM();
 }
@@ -67,11 +69,11 @@ unsigned int SelectFirstOp::selectOneIndividual(Individual::Bag& /*ioPool*/, Con
 /*!
  *  \brief Selects \p inN individuals in pool order, cyclically.
  *  \param inN Number of selections to make.
- *  \param ioPool Pool of individuals; only its size is used, and it must not be
- *    empty.
+ *  \param ioPool Pool of individuals; only its size is used.
  *  \param ioContext Evolutionary context; not used.
  *  \param outSelections Selection table written: resized to the pool size, entry
  *    \e j is the number of times individual \e j was selected.
+ *  \throw Beagle::RunTimeException If the pool is empty and \p inN is not 0.
  *
  *  See the class description for the counts.
  */
@@ -81,6 +83,11 @@ void SelectFirstOp::selectManyIndividuals(unsigned int     inN,
                                           std::vector<unsigned int>& outSelections)
 {
 	Beagle_StackTraceBeginM();
+	if(ioPool.empty()) {
+		outSelections.clear();
+		if(inN == 0) return;
+		throw Beagle_RunTimeExceptionM("Pool for selection is empty!");
+	}
 	const unsigned int lDivNP = inN / ioPool.size();
 	const unsigned int lModNP = inN % ioPool.size();
 	outSelections.resize(ioPool.size());

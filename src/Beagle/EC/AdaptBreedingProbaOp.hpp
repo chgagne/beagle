@@ -72,7 +72,8 @@ namespace EC
  *     the sum over all children so that the \f$p_i\f$ sum to 1, and every
  *     \f$n_i\f$ and \f$s_i\f$ is set to 0.
  *  -# **Choice.** A number \e u is drawn uniformly in [0, 1); the chosen child is
- *     the first \e i with \f$u \le p_0 + \dots + p_i\f$. It breeds the
+ *     the first \e i with \f$u \le p_0 + \dots + p_i\f$, or the last child if
+ *     rounding leaves the sum of all the \f$p_i\f$ below \e u. It breeds the
  *     individual that is returned.
  *  -# **Success.** \f$n_i\f$ is incremented; \f$s_i\f$ is incremented too if the
  *     parent's fitness is less than the offspring's (Beagle::Fitness::isLess(),
@@ -82,7 +83,8 @@ namespace EC
  *     parent). A simple fitness that is invalid compares as neither less nor
  *     greater, so the offspring must be evaluated inside the branch, for
  *     example with an evaluation operator between this operator and the
- *     variation operator; otherwise no variation ever counts as a success.
+ *     variation operator; otherwise no variation ever counts as a success. An
+ *     offspring or a parent with no fitness counts as no success.
  *  -# **Adaptation.** When \f$n_i \ge\f$ `ec.adaptbreed.period`, the first other
  *     child \e j (lowest index) with \f$n_j \ge\f$ `ec.adaptbreed.period` is
  *     looked for. If there is one, the success rates \f$r_i = s_i / n_i\f$ and
@@ -117,10 +119,10 @@ namespace EC
  *  register, they are written in milestones and read back on a restart, so the
  *  adaptation continues where it stopped. They are also shared: every
  *  AdaptBreedingProbaOp of a System, in every deme, reads and updates the same
- *  arrays. The three arrays must have one element per child: giving
- *  `ec.adaptbreed.proba` in a configuration file without the two counters
- *  leaves the counters empty, which a Debug build stops on with an assertion
- *  and a Release build indexes out of range.
+ *  arrays. `ec.adaptbreed.proba` must have one element per child, or breed()
+ *  throws a Beagle::ValidationException. If the two counters do not have
+ *  that size too (for example, when `ec.adaptbreed.proba` is given in a
+ *  configuration file without them), they start from zero.
  *
  *  \par XML
  *  The element has the operator's name and contains the child branches:

@@ -121,7 +121,7 @@ namespace EC
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |
  *  |---|---|---|---|
- *  | `ec.hfc.percentile` | Float | 0.85 | Percentile \e P that sets each deme's admission threshold; must be less than 1 (checked by an assertion in Debug builds only). |
+ *  | `ec.hfc.percentile` | Float | 0.85 | Percentile \e P that sets each deme's admission threshold; must be at least 0 and less than 1 (checked). |
  *  | `ec.hfc.interval` | UInt | 1 | HFC runs at the generations that are multiples of it; 0 disables it. |
  *  | `ec.hfc.size` | UInt | 5 | Unused (deprecated since 4.0): every individual above the threshold moves. Still registered so that configuration files that set it load. |
  *  | `ec.pop.size` | UIntArray | 100 | Size of each deme; its length is the number of demes \e D. |

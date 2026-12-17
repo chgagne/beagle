@@ -92,7 +92,7 @@ namespace EC
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |
  *  |---|---|---|---|
- *  | `ec.1cladp.adaptfactor` | Float | 0.9 | Adaptation factor \f$\alpha\f$. |
+ *  | `ec.1cladp.adaptfactor` | Float | 0.9 | Adaptation factor \f$\alpha\f$, greater than 0 and less than 1 (checked by init()). |
  *  | `ec.1cladp.lambda` | UInt | 5 | Current \f$\lambda\f$, updated by the operator at each generation. |
  *  | `ec.1cladp.lambdainit` | UInt | 5 | \f$\lambda\f$ at generation 1. |
  *  | `ec.1cladp.minlambda` | UInt | 2 | Smallest \f$\lambda\f$. |
