@@ -517,21 +517,31 @@ TEST_CASE("A legacy key whose current keys are not registered says so")
 TEST_CASE("A shared legacy bound sets the integer and the real key")
 {
 	// ga.init.minvalue and ga.init.maxvalue were shared by the integer and
-	// float vector initializations. The integer keys are IntArray, whose
-	// reader takes any non-digit as a separator: a fractional value becomes
-	// two components (3.5 is the array 3,5), not a truncated value. Pinned
-	// here and documented in 3-ChangeLog.txt.
+	// float vector initializations. The integer keys are IntArray. Until the
+	// Phase 10 ruling 4h, its reader took any non-digit as a separator, so that
+	// a fractional value became two components (3.5 was the array 3,5); a
+	// fractional value is now an error that names the integer key.
 	Beagle::System::Handle lSystem = makeSystemWithAllKeys();
 	initSystemConsoleOnly(*lSystem);
 	const std::string lOut = readRegisterText(*lSystem,
-	                                          "<Entry key=\"ga.init.minvalue\">-2.75</Entry>"
-	                                          "<Entry key=\"ga.init.maxvalue\">3.5</Entry>");
+	                                          "<Entry key=\"ga.init.minvalue\">-2</Entry>"
+	                                          "<Entry key=\"ga.init.maxvalue\">3</Entry>");
 	INFO(lOut);
 	const Beagle::Register& lRegister = lSystem->getRegister();
-	CHECK(lRegister["fltvec.initunif.minvalue"]->serialize() == "-2.75");
-	CHECK(lRegister["fltvec.initunif.maxvalue"]->serialize() == "3.5");
-	CHECK(lRegister["intvec.init.minvalue"]->serialize() == "-2,75");
-	CHECK(lRegister["intvec.init.maxvalue"]->serialize() == "3,5");
+	CHECK(lRegister["fltvec.initunif.minvalue"]->serialize() == "-2");
+	CHECK(lRegister["fltvec.initunif.maxvalue"]->serialize() == "3");
+	CHECK(lRegister["intvec.init.minvalue"]->serialize() == "-2");
+	CHECK(lRegister["intvec.init.maxvalue"]->serialize() == "3");
+
+	std::string lMessage;
+	try {
+		readRegisterText(*lSystem, "<Entry key=\"ga.init.maxvalue\">3.5</Entry>");
+	} catch(Beagle::IOException& inException) {
+		lMessage = inException.getMessage();
+	}
+	CHECK(lMessage.find("Register entry 'intvec.init.maxvalue' (set by legacy key 'ga.init.maxvalue')") !=
+	      std::string::npos);
+	CHECK(lMessage.find("'3.5'") != std::string::npos);
 }
 
 namespace

@@ -58,8 +58,10 @@
 #ifndef Beagle_Core_WrapperT_hpp
 #define Beagle_Core_WrapperT_hpp
 
+#include <cctype>
 #include <functional>
 #include <limits>
+#include <sstream>
 #include <string>
 #include <type_traits>
 
@@ -211,10 +213,97 @@ bool Beagle::WrapperT<T>::isLess(const Beagle::Object& inRightObj) const
 }
 
 
+namespace Beagle
+{
+namespace detail
+{
+
+/*!
+ *  \brief Name of a wrapped fundamental type, as in the register help.
+ *  \return "Bool", "Int", "UInt", ..., or "value" for any other type.
+ */
+template <class T>
+inline const char* wrappedTypeName()
+{
+	if(std::is_same<T, bool>::value) return "Bool";
+	if(std::is_same<T, char>::value) return "Char";
+	if(std::is_same<T, unsigned char>::value) return "UChar";
+	if(std::is_same<T, short>::value) return "Short";
+	if(std::is_same<T, unsigned short>::value) return "UShort";
+	if(std::is_same<T, int>::value) return "Int";
+	if(std::is_same<T, unsigned int>::value) return "UInt";
+	if(std::is_same<T, long>::value) return "Long";
+	if(std::is_same<T, unsigned long>::value) return "ULong";
+	if(std::is_same<T, float>::value) return "Float";
+	if(std::is_same<T, double>::value) return "Double";
+	return "value";
+}
+
+/*!
+ *  \brief Whether a type is read strictly by parseWrappedValue: bool and the
+ *    integer and floating-point types, except the character types.
+ */
+template <class T>
+struct IsStrictlyReadT
+{
+	static const bool value = std::is_arithmetic<T>::value && !std::is_same<T, char>::value &&
+		!std::is_same<T, signed char>::value && !std::is_same<T, unsigned char>::value;
+};
+
+/*!
+ *  \brief Parse a non-empty value of a wrapper or of an array element.
+ *  \param inText Text to parse.
+ *  \param outValue Value parsed.
+ *  \return False if the text is malformed or out of range for the type.
+ *
+ *  A bool reads 0, 1, false or true. An integer or floating-point value must
+ *  be a single number of the type, in its range, with nothing after it but
+ *  blanks: "abc", "1e3" for an integer, "-1" for an unsigned type and "12x"
+ *  are refused. Other types (strings, characters) are read with operator>>,
+ *  as before Open BEAGLE 4.0: a string reads its first word.
+ */
+template <class T>
+bool parseWrappedValue(const std::string& inText, T& outValue)
+{
+	std::istringstream lISS(inText);
+	if constexpr(std::is_same<T, bool>::value) {
+		std::string lWord;
+		lISS >> lWord >> std::ws;
+		if(!lISS.eof()) return false;
+		if((lWord == "1") || (lWord == "true"))
+			outValue = true;
+		else if((lWord == "0") || (lWord == "false"))
+			outValue = false;
+		else
+			return false;
+		return true;
+	} else if constexpr(IsStrictlyReadT<T>::value) {
+		lISS >> std::ws;
+		// operator>> reads "-1" into an unsigned type as its maximum value.
+		if(std::is_unsigned<T>::value && (lISS.peek() == '-')) return false;
+		T lValue;
+		lISS >> lValue;
+		if(lISS.fail()) return false;
+		lISS >> std::ws;
+		if(!lISS.eof()) return false;
+		outValue = lValue;
+		return true;
+	} else {
+		lISS >> outValue;
+		return true;
+	}
+}
+
+}
+}
+
+
 /*!
  *  \brief Read a wrapper from a XML iterator.
  *  \param inIter XML iterator from which the wrapper is read.
- *  \throw Beagle::IOException If a problem occured during the operation (usually bad format).
+ *  \throw Beagle::IOException If the node is not a string, or if the value is
+ *    malformed or out of range for the type (see detail::parseWrappedValue); the
+ *    message names the value and the type. An empty value reads as T().
  */
 template <class T>
 void Beagle::WrapperT<T>::read(Beagle::XML::ConstIterator inIter)
@@ -227,9 +316,10 @@ void Beagle::WrapperT<T>::read(Beagle::XML::ConstIterator inIter)
 			throw Beagle_IOExceptionNodeM(*inIter, "value of wrapper not found");
 		if(inIter->getValue().empty())
 			mWrappedValue = T();
-		else {
-			std::istringstream lISS(inIter->getValue());
-			lISS >> mWrappedValue;
+		else if(!detail::parseWrappedValue(inIter->getValue(), mWrappedValue)) {
+			throw Beagle_IOExceptionNodeM(*inIter,
+			                              std::string("invalid ") + detail::wrappedTypeName<T>() + " value '" +
+			                                  inIter->getValue() + "'");
 		}
 	}
 	Beagle_StackTraceEndM();

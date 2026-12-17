@@ -52,6 +52,7 @@
 #include "Beagle/Core/AllocatorT.hpp"
 #include "Beagle/Core/ContainerT.hpp"
 #include "Beagle/Core/IOException.hpp"
+#include "Beagle/Core/WrapperT.hpp"
 
 namespace Beagle
 {
@@ -163,6 +164,12 @@ bool Beagle::ArrayT<T>::isLess(const Beagle::Object& inRightObj) const
  *  \brief Read a array from a XML iterator.
  *  \param inIter XML iterator from which the array is read.
  *  \throw Beagle::IOException If a problem occured during the operation (usually bad format).
+ *
+ *  Elements are separated by one delimiter, any character other than a
+ *  letter, a digit, '.', '+' or '-' (',' as written, '/' on the command
+ *  line), or by blanks; a trailing delimiter is ignored. Elements of bool,
+ *  integer and floating-point arrays are read as by WrapperT::read: a
+ *  malformed or out-of-range element throws an IOException naming it.
  */
 template <class T>
 void Beagle::ArrayT<T>::read(Beagle::XML::ConstIterator inIter)
@@ -173,17 +180,50 @@ void Beagle::ArrayT<T>::read(Beagle::XML::ConstIterator inIter)
 	if(!inIter) return;
 	if(inIter->getType() != Beagle::XML::eString)
 		throw Beagle_IOExceptionNodeM(*inIter, "expected string to read array!");
-	std::istringstream lISS(inIter->getValue());
-	while(lISS.good()) {
-		// Nothing left but blanks (empty string, trailing comma): no element.
-		lISS >> std::ws;
-		if(lISS.eof()) break;
-		T lValue;
-		lISS >> lValue;
-		std::vector<T>::push_back(lValue);
-		if(lISS.good() == false) break;
-		int lDelim = lISS.get();
-		if((lISS.good() == false) || (lDelim == -1)) break;
+	if constexpr(detail::IsStrictlyReadT<T>::value) {
+		const std::string& lText = inIter->getValue();
+		const auto         isElementChar = [](char inChar) {
+			return (std::isalnum(static_cast<unsigned char>(inChar)) != 0) || (inChar == '.') ||
+				(inChar == '+') || (inChar == '-');
+		};
+		const auto isBlank = [](char inChar) {
+			return std::isspace(static_cast<unsigned char>(inChar)) != 0;
+		};
+		std::string::size_type i = 0;
+		while((i < lText.size()) && isBlank(lText[i])) ++i;
+		while(i < lText.size()) {
+			std::string::size_type lEnd = i;
+			while((lEnd < lText.size()) && isElementChar(lText[lEnd])) ++lEnd;
+			const std::string lElement = lText.substr(i, lEnd - i);
+			T                 lValue;
+			if(lElement.empty() || !detail::parseWrappedValue(lElement, lValue)) {
+				throw Beagle_IOExceptionNodeM(*inIter,
+				                              std::string("invalid ") + detail::wrappedTypeName<T>() +
+				                                  " element '" + (lElement.empty() ? lText.substr(i, 1) : lElement) +
+				                                  "' in array '" + lText + "'");
+			}
+			std::vector<T>::push_back(lValue);
+			i = lEnd;
+			while((i < lText.size()) && isBlank(lText[i])) ++i;
+			// One delimiter, or blanks alone, separate two elements.
+			if((i < lText.size()) && !isElementChar(lText[i])) {
+				++i;
+				while((i < lText.size()) && isBlank(lText[i])) ++i;
+			}
+		}
+	} else {
+		std::istringstream lISS(inIter->getValue());
+		while(lISS.good()) {
+			// Nothing left but blanks (empty string, trailing comma): no element.
+			lISS >> std::ws;
+			if(lISS.eof()) break;
+			T lValue;
+			lISS >> lValue;
+			std::vector<T>::push_back(lValue);
+			if(lISS.good() == false) break;
+			int lDelim = lISS.get();
+			if((lISS.good() == false) || (lDelim == -1)) break;
+		}
 	}
 	Beagle_StackTraceEndM();
 }
