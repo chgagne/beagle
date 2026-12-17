@@ -119,6 +119,7 @@ public:
 	typedef Beagle::ContainerT<HistoryFlushOp, Beagle::Operator::Bag> Bag;
 
 	explicit HistoryFlushOp(std::string inName = "HistoryFlushOp");
+	//! Destructor.
 	virtual ~HistoryFlushOp()
 	{ }
 

@@ -91,8 +91,10 @@ public:
 	//! LinGP::InstructionSet mixed bag type.
 	typedef ContainerT<InstructionSet, Instruction::Bag::Bag> Bag;
 
+	//! Default constructor.
 	explicit InstructionSet()
 	{ }
+	//! Destructor.
 	virtual ~InstructionSet()
 	{ }
 

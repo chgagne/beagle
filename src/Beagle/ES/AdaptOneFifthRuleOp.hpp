@@ -166,6 +166,7 @@ public:
 
 	explicit AdaptOneFifthRuleOp(std::string inSigmaName = "fltvec.mutgauss.sigma",
 	                             std::string inName = "ES-AdaptOneFifthRuleOp");
+	//! Destructor.
 	virtual ~AdaptOneFifthRuleOp()
 	{ }
 

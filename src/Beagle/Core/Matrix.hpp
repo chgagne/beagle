@@ -122,6 +122,7 @@ public:
 		mMatrix(inMatrix)
 	{ }
 
+	//! Destructor.
 	virtual ~Matrix()
 	{ }
 

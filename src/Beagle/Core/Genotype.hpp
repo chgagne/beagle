@@ -103,6 +103,7 @@ public:
 	//! Default constructor.
 	Genotype()
 	{ }
+	//! Destructor.
 	virtual ~Genotype()
 	{ }
 

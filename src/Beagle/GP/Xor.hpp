@@ -91,6 +91,7 @@ public:
 		Bag;
 
 	explicit Xor(std::string inName = "XOR");
+	//! Destructor.
 	virtual ~Xor()
 	{ }
 

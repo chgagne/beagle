@@ -115,6 +115,7 @@ public:
 
 	explicit CrossoverNWOXOp(std::string inMatingPbName = "intvec.cxnwo.prob",
 	                         std::string inName = "IntVec-CrossoverNWOXOp");
+	//! Destructor.
 	virtual ~CrossoverNWOXOp()
 	{ }
 

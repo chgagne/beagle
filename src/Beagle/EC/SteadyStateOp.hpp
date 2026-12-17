@@ -127,6 +127,7 @@ public:
 	typedef Beagle::ContainerT<SteadyStateOp, Beagle::ReplacementStrategyOp::Bag> Bag;
 
 	explicit SteadyStateOp(std::string inName = "SteadyStateOp");
+	//! Destructor.
 	virtual ~SteadyStateOp()
 	{ }
 

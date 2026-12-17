@@ -109,6 +109,7 @@ public:
 		EC::CrossoverOnePointOpT<FltVec::FloatVector>(inMatingPbName, inName)
 	{ }
 
+	//! Destructor.
 	virtual ~CrossoverOnePointOp()
 	{ }
 };

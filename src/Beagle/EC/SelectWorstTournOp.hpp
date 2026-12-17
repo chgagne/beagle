@@ -101,6 +101,7 @@ public:
 
 	explicit SelectWorstTournOp(std::string inReproProbaName = "ec.repro.prob",
 	                            std::string inName = "SelectWorstTournOp");
+	//! Destructor.
 	virtual ~SelectWorstTournOp()
 	{ }
 

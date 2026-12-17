@@ -108,6 +108,7 @@ public:
 		Bag;
 
 	explicit DivideT(std::string inName = "DIV");
+	//! Destructor.
 	virtual ~DivideT()
 	{ }
 

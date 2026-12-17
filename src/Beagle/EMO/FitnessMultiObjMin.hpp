@@ -91,6 +91,7 @@ public:
 
 	explicit FitnessMultiObjMin(unsigned int inSize = 0, double inValue = 0.f);
 	explicit FitnessMultiObjMin(const std::vector<double>& inFitness);
+	//! Destructor.
 	virtual ~FitnessMultiObjMin()
 	{ }
 

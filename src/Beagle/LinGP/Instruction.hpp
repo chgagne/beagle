@@ -135,6 +135,7 @@ public:
 
 	explicit Instruction(const char* inName = "");
 	explicit Instruction(std::string inName);
+	//! Destructor.
 	virtual ~Instruction()
 	{ }
 

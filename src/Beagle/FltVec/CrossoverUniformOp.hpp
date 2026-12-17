@@ -112,6 +112,7 @@ public:
 		EC::CrossoverUniformOpT<FltVec::FloatVector>(inMatingPbName, inDistribPbName, inName)
 	{ }
 
+	//! Destructor.
 	virtual ~CrossoverUniformOp()
 	{ }
 };

@@ -104,6 +104,7 @@ public:
 	typedef ContainerT<DataSetRegression, Component::Bag> Bag;
 
 	explicit DataSetRegression(const std::string& inName = std::string("DataSetRegression"));
+	//! Destructor.
 	virtual ~DataSetRegression()
 	{ }
 

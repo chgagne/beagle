@@ -130,6 +130,7 @@ public:
 	explicit RecombinationOp(std::string inRecombProbaName = "ec.recomb.prob",
 	                         std::string inNumberRecombName = "ec.recomb.nbrind",
 	                         std::string inName = "RecombinationOp");
+	//! Destructor.
 	virtual ~RecombinationOp()
 	{ }
 

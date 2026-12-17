@@ -332,6 +332,7 @@ public:
 	Logger(void) :
 		Component("Logger")
 	{ }
+	//! Destructor.
 	virtual ~Logger()
 	{ }
 

@@ -125,6 +125,7 @@ public:
 
 	explicit CrossoverOp(std::string inMatingPbName = "ec.cx.prob",
 	                     std::string inName = "CrossoverOp");
+	//! Destructor.
 	virtual ~CrossoverOp()
 	{ }
 

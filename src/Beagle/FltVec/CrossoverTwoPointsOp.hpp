@@ -108,6 +108,7 @@ public:
 		EC::CrossoverTwoPointsOpT<FltVec::FloatVector>(inMatingPbName, inName)
 	{ }
 
+	//! Destructor.
 	virtual ~CrossoverTwoPointsOp()
 	{ }
 };

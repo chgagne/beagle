@@ -107,6 +107,7 @@ public:
 		EC::CrossoverOnePointOpT<BitStr::BitString>(inMatingPbName, inName)
 	{ }
 
+	//! Destructor.
 	virtual ~CrossoverOnePointOp()
 	{ }
 };

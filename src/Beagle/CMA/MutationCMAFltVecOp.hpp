@@ -123,6 +123,7 @@ public:
 
 	explicit MutationCMAFltVecOp(std::string inMutationPbName = "cma.mutpb",
 	                             std::string inName = "CMA-MutationCMAFltVecOp");
+	//! Destructor.
 	virtual ~MutationCMAFltVecOp()
 	{ }
 

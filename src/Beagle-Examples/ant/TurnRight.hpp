@@ -63,6 +63,7 @@ public:
 		Bag;
 
 	explicit TurnRight();
+	//! Destructor.
 	virtual ~TurnRight()
 	{ }
 

@@ -88,6 +88,7 @@ public:
 	typedef ContainerT<Package, PackageAbstract::Bag> Bag;
 
 	Package();
+	//! Destructor.
 	virtual ~Package()
 	{ }
 

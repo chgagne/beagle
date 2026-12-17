@@ -165,6 +165,7 @@ public:
 	explicit CrossoverOp(std::string inMatingPbName = "gp.cx.indpb",
 	                     std::string inDistribPbName = "gp.cx.distrpb",
 	                     std::string inName = "GP-CrossoverOp");
+	//! Destructor.
 	virtual ~CrossoverOp()
 	{ }
 

@@ -118,6 +118,7 @@ public:
 	explicit InitializationQROp(unsigned int inVectorSize = 0,
 	                            std::string  inReproProbaName = "ec.repro.prob",
 	                            std::string  inName = "SAES-InitializationQROp");
+	//! Destructor.
 	virtual ~InitializationQROp()
 	{ }
 

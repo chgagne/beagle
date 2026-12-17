@@ -93,6 +93,7 @@ public:
 		Bag;
 
 	explicit IndividualSizeFrequencyStatsOp(std::string inName = "IndividualSizeFrequencyStatsOp");
+	//! Destructor.
 	virtual ~IndividualSizeFrequencyStatsOp()
 	{ }
 

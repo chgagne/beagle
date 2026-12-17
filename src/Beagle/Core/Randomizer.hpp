@@ -179,6 +179,7 @@ public:
 		Bag;
 
 	Randomizer(unsigned long inSeed = 0);
+	//! Destructor.
 	virtual ~Randomizer()
 	{ }
 

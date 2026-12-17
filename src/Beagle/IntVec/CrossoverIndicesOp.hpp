@@ -135,6 +135,7 @@ public:
 
 	explicit CrossoverIndicesOp(std::string inMatingPbName = "intvec.cxind.prob",
 	                            std::string inName = "IntVec-CrossoverIndicesOp");
+	//! Destructor.
 	virtual ~CrossoverIndicesOp()
 	{ }
 

@@ -103,6 +103,7 @@ public:
 		Bag;
 
 	explicit TermBroadcastOp(std::string inName = "Coev-TermBroadcastOp");
+	//! Destructor.
 	virtual ~TermBroadcastOp()
 	{ }
 

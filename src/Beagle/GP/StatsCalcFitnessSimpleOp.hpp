@@ -117,6 +117,7 @@ public:
 		Bag;
 
 	explicit StatsCalcFitnessSimpleOp(std::string inName = "GP-StatsCalcFitnessSimpleOp");
+	//! Destructor.
 	virtual ~StatsCalcFitnessSimpleOp()
 	{ }
 

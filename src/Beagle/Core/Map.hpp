@@ -122,6 +122,7 @@ public:
 	//! Constructs an empty map.
 	Map()
 	{ }
+	//! Destructor.
 	virtual ~Map()
 	{ }
 

@@ -95,6 +95,7 @@ public:
 		Bag;
 
 	explicit MultiplyT(std::string inName = "MUL");
+	//! Destructor.
 	virtual ~MultiplyT()
 	{ }
 

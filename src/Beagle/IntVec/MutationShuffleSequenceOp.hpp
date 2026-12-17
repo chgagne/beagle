@@ -108,6 +108,7 @@ public:
 
 	explicit MutationShuffleSequenceOp(std::string inMutationPbName = "intvec.mutshf.indpb",
 	                                   std::string inName = "IntVec-MutationShuffleSequenceOp");
+	//! Destructor.
 	virtual ~MutationShuffleSequenceOp()
 	{ }
 

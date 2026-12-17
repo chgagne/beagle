@@ -154,10 +154,12 @@ public:
 #ifdef BEAGLE_HAVE_RTTI
 	explicit PrimitiveSet(const std::type_info* inRootType = NULL);
 #else  // BEAGLE_HAVE_RTTI
+	//! Constructs an empty primitive set (builds without RTTI).
 	PrimitiveSet()
 	{ }
 #endif // BEAGLE_HAVE_RTTI
 
+	//! Destructor.
 	virtual ~PrimitiveSet()
 	{ }
 

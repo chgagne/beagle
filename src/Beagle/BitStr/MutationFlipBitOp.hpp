@@ -112,6 +112,7 @@ public:
 	explicit MutationFlipBitOp(std::string inMutationPbName = "bitstr.mutflip.indpb",
 	                           std::string inBitMutatePbName = "bitstr.mutflip.bitpb",
 	                           std::string inName = "BitStr-MutationFlipBitOp");
+	//! Destructor.
 	virtual ~MutationFlipBitOp()
 	{ }
 

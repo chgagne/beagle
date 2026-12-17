@@ -101,6 +101,7 @@ public:
 	HistoryEntry(const std::vector<HistoryID>& inParents,
 	             const std::string&            inOpName,
 	             const std::string&            inAction);
+	//! Destructor.
 	virtual ~HistoryEntry()
 	{ }
 

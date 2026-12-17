@@ -119,6 +119,7 @@ public:
 		Bag;
 
 	explicit TermCMAOp(std::string inName = "CMA-TermCMAOp");
+	//! Destructor.
 	virtual ~TermCMAOp()
 	{ }
 

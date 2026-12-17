@@ -140,6 +140,7 @@ public:
 	explicit MigrationMapOp(Beagle::EC::SelectionOp::Handle inSelectionOp,
 	                        Beagle::EC::SelectionOp::Handle inReplacementOp,
 	                        std::string                     inName = "MigrationMapOp");
+	//! Destructor.
 	virtual ~MigrationMapOp()
 	{ }
 

@@ -164,6 +164,7 @@ public:
 	explicit MutationSwapSubtreeConstrainedOp(std::string inMutationPbName = "gp.mutsst.indpb",
 	                                          std::string inDistribPbName = "gp.mutsst.distrpb",
 	                                          std::string inName = "GP-MutationSwapSubtreeConstrainedOp");
+	//! Destructor.
 	virtual ~MutationSwapSubtreeConstrainedOp()
 	{ }
 

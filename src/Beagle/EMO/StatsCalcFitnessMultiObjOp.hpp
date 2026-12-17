@@ -114,6 +114,7 @@ public:
 	typedef ContainerT<StatsCalcFitnessMultiObjOp, Beagle::EC::StatsCalculateOp::Bag> Bag;
 
 	explicit StatsCalcFitnessMultiObjOp(std::string inName = "StatsCalcFitnessMultiObjOp");
+	//! Destructor.
 	virtual ~StatsCalcFitnessMultiObjOp()
 	{ }
 

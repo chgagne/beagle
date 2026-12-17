@@ -146,6 +146,7 @@ public:
 
 	explicit TokenT(std::string inName = "TOKEN");
 	explicit TokenT(std::string inName, const T& inToken);
+	//! Destructor.
 	virtual ~TokenT()
 	{ }
 

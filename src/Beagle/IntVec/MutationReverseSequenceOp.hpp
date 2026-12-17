@@ -103,6 +103,7 @@ public:
 
 	explicit MutationReverseSequenceOp(std::string inMutationPbName = "intvec.mutrev.indpb",
 	                                   std::string inName = "IntVec-MutationReverseSequenceOp");
+	//! Destructor.
 	virtual ~MutationReverseSequenceOp()
 	{ }
 

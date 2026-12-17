@@ -89,6 +89,7 @@ public:
 		Bag;
 
 	explicit ResourcesExceededExecutionException(std::string inMessage = "");
+	//! Destructor.
 	virtual ~ResourcesExceededExecutionException() throw()
 	{ }
 

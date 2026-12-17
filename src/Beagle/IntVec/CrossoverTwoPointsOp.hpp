@@ -89,6 +89,7 @@ public:
 		EC::CrossoverTwoPointsOpT<IntegerVector>(inMatingPbName, inName)
 	{ }
 
+	//! Destructor.
 	virtual ~CrossoverTwoPointsOp()
 	{ }
 };

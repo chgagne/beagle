@@ -110,6 +110,7 @@ public:
 	typedef Beagle::ContainerT<AlgoSequential, Beagle::Algorithm::Bag> Bag;
 
 	AlgoSequential(void);
+	//! Destructor.
 	virtual ~AlgoSequential()
 	{ }
 

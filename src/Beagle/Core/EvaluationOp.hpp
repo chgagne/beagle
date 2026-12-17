@@ -149,6 +149,7 @@ public:
 		Bag;
 
 	explicit EvaluationOp(std::string inName = "EvaluationOp");
+	//! Destructor.
 	virtual ~EvaluationOp()
 	{ }
 

@@ -103,6 +103,7 @@ public:
 	typedef Beagle::ContainerT<StatsCalcFitnessSimpleOp, Beagle::EC::StatsCalculateOp::Bag> Bag;
 
 	explicit StatsCalcFitnessSimpleOp(std::string inName = "StatsCalcFitnessSimpleOp");
+	//! Destructor.
 	virtual ~StatsCalcFitnessSimpleOp()
 	{ }
 

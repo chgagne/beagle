@@ -106,6 +106,7 @@ public:
 	typedef Beagle::ContainerT<TermMaxFitnessOp, Beagle::EC::TerminationOp::Bag> Bag;
 
 	explicit TermMaxFitnessOp(float inMaxFitness = 1.0, std::string inName = "TermMaxFitnessOp");
+	//! Destructor.
 	virtual ~TermMaxFitnessOp()
 	{ }
 

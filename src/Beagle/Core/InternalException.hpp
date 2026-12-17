@@ -130,6 +130,7 @@ public:
 	explicit InternalException(std::string  inMessage = "",
 	                           std::string  inFileName = "",
 	                           unsigned int inLineNumber = 0);
+	//! Destructor.
 	virtual ~InternalException() throw()
 	{ }
 

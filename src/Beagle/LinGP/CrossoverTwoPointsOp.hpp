@@ -102,6 +102,7 @@ public:
 		EC::CrossoverTwoPointsOpT<Program>(inMatingPbName, inName)
 	{ }
 
+	//! Destructor.
 	virtual ~CrossoverTwoPointsOp()
 	{ }
 };

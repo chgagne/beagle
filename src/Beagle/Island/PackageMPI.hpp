@@ -83,6 +83,7 @@ public:
 	typedef ContainerT<PackageMPI, Beagle::PackageAbstract::Bag> Bag;
 
 	PackageMPI(void);
+	//! Destructor.
 	virtual ~PackageMPI()
 	{ }
 

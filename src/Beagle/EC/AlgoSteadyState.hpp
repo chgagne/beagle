@@ -115,6 +115,7 @@ public:
 	typedef Beagle::ContainerT<AlgoSteadyState, Beagle::Algorithm::Bag> Bag;
 
 	AlgoSteadyState();
+	//! Destructor.
 	virtual ~AlgoSteadyState()
 	{ }
 

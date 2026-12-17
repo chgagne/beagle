@@ -124,6 +124,7 @@ public:
 
 	explicit CrossoverTwoPointsOpT(std::string inMatingPbName = "ec.cx2p.prob",
 	                               std::string inName = "CrossoverTwoPointsOpT");
+	//! Destructor.
 	virtual ~CrossoverTwoPointsOpT()
 	{ }
 

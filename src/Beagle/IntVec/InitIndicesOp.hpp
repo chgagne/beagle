@@ -107,6 +107,7 @@ public:
 	explicit InitIndicesOp(unsigned int inIntVectorSize = 0,
 	                       std::string  inReproProbaName = "ec.repro.prob",
 	                       std::string  inName = "IntVec-InitIndicesOp");
+	//! Destructor.
 	virtual ~InitIndicesOp()
 	{ }
 

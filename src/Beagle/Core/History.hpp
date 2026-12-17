@@ -236,6 +236,7 @@ public:
 	typedef ContainerT<History, Component::Bag> Bag;
 
 	explicit History();
+	//! Destructor.
 	virtual ~History()
 	{ }
 

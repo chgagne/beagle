@@ -108,6 +108,7 @@ public:
 		Bag;
 
 	explicit And(std::string inName = "AND");
+	//! Destructor.
 	virtual ~And()
 	{ }
 

@@ -113,6 +113,7 @@ public:
 	explicit MutationUniformOp(std::string inMutationPbName = "intvec.mutunif.indpb",
 	                           std::string inIntMutatePbName = "intvec.mutunif.intpb",
 	                           std::string inName = "IntVec-MutationUniformOp");
+	//! Destructor.
 	virtual ~MutationUniformOp()
 	{ }
 

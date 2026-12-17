@@ -137,6 +137,7 @@ public:
 
 	explicit CrossoverSBXOp(std::string inMatingPbName = "fltvec.cxsbx.prob",
 	                        std::string inName = "FltVec-CrossoverSBXOp");
+	//! Destructor.
 	virtual ~CrossoverSBXOp()
 	{ }
 

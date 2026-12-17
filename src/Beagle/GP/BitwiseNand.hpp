@@ -93,6 +93,7 @@ public:
 		Bag;
 
 	explicit BitwiseNand(std::string inName = "BITWISE-NAND");
+	//! Destructor.
 	virtual ~BitwiseNand()
 	{ }
 

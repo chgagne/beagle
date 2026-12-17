@@ -129,6 +129,7 @@ public:
 	explicit MigrationGridOp(SelectionOp::Handle inSelectionOp,
 	                         SelectionOp::Handle inReplacementOp,
 	                         std::string         inName = "MigrationGridOp");
+	//! Destructor.
 	virtual ~MigrationGridOp()
 	{ }
 

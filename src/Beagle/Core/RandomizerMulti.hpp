@@ -137,6 +137,7 @@ public:
 		Bag;
 
 	RandomizerMulti(Randomizer::Bag::Handle inRandomizers = 0);
+	//! Destructor.
 	virtual ~RandomizerMulti() { }
 
 	/*!

@@ -102,6 +102,7 @@ public:
 	explicit RecombinationWeightedOp(std::string inRecombPbName = "saes.recomb.prob",
 	                                 std::string inNumberRecombName = "saes.recomb.nbind",
 	                                 std::string inName = "SAES-RecombinationWeightedOp");
+	//! Destructor.
 	virtual ~RecombinationWeightedOp()
 	{ }
 

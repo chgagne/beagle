@@ -146,6 +146,7 @@ public:
 	typedef ContainerT<ReplacementStrategyOp, Operator::Bag> Bag;
 
 	ReplacementStrategyOp(std::string inName = "Unnamed");
+	//! Destructor.
 	virtual ~ReplacementStrategyOp()
 	{ }
 

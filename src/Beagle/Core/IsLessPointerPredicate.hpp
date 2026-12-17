@@ -74,8 +74,10 @@ class IsLessPointerPredicate
 {
 
 public:
+	//! Default constructor.
 	IsLessPointerPredicate()
 	{ }
+	//! Destructor.
 	~IsLessPointerPredicate()
 	{ }
 

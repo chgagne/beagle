@@ -109,6 +109,7 @@ public:
 
 	explicit MutationQRCMAFltVecOp(std::string inMutationPbName = "cma.mutpb",
 	                               std::string inName = "CMA-MutationQRCMAFltVecOp");
+	//! Destructor.
 	virtual ~MutationQRCMAFltVecOp()
 	{ }
 

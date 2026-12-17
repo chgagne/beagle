@@ -93,6 +93,7 @@ public:
 		Bag;
 
 	explicit BitwiseNor(std::string inName = "BITWISE-NOR");
+	//! Destructor.
 	virtual ~BitwiseNor()
 	{ }
 

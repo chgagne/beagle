@@ -95,6 +95,7 @@ public:
 		Bag;
 
 	explicit SubtractT(std::string inName = "SUB");
+	//! Destructor.
 	virtual ~SubtractT()
 	{ }
 

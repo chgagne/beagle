@@ -125,6 +125,7 @@ public:
 
 	explicit InitializationOp(std::string inReproProbaName = "ec.repro.prob",
 	                          std::string inName = "InitializationOp");
+	//! Destructor.
 	virtual ~InitializationOp()
 	{ }
 

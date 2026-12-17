@@ -66,8 +66,10 @@ class IsEqualPointerPredicate
 {
 
 public:
+	//! Default constructor.
 	IsEqualPointerPredicate()
 	{ }
+	//! Destructor.
 	~IsEqualPointerPredicate()
 	{ }
 

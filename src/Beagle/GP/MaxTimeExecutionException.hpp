@@ -91,6 +91,7 @@ public:
 	explicit MaxTimeExecutionException(std::string inMessage = "",
 	                                   double      inTimeElapsed = 0.0,
 	                                   double      inMaxTimeAllowed = 0.0);
+	//! Destructor.
 	virtual ~MaxTimeExecutionException() throw()
 	{ }
 

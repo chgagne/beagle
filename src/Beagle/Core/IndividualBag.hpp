@@ -89,6 +89,7 @@ public:
 	typedef ContainerT<IndividualBag, ContainerT<Individual, ContainerT<Genotype, Member::Bag>::Bag>::Bag> Bag;
 
 	explicit IndividualBag(unsigned int inN = 0, Individual::Handle inModel = NULL);
+	//! Destructor.
 	virtual ~IndividualBag()
 	{ }
 

@@ -118,6 +118,7 @@ public:
 	typedef ContainerT<OpenMP, Component::Bag> Bag;
 
 	explicit OpenMP();
+	//! Destructor.
 	virtual ~OpenMP()
 	{ }
 

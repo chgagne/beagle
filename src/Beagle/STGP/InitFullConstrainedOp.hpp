@@ -142,6 +142,7 @@ public:
 
 	explicit InitFullConstrainedOp(std::string inReproProbaName = "ec.repro.prob",
 	                               std::string inName = "GP-InitFullConstrainedOp");
+	//! Destructor.
 	virtual ~InitFullConstrainedOp()
 	{ }
 

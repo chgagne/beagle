@@ -126,6 +126,7 @@ public:
 	explicit CrossoverUPMXOp(std::string inMatingPbName = "intvec.cxupm.prob",
 	                         std::string inDistribPbName = "intvec.cxupm.distribprob",
 	                         std::string inName = "IntVec-CrossoverUPMXOp");
+	//! Destructor.
 	virtual ~CrossoverUPMXOp()
 	{ }
 

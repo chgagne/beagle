@@ -156,6 +156,7 @@ public:
 	                            std::string                  inMutationPbName = "gp.mutstd.indpb",
 	                            std::string                  inMaxRegenDepthName = "gp.mutstd.maxdepth",
 	                            std::string                  inName = "GP-MutationStandardOp");
+	//! Destructor.
 	virtual ~MutationStandardOp()
 	{ }
 

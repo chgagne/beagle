@@ -131,6 +131,7 @@ public:
 	explicit RecombinationWeightedOp(std::string inRecombPbName = "es.recomb.prob",
 	                                 std::string inNumberRecombName = "es.recomb.nbind",
 	                                 std::string inName = "ES-RecombinationWeightedOp");
+	//! Destructor.
 	virtual ~RecombinationWeightedOp()
 	{ }
 

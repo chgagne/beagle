@@ -184,6 +184,7 @@ public:
 		Bag;
 
 	explicit ModuleCompressOp(std::string inName = "GP-ModuleCompressOp");
+	//! Destructor.
 	virtual ~ModuleCompressOp()
 	{ }
 

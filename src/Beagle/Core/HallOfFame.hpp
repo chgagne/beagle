@@ -155,6 +155,7 @@ public:
 
 	explicit HallOfFame(unsigned int inN = 0);
 	explicit HallOfFame(unsigned int inN, const HallOfFame::Entry& inModel);
+	//! Destructor.
 	virtual ~HallOfFame()
 	{ }
 

@@ -63,6 +63,7 @@ public:
 		Bag;
 
 	explicit Move();
+	//! Destructor.
 	virtual ~Move()
 	{ }
 

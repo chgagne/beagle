@@ -64,6 +64,7 @@ public:
 	IsLessCrowdingPairPredicate(unsigned int inSortingObj = 0) :
 		mSortingObj(inSortingObj)
 	{ }
+	//! Destructor.
 	~IsLessCrowdingPairPredicate()
 	{ }
 	/*!

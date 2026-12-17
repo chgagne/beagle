@@ -109,6 +109,7 @@ public:
 		Bag;
 
 	explicit PrimitiveUsageStatsOp(std::string inName = "GP-PrimitiveUsageStatsOp");
+	//! Destructor.
 	virtual ~PrimitiveUsageStatsOp()
 	{ }
 

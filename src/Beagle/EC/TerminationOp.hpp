@@ -88,6 +88,7 @@ public:
 	typedef Beagle::ContainerT<TerminationOp, Beagle::Operator::Bag> Bag;
 
 	explicit TerminationOp(std::string inName = "TerminationOp");
+	//! Destructor.
 	virtual ~TerminationOp()
 	{ }
 

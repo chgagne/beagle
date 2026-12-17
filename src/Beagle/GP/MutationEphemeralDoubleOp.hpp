@@ -109,6 +109,7 @@ public:
 		Beagle::GP::MutationEphemeralOpT<Double>(inMutationPbName, inEphemeralNameParamName, inName)
 	{ }
 
+	//! Destructor.
 	virtual ~MutationEphemeralDoubleOp()
 	{ }
 };

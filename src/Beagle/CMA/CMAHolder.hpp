@@ -166,6 +166,7 @@ public:
 		Bag;
 
 	explicit CMAHolder();
+	//! Destructor.
 	virtual ~CMAHolder()
 	{ }
 

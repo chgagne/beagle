@@ -127,6 +127,7 @@ public:
 	                              std::string inMutateGaussMuName = "fltvec.mutgauss.mu",
 	                              std::string inMutateGaussSigmaName = "fltvec.mutgauss.sigma",
 	                              std::string inName = "FltVec-MutationGaussianQROp");
+	//! Destructor.
 	virtual ~MutationGaussianQROp()
 	{ }
 

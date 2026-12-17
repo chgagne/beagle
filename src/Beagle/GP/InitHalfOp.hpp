@@ -103,6 +103,7 @@ public:
 
 	explicit InitHalfOp(std::string inReproProbaName = "ec.repro.prob",
 	                    std::string inName = "GP-InitHalfOp");
+	//! Destructor.
 	virtual ~InitHalfOp()
 	{ }
 

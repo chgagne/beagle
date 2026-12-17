@@ -90,6 +90,7 @@ public:
 		Bag;
 
 	explicit Not(std::string inName = "NOT");
+	//! Destructor.
 	virtual ~Not()
 	{ }
 

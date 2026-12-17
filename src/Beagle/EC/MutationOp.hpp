@@ -125,6 +125,7 @@ public:
 
 	explicit MutationOp(std::string inMutationPbName = "ec.mut.prob",
 	                    std::string inName = "MutationOp");
+	//! Destructor.
 	virtual ~MutationOp()
 	{ }
 

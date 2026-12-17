@@ -71,6 +71,7 @@ public:
 		Bag;
 
 	explicit IfFoodAhead();
+	//! Destructor.
 	virtual ~IfFoodAhead()
 	{ }
 

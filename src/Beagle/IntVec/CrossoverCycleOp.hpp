@@ -119,6 +119,7 @@ public:
 
 	explicit CrossoverCycleOp(std::string inMatingPbName = "intvec.cxc.prob",
 	                          std::string inName = "IntVec-CrossoverCycleOp");
+	//! Destructor.
 	virtual ~CrossoverCycleOp()
 	{ }
 

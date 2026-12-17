@@ -159,6 +159,7 @@ public:
 		Bag;
 
 	explicit AdaptBreedingProbaOp(std::string inName = "AdaptBreedingProbaOp");
+	//! Destructor.
 	virtual ~AdaptBreedingProbaOp()
 	{ }
 

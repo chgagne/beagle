@@ -115,6 +115,7 @@ public:
 		Bag;
 
 	explicit BitwiseAnd(std::string inName = "BITWISE-AND");
+	//! Destructor.
 	virtual ~BitwiseAnd()
 	{ }
 

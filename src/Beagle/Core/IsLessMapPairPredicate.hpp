@@ -71,8 +71,10 @@ class IsLessMapPairPredicate
 {
 
 public:
+	//! Default constructor.
 	IsLessMapPairPredicate()
 	{ }
+	//! Destructor.
 	~IsLessMapPairPredicate()
 	{ }
 

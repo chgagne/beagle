@@ -129,6 +129,7 @@ public:
 
 	explicit CrossoverOnePointOpT(std::string inMatingPbName = "ec.cx1p.prob",
 	                              std::string inName = "CrossoverOnePointOpT");
+	//! Destructor.
 	virtual ~CrossoverOnePointOpT()
 	{ }
 

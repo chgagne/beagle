@@ -128,6 +128,7 @@ public:
 
 	explicit SelectTournamentOp(std::string inReproProbaName = "ec.repro.prob",
 	                            std::string inName = "SelectTournamentOp");
+	//! Destructor.
 	virtual ~SelectTournamentOp()
 	{ }
 

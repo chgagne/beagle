@@ -210,6 +210,7 @@ public:
 
 	explicit Primitive(unsigned int inNumberArguments = GP::Primitive::eAny,
 	                   std::string  inName = "UnnamedPrimitive");
+	//! Destructor.
 	virtual ~Primitive()
 	{ }
 

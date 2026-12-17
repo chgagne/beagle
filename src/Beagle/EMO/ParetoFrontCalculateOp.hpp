@@ -130,6 +130,7 @@ public:
 		Bag;
 
 	explicit ParetoFrontCalculateOp(std::string inName = "ParetoFrontCalculateOp");
+	//! Destructor.
 	virtual ~ParetoFrontCalculateOp()
 	{ }
 

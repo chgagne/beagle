@@ -86,6 +86,7 @@ public:
 		Bag;
 
 	explicit ExecutionException(std::string inMessage = "");
+	//! Destructor.
 	virtual ~ExecutionException() throw()
 	{ }
 

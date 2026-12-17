@@ -96,6 +96,7 @@ public:
 		Bag;
 
 	explicit GPEvaluationOp(std::string inName = "Coev-GPEvaluationOp");
+	//! Destructor.
 	virtual ~GPEvaluationOp()
 	{ }
 

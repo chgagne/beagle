@@ -108,6 +108,7 @@ public:
 
 	explicit CrossoverNonAbelOp(std::string inMatingPbName = "intvec.cxna.prob",
 	                            std::string inName = "IntVec-CrossoverNonAbelOp");
+	//! Destructor.
 	virtual ~CrossoverNonAbelOp()
 	{ }
 

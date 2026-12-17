@@ -160,6 +160,7 @@ public:
 	               unsigned int inGeneration = 0,
 	               unsigned int inPopSize = 0,
 	               bool         inValid = false);
+	//! Destructor.
 	virtual ~Stats()
 	{ }
 

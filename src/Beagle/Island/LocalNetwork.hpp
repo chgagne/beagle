@@ -117,6 +117,7 @@ public:
 	LocalNetwork();
 	LocalNetwork(const LocalNetwork&) = delete;
 	LocalNetwork& operator=(const LocalNetwork&) = delete;
+	//! Destructor.
 	virtual ~LocalNetwork()
 	{ }
 
@@ -147,6 +148,7 @@ protected:
 		Communications::MessageQueue mQueue;     //!< Messages received, oldest first.
 		std::condition_variable      mCondition; //!< Signals a new message, a detach or an abort.
 		bool                         mAttached;  //!< Whether the island is attached.
+		//! Default constructor.
 		Mailbox() :
 			mAttached(true)
 		{ }

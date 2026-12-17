@@ -96,6 +96,7 @@ public:
 		EC::CrossoverUniformOpT<IntegerVector>(inMatingPbName, inDistribPbName, inName)
 	{ }
 
+	//! Destructor.
 	virtual ~CrossoverUniformOp()
 	{ }
 };

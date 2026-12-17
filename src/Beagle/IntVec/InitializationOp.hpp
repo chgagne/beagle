@@ -130,6 +130,7 @@ public:
 	explicit InitializationOp(unsigned int inIntVectorSize = 0,
 	                          std::string  inReproProbaName = "ec.repro.prob",
 	                          std::string  inName = "IntVec-InitializationOp");
+	//! Destructor.
 	virtual ~InitializationOp()
 	{ }
 

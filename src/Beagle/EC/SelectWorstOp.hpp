@@ -111,6 +111,7 @@ public:
 
 	explicit SelectWorstOp(std::string inReproProbaName = "ec.repro.prob",
 	                       std::string inName = "SelectWorstOp");
+	//! Destructor.
 	virtual ~SelectWorstOp()
 	{ }
 

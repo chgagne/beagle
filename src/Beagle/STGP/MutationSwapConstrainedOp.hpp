@@ -133,6 +133,7 @@ public:
 	explicit MutationSwapConstrainedOp(std::string inMutationPbName = "gp.mutswap.indpb",
 	                                   std::string inDistribPbName = "gp.mutswap.distrpb",
 	                                   std::string inName = "GP-MutationSwapConstrainedOp");
+	//! Destructor.
 	virtual ~MutationSwapConstrainedOp()
 	{ }
 

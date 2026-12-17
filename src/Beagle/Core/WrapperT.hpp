@@ -161,6 +161,7 @@ public:
 	WrapperT()
 	{ }
 	WrapperT(const T& inWrappedValue);
+	//! Destructor.
 	virtual ~WrapperT()
 	{ }
 

@@ -121,6 +121,7 @@ public:
 		Bag;
 
 	explicit TermMaxHitsOp(unsigned int inMaxHits = 0, std::string inName = "GP-TermMaxHitsOp");
+	//! Destructor.
 	virtual ~TermMaxHitsOp()
 	{ }
 

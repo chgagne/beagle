@@ -156,6 +156,7 @@ public:
 
 	QuasiRandom();
 	QuasiRandom(unsigned int inDimensionality, Randomizer& ioRand);
+	//! Destructor.
 	virtual ~QuasiRandom()
 	{ }
 

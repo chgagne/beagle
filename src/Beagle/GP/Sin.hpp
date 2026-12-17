@@ -92,6 +92,7 @@ public:
 		Bag;
 
 	explicit Sin(std::string inName = "SIN");
+	//! Destructor.
 	virtual ~Sin()
 	{ }
 

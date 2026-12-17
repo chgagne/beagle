@@ -88,6 +88,7 @@ public:
 
 	explicit CommunicationsOp(const std::string& inCommsName = "Island-Communications",
 	                          const std::string& inName = "Island-CommunicationsOp");
+	//! Destructor.
 	virtual ~CommunicationsOp()
 	{ }
 

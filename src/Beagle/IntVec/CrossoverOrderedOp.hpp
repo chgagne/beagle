@@ -118,6 +118,7 @@ public:
 
 	explicit CrossoverOrderedOp(std::string inMatingPbName = "intvec.cxo.prob",
 	                            std::string inName = "IntVec-CrossoverOrderedOp");
+	//! Destructor.
 	virtual ~CrossoverOrderedOp()
 	{ }
 

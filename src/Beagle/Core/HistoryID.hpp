@@ -98,6 +98,7 @@ public:
 	typedef ContainerT<HistoryID, Member::Bag> Bag;
 
 	explicit HistoryID(unsigned int inID = eDummyID, unsigned int inVar = 0);
+	//! Destructor.
 	virtual ~HistoryID()
 	{ }
 

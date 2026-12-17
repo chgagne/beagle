@@ -101,6 +101,7 @@ public:
 		Bag;
 
 	explicit Log(std::string inName = "LOG");
+	//! Destructor.
 	virtual ~Log()
 	{ }
 

@@ -160,6 +160,7 @@ public:
 		Bag;
 
 	HierarchicalFairCompetitionOp(std::string inName = "HierarchicalFairCompetitionOp");
+	//! Destructor.
 	virtual ~HierarchicalFairCompetitionOp()
 	{ }
 

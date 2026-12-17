@@ -126,6 +126,7 @@ public:
 
 	explicit TermSendOp(const std::string& inCommsName = "Island-Communications",
 	                    const std::string& inName = "Island-TermSendOp");
+	//! Destructor.
 	virtual ~TermSendOp()
 	{ }
 

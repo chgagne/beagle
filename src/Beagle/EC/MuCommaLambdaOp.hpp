@@ -145,6 +145,7 @@ public:
 
 	MuCommaLambdaOp(std::string inLMRatioName = "ec.mulambda.ratio",
 	                std::string inName = "MuCommaLambdaOp");
+	//! Destructor.
 	virtual ~MuCommaLambdaOp()
 	{ }
 

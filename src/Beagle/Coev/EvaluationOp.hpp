@@ -160,6 +160,7 @@ public:
 	typedef std::vector<EvalSet> EvalSetVector;
 
 	explicit EvaluationOp(std::string inName = "Coev-EvaluationOp");
+	//! Destructor.
 	virtual ~EvaluationOp()
 	{ }
 

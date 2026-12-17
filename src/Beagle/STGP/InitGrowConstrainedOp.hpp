@@ -133,6 +133,7 @@ public:
 
 	explicit InitGrowConstrainedOp(std::string inReproProbaName = "ec.repro.prob",
 	                               std::string inName = "GP-InitGrowConstrainedOp");
+	//! Destructor.
 	virtual ~InitGrowConstrainedOp()
 	{ }
 

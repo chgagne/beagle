@@ -95,6 +95,7 @@ public:
 		mIndex(0)
 	{ }
 
+	//! Destructor.
 	virtual ~Memory()
 	{ }
 

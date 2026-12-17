@@ -103,6 +103,7 @@ public:
 		Bag;
 
 	explicit EphemeralDouble(Double::Handle inValue = NULL, std::string inName = "E");
+	//! Destructor.
 	virtual ~EphemeralDouble()
 	{ }
 

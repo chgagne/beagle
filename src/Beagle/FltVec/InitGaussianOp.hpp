@@ -125,6 +125,7 @@ public:
 	explicit InitGaussianOp(unsigned int inFloatVectorSize = 0,
 	                        std::string  inReproProbaName = "ec.repro.prob",
 	                        std::string  inName = "FltVec-InitGaussianOp");
+	//! Destructor.
 	virtual ~InitGaussianOp()
 	{ }
 

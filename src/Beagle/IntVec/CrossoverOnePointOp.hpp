@@ -88,6 +88,7 @@ public:
 		EC::CrossoverOnePointOpT<IntVec::IntegerVector>(inMatingPbName, inName)
 	{ }
 
+	//! Destructor.
 	virtual ~CrossoverOnePointOp()
 	{ }
 };

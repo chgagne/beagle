@@ -121,6 +121,7 @@ public:
 
 	explicit SelectRouletteOp(std::string inReproProbaName = "ec.repro.prob",
 	                          std::string inName = "SelectRouletteOp");
+	//! Destructor.
 	virtual ~SelectRouletteOp()
 	{ }
 

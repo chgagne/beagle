@@ -137,6 +137,7 @@ public:
 		Bag;
 
 	explicit ModuleExpandOp(std::string inName = "GP-ModuleExpandOp");
+	//! Destructor.
 	virtual ~ModuleExpandOp()
 	{ }
 

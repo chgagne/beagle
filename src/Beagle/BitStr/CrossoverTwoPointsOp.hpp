@@ -106,6 +106,7 @@ public:
 		EC::CrossoverTwoPointsOpT<BitStr::BitString>(inMatingPbName, inName)
 	{ }
 
+	//! Destructor.
 	virtual ~CrossoverTwoPointsOp()
 	{ }
 };

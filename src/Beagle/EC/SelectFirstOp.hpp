@@ -99,6 +99,7 @@ public:
 
 	explicit SelectFirstOp(std::string inReproProbaName = "ec.repro.prob",
 	                       std::string inName = "SelectFirstOp");
+	//! Destructor.
 	virtual ~SelectFirstOp()
 	{ }
 

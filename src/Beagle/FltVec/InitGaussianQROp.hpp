@@ -127,6 +127,7 @@ public:
 	explicit InitGaussianQROp(unsigned int inFloatVectorSize = 0,
 	                          std::string  inReproProbaName = "ec.repro.prob",
 	                          std::string  inName = "FltVec-InitGaussianQROp");
+	//! Destructor.
 	virtual ~InitGaussianQROp()
 	{ }
 

@@ -123,6 +123,7 @@ public:
 	explicit RecombinationOp(std::string inRecombPbName = "es.recomb.prob",
 	                         std::string inNumberRecombName = "es.recomb.nbind",
 	                         std::string inName = "ES-RecombinationOp");
+	//! Destructor.
 	virtual ~RecombinationOp()
 	{ }
 

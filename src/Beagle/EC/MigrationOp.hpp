@@ -100,6 +100,7 @@ public:
 		Bag;
 
 	explicit MigrationOp(std::string inName = "MigrationOp");
+	//! Destructor.
 	virtual ~MigrationOp()
 	{ }
 

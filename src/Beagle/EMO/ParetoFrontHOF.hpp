@@ -120,6 +120,7 @@ public:
 	typedef ContainerT<ParetoFrontHOF, HallOfFame::Bag> Bag;
 
 	explicit ParetoFrontHOF(unsigned int inN = 0, const HallOfFame::Entry& inModel = HallOfFame::Entry());
+	//! Destructor.
 	virtual ~ParetoFrontHOF()
 	{ }
 

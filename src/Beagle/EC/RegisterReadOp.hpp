@@ -111,6 +111,7 @@ public:
 	typedef Beagle::ContainerT<RegisterReadOp, Beagle::Operator::Bag> Bag;
 
 	explicit RegisterReadOp(std::string inName = "RegisterReadOp");
+	//! Destructor.
 	virtual ~RegisterReadOp()
 	{ }
 

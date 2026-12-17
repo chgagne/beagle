@@ -94,6 +94,7 @@ public:
 	typedef ContainerT<PackageMultiObj, PackageAbstract::Bag> Bag;
 
 	PackageMultiObj(void);
+	//! Destructor.
 	virtual ~PackageMultiObj()
 	{ }
 

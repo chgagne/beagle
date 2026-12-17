@@ -131,6 +131,7 @@ public:
 
 	explicit MuPlusLambdaOp(std::string inLMRatioName = "ec.mulambda.ratio",
 	                        std::string inName = "MuPlusLambdaOp");
+	//! Destructor.
 	virtual ~MuPlusLambdaOp()
 	{ }
 

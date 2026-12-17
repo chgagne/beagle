@@ -90,6 +90,7 @@ public:
 		Bag;
 
 	explicit Nor(std::string inName = "NOR");
+	//! Destructor.
 	virtual ~Nor()
 	{ }
 

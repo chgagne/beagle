@@ -129,6 +129,7 @@ public:
 
 	explicit CrossoverBlendOp(std::string inMatingPbName = "fltvec.cxblend.prob",
 	                          std::string inName = "FltVec-CrossoverBlendOp");
+	//! Destructor.
 	virtual ~CrossoverBlendOp()
 	{ }
 

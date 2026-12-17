@@ -98,6 +98,7 @@ public:
 
 	explicit SelectRandomOp(std::string inReproProbaName = "ec.repro.prob",
 	                        std::string inName = "SelectRandomOp");
+	//! Destructor.
 	virtual ~SelectRandomOp()
 	{ }
 

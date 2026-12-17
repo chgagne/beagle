@@ -154,6 +154,7 @@ public:
 
 	explicit MutationInsertConstrainedOp(std::string inMutationPbName = "gp.mutinsert.indpb",
 	                                     std::string inName = "GP-MutationInsertConstrainedOp");
+	//! Destructor.
 	virtual ~MutationInsertConstrainedOp()
 	{ }
 

@@ -212,6 +212,7 @@ public:
 
 	explicit MuWCommaLambdaCMAFltVecOp(std::string inLMRatioName = "cma.mulambdaratio",
 	                                   std::string inName = "CMA-MuWCommaLambdaCMAFltVecOp");
+	//! Destructor.
 	virtual ~MuWCommaLambdaCMAFltVecOp()
 	{ }
 

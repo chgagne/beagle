@@ -139,6 +139,7 @@ public:
 		Bag;
 
 	explicit OneCommaLambdaAdaptedOp(std::string inName = "OneCommaLambdaAdaptedOp");
+	//! Destructor.
 	virtual ~OneCommaLambdaAdaptedOp()
 	{ }
 

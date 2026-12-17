@@ -101,6 +101,7 @@ public:
 		Bag;
 
 	explicit Exp(std::string inName = "EXP");
+	//! Destructor.
 	virtual ~Exp()
 	{ }
 

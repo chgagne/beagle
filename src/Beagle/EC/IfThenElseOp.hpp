@@ -120,6 +120,7 @@ public:
 	explicit IfThenElseOp(std::string inConditionTag = "",
 	                      std::string inConditionValue = "",
 	                      std::string inName = "IfThenElseOp");
+	//! Destructor.
 	virtual ~IfThenElseOp()
 	{ }
 

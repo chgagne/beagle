@@ -142,6 +142,7 @@ public:
 
 	explicit MutationInsertOp(std::string inMutationPbName = "gp.mutinsert.indpb",
 	                          std::string inName = "GP-MutationInsertOp");
+	//! Destructor.
 	virtual ~MutationInsertOp()
 	{ }
 

@@ -111,6 +111,7 @@ public:
 
 	explicit TermReceiveOp(const std::string& inCommsName = "Island-Communications",
 	                       const std::string& inName = "Island-TermReceiveOp");
+	//! Destructor.
 	virtual ~TermReceiveOp()
 	{ }
 

@@ -91,6 +91,7 @@ public:
 		Bag;
 
 	explicit Or(std::string inName = "OR");
+	//! Destructor.
 	virtual ~Or()
 	{ }
 

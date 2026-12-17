@@ -73,8 +73,10 @@ class IsMorePointerPredicate
 {
 
 public:
+	//! Default constructor.
 	IsMorePointerPredicate()
 	{ }
+	//! Destructor.
 	~IsMorePointerPredicate()
 	{ }
 

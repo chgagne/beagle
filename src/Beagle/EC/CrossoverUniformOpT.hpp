@@ -122,6 +122,7 @@ public:
 	explicit CrossoverUniformOpT(std::string inMatingPbName = "ec.cxunif.prob",
 	                             std::string inDistribPbName = "ec.cxunif.distribprob",
 	                             std::string inName = "CrossoverUniformOpT");
+	//! Destructor.
 	virtual ~CrossoverUniformOpT()
 	{ }
 

@@ -179,6 +179,7 @@ public:
 	                unsigned int inNumberArgs = GP::Primitive::eAny,
 	                std::string  inName = "MODULE",
 	                std::string  inArgsName = "ARG");
+	//! Destructor.
 	virtual ~Module()
 	{ }
 

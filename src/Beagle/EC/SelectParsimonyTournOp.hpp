@@ -110,6 +110,7 @@ public:
 
 	explicit SelectParsimonyTournOp(std::string inReproProbaName = "ec.repro.prob",
 	                                std::string inName = "SelectParsimonyTournOp");
+	//! Destructor.
 	virtual ~SelectParsimonyTournOp()
 	{ }
 

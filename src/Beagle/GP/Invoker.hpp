@@ -139,6 +139,7 @@ public:
 	                 unsigned int inNumberArgs = Beagle::GP::Primitive::eAny,
 	                 std::string  inName = "INVK",
 	                 std::string  inArgsName = "ARG");
+	//! Destructor.
 	virtual ~Invoker()
 	{ }
 

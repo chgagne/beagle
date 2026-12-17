@@ -178,6 +178,7 @@ public:
 	typedef std::vector<Message> MessageQueue;
 
 	explicit Communications(const std::string& inName = "Island-Communications");
+	//! Destructor.
 	virtual ~Communications()
 	{ }
 

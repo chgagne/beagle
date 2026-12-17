@@ -93,6 +93,7 @@ public:
 	//! Constructs an invalid fitness of value \c -DBL_MAX.
 	FitnessSimpleMin() { }
 	explicit FitnessSimpleMin(double inFitness);
+	//! Destructor.
 	virtual ~FitnessSimpleMin()
 	{ }
 

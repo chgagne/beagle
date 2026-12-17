@@ -137,6 +137,7 @@ public:
 
 	explicit MutationShrinkConstrainedOp(std::string inMutationPbName = "gp.mutshrink.indpb",
 	                                     std::string inName = "GP-MutationShrinkConstrainedOp");
+	//! Destructor.
 	virtual ~MutationShrinkConstrainedOp()
 	{ }
 

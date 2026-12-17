@@ -138,6 +138,7 @@ public:
 		Bag;
 
 	explicit MilestoneWriteOp(std::string inName = "MilestoneWriteOp");
+	//! Destructor.
 	virtual ~MilestoneWriteOp()
 	{ }
 

@@ -117,6 +117,7 @@ public:
 	typedef Beagle::ContainerT<AlgoGenerational, Beagle::Algorithm::Bag> Bag;
 
 	AlgoGenerational();
+	//! Destructor.
 	virtual ~AlgoGenerational()
 	{ }
 

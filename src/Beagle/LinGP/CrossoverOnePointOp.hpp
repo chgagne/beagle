@@ -105,6 +105,7 @@ public:
 		EC::CrossoverOnePointOpT<Program>(inMatingPbName, inName)
 	{ }
 
+	//! Destructor.
 	virtual ~CrossoverOnePointOp()
 	{ }
 };

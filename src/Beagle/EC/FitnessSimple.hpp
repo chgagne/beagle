@@ -101,6 +101,7 @@ public:
 
 	FitnessSimple();
 	explicit FitnessSimple(double inValue);
+	//! Destructor.
 	virtual ~FitnessSimple()
 	{ }
 

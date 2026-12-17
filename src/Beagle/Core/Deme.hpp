@@ -126,6 +126,7 @@ public:
 	typedef ContainerT<Deme, Individual::Bag::Bag> Bag;
 
 	explicit Deme(unsigned int inN = 0, Individual::Handle inModel = NULL);
+	//! Destructor.
 	virtual ~Deme()
 	{ }
 

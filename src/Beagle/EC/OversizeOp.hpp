@@ -121,6 +121,7 @@ public:
 
 	OversizeOp(std::string inOversizeRatioName = "ec.oversize.ratio",
 	           std::string inName = "OversizeOp");
+	//! Destructor.
 	virtual ~OversizeOp()
 	{ }
 

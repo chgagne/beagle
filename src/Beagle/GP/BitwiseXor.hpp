@@ -93,6 +93,7 @@ public:
 		Bag;
 
 	explicit BitwiseXor(std::string inName = "BITWISE-XOR");
+	//! Destructor.
 	virtual ~BitwiseXor()
 	{ }
 

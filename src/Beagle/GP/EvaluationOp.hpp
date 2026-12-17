@@ -120,6 +120,7 @@ public:
 		Bag;
 
 	explicit EvaluationOp(std::string inName = "GP-EvaluationOp");
+	//! Destructor.
 	virtual ~EvaluationOp()
 	{ }
 

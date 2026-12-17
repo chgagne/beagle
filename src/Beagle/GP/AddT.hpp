@@ -118,6 +118,7 @@ public:
 		Bag;
 
 	explicit AddT(std::string inName = "ADD");
+	//! Destructor.
 	virtual ~AddT()
 	{ }
 

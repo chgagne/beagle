@@ -110,6 +110,7 @@ public:
 	explicit EvaluationOp(std::string inName = "LinGP-EvaluationOp") :
 		Beagle::EvaluationOp(inName)
 	{ }
+	//! Destructor.
 	virtual ~EvaluationOp()
 	{ }
 

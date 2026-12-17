@@ -126,6 +126,7 @@ public:
 	explicit InitializationOp(IntArray    inMinInitSize = IntArray(1, 2),
 	                          IntArray    inMaxInitSize = IntArray(1, 10),
 	                          std::string inName = "LinGP-InitializationOp");
+	//! Destructor.
 	virtual ~InitializationOp()
 	{ }
 

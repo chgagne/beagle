@@ -146,6 +146,7 @@ public:
 
 	explicit SelectionOp(std::string inReproProbaName = "ec.repro.prob",
 	                     std::string inName = "EC-SelectionOp");
+	//! Destructor.
 	virtual ~SelectionOp()
 	{ }
 

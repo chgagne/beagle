@@ -124,6 +124,7 @@ public:
 		Bag;
 
 	explicit StatsCalcFitnessKozaOp(std::string inName = "GP-StatsCalcFitnessKozaOp");
+	//! Destructor.
 	virtual ~StatsCalcFitnessKozaOp()
 	{ }
 

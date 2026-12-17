@@ -119,6 +119,7 @@ public:
 	typedef ContainerT<AlgoNSGA2, Algorithm::Bag> Bag;
 
 	AlgoNSGA2(void);
+	//! Destructor.
 	virtual ~AlgoNSGA2()
 	{ }
 

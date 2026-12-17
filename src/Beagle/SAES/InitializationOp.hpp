@@ -125,6 +125,7 @@ public:
 	explicit InitializationOp(unsigned int inVectorSize = 0,
 	                          std::string  inReproProbaName = "ec.repro.prob",
 	                          std::string  inName = "SAES-InitializationOp");
+	//! Destructor.
 	virtual ~InitializationOp()
 	{ }
 

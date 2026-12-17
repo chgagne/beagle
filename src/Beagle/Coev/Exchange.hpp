@@ -173,6 +173,7 @@ public:
 		Bag;
 
 	explicit Exchange(unsigned int inTrigger, std::string inName = "Coev-Exchange");
+	//! Destructor.
 	virtual ~Exchange()
 	{ }
 

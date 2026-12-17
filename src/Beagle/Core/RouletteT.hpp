@@ -107,6 +107,7 @@ public:
 	//! Constructs an empty roulette wheel.
 	RouletteT()
 	{ }
+	//! Destructor.
 	virtual ~RouletteT()
 	{ }
 

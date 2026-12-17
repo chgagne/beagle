@@ -149,6 +149,7 @@ public:
 	Factory();
 	Factory(const Factory& inOriginal);
 	Factory& operator=(const Factory& inRightHand);
+	//! Destructor.
 	virtual ~Factory()
 	{ }
 

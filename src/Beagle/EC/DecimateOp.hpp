@@ -116,6 +116,7 @@ public:
 
 	explicit DecimateOp(std::string inDecimationRatioName = "ec.decimation.ratio",
 	                    std::string inName = "DecimateOp");
+	//! Destructor.
 	virtual ~DecimateOp()
 	{ }
 

@@ -91,6 +91,7 @@ public:
 	explicit MaxNodesExecutionException(std::string  inMessage = "",
 	                                    unsigned int inNodesExecuted = 0,
 	                                    unsigned int inMaxNodesAllowed = 0);
+	//! Destructor.
 	virtual ~MaxNodesExecutionException() throw()
 	{ }
 

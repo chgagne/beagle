@@ -127,6 +127,7 @@ public:
 
 	explicit InitGrowOp(std::string inReproProbaName = "ec.repro.prob",
 	                    std::string inName = "GP-InitGrowOp");
+	//! Destructor.
 	virtual ~InitGrowOp()
 	{ }
 

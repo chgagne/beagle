@@ -94,6 +94,7 @@ public:
 	typedef Beagle::ContainerT<InvalidateFitnessOp, Beagle::BreederOp::Bag> Bag;
 
 	explicit InvalidateFitnessOp(std::string inName = "InvalidateFitnessOp");
+	//! Destructor.
 	virtual ~InvalidateFitnessOp()
 	{ }
 

@@ -173,6 +173,7 @@ public:
 	             unsigned int inNumberArgs = GP::Primitive::eAny,
 	             std::string  inName = "ADF",
 	             std::string  inArgsName = "ARG");
+	//! Destructor.
 	virtual ~ADF()
 	{ }
 

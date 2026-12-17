@@ -114,8 +114,10 @@ public:
 	//! LinGP::InstructionSuperSet bag type.
 	typedef ContainerT<InstructionSuperSet, Component::Bag> Bag;
 
+	//! Default constructor.
 	InstructionSuperSet()
 	{ }
+	//! Destructor.
 	virtual ~InstructionSuperSet()
 	{ }
 

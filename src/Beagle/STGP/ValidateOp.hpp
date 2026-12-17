@@ -80,6 +80,7 @@ public:
 		Bag;
 
 	explicit ValidateOp(std::string inName = "GP-ValidateOp");
+	//! Destructor.
 	virtual ~ValidateOp()
 	{ }
 

@@ -175,6 +175,7 @@ public:
 	typedef ContainerT<Operator, NamedObject::Bag> Bag;
 
 	explicit Operator(std::string inName);
+	//! Destructor.
 	virtual ~Operator()
 	{ }
 

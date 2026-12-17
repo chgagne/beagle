@@ -115,6 +115,7 @@ public:
 	//! Constructs a member.
 	Member()
 	{ }
+	//! Destructor.
 	virtual ~Member()
 	{ }
 

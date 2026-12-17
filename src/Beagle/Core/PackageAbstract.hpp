@@ -95,6 +95,7 @@ public:
 	typedef ContainerT<PackageAbstract, NamedObject::Bag> Bag;
 
 	explicit PackageAbstract(std::string inName = "PackageAbstract");
+	//! Destructor.
 	virtual ~PackageAbstract()
 	{ }
 

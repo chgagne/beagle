@@ -142,6 +142,7 @@ public:
 	typedef ContainerT<Fitness, Member::Bag> Bag;
 
 	explicit Fitness(bool inValid = false);
+	//! Destructor.
 	virtual ~Fitness()
 	{ }
 

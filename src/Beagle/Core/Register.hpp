@@ -155,6 +155,7 @@ public:
 	Register(void);
 	Register(const Register& inOriginal);
 	Register& operator=(const Register& inRightHand);
+	//! Destructor.
 	virtual ~Register()
 	{ }
 

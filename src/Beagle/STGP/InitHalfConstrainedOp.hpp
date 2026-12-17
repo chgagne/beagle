@@ -114,6 +114,7 @@ public:
 
 	explicit InitHalfConstrainedOp(std::string inReproProbaName = "ec.repro.prob",
 	                               std::string inName = "GP-InitHalfConstrainedOp");
+	//! Destructor.
 	virtual ~InitHalfConstrainedOp()
 	{ }
 

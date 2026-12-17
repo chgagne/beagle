@@ -116,6 +116,7 @@ public:
 	typedef ContainerT<ValidationException, Exception::Bag> Bag;
 
 	explicit ValidationException(std::string inMessage = "");
+	//! Destructor.
 	virtual ~ValidationException() throw()
 	{ }
 

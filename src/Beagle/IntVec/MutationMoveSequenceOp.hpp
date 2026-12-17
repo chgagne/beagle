@@ -120,6 +120,7 @@ public:
 
 	explicit MutationMoveSequenceOp(std::string inMutationPbName = "intvec.mutmov.indpb",
 	                                std::string inName = "IntVec-MutationMoveSequenceOp");
+	//! Destructor.
 	virtual ~MutationMoveSequenceOp()
 	{ }
 

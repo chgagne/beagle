@@ -159,6 +159,7 @@ public:
 	typedef ContainerT<Vivarium, Beagle::Deme::Bag::Bag> Bag;
 
 	explicit Vivarium(unsigned int inN = 0, Deme::Handle inModel = NULL);
+	//! Destructor.
 	virtual ~Vivarium()
 	{ }
 

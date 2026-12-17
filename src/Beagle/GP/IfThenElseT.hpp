@@ -102,6 +102,7 @@ public:
 		Bag;
 
 	explicit IfThenElseT(std::string inName = "IFTE");
+	//! Destructor.
 	virtual ~IfThenElseT()
 	{ }
 

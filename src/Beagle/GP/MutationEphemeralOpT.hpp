@@ -133,6 +133,7 @@ public:
 	explicit MutationEphemeralOpT(std::string inMutationPbName = "gp.muteph.indpb",
 	                              std::string inEphemeralNameParamName = "gp.muteph.primit",
 	                              std::string inName = "GP-MutationEphemeralOpT");
+	//! Destructor.
 	virtual ~MutationEphemeralOpT()
 	{ }
 

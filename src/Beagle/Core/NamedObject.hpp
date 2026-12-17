@@ -88,6 +88,7 @@ public:
 		Bag;
 
 	explicit NamedObject(const std::string& inName = "Unnamed Object");
+	//! Destructor.
 	virtual ~NamedObject()
 	{ }
 

@@ -92,6 +92,7 @@ public:
 	typedef Beagle::ContainerT<TermMaxEvalsOp, Beagle::EC::TerminationOp::Bag> Bag;
 
 	explicit TermMaxEvalsOp(std::string inName = "TermMaxEvalsOp");
+	//! Destructor.
 	virtual ~TermMaxEvalsOp()
 	{ }
 

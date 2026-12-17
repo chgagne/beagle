@@ -83,6 +83,7 @@ public:
 	typedef Beagle::ContainerT<HistoryMarkOp, Beagle::Operator::Bag> Bag;
 
 	explicit HistoryMarkOp(std::string inName = "HistoryMarkOp");
+	//! Destructor.
 	virtual ~HistoryMarkOp()
 	{ }
 

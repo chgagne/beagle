@@ -97,6 +97,7 @@ public:
 	typedef ContainerT<Package, Beagle::PackageAbstract::Bag> Bag;
 
 	Package();
+	//! Destructor.
 	virtual ~Package()
 	{ }
 

@@ -112,6 +112,7 @@ public:
 		mVector(inVector)
 	{ }
 
+	//! Destructor.
 	virtual ~Vector()
 	{ }
 

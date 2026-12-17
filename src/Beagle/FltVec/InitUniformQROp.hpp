@@ -122,6 +122,7 @@ public:
 	explicit InitUniformQROp(unsigned int inFloatVectorSize = 0,
 	                         std::string  inReproProbaName = "ec.repro.prob",
 	                         std::string  inName = "FltVec-InitUniformQROp");
+	//! Destructor.
 	virtual ~InitUniformQROp()
 	{ }
 

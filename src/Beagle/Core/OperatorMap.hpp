@@ -74,8 +74,10 @@ public:
 	//! OperatorMap bag type.
 	typedef ContainerT<OperatorMap, Map::Bag> Bag;
 
+	//! Default constructor.
 	OperatorMap()
 	{ }
+	//! Destructor.
 	virtual ~OperatorMap()
 	{ }
 

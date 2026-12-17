@@ -90,6 +90,7 @@ public:
 		Bag;
 
 	explicit Nand(std::string inName = "NAND");
+	//! Destructor.
 	virtual ~Nand()
 	{ }
 

@@ -121,6 +121,7 @@ public:
 	explicit RecombinationOp(std::string inRecombPbName = "saes.recomb.prob",
 	                         std::string inNumberRecombName = "saes.recomb.nbind",
 	                         std::string inName = "SAES-RecombinationOp");
+	//! Destructor.
 	virtual ~RecombinationOp()
 	{ }
 

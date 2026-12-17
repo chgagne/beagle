@@ -202,6 +202,7 @@ public:
 		Bag;
 
 	explicit Exception(std::string inMessage = "");
+	//! Destructor.
 	virtual ~Exception() throw()
 	{ }
 

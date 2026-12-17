@@ -121,6 +121,7 @@ public:
 
 	explicit FitnessMultiObj(unsigned int inSize = 0, double inValue = 0.f);
 	explicit FitnessMultiObj(const std::vector<double>& inFitness);
+	//! Destructor.
 	virtual ~FitnessMultiObj()
 	{ }
 

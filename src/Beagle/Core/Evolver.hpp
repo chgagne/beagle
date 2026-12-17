@@ -197,6 +197,7 @@ public:
 	typedef ContainerT<Evolver, Object::Bag> Bag;
 
 	Evolver(void);
+	//! Destructor.
 	virtual ~Evolver()
 	{ }
 

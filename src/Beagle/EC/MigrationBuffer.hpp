@@ -143,6 +143,7 @@ public:
 	//! Constructs an empty migration buffer.
 	MigrationBuffer()
 	{ }
+	//! Destructor.
 	virtual ~MigrationBuffer()
 	{ }
 

@@ -117,6 +117,7 @@ public:
 	explicit InitUniformOp(unsigned int inNumberBits = 0,
 	                       std::string  inReproProbaName = "ec.repro.prob",
 	                       std::string  inName = "BitStr-InitUniformOp");
+	//! Destructor.
 	virtual ~InitUniformOp()
 	{ }
 

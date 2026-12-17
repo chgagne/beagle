@@ -120,6 +120,7 @@ public:
 
 	explicit InitFullOp(std::string inReproProbaName = "ec.repro.prob",
 	                    std::string inName = "GP-InitFullOp");
+	//! Destructor.
 	virtual ~InitFullOp()
 	{ }
 

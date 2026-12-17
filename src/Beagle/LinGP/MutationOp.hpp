@@ -121,6 +121,7 @@ public:
 	explicit MutationOp(std::string inMutationPbName = "lingp.mut.indpb",
 	                    std::string inInstructMutatePbName = "lingp.mut.instructpb",
 	                    std::string inName = "LinGP-MutationOp");
+	//! Destructor.
 	virtual ~MutationOp()
 	{ }
 

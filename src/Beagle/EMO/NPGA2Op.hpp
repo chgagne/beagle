@@ -147,6 +147,7 @@ public:
 		Bag;
 
 	NPGA2Op(std::string inName = "NPGA2Op");
+	//! Destructor.
 	virtual ~NPGA2Op()
 	{ }
 

@@ -133,6 +133,7 @@ public:
 		Bag;
 
 	explicit EphemeralT(typename T::Handle inValue = NULL, std::string inName = "E");
+	//! Destructor.
 	virtual ~EphemeralT()
 	{ }
 

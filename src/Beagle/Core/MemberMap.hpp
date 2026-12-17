@@ -83,6 +83,7 @@ public:
 	//! Constructs an empty member map.
 	MemberMap()
 	{ }
+	//! Destructor.
 	virtual ~MemberMap()
 	{ }
 

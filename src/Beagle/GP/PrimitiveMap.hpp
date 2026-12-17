@@ -78,8 +78,10 @@ public:
 	typedef ContainerT<GP::PrimitiveMap, Map::Bag>
 		Bag;
 
+	//! Default constructor.
 	PrimitiveMap()
 	{ }
+	//! Destructor.
 	virtual ~PrimitiveMap()
 	{ }
 

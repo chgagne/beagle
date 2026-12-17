@@ -93,6 +93,7 @@ public:
 		Bag;
 
 	explicit BitwiseOr(std::string inName = "BITWISE-OR");
+	//! Destructor.
 	virtual ~BitwiseOr()
 	{ }
 

@@ -110,6 +110,7 @@ public:
 	explicit MutationUniformQROp(std::string inMutationPbName = "intvec.mutunif.indpb",
 	                             std::string inIntMutatePbName = "intvec.mutunif.intpb",
 	                             std::string inName = "IntVec-MutationUniformQROp");
+	//! Destructor.
 	virtual ~MutationUniformQROp()
 	{ }
 

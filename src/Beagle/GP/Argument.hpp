@@ -181,6 +181,7 @@ public:
 	                  unsigned int          inEvalMode = eCaching,
 	                  unsigned int          inIndex = eGenerator,
 	                  std::string           inName = "ARG");
+	//! Destructor.
 	virtual ~Argument()
 	{ }
 
@@ -263,6 +264,7 @@ protected:
 			clear();
 		}
 
+		//! Destructor.
 		virtual ~SharedData()
 		{ }
 

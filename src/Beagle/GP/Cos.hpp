@@ -92,6 +92,7 @@ public:
 		Bag;
 
 	explicit Cos(std::string inName = "COS");
+	//! Destructor.
 	virtual ~Cos()
 	{ }
 

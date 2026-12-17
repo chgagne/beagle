@@ -125,6 +125,7 @@ public:
 	typedef Beagle::ContainerT<StatsCalculateOp, Beagle::Operator::Bag> Bag;
 
 	explicit StatsCalculateOp(std::string inName = "StatsCalculateOp");
+	//! Destructor.
 	virtual ~StatsCalculateOp()
 	{ }
 

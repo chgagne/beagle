@@ -113,6 +113,7 @@ public:
 		EC::CrossoverUniformOpT<BitStr::BitString>(inMatingPbName, inDistribPbName, inName)
 	{ }
 
+	//! Destructor.
 	virtual ~CrossoverUniformOp()
 	{ }
 };

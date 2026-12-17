@@ -69,8 +69,10 @@ class IsEqualMapPairPredicate
 {
 
 public:
+	//! Default constructor.
 	IsEqualMapPairPredicate()
 	{ }
+	//! Destructor.
 	~IsEqualMapPairPredicate()
 	{ }
 

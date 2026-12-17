@@ -94,6 +94,7 @@ public:
 		Bag;
 
 	explicit AbsT(std::string inName = "ABS");
+	//! Destructor.
 	virtual ~AbsT()
 	{ }
 

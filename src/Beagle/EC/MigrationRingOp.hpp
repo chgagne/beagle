@@ -105,6 +105,7 @@ public:
 	explicit MigrationRingOp(Beagle::EC::SelectionOp::Handle inSelectionOp,
 	                         Beagle::EC::SelectionOp::Handle inReplacementOp,
 	                         std::string                     inName = "MigrationRingOp");
+	//! Destructor.
 	virtual ~MigrationRingOp()
 	{ }
 

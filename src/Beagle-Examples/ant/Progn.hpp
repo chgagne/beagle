@@ -67,6 +67,7 @@ public:
 		Bag;
 
 	explicit Progn(unsigned int inNbArguments = 2);
+	//! Destructor.
 	virtual ~Progn()
 	{ }
 

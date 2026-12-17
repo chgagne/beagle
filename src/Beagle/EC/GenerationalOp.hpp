@@ -140,6 +140,7 @@ public:
 		Bag;
 
 	GenerationalOp(std::string inName = "GenerationalOp");
+	//! Destructor.
 	virtual ~GenerationalOp()
 	{ }
 

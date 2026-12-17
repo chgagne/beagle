@@ -93,6 +93,7 @@ public:
 	typedef ContainerT<HistoryTrace, Beagle::HistoryEntry::Bag::Bag> Bag;
 
 	explicit HistoryTrace(unsigned int inN = 0, HistoryEntry::Handle inModel = NULL);
+	//! Destructor.
 	virtual ~HistoryTrace()
 	{ }
 

@@ -100,6 +100,7 @@ public:
 	explicit ArgumentT(unsigned int inEvalMode = eCaching,
 	                   unsigned int inIndex = eGenerator,
 	                   std::string  inName = "ARG");
+	//! Destructor.
 	virtual ~ArgumentT()
 	{ }
 

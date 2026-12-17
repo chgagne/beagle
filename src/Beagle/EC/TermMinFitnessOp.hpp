@@ -105,6 +105,7 @@ public:
 	typedef Beagle::ContainerT<TermMinFitnessOp, Beagle::EC::TerminationOp::Bag> Bag;
 
 	explicit TermMinFitnessOp(float inMinFitness = 0.0, std::string inName = "TermMinFitnessOp");
+	//! Destructor.
 	virtual ~TermMinFitnessOp()
 	{ }
 

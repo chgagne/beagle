@@ -123,6 +123,7 @@ public:
 	typedef IndividualBag Bag;
 
 	explicit Individual(unsigned int inN = 0, Genotype::Handle inModel = NULL);
+	//! Destructor.
 	virtual ~Individual()
 	{ }
 

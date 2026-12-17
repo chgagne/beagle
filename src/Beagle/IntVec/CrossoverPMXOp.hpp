@@ -121,6 +121,7 @@ public:
 
 	explicit CrossoverPMXOp(std::string inMatingPbName = "intvec.cxpm.prob",
 	                        std::string inName = "IntVec-CrossoverPMXOp");
+	//! Destructor.
 	virtual ~CrossoverPMXOp()
 	{ }
 

@@ -92,6 +92,7 @@ public:
 		Bag;
 
 	explicit BitwiseNot(std::string inName = "BITWISE-NOT");
+	//! Destructor.
 	virtual ~BitwiseNot()
 	{ }
 

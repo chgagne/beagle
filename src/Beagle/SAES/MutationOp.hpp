@@ -136,6 +136,7 @@ public:
 	explicit MutationOp(std::string inMutationPbName = "saes.mut.prob",
 	                    std::string inMinStrategyName = "saes.mut.minstrategy",
 	                    std::string inName = "SAES-MutationOp");
+	//! Destructor.
 	virtual ~MutationOp()
 	{ }
 

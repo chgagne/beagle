@@ -192,6 +192,7 @@ public:
 
 	NSGA2Op(std::string inLMRatioName = "ec.mulambda.ratio",
 	        std::string inName = "NSGA2Op");
+	//! Destructor.
 	virtual ~NSGA2Op()
 	{ }
 

@@ -135,6 +135,7 @@ public:
 	explicit EvaluationMultipleOp(unsigned int inIndisPerCase,
 	                              unsigned int inIndisPerGroup,
 	                              std::string  inName = "EvaluationMultipleOp");
+	//! Destructor.
 	virtual ~EvaluationMultipleOp()
 	{ }
 

@@ -81,6 +81,7 @@ public:
 	typedef Beagle::ContainerT<RandomShuffleDemeOp, Beagle::Operator::Bag> Bag;
 
 	explicit RandomShuffleDemeOp(std::string inName = "RandomShuffleDemeOp");
+	//! Destructor.
 	virtual ~RandomShuffleDemeOp()
 	{ }
 

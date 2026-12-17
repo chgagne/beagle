@@ -104,6 +104,7 @@ public:
 		EC::CrossoverUniformOpT<Program>(inMatingPbName, inDistribPbName, inName)
 	{ }
 
+	//! Destructor.
 	virtual ~CrossoverUniformOp()
 	{ }
 };

@@ -109,6 +109,7 @@ public:
 	                         std::string   inMessage = "",
 	                         std::string   inFileName = "",
 	                         unsigned int  inLineNumber = 0);
+	//! Destructor.
 	virtual ~ObjectException() throw()
 	{ }
 
