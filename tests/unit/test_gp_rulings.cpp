@@ -302,3 +302,18 @@ TEST_CASE("gp-08: GP::CrossoverOp stops at init when the primitive sets hold inv
 	Beagle::GP::CrossoverOp lCrossoverOp;
 	CHECK_NOTHROW(initSystem(*lSystem, {&lCrossoverOp}));
 }
+
+TEST_CASE("gp-16: the GP package registers GP-MutationEphemeralDoubleOp in the factory")
+{
+	Beagle::System::Handle lSystem = makeGPSystem(makeBoolSet());
+	const Beagle::Factory& lFactory = lSystem->getFactory();
+	for(const char* lName : {"GP-MutationEphemeralDoubleOp", "Beagle::GP::MutationEphemeralDoubleOp"}) {
+		CAPTURE(lName);
+		Beagle::Allocator::Handle lAlloc = lFactory.getAllocator(lName);
+		REQUIRE(lAlloc.getPointer() != nullptr);
+		Beagle::GP::MutationEphemeralDoubleOp::Handle lOp =
+			Beagle::castHandleT<Beagle::GP::MutationEphemeralDoubleOp>(lAlloc->allocate());
+		REQUIRE(lOp.getPointer() != nullptr);
+		CHECK(lOp->getName() == "GP-MutationEphemeralDoubleOp");
+	}
+}
