@@ -360,6 +360,30 @@ TEST_CASE("DataSetRegression and DataSetClassification read long CSV lines")
 }
 
 
+// R3-1: readCSV skips blank lines, including the "\r" left by a CRLF line end
+// (spambase.data ends with "\r\n\r\n\r\n": two entries with id 0 and no values).
+TEST_CASE("DataSetRegression and DataSetClassification readCSV skip blank CRLF lines")
+{
+	const std::string lCSV = "1,2,3\r\n4,5,0\r\n\r\n \t\r\n\r\n";
+	{
+		std::istringstream        lIS(lCSV);
+		Beagle::DataSetRegression lData;
+		lData.readCSV(lIS);
+		REQUIRE(lData.size() == 2);
+		CHECK(lData[1].first == 0.0);
+		CHECK(lData[1].second.eigen().size() == 2);
+	}
+	{
+		std::istringstream            lIS(lCSV);
+		Beagle::DataSetClassification lData;
+		lData.readCSV(lIS);
+		REQUIRE(lData.size() == 2);
+		CHECK(lData[0].first == 3);
+		CHECK(lData[1].second.eigen().size() == 2);
+	}
+}
+
+
 // coreB-17, R3-1: an empty <Data/> reads as an entry without values. writeContent
 // writes an entry without values that way (spambase.data ends with blank lines
 // that readCSV keeps as such entries), so a milestone must read back what it wrote;

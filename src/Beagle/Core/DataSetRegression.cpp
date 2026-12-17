@@ -72,7 +72,8 @@ void DataSetRegression::readCSV(std::istream& ioIS)
 	// Lines of any length are read.
 	std::string lStr;
 	while(std::getline(ioIS, lStr)) {
-		if(lStr.empty()) continue;
+		// Skip blank lines (empty or white space only, a CRLF line end included).
+		if(lStr.find_first_not_of(" \t\r") == std::string::npos) continue;
 		resize(size() + 1);
 		Eigen::VectorXd& lValues = back().second.eigen();
 		lValues.resize(0);
