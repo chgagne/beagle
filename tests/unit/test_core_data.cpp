@@ -475,6 +475,36 @@ TEST_CASE("History::trace stores the copy made by a second operation on the same
 }
 
 
+// [Core-3] An IndividualBag element without children left the bag unchanged.
+TEST_CASE("IndividualBag::readWithContext of an empty element empties the bag")
+{
+	Beagle::System::Handle  lSystem = makeBitStrSystem();
+	Beagle::Context::Handle lContext = makeContext(lSystem);
+	Beagle::IndividualBag   lBag;
+	lBag.push_back(makeIndividual(*lSystem));
+	std::istringstream    lStream("<IndividualBag></IndividualBag>");
+	Beagle::XML::Document lDocument(lStream);
+	lBag.readWithContext(lDocument.getFirstDataTag(), *lContext);
+	CHECK(lBag.size() == 0);
+}
+
+
+// [Core-3] With the default tag Deme, readFromFile found the deme of a
+// milestone but read nothing: the individuals are in its Population child.
+TEST_CASE("IndividualBag::readFromFile reads the individuals of a milestone deme")
+{
+	Beagle::System::Handle     lSystem = makeBitStrSystem();
+	Beagle::Individual::Handle lIndividual = makeIndividual(*lSystem);
+	const std::string          lText = writeIndividual(*lIndividual);
+	TempFile                   lFile("beagle-test-bag-milestone.xml",
+	                                 "<Beagle><Vivarium><Population><Deme><HallOfFame/><Population>" + lText + lText + lText +
+	                                     "</Population></Deme></Population></Vivarium></Beagle>");
+	Beagle::IndividualBag      lBag;
+	CHECK(lBag.readFromFile(lFile.mPath, *lSystem));
+	CHECK(lBag.size() == 3);
+}
+
+
 // [Core-3] A Parent element without its id or var attribute read as pair (0, 0).
 TEST_CASE("HistoryEntry::read refuses a Parent without id or var")
 {

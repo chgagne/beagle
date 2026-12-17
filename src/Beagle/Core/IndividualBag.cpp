@@ -77,9 +77,10 @@ void IndividualBag::read(Beagle::XML::ConstIterator)
  *
  *  The children of the element found are read as by readIndividuals(), so the bag
  *  is replaced by its `Individual` and `NullHandle` children; other children are
- *  skipped. With the default tag `Deme`, note that a milestone keeps the
- *  individuals of a deme inside its `Population` child, so that reading a
- *  milestone needs `inBagTag = "Population"`.
+ *  skipped. If the element has no such child but has a `Population` child, the
+ *  children of that `Population` are read instead: with the default tag `Deme`,
+ *  this reads the individuals of the first deme of a milestone, where a deme
+ *  keeps them inside its `Population` child.
  */
 bool IndividualBag::readFromFile(std::string inFileName,
                                  System&     ioSystem,
@@ -104,7 +105,18 @@ bool IndividualBag::readFromFile(std::string inFileName,
 		std::string("Reading an individual bag from file '") + inFileName +
 			std::string("' that is in-between the XML tags '") + inBagTag + std::string("'"));
 
-	readIndividuals(lIndivTag->getFirstChild(), *lContext);
+	// A milestone deme holds its individuals in its Population child.
+	Beagle::XML::ConstIterator lFirst = lIndivTag->getFirstChild();
+	bool                       lHasIndividual = false;
+	Beagle::XML::ConstIterator lPopulation;
+	for(Beagle::XML::ConstIterator lChild = lFirst; lChild; ++lChild) {
+		if(lChild->getType() != Beagle::XML::eData) continue;
+		if((lChild->getValue() == "Individual") || (lChild->getValue() == "NullHandle")) lHasIndividual = true;
+		if((lChild->getValue() == "Population") && !lPopulation) lPopulation = lChild;
+	}
+	if(!lHasIndividual && lPopulation) lFirst = lPopulation->getFirstChild();
+
+	readIndividuals(lFirst, *lContext);
 
 	return true;
 	Beagle_StackTraceEndM();
@@ -119,8 +131,8 @@ bool IndividualBag::readFromFile(std::string inFileName,
  *    individual cannot be read.
  *
  *  Passes the element's first child element to readIndividuals(), which reads it
- *  and its siblings. An element without child elements leaves the bag unchanged
- *  (it is not emptied).
+ *  and its siblings. An element without child elements, as written for an empty
+ *  bag, empties the bag.
  */
 void IndividualBag::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
@@ -130,9 +142,11 @@ void IndividualBag::readWithContext(Beagle::XML::ConstIterator inIter, Context& 
 	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if(lChild->getType() == Beagle::XML::eData) {
 			readIndividuals(lChild, ioContext);
-			break;
+			return;
 		}
 	}
+	// No child element: an empty bag.
+	clear();
 	Beagle_StackTraceEndM();
 }
 
