@@ -28,7 +28,7 @@
 
 /*!
  *  \file   Beagle/Core/TargetedException.cpp
- *  \brief  Definition of class TargetedException.
+ *  \brief  Source code of class TargetedException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -39,10 +39,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new TargetedException using data given.
- *  \param inMessage     Message related to the exception.
- *  \param inFileName    File name where the exception is detected (throwed).
- *  \param inLineNumber  Line number where the exception is detected (throwed).
+ *  \brief Constructs the exception with a message and a source location.
+ *  \param inMessage Message explaining the error.
+ *  \param inFileName Source file where the exception is thrown.
+ *  \param inLineNumber Line in the source file.
  */
 TargetedException::TargetedException(std::string  inMessage,
                                      std::string  inFileName,
@@ -54,8 +54,11 @@ TargetedException::TargetedException(std::string  inMessage,
 
 
 /*!
- *  \brief Explain the exception throwed in the stream given.
- *  \param ioES Output C++ stream where the explanation about the exception is inserted.
+ *  \brief Writes the source location, then the message and stack trace (Beagle::Exception::explain()).
+ *  \param ioES Stream written to.
+ *
+ *  The first line is `From file '<file>', line <line> :` (see the class
+ *  description).
  */
 void TargetedException::explain(std::ostream& ioES) throw()
 {

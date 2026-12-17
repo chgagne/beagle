@@ -31,6 +31,9 @@
  *  \brief  Definition of class template RouletteT.
  *  \author Matthew Walker
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::RouletteT, a roulette wheel that draws values with
+ *  probabilities proportional to their weights.
  */
 
 #ifndef Beagle_Core_RouletteT_hpp
@@ -49,12 +52,41 @@ namespace Beagle
 
 /*!
  *  \class RouletteT Beagle/Core/RouletteT.hpp "Beagle/Core/RouletteT.hpp"
- *  \brief Templated class defining a T-type roulette wheel.
- *  \param T Type of the values in the wheel.
+ *  \brief Roulette wheel: draws values of type T with probabilities proportional to their weights.
+ *  \tparam T Type of the values in the wheel; copied into the wheel.
  *  \ingroup Core
  *  \ingroup Utils
- *  \author Matthew Walker
- *  \author Christian Gagne
+ *
+ *  The replacement strategies use a RouletteT<unsigned int> to pick the breeder
+ *  alternative of each offspring (Beagle::ReplacementStrategyOp::buildRoulette()),
+ *  and Beagle::EC::SelectRouletteOp to select individuals by fitness.
+ *
+ *  \par Representation: cumulative weights
+ *  The wheel is a `std::vector` of pairs (cumulative weight, value): entry \e i
+ *  holds the sum of the weights of entries 0 to \e i, so the cumulative weights
+ *  never decrease and the last one is the total \f$W\f$. insert() appends an entry
+ *  and adds its weight to the last cumulative weight. Inserting the values a, b
+ *  and c with weights 1, 3 and 0.5 gives:
+ *  \verbatim
+    index   cumulative weight   value   interval of the draw
+      0           1.0             a        [0, 1)
+      1           4.0             b        [1, 4)
+      2           4.5             c        [4, 4.5)
+    \endverbatim
+ *  select() draws \f$u\f$ uniformly in \f$[0, W)\f$ and returns the value of the
+ *  first entry whose cumulative weight is greater than \f$u\f$, so value \e i is
+ *  drawn with probability \f$w_i / W\f$. The weights need not sum to 1. An entry
+ *  of weight 0 is never drawn, unless every weight is 0: select() then draws an
+ *  entry uniformly. The search is linear; optimize() reorders the entries by
+ *  decreasing weight, which shortens it on average without changing the
+ *  probabilities (it changes which value a given \f$u\f$ maps to, and so the
+ *  draws of a seeded run).
+ *
+ *  \par
+ *  The vector interface is public: code that modifies the entries directly must
+ *  keep the cumulative weights non-decreasing and non-negative.
+ *
+ *  \sa Beagle::ReplacementStrategyOp, Beagle::EC::SelectRouletteOp
  */
 template <class T>
 class RouletteT : public Beagle::Object, public std::vector<std::pair<double, T>>
@@ -62,6 +94,7 @@ class RouletteT : public Beagle::Object, public std::vector<std::pair<double, T>
 
 public:
 
+	//! Type of the underlying vector of (cumulative weight, value) pairs.
 	typedef std::vector<std::pair<double, T>> VectorType;
 
 	//! RouletteT allocator type.
@@ -71,15 +104,20 @@ public:
 	//! RouletteT bag type.
 	typedef ContainerT<RouletteT<T>, Object::Bag> Bag;
 
+	//! Constructs an empty roulette wheel.
 	RouletteT()
 	{ }
 	virtual ~RouletteT()
 	{ }
 
 	/*!
-	 *  \brief Insert a value into the roulette wheel.
-	 *  \param inValue The value to be inserted.
-	 *  \param inWeight The weighting to associate with the value.
+	 *  \brief Appends a value with a weight.
+	 *  \param inValue Value appended; it is copied.
+	 *  \param inWeight Weight of the value; must be non-negative (checked by an
+	 *    assertion in Debug builds).
+	 *
+	 *  The entry stores the cumulative weight: \p inWeight plus the cumulative
+	 *  weight of the last entry (see the class description).
 	 */
 	inline void insert(const T& inValue, double inWeight = 1.0)
 	{
@@ -91,7 +129,12 @@ public:
 	}
 
 	/*!
-	 *  \brief Optimize distribution of values in the roulette.
+	 *  \brief Reorders the entries by decreasing weight, to shorten the search of select().
+	 *
+	 *  Converts the cumulative weights back to individual weights, sorts the
+	 *  entries by decreasing (weight, value) pair, so that equal weights are ordered
+	 *  by decreasing value, and accumulates the weights again. The probability of
+	 *  each value is unchanged. Does nothing with fewer than two entries.
 	 */
 	inline void optimize()
 	{
@@ -106,8 +149,15 @@ public:
 	}
 
 	/*!
-	 *  \brief Select a value from the roulette wheel
-	 *  \param ioRandomizer Randomizer used to select element.
+	 *  \brief Draws a value with probability proportional to its weight.
+	 *  \param ioRandomizer Randomizer drawn from (one number per call).
+	 *  \return A reference to the value drawn, valid while the wheel is unchanged.
+	 *  \pre The wheel is not empty (checked by an assertion in Debug builds).
+	 *
+	 *  Draws \f$u\f$ in \f$[0, W)\f$ with Beagle::Randomizer::rollUniform() and
+	 *  returns the first entry whose cumulative weight exceeds it. If the total
+	 *  weight \f$W\f$ is 0, draws an index uniformly with
+	 *  Beagle::Randomizer::rollInteger() instead.
 	 */
 	inline const T& select(Beagle::Randomizer& ioRandomizer) const
 	{

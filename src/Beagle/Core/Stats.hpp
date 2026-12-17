@@ -31,6 +31,9 @@
  *  \brief  Definition of class Stats.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Measure, the summary of one statistic, and Beagle::Stats, the
+ *  statistics of a deme or of the vivarium at one generation.
  */
 
 #ifndef Beagle_Core_Stats_hpp
@@ -67,17 +70,21 @@ namespace Beagle
 
 /*!
  *  \struct Measure Beagle/Core/Stats.hpp "Beagle/Core/Stats.hpp"
- *  \brief Statistical measure of an evolution.
+ *  \brief Summary of one statistic over a population: average, standard deviation, maximum, minimum.
  *  \ingroup Core
  *  \ingroup FitStats
+ *
+ *  An element of Beagle::Stats, filled by the statistics operators (for example
+ *  the measure `fitness` of Beagle::EC::StatsCalcFitnessSimpleOp). The structure
+ *  does no computation.
  */
 struct Measure
 {
-	std::string mID;    //!< ID of the measure.
-	double      mAvg;   //!< Average of the statistic measure.
-	double      mStd;   //!< Standard deviation of the statistic measure.
-	double      mMax;   //!< Maximum of the statistic measure.
-	double      mMin;   //!< Minimum of the statistic measure.
+	std::string mID;    //!< Name of the measure, such as `fitness`.
+	double      mAvg;   //!< Average of the statistic over the population.
+	double      mStd;   //!< Standard deviation of the statistic over the population.
+	double      mMax;   //!< Maximum of the statistic over the population.
+	double      mMin;   //!< Minimum of the statistic over the population.
 
 	explicit Measure(std::string inID = "",
 	                 double      inAvg = 0.0,
@@ -89,9 +96,52 @@ struct Measure
 
 /*!
  *  \class Stats Beagle/Core/Stats.hpp "Beagle/Core/Stats.hpp"
- *  \brief Generation statistics measure.
+ *  \brief Statistics of a deme or of the vivarium at one generation: measures and named items.
  *  \ingroup Core
  *  \ingroup FitStats
+ *
+ *  A Stats object is a member (Beagle::Member) of each deme and of the vivarium,
+ *  created from the factory's `Stats` concept. It holds:
+ *  - a header: an identifier (`deme0`, `deme1`... for the demes, `vivarium` for
+ *    the vivarium), the generation, and the population size over which the
+ *    statistics were taken;
+ *  - a vector of Beagle::Measure, one per summarized quantity, in the order the
+ *    statistics operator produces them (a single `fitness` measure for a simple
+ *    fitness, one per objective for a multi-objective fitness);
+ *  - items: scalar values under string keys, such as the evaluation counters
+ *    `processed` (individuals evaluated in the current generation) and
+ *    `total-processed` (since the start of the run).
+ *
+ *  \par Validity
+ *  The validity flag tells whether the statistics describe the current
+ *  population. The evaluation operator (Beagle::EvaluationOp) sets the stats of
+ *  the deme, and of the vivarium for the first deme, invalid when it starts
+ *  evaluating a new generation, and continues the evaluation counters from the
+ *  `total-processed` item of the previous ones; the statistics operator
+ *  (Beagle::EC::StatsCalculateOp and its subclasses) recomputes invalid stats and
+ *  sets them valid. Invalid stats are written as `valid="no"` with no content.
+ *
+ *  \par XML
+ *  Written by Beagle::Member::write() as an element `Stats` with the type
+ *  attribute, in milestones and in the log:
+ *  \code{.xml}
+ *  <Stats type="Stats" id="deme0" generation="5" popsize="100">
+ *    <Item key="processed">56</Item>
+ *    <Item key="total-processed">392</Item>
+ *    <Measure id="fitness">
+ *      <Avg>33.02</Avg>
+ *      <Std>2.31804515343</Std>
+ *      <Max>39</Max>
+ *      <Min>26</Min>
+ *    </Measure>
+ *  </Stats>
+ *  <Stats type="Stats" valid="no"/>
+ *  \endcode
+ *  Items are written in key order, then measures in vector order; values have 12
+ *  significant digits (Beagle::dbl2str()), so statistics restored from a milestone
+ *  may differ from the computed ones in the last digits.
+ *
+ *  \sa Beagle::EC::StatsCalculateOp, Beagle::Deme, Beagle::Vivarium
  */
 class Stats : public Member, public std::vector<Measure>
 {
@@ -119,10 +169,11 @@ public:
 	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief Add an item to the statistics.
-	 *  \param inTag Tag of the statistics item.
-	 *  \param inValue Value of item to add.
-	 *  \throw RunTimeException If the item is already in the stats.
+	 *  \brief Adds a new item.
+	 *  \param inTag Key of the item.
+	 *  \param inValue Value of the item.
+	 *  \throw Beagle::RunTimeException If an item with this key exists; use
+	 *    modifyItem() to set or replace one.
 	 */
 	inline void addItem(std::string inTag, double inValue)
 	{
@@ -136,7 +187,7 @@ public:
 	}
 
 	/*!
-	 *  \brief Clear items of the statistics.
+	 *  \brief Removes every item; the measures and the header are kept.
 	 */
 	inline void clearItems()
 	{
@@ -146,10 +197,10 @@ public:
 	}
 
 	/*!
-	 *  \brief  Delete an item from the statistics.
-	 *  \param  inTag Tag of the statistics item.
-	 *  \return Value item deleted.
-	 *  \throw  RunTimeException If the item is not in the stats.
+	 *  \brief Removes an item.
+	 *  \param inTag Key of the item.
+	 *  \return Value of the removed item.
+	 *  \throw Beagle::RunTimeException If there is no item with this key.
 	 */
 	inline double deleteItem(std::string inTag)
 	{
@@ -167,10 +218,10 @@ public:
 	}
 
 	/*!
-	 *  \brief  Get value of an item of the statistics.
-	 *  \param  inTag Item of the statistics item.
-	 *  \return Value of item.
-	 *  \throw  RunTimeException if there is no entry associated with the tag.
+	 *  \brief Returns the value of an item.
+	 *  \param inTag Key of the item.
+	 *  \return Reference to the value, which can be modified in place.
+	 *  \throw Beagle::RunTimeException If there is no item with this key.
 	 */
 	inline double& getItem(std::string inTag)
 	{
@@ -186,10 +237,10 @@ public:
 	}
 
 	/*!
-	 *  \brief  Get value of an item of the statistics.
-	 *  \param  inTag Item of the statistics item.
-	 *  \return Value of item.
-	 *  \throw  RunTimeException if there is no entry associated with the tag.
+	 *  \brief Returns the value of an item.
+	 *  \param inTag Key of the item.
+	 *  \return Reference to the value.
+	 *  \throw Beagle::RunTimeException If there is no item with this key.
 	 */
 	inline const double& getItem(std::string inTag) const
 	{
@@ -205,7 +256,7 @@ public:
 	}
 
 	/*!
-	 *  \return Id of the stats.
+	 *  \return Identifier of the stats, such as `deme0` or `vivarium`.
 	 */
 	inline std::string getID() const
 	{
@@ -215,7 +266,7 @@ public:
 	}
 
 	/*!
-	 *  \return Generation of the stats.
+	 *  \return Generation at which the statistics were taken.
 	 */
 	inline unsigned int getGeneration() const
 	{
@@ -225,7 +276,7 @@ public:
 	}
 
 	/*!
-	 *  \return Population size associated to the stats.
+	 *  \return Number of individuals over which the statistics were taken.
 	 */
 	inline unsigned int getPopSize() const
 	{
@@ -235,8 +286,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Is given item is in the statistics.
-	 *  \param inTag Tag of the statistics item.
+	 *  \brief Tests whether an item exists.
+	 *  \param inTag Key of the item.
+	 *  \return True if there is an item with this key.
 	 */
 	inline bool existItem(std::string inTag) const
 	{
@@ -247,8 +299,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return validity of the stats.
-	 *  \return True if stats are valid, false if not.
+	 *  \return True if the stats describe the current population (see the class
+	 *    description).
 	 */
 	inline bool isValid() const
 	{
@@ -258,9 +310,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Add an item to the statistics.
-	 *  \param inTag Tag of the statistics item.
-	 *  \param inValue Value of item to modify.
+	 *  \brief Sets the value of an item, adding the item if it does not exist.
+	 *  \param inTag Key of the item.
+	 *  \param inValue New value.
 	 */
 	inline void modifyItem(std::string inTag, double inValue)
 	{
@@ -270,7 +322,7 @@ public:
 	}
 
 	/*!
-	 *  \brief Invalidate the stats.
+	 *  \brief Marks the stats as out of date (see the class description).
 	 */
 	inline void setInvalid()
 	{
@@ -280,7 +332,7 @@ public:
 	}
 
 	/*!
-	 *  \brief Validate the stats.
+	 *  \brief Marks the stats as up to date (see the class description).
 	 */
 	inline void setValid()
 	{
@@ -290,11 +342,13 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the generational values of the stats.
-	 *  \param inID Stats id.
-	 *  \param inGeneration Generation value.
-	 *  \param inPopSize Population size.
-	 *  \param inValid If the stats are valid or not.
+	 *  \brief Sets the header of the stats.
+	 *  \param inID Identifier, such as `deme0` or `vivarium`.
+	 *  \param inGeneration Generation at which the statistics are taken.
+	 *  \param inPopSize Number of individuals over which they are taken.
+	 *  \param inValid Validity flag.
+	 *
+	 *  The measures and items are not changed.
 	 */
 	inline void setGenerationValues(std::string  inID,
 	                                unsigned int inGeneration,
@@ -311,6 +365,7 @@ public:
 
 protected:
 
+	//! Map of the items, from key to value (unordered when a hash map is available).
 #if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP)
 	typedef std::tr1::unordered_map<std::string, double, HashString> ItemMap;
 #elif defined(BEAGLE_HAVE_STD_UNORDEREDMAP)
@@ -319,11 +374,11 @@ protected:
 	typedef std::map<std::string, double, std::less<std::string>> ItemMap;
 #endif
 
-	ItemMap      mItemMap;     //!< Statistics item evaluated.
-	std::string  mID;          //!< ID of the stats.
-	unsigned int mGeneration;  //!< Generation at which the measure had been taken.
-	unsigned int mPopSize;     //!< Population size.
-	bool         mValid;       //!< Flag that indicate whether the stats are valids.
+	ItemMap      mItemMap;     //!< Items, by key.
+	std::string  mID;          //!< Identifier, such as `deme0` or `vivarium`.
+	unsigned int mGeneration;  //!< Generation at which the statistics were taken.
+	unsigned int mPopSize;     //!< Number of individuals over which the statistics were taken.
+	bool         mValid;       //!< Whether the statistics describe the current population.
 };
 
 }

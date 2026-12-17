@@ -41,12 +41,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new stats measure.
- *  \param inID Measure ID.
- *  \param inAvg Average of the measure.
- *  \param inStd Standard deviation of the measure.
- *  \param inMax Maximum measure.
- *  \param inMin Minimum measure.
+ *  \brief Constructs a measure from its values.
+ *  \param inID Name of the measure.
+ *  \param inAvg Average.
+ *  \param inStd Standard deviation.
+ *  \param inMax Maximum.
+ *  \param inMin Minimum.
  */
 Measure::Measure(std::string inID, double inAvg, double inStd, double inMax, double inMin) :
 	mID(inID),
@@ -58,11 +58,12 @@ Measure::Measure(std::string inID, double inAvg, double inStd, double inMax, dou
 
 
 /*!
- *  \brief Construct new stats.
- *  \param inID Stats ID.
- *  \param inGeneration Generation value.
- *  \param inPopSize Population size associated to the statistics.
- *  \param inValid If the stats are valid or not.
+ *  \brief Constructs stats with a header, no measure and no item.
+ *  \param inID Identifier, such as `deme0` or `vivarium`.
+ *  \param inGeneration Generation at which the statistics are taken.
+ *  \param inPopSize Number of individuals over which they are taken.
+ *  \param inValid Validity flag; the default, false, marks new stats as still to
+ *    be computed.
  */
 Stats::Stats(std::string  inID,
              unsigned int inGeneration,
@@ -76,9 +77,9 @@ Stats::Stats(std::string  inID,
 
 
 /*!
- *  \brief Copy a stats into current one.
- *  \param inOriginal Stats to copy.
- *  \param ioSystem Evolutionary system.
+ *  \brief Copies another stats object: header, measures, items and validity.
+ *  \param inOriginal Stats copied; must be a Beagle::Stats.
+ *  \param ioSystem Evolutionary system (not used).
  */
 void Stats::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
@@ -90,8 +91,8 @@ void Stats::copy(const Member& inOriginal, System& /*ioSystem*/)
 
 
 /*!
- *  \brief Get name of object.
- *  \return Object name, "Stats".
+ *  \brief Returns the member name, also the XML tag.
+ *  \return "Stats".
  */
 const std::string& Stats::getName() const
 {
@@ -103,8 +104,8 @@ const std::string& Stats::getName() const
 
 
 /*!
- *  \brief Get exact type of the statistics.
- *  \return Exact type of the statistics.
+ *  \brief Returns the type name, written in the `type` attribute and checked on reading.
+ *  \return "Stats". A subclass returns its own type name.
  */
 const std::string& Stats::getType() const
 {
@@ -116,9 +117,20 @@ const std::string& Stats::getType() const
 
 
 /*!
- *  \brief Read stats from a XML subtree.
- *  \param inIter XML iterator to read the stats from.
- *  \param ioContext Evolutionary context to use to read the hall-of-fame.
+ *  \brief Reads stats from a `Stats` element.
+ *  \param inIter XML node of the `Stats` element.
+ *  \param ioContext Evolutionary context (not used).
+ *  \throw Beagle::IOException If the node is not a `Stats` element, if its `type`
+ *    attribute names another type than getType(), if `valid` is neither absent,
+ *    `yes` nor `no`, or if an `Item` has no `key` or no value.
+ *
+ *  The measures and items are cleared first. With `valid="no"` the stats become
+ *  invalid, and the identifier, generation and population size keep their
+ *  previous values. Otherwise they become valid, and the header is read from the
+ *  attributes `id` (default empty), `generation` and `popsize` (default 0); each
+ *  `Item` child is added, and each `Measure` child becomes a measure, in file
+ *  order. In a measure, a missing or empty `Avg`, `Std`, `Max` or `Min` reads as 0.
+ *  See the class description for the format.
  */
 void Stats::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
@@ -229,9 +241,15 @@ void Stats::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioCont
 
 
 /*!
- *  \brief Write a stats into a XML streamer.
- *  \param ioStreamer XML streamer used to write the stats into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the attributes and content of the `Stats` element.
+ *  \param ioStreamer XML streamer written to; the element is already open.
+ *  \param inIndent Whether the measures are indented (items and values are
+ *    written on one line each).
+ *
+ *  Valid stats write the attributes `id` (if not empty), `generation` and
+ *  `popsize`, the items in key order and the measures in vector order, with 12
+ *  significant digits; invalid stats write only `valid="no"`. See the class
+ *  description for an example.
  */
 void Stats::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

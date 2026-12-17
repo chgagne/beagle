@@ -41,8 +41,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Build replacement strategy operator.
- *  \param inName Name of the replacement strategy operator.
+ *  \brief Constructs a replacement strategy with no breeder tree.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 ReplacementStrategyOp::ReplacementStrategyOp(std::string inName) :
 	Operator(inName)
@@ -50,9 +50,19 @@ ReplacementStrategyOp::ReplacementStrategyOp(std::string inName) :
 
 
 /*!
- *  \brief Build routing tables for breeding children.
- *  \param outRoulette Normalized probability tables.
- *  \param ioContext Evolutionary context used.
+ *  \brief Builds the roulette wheel that picks the alternative breeding each offspring.
+ *  \param outRoulette Roulette filled; its values are the indices of the
+ *    alternatives (0 for the root node, 1 for its next sibling, and so on).
+ *  \param ioContext Evolutionary context; its logger is used.
+ *  \pre A breeder tree is set (checked by an assertion in Debug builds).
+ *
+ *  Inserts each alternative (see the class description) with the weight
+ *  Beagle::BreederOp::getBreedingProba() of its operator. If the weights do not sum
+ *  to 1 within \f$10^{-4}\f$, a message is logged at the Info level, and the wheel
+ *  is used as is: selection is proportional to the weights, whatever their sum
+ *  (Beagle::RouletteT). The wheel is then reordered by decreasing weight
+ *  (Beagle::RouletteT::optimize()). Subclasses call it at each operate(), so that
+ *  probabilities changed during the run apply at once.
  */
 void ReplacementStrategyOp::buildRoulette(RouletteT<unsigned int>& outRoulette,
                                           Context&                 ioContext) const
@@ -86,8 +96,11 @@ void ReplacementStrategyOp::buildRoulette(RouletteT<unsigned int>& outRoulette,
 
 
 /*!
- *  \brief Regsiter the parameters of this operator.
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Registers the parameters of every operator of the breeder trees.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Walks every tree, depth first (Beagle::BreederNode::registerParams()); does
+ *  nothing if no tree is set. This class registers no parameter of its own.
  */
 void ReplacementStrategyOp::registerParams(System& ioSystem)
 {
@@ -100,8 +113,11 @@ void ReplacementStrategyOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize this operator.
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Initializes every operator of the breeder trees.
+ *  \param ioSystem Evolutionary system.
+ *
+ *  Walks every tree, depth first (Beagle::BreederNode::init()); does nothing if no
+ *  tree is set.
  */
 void ReplacementStrategyOp::init(System& ioSystem)
 {
@@ -114,9 +130,18 @@ void ReplacementStrategyOp::init(System& ioSystem)
 
 
 /*!
- *  \brief Read a replacement strategy operator for XML subtree.
- *  \param inIter XML iterator to use to read replacement strategy operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the breeder trees from the operator's XML element.
+ *  \param inIter XML node of the element, named after the operator.
+ *  \param ioSystem Evolutionary system; its factory creates the operators.
+ *  \throw Beagle::IOException If the element does not have the operator's name, if
+ *    a child element names an operator unknown to the factory, or one that is not
+ *    a Beagle::BreederOp.
+ *
+ *  The trees held are dropped. Each child element becomes one alternative,
+ *  appended to the sibling chain of the root in file order, and its content is
+ *  read by Beagle::BreederNode::readWithSystem(), which builds the subtree. The
+ *  operators get the name the factory resolves for the element's name, so that
+ *  an alias reads as the type's name. See the class description for the format.
  */
 void ReplacementStrategyOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -167,9 +192,12 @@ void ReplacementStrategyOp::readWithSystem(Beagle::XML::ConstIterator inIter, Sy
 
 
 /*!
- *  \brief Write replacement strategy operator into XML streamer.
- *  \param ioStreamer XML streamer to write replacement strategy operator into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the operator's element with its breeder trees.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  Writes an element named after the operator holding each alternative's tree, in
+ *  order, in the format read by readWithSystem().
  */
 void ReplacementStrategyOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

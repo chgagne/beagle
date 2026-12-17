@@ -31,6 +31,14 @@
  *  \brief  Definition of the type UInt and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::UInt and Beagle::UIntArray, the Beagle::Object wrappers of
+ *  `unsigned int` and of a vector of `unsigned int`, with the comparison and
+ *  arithmetic operators that let a Beagle::UInt be used like the value it wraps.
+ *  The operators use unsigned arithmetic: results wrap modulo \f$2^{32}\f$ (for
+ *  the usual 32-bit `unsigned int`), so subtracting a larger value or decrementing
+ *  0 gives a large value; division truncates, and division by zero is undefined
+ *  behaviour.
  */
 
 #ifndef Beagle_Core_UInt_hpp
@@ -46,15 +54,24 @@ namespace Beagle
 {
 
 /*!
- *  \brief Beagle wrapper of the atomic unsigned int type.
+ *  \brief Wrapper of an `unsigned int`: a Beagle::Object holding one value.
  *  \ingroup Adapt
+ *
+ *  Registered in the factory as `Beagle::UInt` (alias `UInt`); the most common
+ *  type of register entries (sizes, counts, levels). Written in XML as the decimal
+ *  value; reading refuses a negative or fractional value and one out of range
+ *  (see Beagle::WrapperT for reading, comparison and conversion).
  */
 typedef WrapperT<unsigned int>
 	UInt;
 
 /*!
- *  \brief Beagle array of the atomic unsigned int type.
+ *  \brief Array of `unsigned int`: a Beagle::Object that is also a `std::vector<unsigned int>`.
  *  \ingroup Adapt
+ *
+ *  Registered in the factory as `Beagle::UIntArray` (alias `UIntArray`). Written
+ *  in XML as the values separated by commas, for example `100,100,50`; see
+ *  Beagle::ArrayT.
  */
 typedef ArrayT<unsigned int>
 	UIntArray;
@@ -63,12 +80,12 @@ typedef ArrayT<unsigned int>
 
 
 /*!
- *  \brief  Test whether an unsigned int is less than another.
- *  \param  inLeftUInt  Left unsigned int compared.
- *  \param  inRightUInt Right unsigned int compared.
- *  \return True if left unsigned int is less than the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isLess of Beagle::UInt.
+ *  \brief Tests whether a Beagle::UInt is less than another.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return True if the left wrapped value is less than the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess().
  */
 inline bool operator<(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
@@ -79,12 +96,12 @@ inline bool operator<(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRigh
 
 
 /*!
- *  \brief  Test whether an unsigned int is less than, or equal to another.
- *  \param  inLeftUInt  Left unsigned int compared.
- *  \param  inRightUInt Right unsigned int compared.
- *  \return True if left unsigned int is less than, or equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::UInt.
+ *  \brief Tests whether a Beagle::UInt is less than or equal to another.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return True if the left wrapped value is less than or equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess() or isEqual().
  */
 inline bool operator<=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
@@ -95,12 +112,12 @@ inline bool operator<=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
 
 
 /*!
- *  \brief  Test whether an unsigned int is more than another.
- *  \param  inLeftUInt  Left unsigned int compared.
- *  \param  inRightUInt Right unsigned int compared.
- *  \return True if left unsigned int is more than the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isLess of Beagle::UInt.
+ *  \brief Tests whether a Beagle::UInt is greater than another.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return True if the left wrapped value is greater than the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess() with the operands swapped.
  */
 inline bool operator>(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
@@ -111,12 +128,12 @@ inline bool operator>(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRigh
 
 
 /*!
- *  \brief  Test whether an unsigned int is more than, or equal to another.
- *  \param  inLeftUInt  Left unsigned int compared.
- *  \param  inRightUInt Right unsigned int compared.
- *  \return True if left unsigned int is more than, or equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::UInt.
+ *  \brief Tests whether a Beagle::UInt is greater than or equal to another.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return True if the left wrapped value is greater than or equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess() with the operands swapped, or isEqual().
  */
 inline bool operator>=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
@@ -127,12 +144,12 @@ inline bool operator>=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
 
 
 /*!
- *  \brief  Test whether an unsigned int is equal to another.
- *  \param  inLeftUInt  Left unsigned int compared.
- *  \param  inRightUInt Right unsigned int compared.
- *  \return True if left unsigned int is equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::UInt.
+ *  \brief Tests whether a Beagle::UInt is equal to another.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return True if the left wrapped value is equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isEqual().
  */
 inline bool operator==(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
@@ -143,12 +160,12 @@ inline bool operator==(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
 
 
 /*!
- *  \brief  Test whether an unsigned int is not equal to another.
- *  \param  inLeftUInt  Left unsigned int compared.
- *  \param  inRightUInt Right unsigned int compared.
- *  \return True if left unsigned int is not equal to the right one, false if it is.
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::UInt.
+ *  \brief Tests whether a Beagle::UInt is not equal to another.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return True if the left wrapped value is not equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isEqual(), negated.
  */
 inline bool operator!=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
@@ -159,10 +176,10 @@ inline bool operator!=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
 
 
 /*!
- *  \brief Compare equality of a UInt with a unsigned int.
- *  \param inLeftUInt Left value to compare.
- *  \param inRightUInt Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::UInt is equal to an `unsigned int`.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return True if the wrapped value is equal to \p inRightUInt.
  */
 inline bool operator==(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
@@ -173,10 +190,10 @@ inline bool operator==(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 
 
 /*!
- *  \brief Compare inequality of a UInt with a unsigned int.
- *  \param inLeftUInt Left value to compare.
- *  \param inRightUInt Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::UInt is not equal to an `unsigned int`.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return True if the wrapped value is not equal to \p inRightUInt.
  */
 inline bool operator!=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
@@ -187,10 +204,10 @@ inline bool operator!=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 
 
 /*!
- *  \brief Test if a UInt is < than a unsigned int.
- *  \param inLeftUInt Left value to compare.
- *  \param inRightUInt Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::UInt is less than an `unsigned int`.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return True if the wrapped value is less than \p inRightUInt.
  */
 inline bool operator<(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
@@ -201,10 +218,10 @@ inline bool operator<(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 
 
 /*!
- *  \brief Test if a UInt is <= than a unsigned int.
- *  \param inLeftUInt Left value to compare.
- *  \param inRightUInt Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::UInt is less than or equal to an `unsigned int`.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return True if the wrapped value is less than or equal to \p inRightUInt.
  */
 inline bool operator<=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
@@ -215,10 +232,10 @@ inline bool operator<=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 
 
 /*!
- *  \brief Test if a UInt is > than a unsigned int.
- *  \param inLeftUInt Left value to compare.
- *  \param inRightUInt Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::UInt is greater than an `unsigned int`.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return True if the wrapped value is greater than \p inRightUInt.
  */
 inline bool operator>(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
@@ -229,10 +246,10 @@ inline bool operator>(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 
 
 /*!
- *  \brief Test if a UInt is >= than a unsigned int.
- *  \param inLeftUInt Left value to compare.
- *  \param inRightUInt Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::UInt is greater than or equal to an `unsigned int`.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return True if the wrapped value is greater than or equal to \p inRightUInt.
  */
 inline bool operator>=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
@@ -243,9 +260,9 @@ inline bool operator>=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 
 
 /*!
- *  \brief Increment a UInt (prefix version).
- *  \param inUInt UInt to increment.
- *  \return UInt incremented.
+ *  \brief Increments a Beagle::UInt (prefix version).
+ *  \param inUInt Wrapper changed in place.
+ *  \return \p inUInt, after the increment.
  */
 inline Beagle::UInt& operator++(Beagle::UInt& inUInt)
 {
@@ -257,9 +274,9 @@ inline Beagle::UInt& operator++(Beagle::UInt& inUInt)
 
 
 /*!
- *  \brief Increment a UInt (postfix version).
- *  \param inUInt UInt to increment.
- *  \return UInt before being incremented.
+ *  \brief Increments a Beagle::UInt (postfix version).
+ *  \param inUInt Wrapper changed in place.
+ *  \return A copy of \p inUInt taken before the increment.
  */
 inline Beagle::UInt operator++(Beagle::UInt& inUInt, int)
 {
@@ -272,10 +289,10 @@ inline Beagle::UInt operator++(Beagle::UInt& inUInt, int)
 
 
 /*!
- *  \brief Add two UInt.
- *  \param inLeftUInt Left value to add.
- *  \param inRightUInt Right value to add.
- *  \return Result of the addition.
+ *  \brief Adds two Beagle::UInt.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return A new Beagle::UInt holding the left wrapped value plus the right wrapped value.
  */
 inline Beagle::UInt operator+(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
@@ -286,10 +303,10 @@ inline Beagle::UInt operator+(const Beagle::UInt& inLeftUInt, const Beagle::UInt
 
 
 /*!
- *  \brief Add a UInt with a unsigned int.
- *  \param inLeftUInt Left value to add.
- *  \param inRightUInt Right value to add.
- *  \return Result of the addition.
+ *  \brief Adds an `unsigned int` to a Beagle::UInt.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return A new Beagle::UInt holding the left wrapped value plus \p inRightUInt.
  */
 inline Beagle::UInt operator+(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
@@ -300,10 +317,10 @@ inline Beagle::UInt operator+(const Beagle::UInt& inLeftUInt, unsigned int inRig
 
 
 /*!
- *  \brief Add a UInt to a UInt.
- *  \param inLeftUInt Left value to which the right one is added.
- *  \param inRightUInt Value to add.
- *  \return Result of the addition.
+ *  \brief Adds another Beagle::UInt to a Beagle::UInt in place.
+ *  \param inLeftUInt Wrapper to which \p inRightUInt is added; changed in place.
+ *  \param inRightUInt Right operand.
+ *  \return \p inLeftUInt.
  */
 inline Beagle::UInt& operator+=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
@@ -315,10 +332,10 @@ inline Beagle::UInt& operator+=(Beagle::UInt& inLeftUInt, const Beagle::UInt& in
 
 
 /*!
- *  \brief Add a unsigned int to a UInt.
- *  \param inLeftUInt Left value to which the right one is added.
- *  \param inRightUInt Value to add.
- *  \return Result of the addition.
+ *  \brief Adds an `unsigned int` to a Beagle::UInt in place.
+ *  \param inLeftUInt Wrapper to which \p inRightUInt is added; changed in place.
+ *  \param inRightUInt Right operand.
+ *  \return \p inLeftUInt.
  */
 inline Beagle::UInt& operator+=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
@@ -330,9 +347,9 @@ inline Beagle::UInt& operator+=(Beagle::UInt& inLeftUInt, unsigned int inRightUI
 
 
 /*!
- *  \brief Decrement a UInt (prefix version).
- *  \param inUInt UInt to decrement.
- *  \return UInt decremented.
+ *  \brief Decrements a Beagle::UInt (prefix version).
+ *  \param inUInt Wrapper changed in place.
+ *  \return \p inUInt, after the decrement.
  */
 inline Beagle::UInt& operator--(Beagle::UInt& inUInt)
 {
@@ -344,9 +361,9 @@ inline Beagle::UInt& operator--(Beagle::UInt& inUInt)
 
 
 /*!
- *  \brief Decrement a UInt (postfix version).
- *  \param inUInt UInt to decrement.
- *  \return UInt before being decremented.
+ *  \brief Decrements a Beagle::UInt (postfix version).
+ *  \param inUInt Wrapper changed in place.
+ *  \return A copy of \p inUInt taken before the decrement.
  */
 inline Beagle::UInt operator--(Beagle::UInt& inUInt, int)
 {
@@ -359,10 +376,10 @@ inline Beagle::UInt operator--(Beagle::UInt& inUInt, int)
 
 
 /*!
- *  \brief Subtract two UInt.
- *  \param inLeftUInt Left value to subtract.
- *  \param inRightUInt Right value to subtract.
- *  \return Result of the subtract.
+ *  \brief Subtracts a Beagle::UInt from another.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return A new Beagle::UInt holding the left wrapped value minus the right wrapped value.
  */
 inline Beagle::UInt operator-(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
@@ -373,10 +390,10 @@ inline Beagle::UInt operator-(const Beagle::UInt& inLeftUInt, const Beagle::UInt
 
 
 /*!
- *  \brief Subtract a unsigned int from a UInt.
- *  \param inLeftUInt Left value to subtract.
- *  \param inRightUInt Right value to subtract.
- *  \return Result of the subtract.
+ *  \brief Subtracts an `unsigned int` from a Beagle::UInt.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return A new Beagle::UInt holding the left wrapped value minus \p inRightUInt.
  */
 inline Beagle::UInt operator-(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
@@ -387,10 +404,10 @@ inline Beagle::UInt operator-(const Beagle::UInt& inLeftUInt, unsigned int inRig
 
 
 /*!
- *  \brief Subtract a UInt from a UInt.
- *  \param inLeftUInt Left value from which the right unsigned int is subtracted.
- *  \param inRightUInt Value to subtract.
- *  \return Result of the subtraction.
+ *  \brief Subtracts another Beagle::UInt from a Beagle::UInt in place.
+ *  \param inLeftUInt Wrapper from which \p inRightUInt is subtracted; changed in place.
+ *  \param inRightUInt Right operand.
+ *  \return \p inLeftUInt.
  */
 inline Beagle::UInt& operator-=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
@@ -402,10 +419,10 @@ inline Beagle::UInt& operator-=(Beagle::UInt& inLeftUInt, const Beagle::UInt& in
 
 
 /*!
- *  \brief Subtract a unsigned int from a UInt.
- *  \param inLeftUInt Left value from which the right unsigned int is subtracted.
- *  \param inRightUInt Value to subtract.
- *  \return Result of the subtraction.
+ *  \brief Subtracts an `unsigned int` from a Beagle::UInt in place.
+ *  \param inLeftUInt Wrapper from which \p inRightUInt is subtracted; changed in place.
+ *  \param inRightUInt Right operand.
+ *  \return \p inLeftUInt.
  */
 inline Beagle::UInt& operator-=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
@@ -417,10 +434,10 @@ inline Beagle::UInt& operator-=(Beagle::UInt& inLeftUInt, unsigned int inRightUI
 
 
 /*!
- *  \brief Multiply two UInt.
- *  \param inLeftUInt Left value to multiply.
- *  \param inRightUInt Right value to multiply.
- *  \return Result of the multiply.
+ *  \brief Multiplies two Beagle::UInt.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return A new Beagle::UInt holding the left wrapped value times the right wrapped value.
  */
 inline Beagle::UInt operator*(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
@@ -431,10 +448,10 @@ inline Beagle::UInt operator*(const Beagle::UInt& inLeftUInt, const Beagle::UInt
 
 
 /*!
- *  \brief Multiply a UInt with a unsigned int.
- *  \param inLeftUInt Left value to multiply.
- *  \param inRightUInt Right value to multiply.
- *  \return Result of the multiply.
+ *  \brief Multiplies a Beagle::UInt by an `unsigned int`.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return A new Beagle::UInt holding the left wrapped value times \p inRightUInt.
  */
 inline Beagle::UInt operator*(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
@@ -445,10 +462,10 @@ inline Beagle::UInt operator*(const Beagle::UInt& inLeftUInt, unsigned int inRig
 
 
 /*!
- *  \brief Multiply a UInt with a UInt.
- *  \param inLeftUInt Left value to which the right unsigned int is multiplied.
- *  \param inRightUInt Right value to multiply.
- *  \return Result of the multiplication.
+ *  \brief Multiplies a Beagle::UInt by another Beagle::UInt in place.
+ *  \param inLeftUInt Wrapper multiplied by \p inRightUInt; changed in place.
+ *  \param inRightUInt Right operand.
+ *  \return \p inLeftUInt.
  */
 inline Beagle::UInt& operator*=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
@@ -460,10 +477,10 @@ inline Beagle::UInt& operator*=(Beagle::UInt& inLeftUInt, const Beagle::UInt& in
 
 
 /*!
- *  \brief Multiply a UInt with a unsigned int.
- *  \param inLeftUInt Left value from which the right unsigned int is multiplied.
- *  \param inRightUInt Right value to multiply.
- *  \return Result of the multiplication.
+ *  \brief Multiplies a Beagle::UInt by an `unsigned int` in place.
+ *  \param inLeftUInt Wrapper multiplied by \p inRightUInt; changed in place.
+ *  \param inRightUInt Right operand.
+ *  \return \p inLeftUInt.
  */
 inline Beagle::UInt& operator*=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
@@ -475,10 +492,10 @@ inline Beagle::UInt& operator*=(Beagle::UInt& inLeftUInt, unsigned int inRightUI
 
 
 /*!
- *  \brief Divide two UInt.
- *  \param inLeftUInt Left value to divide.
- *  \param inRightUInt Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::UInt by another.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return A new Beagle::UInt holding the left wrapped value divided by the right wrapped value.
  */
 inline Beagle::UInt operator/(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
@@ -489,10 +506,10 @@ inline Beagle::UInt operator/(const Beagle::UInt& inLeftUInt, const Beagle::UInt
 
 
 /*!
- *  \brief Divide a UInt with a unsigned int.
- *  \param inLeftUInt Left value to divide.
- *  \param inRightUInt Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::UInt by an `unsigned int`.
+ *  \param inLeftUInt Left operand.
+ *  \param inRightUInt Right operand.
+ *  \return A new Beagle::UInt holding the left wrapped value divided by \p inRightUInt.
  */
 inline Beagle::UInt operator/(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
@@ -503,10 +520,10 @@ inline Beagle::UInt operator/(const Beagle::UInt& inLeftUInt, unsigned int inRig
 
 
 /*!
- *  \brief Divide a UInt with a UInt.
- *  \param inLeftUInt Left value to which the right unsigned int is divided.
- *  \param inRightUInt Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::UInt by another Beagle::UInt in place.
+ *  \param inLeftUInt Wrapper divided by \p inRightUInt; changed in place.
+ *  \param inRightUInt Right operand.
+ *  \return \p inLeftUInt.
  */
 inline Beagle::UInt& operator/=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
@@ -518,10 +535,11 @@ inline Beagle::UInt& operator/=(Beagle::UInt& inLeftUInt, const Beagle::UInt& in
 
 
 /*!
- *  \brief Divide a UInt with a unsigned int.
- *  \param inLeftUInt Left value from which the right unsigned int is divided.
- *  \param inRightUInt Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::UInt by an `unsigned int` in place.
+ *  \param inLeftUInt Wrapper divided by \p inRightUInt; changed in place.
+ *  \param inRightUInt Right operand.
+ *  \return A copy of \p inLeftUInt after the division, not \p inLeftUInt itself as the
+ *    other compound assignments return.
  */
 inline Beagle::UInt operator/=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
