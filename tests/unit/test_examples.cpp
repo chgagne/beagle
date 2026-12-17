@@ -121,8 +121,8 @@ TEST_CASE("TSPDistanceMap refuses a matrix read with another number of towns tha
 	// [Examples-2] The size of a matrix read from a file was not checked; the
 	// vector size is set from tsp.map.size, so a smaller matrix was read out of
 	// bounds.
-	Beagle::System::Handle    lSystem = new Beagle::System;
-	TSPDistanceMap::Handle    lMap = new TSPDistanceMap(25);
+	Beagle::System::Handle lSystem = new Beagle::System;
+	TSPDistanceMap::Handle lMap = new TSPDistanceMap(25);
 	lSystem->addComponent(lMap);
 	lSystem->registerComponentParams();
 	std::istringstream    lISS("<TSPDistanceMap><TSPDistanceMatrix rows=\"3\" cols=\"3\">0,1,2;1,0,3;2,3,0</TSPDistanceMatrix></TSPDistanceMap>");

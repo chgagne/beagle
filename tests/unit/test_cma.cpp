@@ -527,6 +527,10 @@ TEST_CASE("CMA-ES quasi-random mutation refuses a vector longer than its strateg
 	lOp.registerParams(*lSystem);
 	lSystem->getRegister().insertEntry("fltvec.init.vectorsize", new Beagle::UInt(2),
 	                                   Beagle::Register::Description("Vector size", "UInt", "2", ""));
+	Beagle::Object::Handle lFileName = lSystem->getRegister()["lg.file.name"];
+	Beagle::castHandleT<Beagle::String>(lFileName)->setWrappedValue("");
+	Beagle::Object::Handle lConsoleLevel = lSystem->getRegister()["lg.console.level"];
+	Beagle::castHandleT<Beagle::UInt>(lConsoleLevel)->setWrappedValue(0);
 	lSystem->initComponents();
 	lOp.init(*lSystem);
 	Beagle::CMA::CMAHolder::Handle lHolder =

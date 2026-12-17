@@ -482,6 +482,10 @@ TEST_CASE("SA-ES operators check the vector size and the quasi-random dimensiona
 		Beagle::SAES::InitializationOp lInit;
 		lSystem->registerComponentParams();
 		lInit.registerParams(*lSystem);
+		Beagle::Object::Handle lFileName = lSystem->getRegister()["lg.file.name"];
+		Beagle::castHandleT<Beagle::String>(lFileName)->setWrappedValue("");
+		Beagle::Object::Handle lConsoleLevel = lSystem->getRegister()["lg.console.level"];
+		Beagle::castHandleT<Beagle::UInt>(lConsoleLevel)->setWrappedValue(0);
 		lSystem->initComponents();
 		Beagle::Context lContext;
 		lContext.setSystemHandle(lSystem);
@@ -496,6 +500,10 @@ TEST_CASE("SA-ES operators check the vector size and the quasi-random dimensiona
 		lSystem->registerComponentParams();
 		lInit.registerParams(*lSystem);
 		lMutation.registerParams(*lSystem);
+		Beagle::Object::Handle lFileName = lSystem->getRegister()["lg.file.name"];
+		Beagle::castHandleT<Beagle::String>(lFileName)->setWrappedValue("");
+		Beagle::Object::Handle lConsoleLevel = lSystem->getRegister()["lg.console.level"];
+		Beagle::castHandleT<Beagle::UInt>(lConsoleLevel)->setWrappedValue(0);
 		lSystem->initComponents();
 		lMutation.init(*lSystem);
 		Beagle::Context lContext;
