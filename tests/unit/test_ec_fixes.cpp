@@ -277,3 +277,24 @@ TEST_CASE("DecimateOp refuses a negative ratio other than -1")
 	CHECK_THROWS_AS(lOp.operate(*lDeme, *lContext), Beagle::ValidationException);
 	CHECK(lDeme->size() == 4);
 }
+
+// ==== hfc
+
+TEST_CASE("HierarchicalFairCompetitionOp refuses a percentile outside [0, 1)")
+{
+	// A negative percentile made the threshold index larger than the deme and
+	// the heap pops ran past its beginning; 1 or more was a Debug-only assertion.
+	Beagle::System::Handle                    lSystem = makeQuietSystem();
+	Beagle::EC::HierarchicalFairCompetitionOp lOp;
+	lOp.registerParams(*lSystem);
+	*entry<Beagle::UIntArray>(*lSystem, "ec.pop.size") = Beagle::UIntArray(2, 4);
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	lVivarium->push_back(makeDeme({1.0, 2.0, 3.0, 4.0}));
+	lVivarium->push_back(makeDeme({5.0, 6.0, 7.0, 8.0}));
+	Beagle::Context::Handle lContext = makeContext(lSystem, lVivarium, 1);
+	for(float lPercentile : {-1.0f, 1.0f}) {
+		INFO(lPercentile);
+		entry<Beagle::Float>(*lSystem, "ec.hfc.percentile")->getWrappedValue() = lPercentile;
+		CHECK(messageOf([&]() { lOp.operate(*(*lVivarium)[1], *lContext); }).find("ec.hfc.percentile") != std::string::npos);
+	}
+}
