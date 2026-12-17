@@ -70,9 +70,6 @@ void Coev::GPEvaluationOp::setValue(std::string   inName,
 	Beagle_StackTraceBeginM();
 	GP::PrimitiveSuperSet::Handle lSuperSet =
 		castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
-	if(lSuperSet == NULL) {
-		throw Beagle_RunTimeExceptionM("There should be a GP::PrimitiveSuperSet component in the system");
-	}
 	bool lValueFound = false;
 	Beagle_LogDebugM(
 		ioContext.getSystem().getLogger(),

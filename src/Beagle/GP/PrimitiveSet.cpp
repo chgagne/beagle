@@ -281,12 +281,8 @@ void GP::PrimitiveSet::readWithContext(Beagle::XML::ConstIterator inIter, GP::Co
 	// Add existing primitives to the super set's primitive map.
 	GP::PrimitiveSuperSet::Handle lSuperSet =
 		castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
-	GP::PrimitiveMap lNamesDuplicate;
-	if(lSuperSet == NULL)
-		lNamesDuplicate = mNames;
-	else
-		for(unsigned int i = 0; i < size(); ++i) lSuperSet->addPrimitive((*this)[i]);
-	GP::PrimitiveMap& lPrimitMap = (lSuperSet == NULL) ? lNamesDuplicate : lSuperSet->getPrimitiveMap();
+	for(unsigned int i = 0; i < size(); ++i) lSuperSet->addPrimitive((*this)[i]);
+	GP::PrimitiveMap& lPrimitMap = lSuperSet->getPrimitiveMap();
 
 	// Clean-up primitive set before reading.
 	clear();
