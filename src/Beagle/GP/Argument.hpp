@@ -91,8 +91,8 @@ namespace GP
  *
  *  \par Where arguments may appear
  *  Arguments are terminals. Their selection weight (getSelectionWeight()) is 0 in
- *  tree 0, the main program, and in trees without arguments; elsewhere it is the
- *  tree's number of arguments, so that a tree of three arguments draws an
+ *  tree 0, the main program, in trees without arguments, and when a branch is
+ *  requested; elsewhere it is the tree's number of arguments, so that a tree of three arguments draws an
  *  argument terminal three times as often as a terminal of weight 1. validate()
  *  rejects an argument in tree 0 or with an index beyond the tree's arguments.
  *
@@ -122,11 +122,12 @@ namespace GP
  *     mode it evaluates every child of the invoker node first, in the caller's
  *     context.
  *  -# The called tree runs. When it executes an argument terminal, execute()
- *     reads the value in the top frame, or evaluates the child: forceEvaluation()
- *     takes the top context frame off the stack (in eCaching mode, the value frame
- *     too), so that argument terminals inside the child's expression see the frames
- *     of the caller's own call, evaluates child \e i of the invoker node in the saved
- *     context, and puts the frames back.
+ *     reads the value in the top frame, or evaluates the child: the top frames are
+ *     taken off the stacks (the value frame by execute() in eCaching mode, the
+ *     context frame by forceEvaluation()), so that argument terminals inside the
+ *     child's expression see the frames of the caller's own call; child \e i of
+ *     the invoker node is evaluated in the saved context, and the frames are put
+ *     back.
  *  -# popExecutionContext() removes the frames.
  *
  *  \par
@@ -139,7 +140,7 @@ namespace GP
  *  The frame stacks are Beagle::PerThreadT objects, so that several threads can
  *  execute trees that use the same argument set. Their number of slots is set by
  *  setNumberOfThreads(), which Beagle::GP::EvaluationOp::operate() calls through the
- *  primitive super set before each evaluation, outside the parallel region. An
+ *  primitive super set before it evaluates a deme, outside the parallel region. An
  *  exception thrown during a call (a node or time limit, for example) skips
  *  popExecutionContext(): the frames of the interrupted calls stay at the bottom
  *  of the thread's stacks. Later calls push and use their own frames above them,

@@ -59,8 +59,9 @@
  *  (Beagle::GP::PrimitiveSet, one per kind of tree, gathered in a
  *  Beagle::GP::PrimitiveSuperSet), adds a Beagle::GP::PackageBase built with them to
  *  the Beagle::System (the package registers the GP classes in the factory, makes
- *  `GP-Context`, `GP-Tree`, `GP-Individual`, `GP-InitHalfOp`, `GP-CrossoverOp` and
- *  `GP-MutationStandardOp` the defaults of their concepts, and adds the primitive
+ *  `GP-Context`, `GP-Tree`, `GP-Individual`, `GP-InitHalfOp`, `GP-CrossoverOp`,
+ *  `GP-MutationStandardOp` and `GP-StatsCalcFitnessSimpleOp` the defaults of their
+ *  concepts, and adds the primitive
  *  super set and the module vector to the system), and provides an evaluation
  *  operator derived from Beagle::GP::EvaluationOp. The configuration file then
  *  chooses the operators of the evolver.

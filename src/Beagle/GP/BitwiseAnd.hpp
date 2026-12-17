@@ -47,8 +47,9 @@
  *  fitness case \e k, bit \e k of the tree's value is the program's output for
  *  case \e k: one execution of the tree evaluates as many cases as `int` has bits
  *  (32 on the supported platforms). The `parity_fast` example uses this technique
- *  for the even-4 parity problem, with the bitwise primitives registered under the
- *  names of the Boolean ones (`AND`, `OR`, `NAND`, `NOR`).
+ *  for the even-4 parity problem: it registers the six bitwise primitives under
+ *  the names of the Boolean ones and builds its primitive set from `AND`, `OR`,
+ *  `NAND` and `NOR`.
  *
  *  The primitive super set predefines `BITWISE-AND`, `BITWISE-OR`,
  *  `BITWISE-NAND`, `BITWISE-NOR`, `BITWISE-NOT` and `BITWISE-XOR`. Their Boolean

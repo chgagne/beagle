@@ -111,10 +111,11 @@ namespace GP
  *    default, that is no limit).
  *
  *  \par
- *  The library never sets the limits; an evaluation operator sets them on the
- *  context before running an individual, and catches the exceptions (both derive
- *  from Beagle::GP::ResourcesExceededExecutionException) to give the individual a
- *  poor fitness.
+ *  Neither the library nor the examples set the limits or catch the exceptions.
+ *  An evaluation operator that needs them sets them on the context before running
+ *  an individual and catches the exceptions (both derive from
+ *  Beagle::GP::ResourcesExceededExecutionException), for example to give the
+ *  individual a poor fitness.
  *
  *  \par Threading
  *  A context is used by one thread at a time. The evaluation and variation

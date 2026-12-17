@@ -103,9 +103,10 @@ namespace GP
  *  number given.
  *
  *  \par Execution
- *  Beagle::GP::Invoker::execute() looks up, in the primitive set of the called
- *  tree, the argument primitive named by the ADF's argument name (the
- *  constructor's \c inArgsName), prepares the argument values or their lazy
+ *  Beagle::GP::Invoker::execute() calls invoke() directly when the ADF has no
+ *  argument. Otherwise it looks up, in the primitive set of the called tree, the
+ *  argument primitive named by the ADF's argument name (the constructor's
+ *  \c inArgsName), prepares the argument values or their lazy
  *  evaluation (Beagle::GP::Argument::pushExecutionContext()), calls invoke(), then
  *  pops the argument frame. invoke() switches the context's genotype to the called
  *  tree, pushes its root (node 0) on the call stack, executes it, and restores the

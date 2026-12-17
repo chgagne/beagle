@@ -142,7 +142,8 @@ namespace GP
  *  during a run apply at the next crossover. The draws use the system's
  *  randomizer through each parent's context. Under OpenMP,
  *  Beagle::EC::CrossoverOp::operate() mates the pairs in parallel, each thread with
- *  its own contexts, and so its own randomizer and call stacks.
+ *  its own contexts, and so its own call stacks; the system gives each thread its
+ *  own randomizer.
  *
  *  \sa Beagle::EC::CrossoverOp, Beagle::GP::Tree, Beagle::GP::MutationStandardOp
  */
