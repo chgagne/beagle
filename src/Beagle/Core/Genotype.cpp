@@ -37,11 +37,18 @@
 
 using namespace Beagle;
 
+// Each method below is documented with \fn, and its definition is hidden from
+// Doxygen between \cond and \endcond: Doxygen takes the base class
+// Genotype::Bag of Beagle::Individual for a namespace Genotype, and would
+// otherwise attach these definitions to that namespace instead of the class.
+
 
 /*!
- *  \brief Get the name of the member concept.
- *  \return Member concept name, "Genotype".
+ *  \fn const std::string& Beagle::Genotype::getName() const
+ *  \brief Returns the name of the member concept: "Genotype".
+ *  \return The string "Genotype", for every derived class.
  */
+//! \cond
 const std::string& Genotype::getName() const
 {
 	Beagle_StackTraceBeginM();
@@ -49,13 +56,19 @@ const std::string& Genotype::getName() const
 	return lName;
 	Beagle_StackTraceEndM();
 }
+//! \endcond
 
 
 /*!
- *  \brief Return size of a genotype.
- *  \return Size of genotype.
- *  \warning This method is undefined for basic genotype.
+ *  \fn unsigned int Beagle::Genotype::getSize() const
+ *  \brief Returns the size of the genotype, in genes.
+ *  \return Number of genes, as defined by the derived class.
+ *  \throw Beagle::InternalException Always, in this base class: the derived classes
+ *    define it.
+ *
+ *  Beagle::Individual::getSize() sums it over the individual's genotypes.
  */
+//! \cond
 unsigned int Genotype::getSize() const
 {
 	Beagle_StackTraceBeginM();
@@ -63,27 +76,41 @@ unsigned int Genotype::getSize() const
 	return 0;
 	Beagle_StackTraceEndM();
 }
+//! \endcond
 
 
 /*!
- *  \brief Swap the gene at inI with the gene at inJ.
- *	\param inI is the index of the first gene to swap.
- *	\param inJ is the index of the second gene to swap.
- *	\warning This method is undefined for a basic genotype, it should be implemented in order to be used in an explicit genotype.
+ *  \fn void Beagle::Genotype::swap(unsigned int inI, unsigned int inJ)
+ *  \brief Exchanges two genes of the genotype.
+ *  \param inI Index of the first gene.
+ *  \param inJ Index of the second gene.
+ *  \throw Beagle::InternalException Always, in this base class: a derived class that
+ *    supports gene exchanges defines it.
+ *
+ *  Used by the permutation mutations of the IntVec library.
  */
+//! \cond
 void Genotype::swap(unsigned int /*inI*/, unsigned int /*inJ*/)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("swap", "Genotype", getType());
 	Beagle_StackTraceEndM();
 }
+//! \endcond
 
 
 /*!
- *  \brief Read genotype from a Beagle XML node.
- *  \param inIter XML iterator to read the genotype from.
- *  \param ioContext Evolutionary context.
+ *  \fn void Beagle::Genotype::readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Context& ioContext)
+ *  \brief Checks that an XML element is a genotype of this type.
+ *  \param inIter XML iterator on the element.
+ *  \param ioContext Evolutionary context; not used here.
+ *  \throw Beagle::IOException If the element is not `Genotype`, or if its `type`
+ *    attribute is present and differs from getType().
+ *
+ *  Reads no content; the derived classes replace this method with a reader of
+ *  their content.
  */
+//! \cond
 void Genotype::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
@@ -99,13 +126,19 @@ void Genotype::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioC
 	}
 	Beagle_StackTraceEndM();
 }
+//! \endcond
 
 
 /*!
- *  \brief Write a genotype into a XML streamer.
- *  \param ioStreamer XML streamer to use.
- *  \param inIndent Whether XML output should be indented.
+ *  \fn void Beagle::Genotype::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
+ *  \brief Writes the genotype as a `Genotype` element.
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Whether the output is indented; passed to writeContent().
+ *
+ *  Opens `<Genotype type="...">` with getType(), calls writeContent() and closes
+ *  the element. The derived classes keep this method and define writeContent().
  */
+//! \cond
 void Genotype::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
@@ -115,12 +148,16 @@ void Genotype::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 	ioStreamer.closeTag();
 	Beagle_StackTraceEndM();
 }
+//! \endcond
 
 
 /*!
- *  \brief Write content of a genotype into a XML streamer.
- *  \param ioStreamer XML streamer to use.
- *  \param inIndent Whether XML output should be indented.
+ *  \fn void Beagle::Genotype::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
+ *  \brief Writes the content of the genotype; writes nothing in this base class.
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Whether the output is indented.
  */
+//! \cond
 void Genotype::writeContent(Beagle::XML::Streamer& /*ioStreamer*/, bool /*inIndent*/) const
 { }
+//! \endcond

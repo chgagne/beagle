@@ -41,10 +41,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a member item of the hall-of-fame.
- *  \param inIndividual Handle to the individual in the hall-of-fame.
- *  \param inGeneration Generation number the individual is added to the hall-of-fame.
- *  \param inDemeIndex Index in which the individual was at its insertion in the hall-of-fame.
+ *  \brief Constructs a hall-of-fame entry.
+ *  \param inIndividual Copy of the individual held by the entry.
+ *  \param inGeneration Generation at which it enters the hall-of-fame.
+ *  \param inDemeIndex Index of the deme it comes from.
  */
 HallOfFame::Entry::Entry(Individual::Handle inIndividual,
                          unsigned int       inGeneration,
@@ -56,9 +56,10 @@ HallOfFame::Entry::Entry(Individual::Handle inIndividual,
 
 
 /*!
- *  \brief Compare equality of two members of the hall-of-fame.
- *  \param inRightEntry Other member to compare with actual member.
- *  \return True if members are equal, false if they are not.
+ *  \brief Tests whether two entries have equal fitness.
+ *  \param inRightEntry Entry compared with this one.
+ *  \return True if the individuals' fitnesses are equal (Beagle::Individual::isEqual());
+ *    the genotypes are not compared.
  */
 bool HallOfFame::Entry::operator==(const HallOfFame::Entry& inRightEntry) const
 {
@@ -71,9 +72,10 @@ bool HallOfFame::Entry::operator==(const HallOfFame::Entry& inRightEntry) const
 
 
 /*!
- *  \brief Compare order of two members of the hall-of-fame.
- *  \param inRightEntry Other member to compare with actual member.
- *  \return True if left members is less than right one, false if not.
+ *  \brief Tests whether this entry is worse than another.
+ *  \param inRightEntry Entry compared with this one.
+ *  \return True if this entry's individual is less fit than the other's
+ *    (Beagle::Individual::isLess()).
  */
 bool HallOfFame::Entry::operator<(const HallOfFame::Entry& inRightEntry) const
 {
@@ -86,9 +88,10 @@ bool HallOfFame::Entry::operator<(const HallOfFame::Entry& inRightEntry) const
 
 
 /*!
- *  \brief Compare order of two members of the hall-of-fame.
- *  \param inRightEntry Other member to compare with actual member.
- *  \return True if left members is less than right one, false if not.
+ *  \brief Tests whether this entry is better than another.
+ *  \param inRightEntry Entry compared with this one.
+ *  \return True if the other entry's individual is less fit than this one's, so
+ *    that sorting with `std::greater` puts the best entry first.
  */
 bool HallOfFame::Entry::operator>(const HallOfFame::Entry& inRightEntry) const
 {
@@ -101,8 +104,8 @@ bool HallOfFame::Entry::operator>(const HallOfFame::Entry& inRightEntry) const
 
 
 /*!
- *  \brief Construct an hall-of-fame.
- *  \param inN Initial number of elements in hall-of-fame.
+ *  \brief Constructs a hall-of-fame of \p inN empty entries.
+ *  \param inN Initial number of entries, with NULL individuals; usually 0.
  */
 HallOfFame::HallOfFame(unsigned int inN) :
 	mEntries(inN)
@@ -110,9 +113,9 @@ HallOfFame::HallOfFame(unsigned int inN) :
 
 
 /*!
- *  \brief Construct an hall-of-fame.
- *  \param inN Initial number of elements in hall-of-fame.
- *  \param inModel Model of elements in the hall-of-fame.
+ *  \brief Constructs a hall-of-fame of \p inN copies of an entry.
+ *  \param inN Initial number of entries.
+ *  \param inModel Entry copied into each slot (the individual handle is shared).
  */
 HallOfFame::HallOfFame(unsigned int inN, const HallOfFame::Entry& inModel) :
 	mEntries(inN, inModel)
@@ -120,9 +123,12 @@ HallOfFame::HallOfFame(unsigned int inN, const HallOfFame::Entry& inModel) :
 
 
 /*!
- *  \brief Copy a hall-of-fame into current one.
- *  \param inOriginal Hall-of-fame to copy.
- *  \param ioSystem Evolutionary system.
+ *  \brief Makes this hall-of-fame a deep copy of another.
+ *  \param inOriginal Hall-of-fame copied; it must be a Beagle::HallOfFame.
+ *  \param ioSystem System whose factory allocates the copies of the individuals.
+ *
+ *  Each individual is copied into a new individual of the same type; generations,
+ *  deme indices and entry order are kept.
  */
 void HallOfFame::copy(const Member& inOriginal, System& ioSystem)
 {
@@ -145,8 +151,8 @@ void HallOfFame::copy(const Member& inOriginal, System& ioSystem)
 
 
 /*!
- *  \brief Get name of object.
- *  \return Object name, "HallOfFame".
+ *  \brief Returns the member name: "HallOfFame".
+ *  \return The string "HallOfFame", the key under which demes and the vivarium hold it.
  */
 const std::string& HallOfFame::getName() const
 {
@@ -158,8 +164,8 @@ const std::string& HallOfFame::getName() const
 
 
 /*!
- *  \brief Get exact type of the hall-of-fame.
- *  \return Exact type of the hall-of-fame.
+ *  \brief Returns the type name: "HallOfFame".
+ *  \return The string "HallOfFame", also a factory name of the class.
  */
 const std::string& HallOfFame::getType() const
 {
@@ -171,10 +177,18 @@ const std::string& HallOfFame::getType() const
 
 
 /*!
- *  \brief Read a hall-of-fame from an XML subtree.
- *  \param inIter XML iterator to read the hall-of-fame from.
- *  \param ioContext Evolutionary context to use to read the hall-of-fame.
- *  \throw Beagle::IOException If the format is not respected.
+ *  \brief Reads the hall-of-fame from a `HallOfFame` element.
+ *  \param inIter XML iterator on the element.
+ *  \param ioContext Evolutionary context; its system's factory allocates the
+ *    individuals. Its individual handle and index are set to each individual while
+ *    it is read, and restored at the end.
+ *  \throw Beagle::IOException If the element is not `HallOfFame`, if its `type`
+ *    attribute is present and is not "HallOfFame", or if an individual's type
+ *    cannot be allocated.
+ *
+ *  Replaces the entries with the `Member` children, in file order (see the class
+ *  description for the format and defaults). An `Individual` without `type` is
+ *  allocated through the `Individual` concept.
  */
 void HallOfFame::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
@@ -247,7 +261,9 @@ void HallOfFame::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioC
 
 
 /*!
- *  \brief Sort an hall-of-fame from the best to the worse individual.
+ *  \brief Sorts the entries from the best to the worst individual.
+ *
+ *  The next update turns them back into a heap (see the class description).
  */
 void HallOfFame::sort()
 {
@@ -258,11 +274,16 @@ void HallOfFame::sort()
 
 
 /*!
- *  \brief Update the hall-of-fame with the actual deme's individuals, if necessary.
- *  \param inSizeHOF The desired size of the hall-of-fame.
- *  \param inDeme Deme to add to the hall-of-fame.
- *  \param ioContext Evolution context.
- *  \return True if the HOF had been modified, false if not.
+ *  \brief Updates the hall-of-fame with the individuals of a deme.
+ *  \param inSizeHOF Target number of entries; 0 empties the hall-of-fame.
+ *  \param inDeme Deme whose individuals are candidates; it is not modified.
+ *  \param ioContext Evolutionary context; gives the generation and deme index of
+ *    the new entries, the factory and the logger.
+ *  \return True if an entry was added, replaced or removed.
+ *  \throw Beagle::RunTimeException If the type of a candidate cannot be allocated.
+ *
+ *  Follows the algorithm of the class description, with the deme's individuals
+ *  as candidates, from best to worst. New entries are copies of the individuals.
  */
 bool HallOfFame::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Context& ioContext)
 {
@@ -408,11 +429,18 @@ bool HallOfFame::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Cont
 
 
 /*!
- *  \brief Check if an individual should be added to the hall-of-fame, and add it if necessary.
- *  \param inSizeHOF The desired size of the hall-of-fame.
- *  \param inIndividual Individual that is checked for addition to the hall-of-fame.
- *  \param ioContext Evolution context.
- *  \return True if the HOF had been modified, false if not.
+ *  \brief Updates the hall-of-fame with one individual.
+ *  \param inSizeHOF Target number of entries; 0 empties the hall-of-fame.
+ *  \param inIndividual Candidate individual; it is not modified.
+ *  \param ioContext Evolutionary context; gives the generation and deme index of
+ *    the new entry, the factory and the logger.
+ *  \return True if the individual was added or an entry removed.
+ *  \throw Beagle::RunTimeException If the type of the individual cannot be allocated.
+ *
+ *  Adds a copy of the individual if it is not identical to an entry and the
+ *  hall-of-fame has fewer than \p inSizeHOF entries or the individual is better
+ *  than the worst entry; then removes the worst entries until there are at most
+ *  \p inSizeHOF.
  */
 bool HallOfFame::updateWithIndividual(unsigned int      inSizeHOF,
                                       const Individual& inIndividual,
@@ -483,9 +511,11 @@ bool HallOfFame::updateWithIndividual(unsigned int      inSizeHOF,
 
 
 /*!
- *  \brief Write the actual hall-of-fame in a XML streamer.
- *  \param ioStreamer XML streamer to write the hall-of-fame into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the attribute `size` and one `Member` element per entry, best first.
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  The entries are sorted in a copy; the hall-of-fame itself is not reordered.
  */
 void HallOfFame::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

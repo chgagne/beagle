@@ -27,10 +27,12 @@
  */
 
 /*!
-*  \file   Beagle/Core/HistoryTrace.hpp
-*  \brief  Definition of the class HistoryTrace.
-*  \author Alexandre Devert
-*/
+ *  \file   Beagle/Core/HistoryTrace.hpp
+ *  \brief  Definition of the class HistoryTrace.
+ *  \author Alexandre Devert
+ *
+ *  Declares Beagle::HistoryTrace, the history entries of one individual ID.
+ */
 
 #ifndef Beagle_Core_HistoryTrace_hpp
 #define Beagle_Core_HistoryTrace_hpp
@@ -51,15 +53,32 @@ namespace Beagle
 
 /*!
  *  \class HistoryTrace Beagle/Core/HistoryTrace.hpp "Beagle/Core/HistoryTrace.hpp"
- *  \brief Evolution history storage class.
- *
- *  This class is used internally by the History system component.
- *  Its purpose is to store history entries related to an individual
- *  with a specific identification number.
- *
+ *  \brief The recorded states of one history ID: a bag of Beagle::HistoryEntry indexed by variation.
  *  \ingroup Core
  *  \ingroup Sys
  *  \ingroup History
+ *
+ *  Beagle::History keeps one trace per ID, in ID order. The entry at index \e v
+ *  of a trace describes variation \e v of the ID (see the \ref History group).
+ *  The trace also records the ID and the index of the deme the individual was
+ *  in when the ID was first traced.
+ *
+ *  Beagle::History::trace() also builds a one-entry trace for each operation, which
+ *  it logs at the trace level before storing it or merging it into the stored
+ *  trace of the ID.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <Trace deme="0" id="12">
+ *    <Entry var="0" generation="2">...</Entry>
+ *    <Entry var="1" generation="3">...</Entry>
+ *  </Trace>
+ *  \endcode
+ *  `deme` is required when reading; `id` is written only when the ID is set (not
+ *  Beagle::HistoryID::eDummyID). Each element child is read as an `Entry`, in
+ *  order.
+ *
+ *  \sa Beagle::History, Beagle::HistoryEntry
  */
 class HistoryTrace : public Beagle::HistoryEntry::Bag
 {
@@ -81,7 +100,8 @@ public:
 	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief Return the deme id of this trace.
+	 *  \brief Returns the index of the deme the individual was in when its ID was first traced.
+	 *  \return Deme index.
 	 */
 	inline unsigned int getDemeID() const
 	{
@@ -91,8 +111,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the deme id of this trace.
-	 *  \param inDemeID The new id.
+	 *  \brief Sets the deme index of the trace.
+	 *  \param inDemeID Deme index.
 	 */
 	inline void setDemeID(unsigned int inDemeID)
 	{
@@ -102,7 +122,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return the individual id of this trace.
+	 *  \brief Returns the history ID that the trace describes.
+	 *  \return History ID, or Beagle::HistoryID::eDummyID if none was set.
 	 */
 	inline unsigned int getIndividualID() const
 	{
@@ -112,8 +133,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the individual id of this trace.
-	 *  \param inIndividualID The new id.
+	 *  \brief Sets the history ID that the trace describes.
+	 *  \param inIndividualID History ID.
 	 */
 	inline void setIndividualID(unsigned int inIndividualID)
 	{
@@ -124,8 +145,8 @@ public:
 
 protected:
 
-	unsigned int mDemeID;        //!< Deme index of the trace.
-	unsigned int mIndividualID;  //!< Individual index of the trace.
+	unsigned int mDemeID;        //!< Index of the deme when the ID was first traced.
+	unsigned int mIndividualID;  //!< History ID described, or HistoryID::eDummyID.
 };
 
 }

@@ -30,6 +30,8 @@
  *  \file   Beagle/Core/HistoryID.hpp
  *  \brief  Definition of the class HistoryID.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::HistoryID, the member that names an individual in the history.
  */
 
 #ifndef Beagle_Core_HistoryID_hpp
@@ -53,19 +55,39 @@ namespace Beagle
 
 /*!
  *  \class HistoryID Beagle/Core/HistoryID.hpp "Beagle/Core/HistoryID.hpp"
- *  \brief A history ID is used as member of an individual for historical tagging.
+ *  \brief Member of an individual that names it in the history: an ID and a variation number.
  *  \ingroup Core
  *  \ingroup History
+ *
+ *  When a Beagle::History component is installed, each recorded individual holds
+ *  a HistoryID in its member map, under the name `HistoryID`. The ID is drawn from
+ *  the counter of the History component; the variation number counts the changes
+ *  made to the individual since it received that ID, and indexes the
+ *  Beagle::HistoryEntry of its trace. The pair is written `ID.var` in the
+ *  \ref History group, which explains how operators update it. HistoryID values are
+ *  also used on their own, as the parents recorded in a Beagle::HistoryEntry.
+ *
+ *  A copy of an individual copies this member, so a copy carries the pair of its
+ *  original until an operator increments the variation or gives a new ID.
+ *
+ *  \par XML
+ *  Written as a member of the individual, empty, with both attributes required
+ *  when reading:
+ *  \code{.xml}
+ *  <HistoryID type="HistoryID" id="12" var="1"/>
+ *  \endcode
+ *
+ *  \sa Beagle::History, Beagle::Individual::getMember()
  */
 class HistoryID : public Member
 {
 
 public:
 
-	//! Dummy history ID
+	//! Special history ID values.
 	enum ID
 	{
-		eDummyID = UINT_MAX
+		eDummyID = UINT_MAX  //!< No ID: the default of a new HistoryID and of a trace without ID.
 	};
 
 	//! HistoryID allocator type.
@@ -86,7 +108,8 @@ public:
 	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief Return the ID of this individual.
+	 *  \brief Returns the history ID.
+	 *  \return ID, or eDummyID if none was given.
 	 */
 	inline unsigned int getID() const
 	{
@@ -96,8 +119,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the ID of this individual.
-	 *  \param inID The new ID.
+	 *  \brief Sets the history ID and resets the variation number to 0.
+	 *  \param inID New ID.
 	 */
 	inline void setID(unsigned int inID)
 	{
@@ -108,7 +131,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return the history variation number of this individual.
+	 *  \brief Returns the variation number.
+	 *  \return Number of changes recorded since the ID was given.
 	 */
 	inline unsigned int getVar() const
 	{
@@ -118,7 +142,7 @@ public:
 	}
 
 	/*!
-	 *  \brief Increment the history variation number of this individual.
+	 *  \brief Adds 1 to the variation number.
 	 */
 	inline void incrementVar()
 	{
@@ -130,8 +154,8 @@ public:
 
 protected:
 
-	unsigned int mID;     //!< ID for the history logging mechanism.
-	unsigned int mVar;    //!< Variation number for history logging mechanism.
+	unsigned int mID;     //!< History ID, or eDummyID.
+	unsigned int mVar;    //!< Changes recorded since the ID was given.
 };
 
 }

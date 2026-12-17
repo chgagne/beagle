@@ -28,9 +28,13 @@
 
 /*!
  *  \file   Beagle/Core/Float.hpp
- *  \brief  Definition of the type Float and related operators.
+ *  \brief  Definition of the types Float and FloatArray, and their operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Float and Beagle::FloatArray, the Beagle::Object adapters of
+ *  \c float, the specialization of Beagle::absolute() for Float, and the
+ *  comparison and arithmetic operators between a Float and a Float or a \c float.
  */
 
 #ifndef Beagle_Core_Float_hpp
@@ -46,24 +50,33 @@ namespace Beagle
 {
 
 /*!
- *  \brief Beagle wrapper of the atomic float type.
+ *  \brief Single-precision floating-point value as a Beagle::Object: Beagle::WrapperT of \c float.
  *  \ingroup Adapt
+ *
+ *  The value is reached with getWrappedValue(). It is written to XML as text with
+ *  \c std::numeric_limits<float>::max_digits10 (9) significant digits, so that it
+ *  reads back to the same value. Most of the library uses Beagle::Double.
  */
 typedef WrapperT<float>
 	Float;
 
 /*!
- *  \brief Beagle array of the atomic float type.
+ *  \brief Array of \c float as a Beagle::Object: Beagle::ArrayT of \c float, a \c std::vector<float>.
  *  \ingroup Adapt
+ *
+ *  Written as the values separated by commas, each with 9 significant digits;
+ *  see Beagle::ArrayT for the accepted separators when reading.
  */
 typedef ArrayT<float>
 	FloatArray;
 
 /*!
- *  \brief Evaluate absolute value of a Beagle::Float.
- *  \param inValue Float to evaluate the absolute value.
- *  \return Absolute value of the input.
+ *  \brief Returns the absolute value of a Beagle::Float.
+ *  \param inValue Value whose absolute value is computed.
+ *  \return New Float holding \c std::fabs of the wrapped value.
  *  \ingroup Adapt
+ *
+ *  Specialization of the template Beagle::absolute() of \c Beagle/macros.hpp.
  */
 template <>
 inline Float absolute(const Float& inValue)
@@ -77,12 +90,13 @@ inline Float absolute(const Float& inValue)
 
 
 /*!
- *  \brief  Test whether an float is less than another.
- *  \param  inLeftFloat  Left float compared.
- *  \param  inRightFloat Right float compared.
- *  \return True if left float is less than the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isLess of Beagle::Float.
+ *  \brief Tests whether a Float is less than another.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return True if the left value is less than the right one.
+ *
+ *  Computed as `inLeftFloat.isLess(inRightFloat)`:
+ *  the wrapped values are compared by \c < and \c == (Beagle::WrapperT::isLess() and Beagle::WrapperT::isEqual()).
  */
 inline bool operator<(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -93,12 +107,13 @@ inline bool operator<(const Beagle::Float& inLeftFloat, const Beagle::Float& inR
 
 
 /*!
- *  \brief  Test whether an float is less than, or equal to another.
- *  \param  inLeftFloat  Left float compared.
- *  \param  inRightFloat Right float compared.
- *  \return True if left float is less than, or equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::Float.
+ *  \brief Tests whether a Float is less than or equal to another.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return True if the left value is less than or equal to the right one.
+ *
+ *  Computed as `inLeftFloat.isLess(inRightFloat) || inLeftFloat.isEqual(inRightFloat)`:
+ *  the wrapped values are compared by \c < and \c == (Beagle::WrapperT::isLess() and Beagle::WrapperT::isEqual()).
  */
 inline bool operator<=(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -109,12 +124,13 @@ inline bool operator<=(const Beagle::Float& inLeftFloat, const Beagle::Float& in
 
 
 /*!
- *  \brief  Test whether an float is more than another.
- *  \param  inLeftFloat  Left float compared.
- *  \param  inRightFloat Right float compared.
- *  \return True if left float is more than the right one, false if not.
- *  \par Note:
- *     The operator is defined relatively to the function isLess of Beagle::Float.
+ *  \brief Tests whether a Float is greater than another.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return True if the left value is greater than the right one.
+ *
+ *  Computed as `inRightFloat.isLess(inLeftFloat)`:
+ *  the wrapped values are compared by \c < and \c == (Beagle::WrapperT::isLess() and Beagle::WrapperT::isEqual()).
  */
 inline bool operator>(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -125,12 +141,13 @@ inline bool operator>(const Beagle::Float& inLeftFloat, const Beagle::Float& inR
 
 
 /*!
- *  \brief  Test whether an float is more than, or equal to another.
- *  \param  inLeftFloat  Left float compared.
- *  \param  inRightFloat Right float compared.
- *  \return True if left float is more than, or equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::Float.
+ *  \brief Tests whether a Float is greater than or equal to another.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return True if the left value is greater than or equal to the right one.
+ *
+ *  Computed as `inRightFloat.isLess(inLeftFloat) || inLeftFloat.isEqual(inRightFloat)`:
+ *  the wrapped values are compared by \c < and \c == (Beagle::WrapperT::isLess() and Beagle::WrapperT::isEqual()).
  */
 inline bool operator>=(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -141,12 +158,13 @@ inline bool operator>=(const Beagle::Float& inLeftFloat, const Beagle::Float& in
 
 
 /*!
- *  \brief  Test whether an float is equal to another.
- *  \param  inLeftFloat  Left float compared.
- *  \param  inRightFloat Right float compared.
- *  \return True if left float is equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::Float.
+ *  \brief Tests whether two Float values are equal.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return True if the two values are equal.
+ *
+ *  Computed as `inLeftFloat.isEqual(inRightFloat)`:
+ *  the wrapped values are compared by \c < and \c == (Beagle::WrapperT::isLess() and Beagle::WrapperT::isEqual()).
  */
 inline bool operator==(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -157,12 +175,13 @@ inline bool operator==(const Beagle::Float& inLeftFloat, const Beagle::Float& in
 
 
 /*!
- *  \brief  Test whether an float is not equal to another.
- *  \param  inLeftFloat  Left float compared.
- *  \param  inRightFloat Right float compared.
- *  \return True if left float is not equal to the right one, false if it is.
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::Float.
+ *  \brief Tests whether two Float values differ.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return True if the two values are not equal (also when either is NaN).
+ *
+ *  Computed as `!inLeftFloat.isEqual(inRightFloat)`:
+ *  the wrapped values are compared by \c < and \c == (Beagle::WrapperT::isLess() and Beagle::WrapperT::isEqual()).
  */
 inline bool operator!=(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -173,10 +192,10 @@ inline bool operator!=(const Beagle::Float& inLeftFloat, const Beagle::Float& in
 
 
 /*!
- *  \brief Compare equality of a Float with a float.
- *  \param inLeftFloat Left value to compare.
- *  \param inRightFloat Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Float equals a \c float.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return True if the wrapped value of \p inLeftFloat is equal to \p inRightFloat.
  */
 inline bool operator==(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
@@ -187,10 +206,10 @@ inline bool operator==(const Beagle::Float& inLeftFloat, float inRightFloat)
 
 
 /*!
- *  \brief Compare inequality of a Float with a float.
- *  \param inLeftFloat Left value to compare.
- *  \param inRightFloat Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Float differs from a \c float.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return True if the wrapped value of \p inLeftFloat is not equal to \p inRightFloat.
  */
 inline bool operator!=(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
@@ -201,10 +220,10 @@ inline bool operator!=(const Beagle::Float& inLeftFloat, float inRightFloat)
 
 
 /*!
- *  \brief Test if a Float is < than a float.
- *  \param inLeftFloat Left value to compare.
- *  \param inRightFloat Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Float is less than a \c float.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return True if the wrapped value of \p inLeftFloat is less than \p inRightFloat.
  */
 inline bool operator<(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
@@ -215,10 +234,10 @@ inline bool operator<(const Beagle::Float& inLeftFloat, float inRightFloat)
 
 
 /*!
- *  \brief Test if a Float is <= than a float.
- *  \param inLeftFloat Left value to compare.
- *  \param inRightFloat Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Float is less than or equal to a \c float.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return True if the wrapped value of \p inLeftFloat is less than or equal to \p inRightFloat.
  */
 inline bool operator<=(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
@@ -229,10 +248,10 @@ inline bool operator<=(const Beagle::Float& inLeftFloat, float inRightFloat)
 
 
 /*!
- *  \brief Test if a Float is > than a float.
- *  \param inLeftFloat Left value to compare.
- *  \param inRightFloat Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Float is greater than a \c float.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return True if the wrapped value of \p inLeftFloat is greater than \p inRightFloat.
  */
 inline bool operator>(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
@@ -243,10 +262,10 @@ inline bool operator>(const Beagle::Float& inLeftFloat, float inRightFloat)
 
 
 /*!
- *  \brief Test if a Float is >= than a float.
- *  \param inLeftFloat Left value to compare.
- *  \param inRightFloat Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Float is greater than or equal to a \c float.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return True if the wrapped value of \p inLeftFloat is greater than or equal to \p inRightFloat.
  */
 inline bool operator>=(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
@@ -257,10 +276,10 @@ inline bool operator>=(const Beagle::Float& inLeftFloat, float inRightFloat)
 
 
 /*!
- *  \brief Add two Float.
- *  \param inLeftFloat Left value to add.
- *  \param inRightFloat Right value to add.
- *  \return Result of the addition.
+ *  \brief Adds two Float values.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return New Float holding the sum of the wrapped values (\p inLeftFloat + \p inRightFloat).
  */
 inline Beagle::Float operator+(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -271,10 +290,10 @@ inline Beagle::Float operator+(const Beagle::Float& inLeftFloat, const Beagle::F
 
 
 /*!
- *  \brief Add a Float with a float.
- *  \param inLeftFloat Left value to add.
- *  \param inRightFloat Right value to add.
- *  \return Result of the addition.
+ *  \brief Adds a \c float to a Float.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return New Float holding the sum \p inLeftFloat + \p inRightFloat.
  */
 inline Beagle::Float operator+(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
@@ -285,10 +304,10 @@ inline Beagle::Float operator+(const Beagle::Float& inLeftFloat, float inRightFl
 
 
 /*!
- *  \brief Add a Float to a Float.
- *  \param inLeftFloat Left value to which the right one is added.
- *  \param inRightFloat Value to add.
- *  \return Result of the addition.
+ *  \brief Adds two Float values in place.
+ *  \param inLeftFloat Value modified: its wrapped value becomes \p inLeftFloat + \p inRightFloat.
+ *  \param inRightFloat Right operand.
+ *  \return A copy of \p inLeftFloat after the operation (not a reference to it).
  */
 inline Beagle::Float operator+=(Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -300,10 +319,10 @@ inline Beagle::Float operator+=(Beagle::Float& inLeftFloat, const Beagle::Float&
 
 
 /*!
- *  \brief Add a float to a Float.
- *  \param inLeftFloat Left value to which the right one is added.
- *  \param inRightFloat Value to add.
- *  \return Result of the addition.
+ *  \brief Adds a \c float to a Float in place.
+ *  \param inLeftFloat Value modified: its wrapped value becomes \p inLeftFloat + \p inRightFloat.
+ *  \param inRightFloat Right operand.
+ *  \return A copy of \p inLeftFloat after the operation (not a reference to it).
  */
 inline Beagle::Float operator+=(Beagle::Float& inLeftFloat, float inRightFloat)
 {
@@ -315,10 +334,10 @@ inline Beagle::Float operator+=(Beagle::Float& inLeftFloat, float inRightFloat)
 
 
 /*!
- *  \brief Subtract two Float.
- *  \param inLeftFloat Left value to subtract.
- *  \param inRightFloat Right value to subtract.
- *  \return Result of the subtract.
+ *  \brief Subtracts a Float from a Float.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return New Float holding the difference of the wrapped values (\p inLeftFloat - \p inRightFloat).
  */
 inline Beagle::Float operator-(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -329,10 +348,10 @@ inline Beagle::Float operator-(const Beagle::Float& inLeftFloat, const Beagle::F
 
 
 /*!
- *  \brief Subtract a float from a Float.
- *  \param inLeftFloat Left value to subtract.
- *  \param inRightFloat Right value to subtract.
- *  \return Result of the subtract.
+ *  \brief Subtracts a \c float from a Float.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return New Float holding the difference \p inLeftFloat - \p inRightFloat.
  */
 inline Beagle::Float operator-(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
@@ -343,10 +362,10 @@ inline Beagle::Float operator-(const Beagle::Float& inLeftFloat, float inRightFl
 
 
 /*!
- *  \brief Subtract a Float from a Float.
- *  \param inLeftFloat Left value from which the right float is subtracted.
- *  \param inRightFloat Value to subtract.
- *  \return Result of the subtraction.
+ *  \brief Subtracts a Float from a Float in place.
+ *  \param inLeftFloat Value modified: its wrapped value becomes \p inLeftFloat - \p inRightFloat.
+ *  \param inRightFloat Right operand.
+ *  \return A copy of \p inLeftFloat after the operation (not a reference to it).
  */
 inline Beagle::Float operator-=(Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -358,10 +377,10 @@ inline Beagle::Float operator-=(Beagle::Float& inLeftFloat, const Beagle::Float&
 
 
 /*!
- *  \brief Subtract a float from a Float.
- *  \param inLeftFloat Left value from which the right float is subtracted.
- *  \param inRightFloat Value to subtract.
- *  \return Result of the subtraction.
+ *  \brief Subtracts a \c float from a Float in place.
+ *  \param inLeftFloat Value modified: its wrapped value becomes \p inLeftFloat - \p inRightFloat.
+ *  \param inRightFloat Right operand.
+ *  \return A copy of \p inLeftFloat after the operation (not a reference to it).
  */
 inline Beagle::Float operator-=(Beagle::Float& inLeftFloat, float inRightFloat)
 {
@@ -373,10 +392,10 @@ inline Beagle::Float operator-=(Beagle::Float& inLeftFloat, float inRightFloat)
 
 
 /*!
- *  \brief Multiply two Float.
- *  \param inLeftFloat Left value to multiply.
- *  \param inRightFloat Right value to multiply.
- *  \return Result of the multiply.
+ *  \brief Multiplies two Float values.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return New Float holding the product of the wrapped values (\p inLeftFloat * \p inRightFloat).
  */
 inline Beagle::Float operator*(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -387,10 +406,10 @@ inline Beagle::Float operator*(const Beagle::Float& inLeftFloat, const Beagle::F
 
 
 /*!
- *  \brief Multiply a Float with a float.
- *  \param inLeftFloat Left value to multiply.
- *  \param inRightFloat Right value to multiply.
- *  \return Result of the multiply.
+ *  \brief Multiplies a Float by a \c float.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return New Float holding the product \p inLeftFloat * \p inRightFloat.
  */
 inline Beagle::Float operator*(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
@@ -401,10 +420,10 @@ inline Beagle::Float operator*(const Beagle::Float& inLeftFloat, float inRightFl
 
 
 /*!
- *  \brief Multiply a Float with a Float.
- *  \param inLeftFloat Left value to which the right float is multiplied.
- *  \param inRightFloat Right value to multiply.
- *  \return Result of the multiplication.
+ *  \brief Multiplies two Float values in place.
+ *  \param inLeftFloat Value modified: its wrapped value becomes \p inLeftFloat * \p inRightFloat.
+ *  \param inRightFloat Right operand.
+ *  \return A copy of \p inLeftFloat after the operation (not a reference to it).
  */
 inline Beagle::Float operator*=(Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -416,10 +435,10 @@ inline Beagle::Float operator*=(Beagle::Float& inLeftFloat, const Beagle::Float&
 
 
 /*!
- *  \brief Multiply a Float with a float.
- *  \param inLeftFloat Left value from which the right float is multiplied.
- *  \param inRightFloat Right value to multiply.
- *  \return Result of the multiplication.
+ *  \brief Multiplies a Float by a \c float in place.
+ *  \param inLeftFloat Value modified: its wrapped value becomes \p inLeftFloat * \p inRightFloat.
+ *  \param inRightFloat Right operand.
+ *  \return A copy of \p inLeftFloat after the operation (not a reference to it).
  */
 inline Beagle::Float operator*=(Beagle::Float& inLeftFloat, float inRightFloat)
 {
@@ -431,10 +450,10 @@ inline Beagle::Float operator*=(Beagle::Float& inLeftFloat, float inRightFloat)
 
 
 /*!
- *  \brief Divide two Float.
- *  \param inLeftFloat Left value to divide.
- *  \param inRightFloat Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Float by a Float.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return New Float holding the quotient of the wrapped values (\p inLeftFloat / \p inRightFloat).
  */
 inline Beagle::Float operator/(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -445,10 +464,10 @@ inline Beagle::Float operator/(const Beagle::Float& inLeftFloat, const Beagle::F
 
 
 /*!
- *  \brief Divide a Float with a float.
- *  \param inLeftFloat Left value to divide.
- *  \param inRightFloat Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Float by a \c float.
+ *  \param inLeftFloat Left operand.
+ *  \param inRightFloat Right operand.
+ *  \return New Float holding the quotient \p inLeftFloat / \p inRightFloat.
  */
 inline Beagle::Float operator/(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
@@ -459,10 +478,10 @@ inline Beagle::Float operator/(const Beagle::Float& inLeftFloat, float inRightFl
 
 
 /*!
- *  \brief Divide a Float with a Float.
- *  \param inLeftFloat Left value to which the right float is divided.
- *  \param inRightFloat Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Float by a Float in place.
+ *  \param inLeftFloat Value modified: its wrapped value becomes \p inLeftFloat / \p inRightFloat.
+ *  \param inRightFloat Right operand.
+ *  \return A copy of \p inLeftFloat after the operation (not a reference to it).
  */
 inline Beagle::Float operator/=(Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -474,10 +493,10 @@ inline Beagle::Float operator/=(Beagle::Float& inLeftFloat, const Beagle::Float&
 
 
 /*!
- *  \brief Divide a Float with a float.
- *  \param inLeftFloat Left value from which the right float is divided.
- *  \param inRightFloat Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Float by a \c float in place.
+ *  \param inLeftFloat Value modified: its wrapped value becomes \p inLeftFloat / \p inRightFloat.
+ *  \param inRightFloat Right operand.
+ *  \return A copy of \p inLeftFloat after the operation (not a reference to it).
  */
 inline Beagle::Float operator/=(Beagle::Float& inLeftFloat, float inRightFloat)
 {

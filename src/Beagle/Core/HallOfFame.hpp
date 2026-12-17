@@ -31,6 +31,8 @@
  *  \brief  Definition of the class HallOfFame.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::HallOfFame, the copies of the best individuals of a run.
  */
 
 #ifndef Beagle_Core_HallOfFame_hpp
@@ -55,10 +57,63 @@ namespace Beagle
 
 /*!
  *  \class HallOfFame Beagle/Core/HallOfFame.hpp "Beagle/Core/HallOfFame.hpp"
- *  \brief A hall-of-fame is a set containing the best-of-run individuals.
- *  \warning The individuals in the hall-of-fame are not used at all in the evolution process.
+ *  \brief Hall-of-fame: copies of the best distinct individuals seen during a run.
  *  \ingroup Core
  *  \ingroup Pop
+ *
+ *  A hall-of-fame keeps copies of the best individuals met so far, each with the
+ *  generation and the deme index at which it entered. It does not take part in
+ *  the evolution: selection and replacement never see it. It is a member of a
+ *  deme or of the vivarium (named `HallOfFame`, Beagle::Deme::getHallOfFame(),
+ *  Beagle::Vivarium::getHallOfFame()), created by Beagle::EvaluationOp the first
+ *  time it updates it, and written in milestones and in the log at the end of the
+ *  run.
+ *
+ *  \par Algorithm
+ *  Entries are compared by the fitness of their individuals
+ *  (Beagle::Individual::isLess()). Between updates the entries are kept as a
+ *  binary heap whose top, operator[](0), is the worst entry, so that it can be
+ *  replaced quickly; their order is otherwise unspecified. Call sort() first to
+ *  read them from best to worst. An update with a target size \e n:
+ *  1. with \e n = 0, empties the hall-of-fame;
+ *  2. removes the worst entries while there are more than \e n;
+ *  3. takes candidates from best to worst (updateWithDeme(): every individual of
+ *     the deme; updateWithIndividual(): the one individual) and adds a copy of each
+ *     one that is not identical to an entry (Beagle::Individual::isIdentical(): same
+ *     fitness and equal genotypes), while there are fewer than \e n entries;
+ *  4. once full, replaces the worst entry with each next candidate that is strictly
+ *     better and not identical to an entry, and stops at the first candidate that
+ *     is not better than the worst entry.
+ *
+ *  The update returns whether the hall-of-fame changed. An individual without
+ *  fitness is never better than another.
+ *
+ *  \par Register parameters
+ *  The sizes are registered by Beagle::EvaluationOp: `ec.hof.vivasize` (UInt,
+ *  default 1) for the vivarium's hall-of-fame and `ec.hof.demesize` (UInt,
+ *  default 0: no deme hall-of-fame) for one per deme.
+ *
+ *  \par XML
+ *  The element has the member's name and type, the attribute `size`, and one
+ *  `Member` element per entry, written from best to worst, each with its
+ *  generation and deme index and the individual:
+ *  \code{.xml}
+ *  <HallOfFame type="HallOfFame" size="1">
+ *    <Member generation="49" deme="0">
+ *      <Individual type="Individual">...</Individual>
+ *    </Member>
+ *  </HallOfFame>
+ *  \endcode
+ *  When reading, `generation` and `deme` default to 0, `size` is ignored, and a
+ *  `Member` without an `Individual` first child is skipped.
+ *
+ *  \par Threading and life cycle
+ *  The hall-of-fame has no lock. Beagle::EvaluationOp updates it from one
+ *  thread: with updateWithDeme() after the (possibly parallel) evaluation of a
+ *  deme in operate(), or with updateWithIndividual() after each individual it
+ *  evaluates as a breeder.
+ *
+ *  \sa Beagle::EvaluationOp, Beagle::EMO::ParetoFrontHOF
  */
 class HallOfFame : public Member
 {
@@ -66,16 +121,19 @@ class HallOfFame : public Member
 public:
 
 	/*!
-	 *  \struct Entry Beagle/HallOfFame.hpp "Beagle/HallOfFame.hpp"
-	 *  \brief An entry of the hall-of-fame, that is a best-of-run individual.
+	 *  \struct Entry Beagle/Core/HallOfFame.hpp "Beagle/Core/HallOfFame.hpp"
+	 *  \brief One entry of a hall-of-fame: a copy of an individual, with when and where it entered.
 	 *  \ingroup Core
 	 *  \ingroup Pop
+	 *
+	 *  The comparison operators compare the fitness of the individuals; both handles
+	 *  must be non-NULL (checked in Debug builds).
 	 */
 	struct Entry
 	{
-		Individual::Handle mIndividual;    //!< Individual member of the hall-of-fame.
-		unsigned int       mGeneration;    //!< Generation of introduction in the hall-of-fame.
-		unsigned int       mDemeIndex;     //!< Deme index to which the member belong.
+		Individual::Handle mIndividual;    //!< Copy of the individual.
+		unsigned int       mGeneration;    //!< Generation at which it entered the hall-of-fame.
+		unsigned int       mDemeIndex;     //!< Index of the deme it came from.
 
 		Entry(Individual::Handle inIndividual = NULL,
 		      unsigned int       inGeneration = 0,
@@ -107,9 +165,12 @@ public:
 	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief  Access to a constant reference to the Nth member of the hall-of-fame.
-	 *  \param  inN Indice of the member to get.
-	 *  \return Constant reference to the member at the indice N.
+	 *  \brief Returns the entry at index \p inN.
+	 *  \param inN Index of the entry, smaller than size() (checked in Debug builds).
+	 *  \return Constant reference to the entry.
+	 *
+	 *  After an update, index 0 holds the worst entry and the others have no
+	 *  particular order; call sort() first to read the entries from best to worst.
 	 */
 	inline const HallOfFame::Entry& operator[](unsigned int inN) const
 	{
@@ -120,9 +181,9 @@ public:
 	}
 
 	/*!
-	 *  \brief  Access to a reference to the Nth member of the hall-of-fame.
-	 *  \param  inN Indice of the member to get.
-	 *  \return Reference to the member at the indice N.
+	 *  \brief Returns the entry at index \p inN.
+	 *  \param inN Index of the entry, smaller than size() (checked in Debug builds).
+	 *  \return Reference to the entry; see the const version for the order.
 	 */
 	inline HallOfFame::Entry& operator[](unsigned int inN)
 	{
@@ -133,7 +194,7 @@ public:
 	}
 
 	/*!
-	 *  \brief  Clear individuals from hall of fame
+	 *  \brief Removes every entry.
 	 */
 	inline void clear()
 	{
@@ -143,7 +204,8 @@ public:
 	}
 
 	/*!
-	 *  \return Number of members in the hall-of-fame.
+	 *  \brief Returns the number of entries.
+	 *  \return Number of entries.
 	 */
 	inline unsigned int size() const
 	{
@@ -154,7 +216,7 @@ public:
 
 protected:
 
-	std::vector<HallOfFame::Entry> mEntries;   //!< Vector of members of the hall-of-fame.
+	std::vector<HallOfFame::Entry> mEntries;   //!< Entries, kept as a heap with the worst on top (see the class description).
 };
 
 }

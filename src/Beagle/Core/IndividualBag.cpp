@@ -41,9 +41,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct individual bag.
- *  \param inN Size of the bag.
- *  \param inModel Initial value of the composing individual handles.
+ *  \brief Constructs a bag of \p inN handles.
+ *  \param inN Initial number of handles.
+ *  \param inModel Handle copied into each slot (the slots share it); NULL by default.
  */
 IndividualBag::IndividualBag(unsigned int inN, Individual::Handle inModel) :
 	ContainerT<Individual, ContainerT<Genotype, Member::Bag>::Bag>(inN, inModel)
@@ -51,8 +51,9 @@ IndividualBag::IndividualBag(unsigned int inN, Individual::Handle inModel) :
 
 
 /*!
- *  \brief Extract an individual bag from a XML subtree.
- *  \throw Beagle::InternalException You should use readWithContext instead.
+ *  \brief Not available: a bag is read with readWithContext().
+ *  \param inIter XML iterator; not used.
+ *  \throw Beagle::InternalException Always.
  */
 void IndividualBag::read(Beagle::XML::ConstIterator)
 {
@@ -63,12 +64,22 @@ void IndividualBag::read(Beagle::XML::ConstIterator)
 
 
 /*!
- *  \brief Read an individual bag from a XML file.
- *  \param inFileName Filename to read individual bag from.
- *  \param ioSystem Evolutionary system used to read individual.
- *  \param inBagTag Name of the XML tag containing the list of individuals to read.
- *  \return True if an individual of the given name was found and read from file.
- *    false if nothing was found.
+ *  \brief Reads the individuals held by the first element of a given tag in an XML file.
+ *  \param inFileName Name of the file read.
+ *  \param ioSystem System used to read: its factory allocates a context of the
+ *    `Context` concept and the individuals; its logger reports the read.
+ *  \param inBagTag Tag of the element whose children are read, searched anywhere
+ *    under the document's first element (path `//` followed by the tag).
+ *  \return True if an element of that tag was found (even with no individual in
+ *    it); false if there is none, including when the file is missing or empty.
+ *  \throw std::runtime_error If the file holds malformed XML.
+ *  \throw Beagle::IOException If an individual cannot be read.
+ *
+ *  The children of the element found are read as by readIndividuals(), so the bag
+ *  is replaced by its `Individual` and `NullHandle` children; other children are
+ *  skipped. With the default tag `Deme`, note that a milestone keeps the
+ *  individuals of a deme inside its `Population` child, so that reading a
+ *  milestone needs `inBagTag = "Population"`.
  */
 bool IndividualBag::readFromFile(std::string inFileName,
                                  System&     ioSystem,
@@ -101,9 +112,15 @@ bool IndividualBag::readFromFile(std::string inFileName,
 
 
 /*!
- *  \brief Read an individual bag with a context.
- *  \param inIter XML iterator to read the bag from.
- *  \param ioContext Evolutionary context.
+ *  \brief Reads the bag from an `IndividualBag` element.
+ *  \param inIter XML iterator on the element.
+ *  \param ioContext Evolutionary context used to read the individuals.
+ *  \throw Beagle::IOException If the element is not `IndividualBag`, or if an
+ *    individual cannot be read.
+ *
+ *  Passes the element's first child element to readIndividuals(), which reads it
+ *  and its siblings. An element without child elements leaves the bag unchanged
+ *  (it is not emptied).
  */
 void IndividualBag::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
@@ -121,9 +138,19 @@ void IndividualBag::readWithContext(Beagle::XML::ConstIterator inIter, Context& 
 
 
 /*!
- *  \brief Read individuals of a bag.
- *  \param inIter XML iterator to read the individuals from.
- *  \param ioContext Evolutionary context.
+ *  \brief Replaces the bag with the individuals of a list of sibling elements.
+ *  \param inIter XML iterator on the first sibling read; the following siblings are
+ *    read too.
+ *  \param ioContext Evolutionary context; its system's factory allocates the
+ *    individuals. Its individual handle and index are set to each individual while
+ *    it is read, and restored at the end.
+ *  \throw Beagle::IOException If an individual's type is unknown to the factory, or
+ *    if no type is given and no `Individual` concept is set.
+ *
+ *  Empties the bag, then appends a NULL handle for each `NullHandle` element and a
+ *  new individual for each `Individual` element, allocated from its `type`
+ *  attribute or the `Individual` concept and read with
+ *  Beagle::Individual::readWithContext(). Other nodes are skipped.
  */
 void IndividualBag::readIndividuals(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
@@ -180,9 +207,11 @@ void IndividualBag::readIndividuals(Beagle::XML::ConstIterator inIter, Context& 
 
 
 /*!
- *  \brief Write bag of individuals into XML streamer.
- *  \param ioStreamer XML streamer.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the bag as an `IndividualBag` element (see the class description).
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Whether the individuals are indented.
+ *
+ *  A NULL handle is written as an empty `NullHandle` element.
  */
 void IndividualBag::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

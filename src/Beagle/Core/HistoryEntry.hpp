@@ -27,10 +27,12 @@
  */
 
 /*!
-*  \file   Beagle/Core/HistoryEntry.hpp
-*  \brief  Definition of the class HistoryEntry.
-*  \author Alexandre Devert
-*/
+ *  \file   Beagle/Core/HistoryEntry.hpp
+ *  \brief  Definition of the class HistoryEntry.
+ *  \author Alexandre Devert
+ *
+ *  Declares Beagle::HistoryEntry, one recorded state of an individual in the history.
+ */
 
 #ifndef Beagle_Core_HistoryEntry_hpp
 #define Beagle_Core_HistoryEntry_hpp
@@ -51,14 +53,36 @@ namespace Beagle
 
 /*!
  *  \class HistoryEntry Beagle/Core/HistoryEntry.hpp "Beagle/Core/HistoryEntry.hpp"
- *  \brief Evolution history storage class.
- *
- *  This class is used internally by the History system component.
- *  Its purpose is to store entries in history traces.
- *
+ *  \brief One recorded state of an individual: how variation \e v of an ID was made.
  *  \ingroup Core
  *  \ingroup Sys
  *  \ingroup History
+ *
+ *  An entry belongs to the Beagle::HistoryTrace of one ID, at the index of its
+ *  variation number (see the \ref History group). It holds:
+ *  - the generation of the first operation recorded for that state;
+ *  - the variation number it describes;
+ *  - the `ID.var` pairs of the parents given by that first operation;
+ *  - one (operator name, action) pair per operation recorded for that state, in
+ *    order: Beagle::History::trace() appends later operations on the same pair,
+ *    such as the evaluation that follows a crossover, without changing the
+ *    generation or the parents;
+ *  - optionally a copy of the individual, stored when the state was first traced
+ *    with a missing or invalid fitness, and completed with the fitness later.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <Entry var="1" generation="3">
+ *    <Parent id="12" var="0"/>
+ *    <Parent id="7" var="2"/>
+ *    <Operations action="crossover" opname="CxOp"/>
+ *    <Operations action="evaluation" opname="EvalOp"/>
+ *  </Entry>
+ *  \endcode
+ *  `var` and `generation` are required when reading. The copy of the individual
+ *  is not part of the element; Beagle::History writes it after the traces.
+ *
+ *  \sa Beagle::History, Beagle::HistoryTrace, Beagle::HistoryID
  */
 class HistoryEntry : public Object
 {
@@ -96,19 +120,22 @@ public:
 
 protected:
 
-	std::vector<HistoryID>   mParents;        //!< Parents of the individual.
-	std::vector<std::string> mActions;        //!< Actions associated with the history entry.
-	std::vector<std::string> mOpNames;        //!< Operator names associated with the history entry.
-	unsigned int             mGeneration;     //!< Generation at which the action occurred.
-	unsigned int             mIndividualVar;  //!< History variation of the individual.
-	Individual::Handle       mIndividual;     //!< Handle to the individual.
+	std::vector<HistoryID>   mParents;        //!< History pairs of the parents.
+	std::vector<std::string> mActions;        //!< Actions recorded, paired with mOpNames.
+	std::vector<std::string> mOpNames;        //!< Operator names recorded, paired with mActions.
+	unsigned int             mGeneration;     //!< Generation of the first operation recorded.
+	unsigned int             mIndividualVar;  //!< Variation number described by the entry.
+	Individual::Handle       mIndividual;     //!< Stored copy of the individual, or NULL.
 };
 
 }
 
 
 /*!
- *  \brief Add the action to the set of actions in the entry.
+ *  \brief Appends an action to the entry.
+ *  \param inAction Action name, such as "evaluation".
+ *
+ *  Call it together with addOpName(), so that the two lists stay paired.
  */
 inline void Beagle::HistoryEntry::addAction(const std::string& inAction)
 {
@@ -119,7 +146,8 @@ inline void Beagle::HistoryEntry::addAction(const std::string& inAction)
 
 
 /*!
- *  \brief Add the opname to the set of opnames in the entry.
+ *  \brief Appends an operator name to the entry.
+ *  \param inOpName Operator name, paired with the action added by addAction().
  */
 inline void Beagle::HistoryEntry::addOpName(const std::string& inOpName)
 {
@@ -130,7 +158,8 @@ inline void Beagle::HistoryEntry::addOpName(const std::string& inOpName)
 
 
 /*!
- *  \return The actions associated with this history entry.
+ *  \brief Returns the actions recorded for this state, in order.
+ *  \return Actions, paired index by index with getOpNames().
  */
 inline const std::vector<std::string>& Beagle::HistoryEntry::getActions() const
 {
@@ -141,7 +170,8 @@ inline const std::vector<std::string>& Beagle::HistoryEntry::getActions() const
 
 
 /*!
- *  \return The entry's generation.
+ *  \brief Returns the generation of the first operation recorded for this state.
+ *  \return Generation number.
  */
 inline unsigned int Beagle::HistoryEntry::getGeneration() const
 {
@@ -152,7 +182,8 @@ inline unsigned int Beagle::HistoryEntry::getGeneration() const
 
 
 /*!
- *  \return The handle to the individual in the entry.
+ *  \brief Returns the stored copy of the individual.
+ *  \return Handle to the copy, or NULL if none was stored.
  */
 inline Beagle::Individual::Handle Beagle::HistoryEntry::getIndividual()
 {
@@ -163,7 +194,8 @@ inline Beagle::Individual::Handle Beagle::HistoryEntry::getIndividual()
 
 
 /*!
- *  \return The history variation of the individual.
+ *  \brief Returns the variation number that this entry describes.
+ *  \return Variation number, equal to the entry's index in its trace.
  */
 inline unsigned int Beagle::HistoryEntry::getIndividualVar() const
 {
@@ -174,7 +206,8 @@ inline unsigned int Beagle::HistoryEntry::getIndividualVar() const
 
 
 /*!
- *  \return The operator names associated with this history entry.
+ *  \brief Returns the operator names recorded for this state, in order.
+ *  \return Operator names, paired index by index with getActions().
  */
 inline const std::vector<std::string>& Beagle::HistoryEntry::getOpNames() const
 {
@@ -185,7 +218,8 @@ inline const std::vector<std::string>& Beagle::HistoryEntry::getOpNames() const
 
 
 /*!
- *  \return The names (history id and variation) the parents of the individual.
+ *  \brief Returns the history pairs (ID and variation) of the parents.
+ *  \return Parents given by the first operation recorded; empty for an initialization.
  */
 inline const std::vector<Beagle::HistoryID>& Beagle::HistoryEntry::getParents() const
 {
@@ -196,7 +230,8 @@ inline const std::vector<Beagle::HistoryID>& Beagle::HistoryEntry::getParents() 
 
 
 /*!
- *  \brief Set the generation for this entry.
+ *  \brief Sets the generation of the entry.
+ *  \param inGeneration Generation number.
  */
 inline void Beagle::HistoryEntry::setGeneration(unsigned int inGeneration)
 {
@@ -207,7 +242,8 @@ inline void Beagle::HistoryEntry::setGeneration(unsigned int inGeneration)
 
 
 /*!
- *  \brief Set the handle to the individual in the entry.
+ *  \brief Sets the stored copy of the individual.
+ *  \param inIndividual Handle to the copy; NULL removes it.
  */
 inline void Beagle::HistoryEntry::setIndividual(Individual::Handle inIndividual)
 {
@@ -218,7 +254,8 @@ inline void Beagle::HistoryEntry::setIndividual(Individual::Handle inIndividual)
 
 
 /*!
- *  \brief Set the history variation of the individual.
+ *  \brief Sets the variation number that the entry describes.
+ *  \param inIndividualVar Variation number.
  */
 inline void Beagle::HistoryEntry::setIndividualVar(unsigned int inIndividualVar)
 {
