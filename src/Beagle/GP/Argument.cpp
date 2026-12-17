@@ -62,6 +62,17 @@ GP::Argument::Argument(Object::Alloc::Handle inValueAlloc,
 
 
 /*!
+ *  \brief Constructs a generator named `ARG` of Beagle::Double values in eCaching
+ *    mode; used by the allocator (factory name `GP-Argument`) only.
+ */
+GP::Argument::Argument() :
+	GP::Primitive(0, "ARG"),
+	mSharedData(new SharedData(new Double::Alloc, eCaching)),
+	mIndex(eGenerator)
+{ }
+
+
+/*!
  *  \brief Constructs an instance that shares the data of its generator.
  *  \param inSharedData Shared data of the generator.
  *  \param inIndex Index of the argument.

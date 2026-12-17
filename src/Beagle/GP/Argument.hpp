@@ -299,9 +299,7 @@ protected:
 
 	friend class AllocatorT<Argument, Primitive::Alloc>;
 
-	//! Default constructor, for the allocator only; leaves the shared data NULL.
-	Argument()
-	{ }
+	Argument();
 	explicit Argument(SharedData::Handle inSharedData, unsigned int inIndex, std::string inName);
 };
 
