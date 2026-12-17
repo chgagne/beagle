@@ -287,3 +287,38 @@ TEST_CASE("SA-ES quasi-random mutation: 2n + 1 quasi-random components, the step
 		CHECK(lVector[j].mValue == doctest::Approx(lStart[j].first + (lStrategy * lG[4 + j])));
 	}
 }
+
+TEST_CASE("SA-ES quasi-random operators size the shared QuasiRandom component: n for initialization, 2n + 1 with mutation")
+{
+	// The initialization needs one component per value; the mutation needs 2n + 1
+	// (ruling 3b). Both enlarge the shared component only when it is too small, so
+	// the order of their init() calls does not matter.
+	for(const bool lInitFirst : {true, false}) {
+		CAPTURE(lInitFirst);
+		Beagle::System::Handle           lSystem = makeSAESSystem(3);
+		Beagle::SAES::InitializationQROp lInit;
+		lInit.registerParams(*lSystem);
+		Beagle::Object::Handle lSize = lSystem->getRegister()["saes.init.vectorsize"];
+		Beagle::castHandleT<Beagle::UInt>(lSize)->getWrappedValue() = 3;
+		Beagle::SAES::MutationQROp lMutation;
+		lMutation.registerParams(*lSystem);
+		Beagle::QuasiRandom::Handle lQR =
+			Beagle::castHandleT<Beagle::QuasiRandom>(lSystem->getComponent("QuasiRandom"));
+		if(lInitFirst) {
+			lInit.init(*lSystem);
+			CHECK(lQR->getDimensionality() == 3);
+			lMutation.init(*lSystem);
+		} else {
+			lMutation.init(*lSystem);
+			lInit.init(*lSystem);
+		}
+		CHECK(lQR->getDimensionality() == 7);
+
+		// The initialization uses the first n components of the larger vector.
+		Beagle::Context lContext;
+		lContext.setSystemHandle(lSystem);
+		Beagle::Individual lIndividual;
+		lInit.initIndividual(lIndividual, lContext);
+		CHECK(Beagle::castObjectT<const Beagle::SAES::PairVector&>(*lIndividual[0]).size() == 3);
+	}
+}
