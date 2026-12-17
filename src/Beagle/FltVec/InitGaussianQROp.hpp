@@ -77,10 +77,11 @@ namespace FltVec
  *  `fltvec.float.inc` grid (see \ref FltVecF).
  *
  *  \par
- *  The component's dimension must equal the vector size. This is checked only
- *  in Debug builds; in other builds a component of a smaller dimension (set up
- *  by another operator, or a milestone written with another vector size) makes
- *  initIndividual() read past the end of the quasi-random point.
+ *  The component's dimension must equal the vector size; initIndividual() throws
+ *  a Beagle::RunTimeException otherwise (since 4.0 in every build; before, only
+ *  Debug builds checked it, and a component of a smaller dimension, set up by
+ *  another operator or read from a milestone written with another vector size,
+ *  made Release builds read past the end of the quasi-random point).
  *
  *  \par Register parameters
  *  Those of Beagle::FltVec::InitGaussianOp: `fltvec.init.vectorsize`,

@@ -314,3 +314,99 @@ TEST_CASE("IntegerVector and FloatVector read refuses malformed content")
 	readXML(lFloats, "<Genotype>0.5 -1.25 3 </Genotype>", lContext);
 	CHECK(lFloats == std::vector<double>({0.5, -1.25, 3.0}));
 }
+
+TEST_CASE("FltVec initialization checks the vector size and the quasi-random dimensionality in every build")
+{
+	// [BitStr-FltVec] fltvec.init.vectorsize = 0 threw in Debug builds only;
+	// InitUniformQROp and InitGaussianQROp checked the dimensionality of the
+	// QuasiRandom component with a Debug assert, and Release read past it.
+	SUBCASE("vector size 0")
+	{
+		Beagle::System::Handle lSystem = new Beagle::System;
+		lSystem->addPackage(new Beagle::FltVec::Package(0));
+		Beagle::FltVec::InitUniformOp  lUniform;
+		Beagle::FltVec::InitGaussianOp lGaussian;
+		lSystem->registerComponentParams();
+		lUniform.registerParams(*lSystem);
+		lGaussian.registerParams(*lSystem);
+		quietSeeded(*lSystem);
+		lSystem->initComponents();
+		Beagle::Context lContext;
+		lContext.setSystemHandle(lSystem);
+		Beagle::Individual lIndividual;
+		CHECK_THROWS_AS(lUniform.initIndividual(lIndividual, lContext), Beagle::ValidationException);
+		CHECK_THROWS_AS(lGaussian.initIndividual(lIndividual, lContext), Beagle::ValidationException);
+	}
+	SUBCASE("quasi-random dimensionality smaller than the vector size")
+	{
+		Beagle::System::Handle lSystem = new Beagle::System;
+		lSystem->addPackage(new Beagle::FltVec::Package(2));
+		Beagle::FltVec::InitUniformQROp  lUniform;
+		Beagle::FltVec::InitGaussianQROp lGaussian;
+		lSystem->registerComponentParams();
+		lUniform.registerParams(*lSystem);
+		lGaussian.registerParams(*lSystem);
+		quietSeeded(*lSystem);
+		lSystem->initComponents();
+		lUniform.init(*lSystem);
+		lGaussian.init(*lSystem);
+		entry<Beagle::UInt>(lSystem->getRegister(), "fltvec.init.vectorsize").setWrappedValue(6);
+		Beagle::Context lContext;
+		lContext.setSystemHandle(lSystem);
+		Beagle::Individual lIndividual;
+		CHECK_THROWS_AS(lUniform.initIndividual(lIndividual, lContext), Beagle::RunTimeException);
+		CHECK_THROWS_AS(lGaussian.initIndividual(lIndividual, lContext), Beagle::RunTimeException);
+	}
+}
+
+TEST_CASE("FltVec operators refuse empty bound arrays and a negative deviation")
+{
+	// [BitStr-FltVec] An empty bound array was read with back() (undefined
+	// behaviour); a negative Gaussian deviation was a Debug assert only.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::FltVec::Package(2));
+	Beagle::FltVec::InitUniformOp      lInit;
+	Beagle::FltVec::MutationGaussianOp lMutation;
+	Beagle::FltVec::CrossoverBlendOp   lBlend;
+	Beagle::FltVec::CrossoverSBXOp     lSBX;
+	lSystem->registerComponentParams();
+	lInit.registerParams(*lSystem);
+	lMutation.registerParams(*lSystem);
+	lBlend.registerParams(*lSystem);
+	lSBX.registerParams(*lSystem);
+	quietSeeded(*lSystem);
+	Beagle::Register& lRegister = lSystem->getRegister();
+	entry<Beagle::Float>(lRegister, "fltvec.mutgauss.floatpb").setWrappedValue(1.0f);
+	lSystem->initComponents();
+	lInit.init(*lSystem);
+	lMutation.init(*lSystem);
+	lBlend.init(*lSystem);
+	lSBX.init(*lSystem);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	Beagle::Context lContext2;
+	lContext2.setSystemHandle(lSystem);
+	auto lPair = [](Beagle::Individual& outIndiv1, Beagle::Individual& outIndiv2) {
+		outIndiv1.clear();
+		outIndiv2.clear();
+		outIndiv1.push_back(new Beagle::FltVec::FloatVector(2, 0.25));
+		outIndiv2.push_back(new Beagle::FltVec::FloatVector(2, 0.75));
+	};
+	Beagle::Individual lIndiv1, lIndiv2;
+
+	entry<Beagle::DoubleArray>(lRegister, "fltvec.mutgauss.sigma") = Beagle::DoubleArray(1, -0.5);
+	lPair(lIndiv1, lIndiv2);
+	CHECK_THROWS_AS(lMutation.mutate(lIndiv1, lContext), Beagle::ValidationException);
+	entry<Beagle::DoubleArray>(lRegister, "fltvec.mutgauss.sigma") = Beagle::DoubleArray();
+	CHECK_THROWS_AS(lMutation.mutate(lIndiv1, lContext), Beagle::ValidationException);
+	entry<Beagle::DoubleArray>(lRegister, "fltvec.mutgauss.sigma") = Beagle::DoubleArray(1, 0.1);
+
+	entry<Beagle::DoubleArray>(lRegister, "fltvec.initunif.maxvalue") = Beagle::DoubleArray();
+	CHECK_THROWS_AS(lInit.initIndividual(lIndiv1, lContext), Beagle::ValidationException);
+
+	entry<Beagle::DoubleArray>(lRegister, "fltvec.float.maxvalue") = Beagle::DoubleArray();
+	lPair(lIndiv1, lIndiv2);
+	CHECK_THROWS_AS(lMutation.mutate(lIndiv1, lContext), Beagle::ValidationException);
+	CHECK_THROWS_AS(lBlend.mate(lIndiv1, lContext, lIndiv2, lContext2), Beagle::ValidationException);
+	CHECK_THROWS_AS(lSBX.mate(lIndiv1, lContext, lIndiv2, lContext2), Beagle::ValidationException);
+}
