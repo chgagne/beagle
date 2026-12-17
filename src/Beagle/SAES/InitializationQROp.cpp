@@ -117,13 +117,14 @@ void SAES::InitializationQROp::initIndividual(Beagle::Individual& outIndividual,
 	QuasiRandom::Handle lQRComponent =
 		castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
 #pragma omp critical(Beagle_QuasiRandom)
-	lQRComponent->getUniformVector(lQRValues);
+	lQRComponent->getGaussianVector(lQRValues);
 	Beagle_AssertM((mVectorSize->getWrappedValue() + 1) == (unsigned int)lQRValues.size());
 	for(unsigned int j = 0; j < lVector->size(); ++j) {
 		const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
 		const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
 		const double lMeanVal = j < mMeanInitValue->size() ? (*mMeanInitValue)[j] : mMeanInitValue->back();
 		const double lStrategy = j < mInitStrategyValue->size() ? (*mInitStrategyValue)[j] : mInitStrategyValue->back();
+		// N(mean, strategy) from the quasi-random N(0,1) component, as in InitializationOp.
 		(*lVector)[j].mValue = (lQRValues[j] * lStrategy) + lMeanVal;
 		if((*lVector)[j].mValue > lMaxVal) (*lVector)[j].mValue = lMaxVal;
 		if((*lVector)[j].mValue < lMinVal) (*lVector)[j].mValue = lMinVal;

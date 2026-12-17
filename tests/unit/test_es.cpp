@@ -93,3 +93,42 @@ TEST_CASE("SA-ES weighted recombination: the child strategy is the weighted mean
 	CHECK(lVector[0].mValue == doctest::Approx((lW[0] * 1.0) + (lW[1] * 3.0)));
 	CHECK(lVector[0].mStrategy == doctest::Approx((lW[0] * 0.5) + (lW[1] * 1.5)));
 }
+
+TEST_CASE("SA-ES quasi-random initialization draws values from N(mean, strategy), on both sides of the mean")
+{
+	// es-emo-04: the values were mean + U[0,1) * strategy, all above the mean.
+	Beagle::System::Handle           lSystem = makeSAESSystem(4);
+	Beagle::SAES::InitializationQROp lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::Object::Handle lMean = lSystem->getRegister()["saes.init.mean"];
+	*Beagle::castHandleT<Beagle::DoubleArray>(lMean) = Beagle::DoubleArray(1, 5.0);
+	Beagle::Object::Handle lStrategy = lSystem->getRegister()["saes.init.strategy"];
+	*Beagle::castHandleT<Beagle::DoubleArray>(lStrategy) = Beagle::DoubleArray(1, 2.0);
+	lOp.init(*lSystem);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+
+	const unsigned int lCount = 200;
+	unsigned int       lBelow = 0;
+	double             lSum = 0.0;
+	double             lSumSquares = 0.0;
+	for(unsigned int i = 0; i < lCount; ++i) {
+		Beagle::Individual lIndividual;
+		lOp.initIndividual(lIndividual, lContext);
+		REQUIRE(lIndividual.size() == 1);
+		const Beagle::SAES::PairVector& lVector = Beagle::castObjectT<const Beagle::SAES::PairVector&>(*lIndividual[0]);
+		REQUIRE(lVector.size() == 4);
+		for(unsigned int j = 0; j < lVector.size(); ++j) {
+			CHECK(lVector[j].mStrategy == 2.0);
+			if(lVector[j].mValue < 5.0) ++lBelow;
+			lSum += lVector[j].mValue;
+			lSumSquares += lVector[j].mValue * lVector[j].mValue;
+		}
+	}
+	const double lN = 4.0 * lCount;
+	const double lSampleMean = lSum / lN;
+	const double lSampleStdDev = std::sqrt((lSumSquares / lN) - (lSampleMean * lSampleMean));
+	CHECK(lBelow > lN / 3.0);
+	CHECK(lSampleMean == doctest::Approx(5.0).epsilon(0.05));
+	CHECK(lSampleStdDev == doctest::Approx(2.0).epsilon(0.1));
+}
