@@ -51,40 +51,52 @@ DataSetClassification::DataSetClassification(const std::string& inName) :
 /*!
  *  \brief Replaces the data set with the samples of a CSV text.
  *  \param ioIS Stream read to its end.
+ *  \throw Beagle::IOException If a value is not a number (text, `2x`, or an
+ *    empty field as in `1,,2` or a trailing comma); the message gives the value
+ *    and the line number. The samples of the lines before it are kept.
  *
- *  Each non-empty line is one sample: numbers separated by commas, the last one
+ *  Each non-blank line is one sample: numbers separated by commas, the last one
  *  being the class label (converted to int by truncation) and the others the
- *  features. Blanks after a comma are skipped; there is no header line and no
- *  quoting. For example `0.5,0,3.25,1` gives the features (0.5, 0, 3.25) and the
- *  label 1. Lines may be of any length.
- *
- *  Errors are not reported. Reading a line stops at the first number that is not
- *  followed by a comma: a value that does not parse (text, a blank before the
- *  comma) ends the line there, and the last number read, or 0 if the parse
- *  failed, becomes the label. A line with a single number gives a sample with no
- *  feature, and so does a line of blanks only (label 0).
+ *  features. Blanks around a value are allowed and blank lines are skipped;
+ *  there is no header line and no quoting. For example `0.5,0,3.25,1` gives the
+ *  features (0.5, 0, 3.25) and the label 1. Lines may be of any length, and a
+ *  line with a single number gives a sample with no feature. Each value is read
+ *  strictly, as a Beagle::Double.
  */
 void DataSetClassification::readCSV(std::istream& ioIS)
 {
+	Beagle_StackTraceBeginM();
 	clear();
 	// Lines of any length are read.
-	std::string lStr;
+	std::string  lStr;
+	unsigned int lLine = 0;
 	while(std::getline(ioIS, lStr)) {
+		++lLine;
 		// Skip blank lines (empty or white space only, a CRLF line end included).
 		if(lStr.find_first_not_of(" \t\r") == std::string::npos) continue;
+		// Each comma-separated field is one number, with blanks around it.
+		std::vector<double>    lFields;
+		std::string::size_type lBegin = 0;
+		while(true) {
+			const std::string::size_type lComma = lStr.find(',', lBegin);
+			const std::string            lField = lStr.substr(lBegin, (lComma == std::string::npos) ? std::string::npos : (lComma - lBegin));
+			double                       lValue = 0.0;
+			if(!detail::parseWrappedValue(lField, lValue)) {
+				std::ostringstream lOSS;
+				lOSS << "DataSetClassification::readCSV() invalid value '" << lField << "' at line " << lLine << ": '" << lStr << "'";
+				throw Beagle_IOExceptionMessageM(lOSS.str());
+			}
+			lFields.push_back(lValue);
+			if(lComma == std::string::npos) break;
+			lBegin = lComma + 1;
+		}
 		resize(size() + 1);
 		Eigen::VectorXd& lValues = back().second.eigen();
-		lValues.resize(0);
-		std::istringstream lISS(lStr);
-		double             lDbl = 0.0;
-		for(lISS >> lDbl; (lISS.peek() == ',') && lISS.good(); lISS >> lDbl) {
-			const Eigen::Index lSize = lValues.size();
-			lValues.conservativeResize(lSize + 1);
-			lValues[lSize] = lDbl;
-			lISS.get();
-		}
-		back().first = (int)lDbl;
+		lValues.resize(lFields.size() - 1);
+		for(std::size_t i = 0; (i + 1) < lFields.size(); ++i) lValues[i] = lFields[i];
+		back().first = (int)lFields.back();
 	}
+	Beagle_StackTraceEndM();
 }
 
 

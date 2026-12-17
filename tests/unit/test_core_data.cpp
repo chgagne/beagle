@@ -553,3 +553,34 @@ TEST_CASE("Map::read refuses an entry whose value is NULL")
 	Beagle::XML::Document lDocument(lStream);
 	CHECK_THROWS_AS(lMap.read(lDocument.getFirstDataTag()), Beagle::IOException);
 }
+
+
+// [Core-2 rev] [Core-1 rev] The CSV readers accepted malformed lines silently:
+// a non-number ended the line with target 0, a blank before a comma ended the
+// inputs.
+TEST_CASE("DataSetRegression and DataSetClassification readCSV refuse a malformed line")
+{
+	for(const char* lText : {"1,2,3\n1,abc,3\n", "1,2x,3\n", "1,,3\n", "1,2,\n", "abc\n"}) {
+		INFO(lText);
+		{
+			std::istringstream        lIS(lText);
+			Beagle::DataSetRegression lData;
+			CHECK_THROWS_AS(lData.readCSV(lIS), Beagle::IOException);
+		}
+		{
+			std::istringstream            lIS(lText);
+			Beagle::DataSetClassification lData;
+			CHECK_THROWS_AS(lData.readCSV(lIS), Beagle::IOException);
+		}
+	}
+	// Blanks around values and a CRLF line end are accepted.
+	std::istringstream        lIS("0.5 , 1,2\r\n3,4 ,5 \n");
+	Beagle::DataSetRegression lData;
+	lData.readCSV(lIS);
+	REQUIRE(lData.size() == 2);
+	REQUIRE(lData[0].second.eigen().size() == 2);
+	CHECK(lData[0].second.eigen()[0] == 0.5);
+	CHECK(lData[0].second.eigen()[1] == 1.);
+	CHECK(lData[0].first == 2.);
+	CHECK(lData[1].first == 5.);
+}
