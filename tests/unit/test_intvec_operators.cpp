@@ -253,3 +253,30 @@ TEST_CASE("IntVec quasi-random initialization and mutation draw from [min, max] 
 		CHECK(lCounts[0] == 400);
 	}
 }
+
+TEST_CASE("IntVec::MutationShuffleOp mutates vectors of size 2 and skips only size 1")
+{
+	IntVecSystem                      lSystem(2);
+	Beagle::IntVec::MutationShuffleOp lOp;
+	lOp.registerParams(*lSystem.mSystem);
+	entry<Beagle::Double>(lSystem.getRegister(), "intvec.mutshuf.intpb").setWrappedValue(0.5);
+	lSystem.init();
+	lOp.init(*lSystem.mSystem);
+
+	// With probability 0.5 per position, a round swaps the two values once
+	// (probability 1/2), twice or not at all. The former operator skipped
+	// vectors of size 2 and never changed them.
+	Beagle::Individual lIndividual = makeIndividual({0, 1});
+	unsigned int       lChanged = 0;
+	for(unsigned int lRound = 0; lRound < 20; ++lRound) {
+		const std::vector<int> lBefore = values(lIndividual);
+		lOp.mutate(lIndividual, lSystem.mContext);
+		CHECK(isPermutation(values(lIndividual)));
+		if(values(lIndividual) != lBefore) ++lChanged;
+	}
+	CHECK(lChanged > 0);
+
+	Beagle::Individual lSingle = makeIndividual({0});
+	CHECK_FALSE(lOp.mutate(lSingle, lSystem.mContext));
+	CHECK(values(lSingle) == std::vector<int>({0}));
+}
