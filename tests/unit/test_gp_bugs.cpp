@@ -403,14 +403,15 @@ TEST_CASE("sle-05: LinGP::EvaluationOp can be constructed with a name")
 	CHECK(lEvalOp.getName() == "NamedLinGPEvalOp");
 }
 
-TEST_CASE("sle-10: LinGP::InstructionSuperSet::read rejects more sets than it holds")
+TEST_CASE("sle-10: LinGP::InstructionSuperSet::readWithSystem rejects more sets than it holds")
 {
 	Beagle::LinGP::InstructionSuperSet lSuperSet;
 	lSuperSet.insert(new Beagle::LinGP::InstructionSet);
+	Beagle::System             lSystem;
 	Beagle::XML::Document      lDocument;
 	Beagle::XML::ConstIterator lRoot =
-		parseText(lDocument, "<InstructionSuperSet><InstructionSet/><InstructionSet/></InstructionSuperSet>");
-	CHECK_THROWS_AS(lSuperSet.read(lRoot), Beagle::IOException);
+		parseText(lDocument, "<LinGP-InstructionSuperSet><InstructionSet/><InstructionSet/></LinGP-InstructionSuperSet>");
+	CHECK_THROWS_AS(lSuperSet.readWithSystem(lRoot, lSystem), Beagle::IOException);
 }
 
 TEST_CASE("gp-07: reading a GP tree does not draw random numbers")

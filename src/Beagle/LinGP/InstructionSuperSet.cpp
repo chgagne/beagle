@@ -61,9 +61,10 @@ void LinGP::InstructionSuperSet::insert(LinGP::InstructionSet::Handle inInstruct
 }
 
 /*!
- *  \brief Reads the state of the instruction sets from an `InstructionSuperSet` element.
+ *  \brief Reads the state of the instruction sets from a `LinGP-InstructionSuperSet` element.
  *  \param inIter XML element of the super set.
- *  \throw Beagle::IOException If the element is not `InstructionSuperSet`, or it
+ *  \param ioSystem System that holds the super set (unused).
+ *  \throw Beagle::IOException If the element is not `LinGP-InstructionSuperSet`, or it
  *    has more `InstructionSet` children than the super set has sets.
  *
  *  Gives the \e k-th `InstructionSet` child to
@@ -71,10 +72,10 @@ void LinGP::InstructionSuperSet::insert(LinGP::InstructionSet::Handle inInstruct
  *  skipped, and sets without a child element are left unchanged. Sets are not
  *  created or removed.
  */
-void LinGP::InstructionSuperSet::read(Beagle::XML::ConstIterator inIter)
+void LinGP::InstructionSuperSet::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
-	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "InstructionSuperSet"))
-		throw Beagle_IOExceptionNodeM((*inIter), "tag <InstructionSuperSet> expected!");
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName()))
+		throw Beagle_IOExceptionNodeM((*inIter), "tag <" + getName() + "> expected!");
 	unsigned int lPSIndex = 0;
 	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "InstructionSet")) {
@@ -91,16 +92,15 @@ void LinGP::InstructionSuperSet::read(Beagle::XML::ConstIterator inIter)
 
 
 /*!
- *  \brief Writes the super set as an `InstructionSuperSet` element holding its sets.
+ *  \brief Writes the super set as a `LinGP-InstructionSuperSet` element holding its sets.
  *  \param ioStreamer XML streamer written to.
- *  \param inIndent Whether the `InstructionSuperSet` tag is indented; the sets
- *    are always written indented.
+ *  \param inIndent Whether the output is indented.
  */
 void LinGP::InstructionSuperSet::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
-	ioStreamer.openTag("InstructionSuperSet", inIndent);
+	ioStreamer.openTag(getName(), inIndent);
 	for(unsigned int i = 0; i < mInstructionSets.size(); i++) {
-		mInstructionSets[i]->write(ioStreamer);
+		mInstructionSets[i]->write(ioStreamer, inIndent);
 	}
 	ioStreamer.closeTag();
 }

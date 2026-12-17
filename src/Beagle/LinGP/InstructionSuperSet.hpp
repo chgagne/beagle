@@ -76,29 +76,20 @@ namespace LinGP
  *  system is initialized; registerParams(), called by the system for each of
  *  its components, registers the parameters of every instruction.
  *
- *  \warning The constructor does not name the component: it keeps the default
- *  name of Beagle::Component, `Unnamed component`, and that is the name under
- *  which Beagle::System::addComponent() installs it. The look-ups by the name
- *  `LinGP-InstructionSuperSet` therefore do not find it: the package's check
- *  always adds a new super set, and the initialization operator, the mutation
- *  operator and Beagle::LinGP::Program::readWithContext() throw a
- *  Beagle::RunTimeException from Beagle::System::getComponent().
- *
  *  \par XML
- *  write() writes an `InstructionSuperSet` element holding the element of each
- *  set (see Beagle::LinGP::InstructionSet), for example
+ *  write() writes a `LinGP-InstructionSuperSet` element, named after the
+ *  component, holding the element of each set (see
+ *  Beagle::LinGP::InstructionSet), for example
  *  \code{.xml}
- *  <InstructionSuperSet>
+ *  <LinGP-InstructionSuperSet>
  *    <InstructionSet><Load/><Add/><Const/></InstructionSet>
- *  </InstructionSuperSet>
+ *  </LinGP-InstructionSuperSet>
  *  \endcode
- *  read() reads such an element, giving the \e k-th `InstructionSet` child to
- *  the \e k-th set. The class overrides read(), not readWithSystem(), so
- *  Beagle::System::read() does not use it: the system reads a component
- *  through Beagle::Component::readWithSystem(), by the component's name.
- *  Beagle::System::write() does call write(), and Beagle::System::read() then
- *  rejects the `InstructionSuperSet` element as an unknown component (a
- *  Beagle::ObjectException), since no component has that name.
+ *  Beagle::System::write() writes it with the other components, in the
+ *  `<System>` of milestones, and Beagle::System::read() gives it back to
+ *  readWithSystem(), which hands the \e k-th `InstructionSet` child to the
+ *  \e k-th set. Only the state of the instructions is read: the sets and their
+ *  instructions are built by the program.
  *
  *  \sa Beagle::LinGP::InstructionSet, Beagle::LinGP::Package
  */
@@ -114,8 +105,9 @@ public:
 	//! LinGP::InstructionSuperSet bag type.
 	typedef ContainerT<InstructionSuperSet, Component::Bag> Bag;
 
-	//! Default constructor.
-	InstructionSuperSet()
+	//! Constructs an empty super set, named `LinGP-InstructionSuperSet`.
+	InstructionSuperSet() :
+		Component("LinGP-InstructionSuperSet")
 	{ }
 	//! Destructor.
 	virtual ~InstructionSuperSet()
@@ -123,7 +115,7 @@ public:
 
 	virtual void registerParams(System& ioSystem);
 	virtual void insert(InstructionSet::Handle inInstructionSet);
-	virtual void read(Beagle::XML::ConstIterator inIter);
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
