@@ -104,7 +104,7 @@ std::string joinKeys(const std::vector<std::string>& inKeys)
 
 
 /*!
- *  \brief Default constructor of Register::Description.
+ *  \brief Constructs an empty description ("[No brief]", no type, no default).
  */
 Register::Description::Description(void) :
 	mBrief("[No brief]"),
@@ -115,11 +115,12 @@ Register::Description::Description(void) :
 
 
 /*!
- *  \brief Construct a Register::Description instance.
- *  \param inBrief Brief desccription of the parameter.
- *  \param inType Type of the parameter contained.
- *  \param inDefaultValue Default value of the parameter.
- *  \param inDescription Long description of the parameter.
+ *  \brief Constructs a description.
+ *  \param inBrief One line, shown by `-OBusage`.
+ *  \param inType Name of the value's type as shown to users ("UInt", "Double",
+ *    "UIntArray"...); it should match the class of the registered object.
+ *  \param inDefaultValue Default value as text, shown by `-OBhelp`.
+ *  \param inDescription Full description, shown by `-OBhelp` and in the manual.
  */
 Register::Description::Description(const std::string& inBrief,
                                    const std::string& inType,
@@ -133,7 +134,7 @@ Register::Description::Description(const std::string& inBrief,
 
 
 /*!
- *  \brief Construct register class instance.
+ *  \brief Constructs an empty register, attached to no system.
  */
 Register::Register() :
 	Component("Register"),
@@ -142,11 +143,12 @@ Register::Register() :
 
 
 /*!
- *  \brief Copy a register. The copy is not attached to any system.
+ *  \brief Copies a register. The copy is attached to no system.
  *  \param inOriginal Register to copy.
  *
- *  The system back pointer is not copied: the copy would otherwise log through,
- *  and outlive, a system it knows nothing about.
+ *  The entries are copied as handles: the copy shares its value objects with the
+ *  original. The system back pointer is not copied: the copy would otherwise log
+ *  through, and outlive, a system it knows nothing about.
  */
 Register::Register(const Register& inOriginal) :
 	Component(inOriginal),
@@ -161,8 +163,11 @@ Register::Register(const Register& inOriginal) :
 
 
 /*!
- *  \brief Assign a register. The system back pointer of this register is kept.
+ *  \brief Assigns a register; this register stays attached to its own system.
  *  \param inRightHand Register to copy from.
+ *  \return This register.
+ *
+ *  As with the copy constructor, the entries are shared handles.
  */
 Register& Register::operator=(const Register& inRightHand)
 {
@@ -180,10 +185,10 @@ Register& Register::operator=(const Register& inRightHand)
 
 
 /*!
- *  \brief Add a new description in the register.
- *  \param inTag Tag of the entry.
- *  \param inDescription Description of the entry.
- *  \throw RunTimeException If the entry is already described.
+ *  \brief Adds the description of a key.
+ *  \param inTag Key.
+ *  \param inDescription Its description.
+ *  \throw Beagle::RunTimeException If the key already has a description.
  */
 void Register::addDescription(const std::string& inTag, const Description& inDescription)
 {
@@ -203,19 +208,20 @@ void Register::addDescription(const std::string& inTag, const Description& inDes
 
 
 /*!
- *  \brief Make a legacy (pre-2015) key stand for a current key.
+ *  \brief Makes a legacy key (from before Open BEAGLE 4.0) stand for a current key.
  *  \param inTag Current key.
- *  \param inLegacyTag Legacy key, as used before Open BEAGLE 4.0.
+ *  \param inLegacyTag Legacy key.
  *
- *  A legacy key may stand for several current keys: before 2015, some keys
- *  were shared by the bit string, integer and float vector operators, which
- *  now each have their own. Packages call this method for their own keys, in
- *  their configure method; the current key need not be registered yet.
- *  Reading a legacy key from a configuration file or the command line sets
- *  every registered current key it stands for, see resolveKey; its deprecation
+ *  A legacy key may stand for several current keys: before 4.0, some keys were
+ *  shared by the bit string, integer and float vector operators, which now each
+ *  have their own. Packages call this method for their keys in their
+ *  `configure()` method; the current key need not be registered yet. Reading a
+ *  legacy key from a configuration file or the command line sets every
+ *  registered current key it stands for (see resolveKey()); its deprecation
  *  message is logged once, at first use in the process. A legacy key that is
- *  itself registered is read as is. C++ calls with a legacy key are not
- *  translated, see warnLegacyKey.
+ *  itself registered is read as is. Calling this method for a key marked removed
+ *  cancels the removal. C++ calls with a legacy key are not translated (see
+ *  warnLegacyKey()).
  */
 void Register::aliasLegacyKey(const std::string& inTag, const std::string& inLegacyTag)
 {
@@ -228,12 +234,14 @@ void Register::aliasLegacyKey(const std::string& inTag, const std::string& inLeg
 
 
 /*!
- *  \brief Add a new entry in the register.
- *  \param inTag Tag of the entry.
- *  \param inEntry Value of the entry.
- *  \param inDescription Description of the entry.
- *  \throw RunTimeException If the entry is already in the register.
- *  \deprecated Replaced by method Register::insertEntry.
+ *  \brief Adds an entry; use insertEntry() instead.
+ *  \param inTag Key.
+ *  \param inEntry Value object.
+ *  \param inDescription Description.
+ *  \throw Beagle::RunTimeException If the key is already registered or described.
+ *  \deprecated Replaced by insertEntry(), which returns the existing entry
+ *    instead of throwing, so that several operators can share a key. This method
+ *    prints a warning to `std::cerr` at each call.
  */
 void Register::addEntry(const std::string& inTag, Object::Handle inEntry, const Register::Description& inDescription)
 {
@@ -257,10 +265,14 @@ void Register::addEntry(const std::string& inTag, Object::Handle inEntry, const 
 
 
 /*!
- *  \brief Delete an entry of the register.
- *  \param inTag Tag of the entry.
- *  \return Smart pointer to the deleted object.
- *  \throw RunTimeException If the entry is not in the register.
+ *  \brief Removes an entry and its description.
+ *  \param inTag Key.
+ *  \return The value object that was registered.
+ *  \throw Beagle::RunTimeException If the key is not registered, or has no
+ *    description (the entry is then removed but its description lookup failed).
+ *
+ *  Objects that kept a handle to the value keep it; they no longer share it with
+ *  the register.
  */
 Object::Handle Register::deleteEntry(const std::string& inTag)
 {
@@ -290,9 +302,10 @@ Object::Handle Register::deleteEntry(const std::string& inTag)
 
 
 /*!
- *  \brief Get the description of the given entry.
- *  \param inTag Tag name of the entry.
- *  \throw RunTimeException If the tag is not registered.
+ *  \brief Returns the description of a key.
+ *  \param inTag Key.
+ *  \return Its description.
+ *  \throw Beagle::RunTimeException If the key has no description.
  */
 const Register::Description& Register::getDescription(const std::string& inTag) const
 {
@@ -312,11 +325,13 @@ const Register::Description& Register::getDescription(const std::string& inTag) 
 
 
 /*!
- *  \brief Erase an argument from the command-line.
- *  \param inN Index of the argument to remove.
- *  \param ioArgc Number of elements on the command-line.
- *  \param ioArgv Elements of the command-line.
- *  \return Removed element of the command-line.
+ *  \brief Removes one argument from a command line.
+ *  \param inN Index of the argument, in [1, ioArgc - 1].
+ *  \param ioArgc Argument count, decremented.
+ *  \param ioArgv Argument vector; the following arguments are shifted down and
+ *    the last slot is set to NULL.
+ *  \return The removed argument.
+ *  \throw Beagle::AssertException If \p inN is out of range (Debug builds).
  */
 char* Register::eraseArg(int inN, int& ioArgc, char**& ioArgv) const
 {
@@ -334,17 +349,19 @@ char* Register::eraseArg(int inN, int& ioArgc, char**& ioArgv) const
 
 
 /*!
- *  \brief Insert an entry in the register.
- *  \param inTag Tag of the entry.
- *  \param inEntry Value of the entry.
- *  \param inDescription Description of the entry.
- *  \return Reference to the registered parameter (use this reference instead of the inEntry
- *          parameter).
- *  \throw RunTimeException If the entry is already in the register.
+ *  \brief Registers a key, or returns the value already registered under it.
+ *  \param inTag Key, used as written (see the class description for legacy keys).
+ *  \param inEntry Value object to register when the key is new. It holds the
+ *    default value.
+ *  \param inDescription Description to record when the key is new.
+ *  \return The registered value object. Callers keep this handle, not \p inEntry:
+ *    when the key was already registered, \p inEntry is not used.
  *
- *  The tag is used as given: legacy keys are translated only when read from a
- *  configuration file or the command line. Registering a legacy key logs a
- *  warning that names its current keys, see warnLegacyKey.
+ *  When the key is new: if setEntryDefaultValue() gave it a default, that value
+ *  object and its text replace \p inEntry and the description's default;
+ *  otherwise \p inEntry is registered. When the key exists, nothing changes and
+ *  \p inDescription is ignored. Registering a legacy key logs a warning naming its
+ *  current keys (warnLegacyKey()).
  */
 Object::Handle Register::insertEntry(const std::string& inTag, Object::Handle inEntry,
                                      const Register::Description& inDescription)
@@ -372,9 +389,9 @@ Object::Handle Register::insertEntry(const std::string& inTag, Object::Handle in
 
 
 /*!
- *  \brief To check whether a given tag-entry is registered.
- *  \param inTag Tag of the entry.
- *  \return True if an entry with the given tag is registred, false if not.
+ *  \brief Tells whether a key is registered.
+ *  \param inTag Key, used as written (a legacy key is not translated).
+ *  \return True if the key has a value in the register.
  */
 bool Register::isRegistered(const std::string& inTag) const
 {
@@ -388,10 +405,13 @@ bool Register::isRegistered(const std::string& inTag) const
 
 
 /*!
- *  \brief Mark a legacy key as removed, with no current equivalent.
+ *  \brief Marks a legacy key as removed, with no current equivalent.
  *  \param inLegacyTag Legacy key, as used before Open BEAGLE 4.0.
- *  \param inReason One-line reason of the removal, given in the message logged
- *     when the key is read (see resolveKey). A registered key is not affected.
+ *  \param inReason One-line reason, given in the message logged when the key is
+ *    read (see resolveKey()).
+ *
+ *  Cancels an alias of the key made with aliasLegacyKey(). A registered key is not
+ *  affected: it is still read as is.
  */
 void Register::markKeyRemoved(const std::string& inLegacyTag, const std::string& inReason)
 {
@@ -403,17 +423,18 @@ void Register::markKeyRemoved(const std::string& inLegacyTag, const std::string&
 
 
 /*!
- *  \brief Translate a key read from a configuration file or the command line.
+ *  \brief Translates a key read from a configuration file or the command line.
  *  \param inTag Key read.
  *  \param ioSystem System whose logger receives the messages.
- *  \return Registered keys to set: inTag itself if it is registered; the
- *     registered current keys of a legacy key; none for a removed or unknown key.
+ *  \return The registered keys to set: \p inTag itself if it is registered; the
+ *    registered current keys of a legacy key; none for a removed or unknown key.
  *
  *  The deprecation message of a legacy key is logged once, at first use in the
  *  process, and names its registered current keys; if none is registered, the
  *  message names all its current keys and says they are not used by this
- *  program, and the caller reports the key as unknown. A removed key logs that it was removed
- *  and why, each time. An unknown key logs nothing: the caller reports it.
+ *  program, and the caller reports the key as unknown. A removed key logs, at each
+ *  read, that it was removed and why. An unknown key logs nothing: the caller
+ *  reports it.
  */
 std::vector<std::string> Register::resolveKey(const std::string& inTag, System& ioSystem) const
 {
@@ -456,11 +477,14 @@ std::vector<std::string> Register::resolveKey(const std::string& inTag, System& 
 
 
 /*!
- *  \brief Modify the smart pointer of an entry in the register.
- *  \param inTag Tag of the entry.
- *  \param inNewEntry New entry that will replace to old one.
- *  \return Handle to the old entry.
- *  \throw RunTimeException If the entry is not found in the register.
+ *  \brief Replaces the value object of a key.
+ *  \param inTag Key.
+ *  \param inNewEntry New value object.
+ *  \return The previous value object.
+ *  \throw Beagle::RunTimeException If the key is not registered.
+ *
+ *  Objects that kept a handle to the previous value keep using it; to change a
+ *  value that operators share, modify the object in place instead.
  */
 Object::Handle Register::modifyEntry(const std::string& inTag, Object::Handle inNewEntry)
 {
@@ -482,11 +506,11 @@ Object::Handle Register::modifyEntry(const std::string& inTag, Object::Handle in
 
 
 /*!
- *  \brief Modify the description of an entry in the register.
- *  \param inTag Tag of the entry.
- *  \param inNewDescription New description that will replace to old one.
- *  \return Old description.
- *  \throw RunTimeException If the entry is not found in the register.
+ *  \brief Replaces the description of a key.
+ *  \param inTag Key.
+ *  \param inNewDescription New description.
+ *  \return The previous description.
+ *  \throw Beagle::RunTimeException If the key has no description.
  */
 Register::Description Register::modifyDescription(const std::string& inTag, const Register::Description& inNewDescription)
 {
@@ -506,9 +530,16 @@ Register::Description Register::modifyDescription(const std::string& inTag, cons
 
 
 /*!
- *  \brief Read this register from a parse tree node.
- *  \param inNode Input parse tree node.
- *  \throw Beagle::IOException If reading from the stream problems occured.
+ *  \brief Reads entry values from a `Register` element, without a system.
+ *  \param inNode Iterator on the `Register` element.
+ *  \throw Beagle::IOException If the element is not a `Register`, an `Entry` has
+ *    no `key` attribute, or a value does not parse as its type (the message names
+ *    the key).
+ *
+ *  Each `Entry` whose key is registered, or is a legacy key of registered keys,
+ *  sets those values in place. Unknown and removed keys are skipped silently, and
+ *  no deprecation message is logged, since there is no logger: use
+ *  readWithSystem() to have them reported.
  */
 void Register::read(Beagle::XML::ConstIterator inNode)
 {
@@ -541,9 +572,17 @@ void Register::read(Beagle::XML::ConstIterator inNode)
 
 
 /*!
- *  \brief Read register from given XML file.
- *  \param inFileName Name of file from which register is read.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the register entries of a configuration or milestone file.
+ *  \param inFileName Name of the file; gzip-compressed files are read when the
+ *    library is built with zlib (`BEAGLE_USE_ZLIB`).
+ *  \param ioSystem System whose logger receives the messages.
+ *  \throw Beagle::RunTimeException If the file cannot be opened.
+ *  \throw Beagle::IOException If the file is not well-formed XML or an entry
+ *    cannot be read (see readWithSystem()).
+ *
+ *  Reads every `Register` element found under the `Beagle` root (`/Beagle//Register`),
+ *  in document order, with readWithSystem(); a file with none, or with several,
+ *  logs a warning.
  */
 void Register::readFromFile(const std::string& inFileName, System& ioSystem)
 {
@@ -589,10 +628,16 @@ void Register::readFromFile(const std::string& inFileName, System& ioSystem)
 
 
 /*!
- *  \brief Read a register from a Beagle input stream.
- *  \param inIter XML iterator to read the register from.
- *  \param ioSystem Reference to evolutionary system.
- *  \throw Beagle::IOException If reading from the stream problems occured.
+ *  \brief Reads entry values from a `Register` element, logging what it does.
+ *  \param inIter Iterator on the `Register` element.
+ *  \param ioSystem System whose logger receives the messages.
+ *  \throw Beagle::IOException If the element is not a `Register`, an `Entry` has
+ *    no `key` attribute, or a value does not parse as its type (the message names
+ *    the key, and the legacy key when one was used).
+ *
+ *  Each key is translated by resolveKey(); every key it returns is set in place,
+ *  and the new value is logged at the trace level. A key that resolves to nothing
+ *  is logged as unknown, unless it is a removed key (resolveKey() logs those).
  */
 void Register::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -632,15 +677,17 @@ void Register::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSyste
 
 
 /*!
- *  \brief Set the default for an entry in the register.
- *  \param inTag Tag of the entry to which the default value is set.
- *  \param inValue Default value itself.
- *  \param inValueStr String representation of the default value.
+ *  \brief Changes the default value of a key before it is registered.
+ *  \param inTag Key, used as written.
+ *  \param inValue Value object to register in place of the one the registering
+ *    operator provides; its type must be the one that operator expects.
+ *  \param inValueStr The default as text, for the description.
+ *  \throw Beagle::RunTimeException If the key is already registered: call this
+ *    method before the evolver is initialized.
  *
- *  The tag is used as given: legacy keys are translated only when read from a
- *  configuration file or the command line. A legacy tag logs a warning that
- *  names its current keys, see warnLegacyKey, and the default value applies to
- *  the legacy key only.
+ *  insertEntry() applies the default when the key is first registered. A legacy
+ *  key logs a warning naming its current keys (warnLegacyKey()), and the default
+ *  then applies to the legacy key only, not to its current keys.
  */
 void Register::setEntryDefaultValue(const std::string& inTag,
                                     Object::Handle     inValue,
@@ -666,14 +713,14 @@ void Register::setEntryDefaultValue(const std::string& inTag,
 
 
 /*!
- *  \brief Warn that a C++ call used a legacy key, which it does not translate.
+ *  \brief Warns that a C++ call used a legacy key, which it does not translate.
  *  \param inTag Key given to the call.
- *  \param inMethod Name of the Register method called.
+ *  \param inMethod Name of the Register method called, for the message.
  *
- *  Logs a warning naming the current keys of inTag if inTag is a legacy key
- *  declared with aliasLegacyKey, through the logger of the system set with
- *  setSystem (none if no system is set). Logged at each call: each one is a
- *  place in the code to port.
+ *  If \p inTag is a legacy key declared with aliasLegacyKey(), logs a warning
+ *  naming its current keys through the logger of the system set with
+ *  setSystem(); with no system set, nothing is logged. The warning is logged at
+ *  each call: each call is a place in the code to port.
  */
 void Register::warnLegacyKey(const std::string& inTag, const std::string& inMethod) const
 {
@@ -692,8 +739,11 @@ void Register::warnLegacyKey(const std::string& inTag, const std::string& inMeth
 
 
 /*!
- *  \brief Write the long program usage.
- *  \param outStream Output stream.
+ *  \brief Writes the long help of all the keys (`-OBhelp`).
+ *  \param outStream Stream to write to; `std::cerr` by default.
+ *
+ *  For each described key, in key order: the key, its type and default value,
+ *  then its full description wrapped at 74 columns.
  */
 void Register::showHelp(std::ostream& outStream) const
 {
@@ -727,8 +777,10 @@ void Register::showHelp(std::ostream& outStream) const
 
 
 /*!
- *  \brief Write the short program usage.
- *  \param outStream Output stream.
+ *  \brief Writes the short usage of all the keys (`-OBusage`).
+ *  \param outStream Stream to write to; `std::cerr` by default.
+ *
+ *  One line per described key, in key order: the key, its type and its brief.
  */
 void Register::showUsage(std::ostream& outStream) const
 {
@@ -753,9 +805,13 @@ void Register::showUsage(std::ostream& outStream) const
 
 
 /*!
- *  \brief Write a register into a Beagle output stream.
- *  \param ioStreamer XML streamer to read the register to.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the register as a `Register` element.
+ *  \param ioStreamer Streamer to write to.
+ *  \param inIndent Whether the `Entry` elements are indented.
+ *
+ *  Writes one `Entry` per registered key, sorted by key, holding the value as its
+ *  object writes it (floating-point values with enough digits to read back
+ *  exactly). Descriptions are not written.
  */
 void Register::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

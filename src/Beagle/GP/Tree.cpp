@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/Tree.cpp
- *  \brief  Implementation of the type GP::Tree.
+ *  \file   Beagle/GP/Tree.cpp
+ *  \brief  Implementation of the types GP::Node and GP::Tree.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -40,9 +40,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a GP node.
- *  \param inPrimitive Handle to the primitive refered by the node.
- *  \param inSubTreeSize Sub-tree size, including actual node.
+ *  \brief Constructs a node.
+ *  \param inPrimitive Primitive of the node; NULL for an empty node.
+ *  \param inSubTreeSize Number of nodes of the subtree rooted at this node, this
+ *    node included (1 for a terminal); 0 for a node not yet placed in a tree.
  */
 GP::Node::Node(GP::Primitive::Handle inPrimitive, unsigned int inSubTreeSize) :
 	mPrimitive(inPrimitive),
@@ -51,9 +52,10 @@ GP::Node::Node(GP::Primitive::Handle inPrimitive, unsigned int inSubTreeSize) :
 
 
 /*!
- *  \brief Compare equality of two GP tree's nodes.
- *  \param inRightNode Right node to be compare to.
- *  \return True if nodes are identical, false if not.
+ *  \brief Compares two nodes.
+ *  \param inRightNode Node to compare with.
+ *  \return True if both nodes hold the same primitive object (the same handle,
+ *    not merely equal primitives) and the same subtree size.
  */
 bool GP::Node::operator==(const GP::Node& inRightNode) const
 {
@@ -64,10 +66,13 @@ bool GP::Node::operator==(const GP::Node& inRightNode) const
 
 
 /*!
- *  \brief Construct a GP tree of the size given.
- *  \param inSize Size of the tree.
- *  \param inPrimitiveSetIndex Index of the primitive set associated to the current GP tree.
- *  \param inNumberArguments Number of ADF arguments of the GP tree.
+ *  \brief Constructs a tree.
+ *  \param inSize Number of nodes, all empty (NULL primitive, subtree size 0); an
+ *    initialization operator fills them.
+ *  \param inPrimitiveSetIndex Index of the tree's primitive set in the system's
+ *    Beagle::GP::PrimitiveSuperSet; UINT_MAX means not yet chosen.
+ *  \param inNumberArguments Arity of the tree when it is used as an ADF; 0 for a
+ *    main tree.
  */
 GP::Tree::Tree(unsigned int inSize,
                unsigned int inPrimitiveSetIndex,
@@ -86,9 +91,12 @@ GP::Tree::Tree(unsigned int inSize,
 
 
 /*!
- *  \brief Copy GP tree into current.
- *  \param inOriginal GP tree to copy.
- *  \param ioSystem Evolutionary system to use for making the copy.
+ *  \brief Makes this tree a copy of another one.
+ *  \param inOriginal Tree to copy; must be a Beagle::GP::Tree.
+ *  \param ioSystem Unused.
+ *
+ *  Copies the nodes (the primitive handles, not the primitives), the primitive set
+ *  index, the number of arguments and the required root type.
  */
 void GP::Tree::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
@@ -100,8 +108,11 @@ void GP::Tree::copy(const Member& inOriginal, System& /*ioSystem*/)
 
 
 /*!
- *  \brief Turn tree into C function.
- *  \return Resulting code of C function.
+ *  \brief Writes the tree as an expression in C-like syntax.
+ *  \return The expression, built by Beagle::GP::Primitive::deparse() of each node
+ *    from the expressions of its children. The default writes the primitive's
+ *    name and its children's expressions in parentheses, for example
+ *    `ADD(X(),MUL(X(),X()))`; primitives may override it.
  */
 std::string GP::Tree::deparse() const
 {
@@ -115,10 +126,11 @@ std::string GP::Tree::deparse() const
 
 
 /*!
- *  \brief Recursive function to turn tree into C function.
- *  \param outResult Resulting C function.
- *  \param inN Index of tree in which deparsing happens.
- *  \return Subtree size.
+ *  \brief Writes the subtree rooted at a node as an expression (see deparse()).
+ *  \param outResult Receives the expression of the subtree.
+ *  \param inN Index of the subtree's root node.
+ *  \return Number of nodes of the subtree, checked against the stored size in
+ *    Debug builds.
  */
 unsigned int GP::Tree::deparseSubTree(std::string& outResult, unsigned int inN) const
 {
@@ -139,10 +151,14 @@ unsigned int GP::Tree::deparseSubTree(std::string& outResult, unsigned int inN) 
 
 
 /*!
- *  \brief Fixes the 'mSubTreeSize' field of the subtree starting at
- *    inNodeIndex. (Defaults to fixing the entire tree.)
- *  \param inNodeIndex The first node of the subtree to fix.
- *  \return The size of the fixed subtree
+ *  \brief Recomputes the subtree sizes of a subtree from the primitives' arities.
+ *  \param inNodeIndex Index of the subtree's root node; by default 0, the whole tree.
+ *  \return Number of nodes of the subtree.
+ *
+ *  Walks the subtree in prefix order and sets the `mSubTreeSize` of every node,
+ *  using only Beagle::GP::Primitive::getNumberArguments(). Operators that splice
+ *  nodes into the vector call it to repair the sizes; the primitives must be in
+ *  place and form a complete subtree from \p inNodeIndex.
  */
 unsigned int GP::Tree::fixSubTreeSize(unsigned int inNodeIndex)
 {
@@ -172,9 +188,13 @@ unsigned int GP::Tree::fixSubTreeSize(unsigned int inNodeIndex)
 
 
 /*!
- *  \brief Convenient method to obtain this tree's PrimitiveSet.
- *  \param ioContext Context on which to operate.
- *  \return Primitive set for this tree
+ *  \brief Returns the tree's primitive set.
+ *  \param ioContext Context giving access to the system.
+ *  \return The primitive set at index getPrimitiveSetIndex() of the system's
+ *    component `GP-PrimitiveSuperSet`.
+ *  \throw Beagle::RunTimeException If the system has no primitive super set.
+ *
+ *  The index is checked against the super set's size in Debug builds only.
  */
 GP::PrimitiveSet& GP::Tree::getPrimitiveSet(GP::Context& ioContext) const
 {
@@ -193,9 +213,15 @@ GP::PrimitiveSet& GP::Tree::getPrimitiveSet(GP::Context& ioContext) const
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief Get desired type as tree root.
- *  \param ioContext Evolutionary context.
- *  \return Tree root desired type.
+ *  \brief Returns the type the tree's root must return (strongly typed GP).
+ *  \param ioContext Context giving access to the system.
+ *  \return The type set with setRootType() if any; otherwise the root type of the
+ *    tree's primitive set, which is NULL when the set does not constrain it.
+ *  \throw Beagle::RunTimeException If no type was set and the system has no
+ *    primitive super set.
+ *
+ *  The lookup in the super set runs inside an OpenMP critical section, so it can
+ *  be called from several threads; the result is not cached.
  */
 const std::type_info* GP::Tree::getRootType(GP::Context& ioContext) const
 {
@@ -228,8 +254,8 @@ const std::type_info* GP::Tree::getRootType(GP::Context& ioContext) const
 
 
 /*!
- *  \brief Return number of nodes of GP tree.
- *  \return Number of nodes of GP tree.
+ *  \brief Returns the number of nodes of the tree.
+ *  \return The number of nodes, the size used by the size statistics and limits.
  */
 unsigned int GP::Tree::getSize() const
 {
@@ -240,10 +266,11 @@ unsigned int GP::Tree::getSize() const
 
 
 /*!
- *  \brief Get the maximum depth of a sub-tree.
- *  \param inNodeIndex Index of the node root to the sub-tree.
- *  \return Depth to the given sub-tree.
- *  \throw Beagle::AssertException If the node index given is to out-of-bound.
+ *  \brief Returns the depth of a subtree.
+ *  \param inNodeIndex Index of the subtree's root node; by default 0, the whole tree.
+ *  \return Number of levels of the subtree: 1 for a single node, 0 for an empty
+ *    tree. This is the depth bounded by `gp.tree.maxdepth`.
+ *  \throw Beagle::AssertException If \p inNodeIndex is out of range (Debug builds).
  */
 unsigned int GP::Tree::getTreeDepth(unsigned int inNodeIndex) const
 {
@@ -265,8 +292,9 @@ unsigned int GP::Tree::getTreeDepth(unsigned int inNodeIndex) const
 
 
 /*!
- *  \brief Get exact type of the genotype.
- *  \return Exact type of the genotype.
+ *  \brief Returns the type name of the genotype.
+ *  \return `GP-Tree`, the value of the `type` attribute in XML and the tree's
+ *    name in the factory.
  */
 const std::string& GP::Tree::getType() const
 {
@@ -278,9 +306,14 @@ const std::string& GP::Tree::getType() const
 
 
 /*!
- *  \brief Swap the gene at inI with the gene at inJ.
- *	\param inI is the index of the first gene to swap.
- *	\param inJ is the index of the second gene to swap.
+ *  \brief Exchanges two nodes of the vector.
+ *  \param inI Index of the first node.
+ *  \param inJ Index of the second node.
+ *  \throw Beagle::AssertException If an index is out of range (Debug builds).
+ *
+ *  This is the gene swap of Beagle::Genotype: it moves whole nodes, with their
+ *  stored subtree sizes, and does not keep the tree structure valid unless both
+ *  nodes root subtrees of the same shape. GP operators do not use it.
  */
 void GP::Tree::swap(unsigned int inI, unsigned int inJ)
 {
@@ -293,13 +326,25 @@ void GP::Tree::swap(unsigned int inI, unsigned int inJ)
 
 
 /*!
- *  \brief Interpret the GP tree.
- *  \param outResult Datum containing the result of the interpretation.
- *  \param ioContext GP evolutionary context.
- *  \throw Beagle::ObjectException When tree is empty or not in contextual individual.
- *  \throw Beagle::AssertException When the contextual individual is a NULL pointer.
- *  \throw Beagle::GP::MaxNodesExecutionException If number of nodes execution is more than allowed.
- *  \throw Beagle::GP::MaxTimeExecutionException If elapsed execution time is more than allowed.
+ *  \brief Executes the tree and stores its result.
+ *  \param outResult Datum that receives the value of the root primitive; its type
+ *    must be the one the root primitive writes.
+ *  \param ioContext GP context; its individual must be the one that holds this tree.
+ *  \throw Beagle::ObjectException If the tree is empty, or is not one of the trees
+ *    of the context's individual.
+ *  \throw Beagle::RunTimeException If the context's individual handle is NULL.
+ *  \throw Beagle::GP::MaxNodesExecutionException If more nodes are executed than the
+ *    context allows.
+ *  \throw Beagle::GP::MaxTimeExecutionException If the execution takes longer than
+ *    the context allows.
+ *
+ *  Points the context at this tree (genotype index and handle), resets the
+ *  context's node counter and execution timer, pushes the root on the call stack
+ *  and executes the root primitive, which executes its children as it needs them.
+ *  The genotype index and handle of the context are restored when the method
+ *  returns; when the execution throws, they still point at this tree.
+ *  Beagle::GP::Individual::run(), which evaluation operators usually call,
+ *  performs the same steps on the individual's first tree.
  */
 void GP::Tree::interpret(GP::Datum& outResult, GP::Context& ioContext)
 {
@@ -353,9 +398,13 @@ void GP::Tree::interpret(GP::Datum& outResult, GP::Context& ioContext)
 
 
 /*!
- *  \brief Compare the equality of two GP trees.
- *  \param inRightObj Right tree to be compare to tha actual one.
- *  \return True if the trees are identical, false if not.
+ *  \brief Compares two trees node by node.
+ *  \param inRightObj Tree to compare with; must be a Beagle::GP::Tree.
+ *  \return True if both trees have the same number of nodes and their nodes are
+ *    equal (see Beagle::GP::Node::operator==): the same primitive objects and the
+ *    same subtree sizes. Two trees with equal ephemeral values held in different
+ *    primitive objects compare unequal. The primitive set index and the number of
+ *    arguments are not compared.
  */
 bool GP::Tree::isEqual(const Object& inRightObj) const
 {
@@ -368,9 +417,23 @@ bool GP::Tree::isEqual(const Object& inRightObj) const
 
 
 /*!
- *  \brief Read a GP tree from an XML subtree.
- *  \param inIter XML iterator to use to read the tree from.
- *  \param ioContext Context to use to read the tree.
+ *  \brief Reads the tree from a `Genotype` element.
+ *  \param inIter Iterator on the `Genotype` element (see the class description
+ *    for the format).
+ *  \param ioContext Context of the read; must be a Beagle::GP::Context. Its
+ *    genotype index gives the primitive set when `primitSetId` is absent.
+ *  \throw Beagle::IOException If the element is not a `Genotype`, its `type` is
+ *    not `GP-Tree`, it has no child element, a node names no primitive of the
+ *    tree's primitive set, or a node's child count differs from its primitive's
+ *    arity.
+ *  \throw Beagle::RunTimeException If the system has no primitive super set, or
+ *    the primitive set index is out of range.
+ *
+ *  Replaces the content of the tree. Each node is created with
+ *  Beagle::GP::Primitive::giveReference() and then reads its own attributes
+ *  (for example an ephemeral constant's value); the system's randomizer is left
+ *  as it was. Nodes written under a legacy name declared with
+ *  Beagle::GP::PrimitiveSet::addAlias() are read with the current primitive.
  */
 void GP::Tree::readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Context& ioContext)
 {
@@ -465,11 +528,16 @@ void GP::Tree::readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Contex
 
 
 /*!
- *  \brief Read a GP subtree from a XML subtree.
- *  \param inIter XML iterator to read GP tree from.
- *  \param ioContext Context to use to map the node to the appropriate primitive.
- *  \return Read subtree size.
- *  \throw Beagle::InternalException When the the tree format is incorrect.
+ *  \brief Reads one node element and its descendants, appending them to the tree.
+ *  \param inIter Iterator on the node's element.
+ *  \param ioContext GP context of the read.
+ *  \return Number of nodes read (the subtree size).
+ *  \throw Beagle::IOException If the element names no primitive of the tree's
+ *    primitive set, or its number of child elements differs from the primitive's
+ *    arity.
+ *  \throw Beagle::RunTimeException If the system has no primitive super set or an
+ *    empty one, the tree's primitive set index is out of range, or a primitive
+ *    returns a NULL reference.
  */
 unsigned int GP::Tree::readSubTree(Beagle::XML::ConstIterator inIter, GP::Context& ioContext)
 {
@@ -563,10 +631,14 @@ unsigned int GP::Tree::readSubTree(Beagle::XML::ConstIterator inIter, GP::Contex
 
 
 /*!
- *  \brief Set the context to the node given.
- *  \param inNodeIndex Index of the node to use to set the context.
- *  \param ioContext Evolutionary context to set to the given node.
- *  \throw Beagle::AssertException If the tree is in a bad state.
+ *  \brief Sets the context's call stack to the path from the root to a node.
+ *  \param inNodeIndex Index of the node.
+ *  \param ioContext GP context whose call stack is replaced.
+ *  \throw Beagle::RunTimeException If \p inNodeIndex is not a node of the tree.
+ *
+ *  After the call, the call stack holds the indices of the root, then of each
+ *  ancestor down to the node, which is on top; its size is the node's depth.
+ *  Operators use it before validating or replacing a subtree.
  */
 void GP::Tree::setContextToNode(unsigned int inNodeIndex, GP::Context& ioContext) const
 {
@@ -598,10 +670,18 @@ void GP::Tree::setContextToNode(unsigned int inNodeIndex, GP::Context& ioContext
 
 
 /*!
- *  \brief Validate the topology of a sub-tree the a given node.
- *  \param inNodeIndex Index in the tree of the root node of the sub-tree to validate.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::AssertException When the evolutionary context is badly configured.
+ *  \brief Checks that every node of a subtree accepts its position.
+ *  \param inNodeIndex Index of the subtree's root node; it must be on top of the
+ *    context's call stack (see setContextToNode()).
+ *  \param ioContext GP context; its call stack is used and left as it was.
+ *  \return True if Beagle::GP::Primitive::validate() accepts every node of the
+ *    subtree, false at the first node that refuses (logged at the verbose level).
+ *  \throw Beagle::AssertException If the index is out of range or is not the top
+ *    of the call stack (Debug builds).
+ *
+ *  Primitives validate their position from the call stack: strongly typed
+ *  primitives check the types expected by their parent, modules check that they
+ *  are not nested in themselves.
  */
 bool GP::Tree::validateSubTree(unsigned int inNodeIndex, GP::Context& ioContext) const
 {
@@ -630,9 +710,13 @@ bool GP::Tree::validateSubTree(unsigned int inNodeIndex, GP::Context& ioContext)
 
 
 /*!
- *  \brief Write a GP tree into a XML streamer.
- *  \param ioStreamer XML streamer to write the tree into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the attributes and nodes of the `Genotype` element.
+ *  \param ioStreamer Streamer positioned inside the open `Genotype` element.
+ *  \param inIndent Whether the node elements are indented.
+ *
+ *  Writes `size`, `depth`, `primitSetId` and `nbArgs`, then the nodes in prefix
+ *  order, each as an element named after its primitive (see the class
+ *  description). An empty tree has no node element.
  */
 void GP::Tree::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -650,11 +734,13 @@ void GP::Tree::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) co
 
 
 /*!
- *  \brief Write a GP sub-tree into a XML streamer.
- *  \param ioStreamer XML streamer to write the tree into.
- *  \param inN Index of the actual subtree root node in the vector.
- *  \param inIndent Whether XML output should be indented.
- *  \throw Beagle::AssertException When sub-tree size doesn't match.
+ *  \brief Writes the element of one node and of its descendants.
+ *  \param ioStreamer Streamer to write to.
+ *  \param inN Index of the subtree's root node.
+ *  \param inIndent Whether the elements are indented.
+ *  \return Number of nodes written (the subtree size).
+ *  \throw Beagle::AssertException If the count differs from the stored subtree size
+ *    (Debug builds).
  */
 unsigned int GP::Tree::writeSubTree(Beagle::XML::Streamer& ioStreamer,
                                     unsigned int           inN,

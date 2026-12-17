@@ -42,6 +42,28 @@
  *  \brief Specialized framework for genetic programming.
  */
 
+/*!
+ *  \defgroup GPPop GP Population
+ *  \ingroup GPF
+ *  \brief The GP genotype and individual: trees of primitives.
+ *
+ *  A GP individual (Beagle::GP::Individual) is a bag of trees (Beagle::GP::Tree);
+ *  the first is the main program, the others are automatically defined functions.
+ */
+
+/*!
+ *  \defgroup GPOp GP Operators
+ *  \ingroup GPF
+ *  \brief Initialization, crossover, mutation and statistics operators for GP trees.
+ */
+
+/*!
+ *  \defgroup GPSys GP System
+ *  \ingroup GPF
+ *  \brief The GP evolutionary context and the system components of GP: primitive
+ *    sets and module storage.
+ */
+
 #ifndef Beagle_GP_hpp
 #define Beagle_GP_hpp
 

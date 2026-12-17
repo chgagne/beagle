@@ -40,9 +40,12 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a tournament selection operator.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the tournament selection operator.
+ *  \brief Constructs a tournament selection operator.
+ *  \param inReproProbaName Register key of the reproduction probability, passed to
+ *    Beagle::EC::SelectionOp; it can also be set by the XML attribute `repropb`.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
+ *
+ *  The tournament size is not known until registerParams() has run.
  */
 SelectTournamentOp::SelectTournamentOp(std::string inReproProbaName, std::string inName) :
 	Beagle::EC::SelectionOp(inReproProbaName, inName),
@@ -51,8 +54,13 @@ SelectTournamentOp::SelectTournamentOp(std::string inReproProbaName, std::string
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem System to use to initialize the operator.
+ *  \brief Registers the tournament size and the parameters of the base class.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::EC::SelectionOp::registerParams() (reproduction probability),
+ *  then registers `ec.sel.tournsize` (UInt, default 2), or takes the existing
+ *  entry if another operator registered it first; all tournament selection
+ *  operators of a System share the same value.
  */
 void SelectTournamentOp::registerParams(System& ioSystem)
 {
@@ -73,10 +81,19 @@ void SelectTournamentOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Select an individual using the tournament selection method.
- *  \param ioPool Individual pool to use for selection.
- *  \param ioContext Context of the evolution.
- *  \return Index of the choosen individual in the pool.
+ *  \brief Selects one individual of a pool by tournament.
+ *  \param ioPool Pool the individual is drawn from; it is not modified and must
+ *    not be empty.
+ *  \param ioContext Evolutionary context; the system's randomizer and logger are
+ *    used.
+ *  \return Index of the selected individual in \p ioPool.
+ *  \throw Beagle::ValidationException If `ec.sel.tournsize` is 0.
+ *
+ *  Draws `ec.sel.tournsize` indices uniformly in [0, size - 1], with replacement,
+ *  and returns the one whose individual is the best according to
+ *  Beagle::Individual::isLess(). A later participant replaces the current one only
+ *  if it is strictly better, so ties go to the first one drawn. The draws and the
+ *  outcome are logged at the debug level.
  */
 unsigned int SelectTournamentOp::selectOneIndividual(Individual::Bag& ioPool, Context& ioContext)
 {

@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/Tree.hpp
- *  \brief  Definition of the type GP::Tree.
+ *  \file   Beagle/GP/Tree.hpp
+ *  \brief  Definition of the types GP::Node and GP::Tree.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::Node, one node of a GP tree, and Beagle::GP::Tree, the
+ *  genotype of genetic programming.
  */
 
 #ifndef Beagle_GP_Tree_hpp
@@ -59,15 +62,19 @@ namespace GP
 class Context;  // Forward declaration.
 
 /*!
- *  \struct Node beagle/GP/Tree.hpp "beagle/GP/Tree.hpp"
- *  \brief GP tree node structure.
+ *  \struct Node Beagle/GP/Tree.hpp "Beagle/GP/Tree.hpp"
+ *  \brief One node of a GP tree: a primitive and the size of the subtree it roots.
  *  \ingroup GPF
  *  \ingroup GPPop
+ *
+ *  A Beagle::GP::Tree stores its nodes in prefix order; each node keeps the number
+ *  of nodes of the subtree it roots (itself included), which lets the tree find
+ *  the children of a node without pointers (see Beagle::GP::Tree).
  */
 struct Node
 {
-	Primitive::Handle mPrimitive;    //!< Smart pointer to the associated primitive.
-	unsigned int      mSubTreeSize;  //!< Sub-tree size, including actual node.
+	Primitive::Handle mPrimitive;    //!< Primitive of the node (often shared with the primitive set).
+	unsigned int      mSubTreeSize;  //!< Number of nodes of the subtree rooted here, this node included.
 
 	explicit Node(Primitive::Handle inPrimitive = NULL, unsigned int inSubTreeSize = 0);
 	bool operator==(const Node& inRightNode) const;
@@ -75,10 +82,63 @@ struct Node
 
 
 /*!
- *  \class Tree beagle/GP/Tree.hpp "beagle/GP/Tree.hpp"
- *  \brief The GP tree class, the genotype used in GP.
+ *  \class Tree Beagle/GP/Tree.hpp "Beagle/GP/Tree.hpp"
+ *  \brief GP tree: the genotype of genetic programming, a program stored in prefix order.
  *  \ingroup GPF
  *  \ingroup GPPop
+ *
+ *  A GP individual (Beagle::GP::Individual) holds one or more trees. The first one
+ *  is the main program; the others are automatically defined functions (ADFs),
+ *  called from the main tree or from each other through invoker primitives. Each
+ *  tree draws its primitives from one primitive set of the system's
+ *  Beagle::GP::PrimitiveSuperSet, named by its primitive set index.
+ *
+ *  \par Representation
+ *  The tree is a `std::vector` of Beagle::GP::Node in prefix (depth-first, parent
+ *  before children) order: node 0 is the root, and the first child of node \e i
+ *  is node \e i + 1. Each node stores the size of the subtree it roots, so the
+ *  next sibling of a child \e c is node \e c + `mSubTreeSize`. The vector
+ *  interface is public: an operator that edits nodes directly must keep these
+ *  sizes right, or call fixSubTreeSize() afterwards. The library counts depth from
+ *  1: a tree of a single node has depth 1 (getTreeDepth()), which is the
+ *  convention of the `gp.tree.maxdepth` limit.
+ *
+ *  \par Primitives in the nodes
+ *  Nodes hold handles to primitives, obtained from Beagle::GP::Primitive::giveReference().
+ *  Most primitives return themselves, so the nodes of all the trees share the
+ *  primitive set's instances; generators such as ephemeral constants return a new
+ *  instance holding the drawn value. Copying a tree copies the handles, not the
+ *  primitives.
+ *
+ *  \par Arguments and root type
+ *  The number of arguments is the arity of a tree used as an ADF (0 for the main
+ *  tree); argument primitives read it to know how many values they can take. With
+ *  RTTI (`BEAGLE_HAVE_RTTI`, the default), a tree may have a required root type for
+ *  strongly typed GP: the one set with setRootType() if any, otherwise the root
+ *  type of its primitive set (getRootType()).
+ *
+ *  \par XML
+ *  A tree is written as a `Genotype` element whose children are the nodes, each
+ *  an element named after its primitive, with the primitive's own attributes:
+ *  \code{.xml}
+ *  <Genotype type="GP-Tree" size="5" depth="3" primitSetId="0" nbArgs="0">
+ *    <ADD><X/><MUL><X/><E value="0.57033052993938327"/></MUL></ADD>
+ *  </Genotype>
+ *  \endcode
+ *  `size` and `depth` are written for the reader's convenience; on reading, `size`
+ *  only reserves memory and `depth` is ignored. `primitSetId` (default: the
+ *  tree's index in the individual) and `nbArgs` (default 0) may be absent in files
+ *  written by old versions. Reading a tree does not move the random number
+ *  generator (since 4.0), so restarts reproduce uninterrupted runs.
+ *
+ *  \par Threading
+ *  A tree has no lock. Interpreting a tree changes only the context passed in,
+ *  so different threads can interpret different trees, or the same tree, with
+ *  their own contexts. getRootType() reads the primitive super set inside an
+ *  OpenMP critical section.
+ *
+ *  \sa Beagle::GP::Individual, Beagle::GP::Primitive, Beagle::GP::PrimitiveSet,
+ *      Beagle::GP::Context
  */
 class Tree : public Genotype, public std::vector<Node>
 {
@@ -117,8 +177,8 @@ public:
 	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief Get the number of arguments for this particular tree
-	 *  \return Number of arguments
+	 *  \brief Returns the number of arguments of the tree.
+	 *  \return Arity of the tree when it is used as an ADF; 0 for a main tree.
 	 */
 	inline unsigned int getNumberArguments() const
 	{
@@ -128,8 +188,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Get the primitive set index for this particular tree
-	 *  \return Primitive set index
+	 *  \brief Returns the index of the tree's primitive set.
+	 *  \return Index in the system's Beagle::GP::PrimitiveSuperSet; UINT_MAX until set.
 	 */
 	inline unsigned int getPrimitiveSetIndex() const
 	{
@@ -139,8 +199,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the number of arguments for this particular tree
-	 *  \param inNumberArguments The new number of arguments
+	 *  \brief Sets the number of arguments of the tree.
+	 *  \param inNumberArguments Arity of the tree when it is used as an ADF.
 	 */
 	inline void setNumberArguments(unsigned int inNumberArguments)
 	{
@@ -150,8 +210,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the primitive set index for this particular tree
-	 *  \param inIndex The new primitive set index
+	 *  \brief Sets the index of the tree's primitive set.
+	 *  \param inIndex Index in the system's Beagle::GP::PrimitiveSuperSet. It is not
+	 *    checked here; reading or interpreting the tree checks it.
 	 */
 	inline void setPrimitiveSetIndex(unsigned int inIndex)
 	{
@@ -162,8 +223,12 @@ public:
 
 #ifdef BEAGLE_HAVE_RTTI
 	/*!
-	 *  \brief Set desired type of the tree root.
-	 *  \param inRootType Desired tree root type.
+	 *  \brief Sets the required type of the tree's root.
+	 *  \param inRootType Type the root primitive must return, or NULL to use the
+	 *    root type of the tree's primitive set.
+	 *
+	 *  The value is not written to XML and is not kept by the mutation operators that
+	 *  build a new tree, so it holds only for the tree object it is set on.
 	 */
 	inline void setRootType(const std::type_info* inRootType)
 	{
@@ -182,11 +247,11 @@ protected:
 	                          unsigned int           inN,
 	                          bool                   inIndent = true) const;
 
-	unsigned int mPrimitiveSetIndex;     //!< Primitive set index associated to current GP tree.
-	unsigned int mNumberArguments;       //!< Number of ADF arguments to the GP tree.
+	unsigned int mPrimitiveSetIndex;     //!< Index of the tree's primitive set in the primitive super set.
+	unsigned int mNumberArguments;       //!< Arity of the tree when used as an ADF (0 for a main tree).
 
 #ifdef BEAGLE_HAVE_RTTI
-	const std::type_info* mRootType;     //!< Desired type as the tree's root.
+	const std::type_info* mRootType;     //!< Required root type set by setRootType(), or NULL.
 #endif // BEAGLE_HAVE_RTTI
 };
 
