@@ -214,10 +214,13 @@ TEST_CASE("CMA-ES decomposition of a matrix with a NaN fails and leaves B and D 
 	CHECK(lValues.mD.eigen() == Eigen::VectorXd::Ones(3));
 }
 
-TEST_CASE("CMA-ES decomposition clamps a slightly negative eigenvalue to a zero axis length, not NaN")
+TEST_CASE("CMA-ES decomposition limits the condition number of C to 1e14, so no axis length is 0 or NaN")
 {
 	// A covariance matrix updated in floating point can lose its positive
-	// semi-definiteness by rounding: here one eigenvalue is -1e-18.
+	// semi-definiteness by rounding: here one eigenvalue is -1e-18. The
+	// square root of it was NaN; clamped to 0 (es-emo-08) it gave D_i = 0, and
+	// the update divides by D_i. As in Hansen's cmaes.m, maxEW/1e14 - minEW is
+	// added to every eigenvalue when maxEW > 1e14 minEW.
 	Beagle::CMA::CMAValues lValues;
 	lValues.initialize(2, 1.0);
 	Eigen::MatrixXd lC = Eigen::MatrixXd::Zero(2, 2);
@@ -225,9 +228,70 @@ TEST_CASE("CMA-ES decomposition clamps a slightly negative eigenvalue to a zero 
 	lC(1, 1) = -1e-18;
 	REQUIRE(lValues.decompose(lC));
 	const Eigen::VectorXd& lD = lValues.mD.eigen();
-	CHECK(lD[0] == 1.0);
-	CHECK_FALSE(std::isnan(lD[1]));
-	CHECK(lD[1] == 0.0);
+	CHECK(lD[0] == doctest::Approx(std::sqrt(1.0 + 1e-14 + 1e-18)));
+	CHECK(lD[1] == doctest::Approx(1e-7));
+	CHECK(lD[1] > 0.0);
+
+	// A well-conditioned matrix is decomposed exactly as before.
+	Eigen::MatrixXd lDiag = Eigen::MatrixXd::Zero(2, 2);
+	lDiag(0, 0) = 4.0;
+	lDiag(1, 1) = 1e-10;
+	REQUIRE(lValues.decompose(lDiag));
+	CHECK(lD[0] == 2.0);
+	CHECK(lD[1] == std::sqrt(1e-10));
+}
+
+namespace
+{
+// Gives access to the protected update of the strategy values.
+class UpdatingCMAOp : public Beagle::CMA::MuWCommaLambdaCMAFltVecOp
+{
+public:
+	using Beagle::CMA::MuWCommaLambdaCMAFltVecOp::updateValues;
+};
+} // namespace
+
+TEST_CASE("CMA-ES update after a singular covariance matrix keeps sigma and p_sigma finite")
+{
+	// CMA-1 rev: z_mean divides by D_i. A covariance matrix with a zero
+	// eigenvalue gave D_i = 0; the children, sampled as m + sigma B D z, then
+	// have no component along that axis, and z_mean_i = 0 / 0 made p_sigma and
+	// sigma NaN.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::Context        lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setGeneration(1);
+
+	Beagle::CMA::CMAValues lValues;
+	lValues.initialize(2, 0.5);
+	Eigen::MatrixXd lC = Eigen::MatrixXd::Zero(2, 2);
+	lC(0, 0) = 1.0;
+	REQUIRE(lValues.decompose(lC));
+	lValues.mXmean.eigen() = Eigen::VectorXd::Zero(2);
+
+	Beagle::Deme lDeme;
+	const double lPoints[2][2] = {{0.25, 0.0}, {-0.5, 0.0}};
+	for(const auto& lPoint : lPoints) {
+		Beagle::FltVec::FloatVector::Handle lVector = new Beagle::FltVec::FloatVector(2, 0.0);
+		(*lVector)[0] = lPoint[0];
+		(*lVector)[1] = lPoint[1];
+		Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+		lIndividual->push_back(lVector);
+		lDeme.push_back(lIndividual);
+	}
+	Beagle::Vector lWeights(2);
+	lWeights.eigen()[0] = 0.75;
+	lWeights.eigen()[1] = 0.25;
+	const double lMuEff = 1.0 / (0.75 * 0.75 + 0.25 * 0.25);
+
+	UpdatingCMAOp lOp;
+	lOp.updateValues(lDeme, lContext, 2, lMuEff, lWeights, lValues);
+	CHECK(std::isfinite(lValues.mSigma.getWrappedValue()));
+	CHECK(lValues.mSigma.getWrappedValue() > 0.0);
+	CHECK(lValues.mPS.eigen().allFinite());
+	CHECK(lValues.mPC.eigen().allFinite());
+	CHECK(lValues.mD.eigen().allFinite());
+	CHECK(lValues.mD.eigen().minCoeff() > 0.0);
 }
 
 TEST_CASE("CMA-ES update uses the mu_eff of its weight vector when the deme starts from one individual")

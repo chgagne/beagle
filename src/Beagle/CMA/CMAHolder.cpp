@@ -80,9 +80,15 @@ void CMA::CMAValues::initialize(unsigned int inN, double inSigma)
  *  from PACC's; \f$B D z\f$ has the same distribution either way. With repeated
  *  eigenvalues, any orthonormal basis of their eigenspace is a valid \f$B\f$.
  *
- *  Rounding can leave an eigenvalue of a positive semi-definite \f$C\f$
- *  slightly negative; it is clamped to 0 before the square root (since 4.0;
- *  earlier versions gave NaN).
+ *  The condition number of \f$C\f$ is limited to \f$10^{14}\f$, as in Hansen's
+ *  `cmaes.m`: if the largest eigenvalue exceeds \f$10^{14}\f$ times the
+ *  smallest, \f$\lambda_{\max}/10^{14} - \lambda_{\min}\f$ is added to every
+ *  eigenvalue (that is, to the diagonal of \f$C\f$), so that every \f$D_i\f$ is
+ *  positive and the update can divide by it. Rounding can leave an eigenvalue
+ *  of a positive semi-definite \f$C\f$ slightly negative, or exactly zero; the
+ *  limit lifts it too (since 4.0; earlier versions gave NaN for a negative
+ *  eigenvalue). An eigenvalue still negative after that (only if all are
+ *  nonpositive) is clamped to 0 before the square root.
  */
 bool CMA::CMAValues::decompose(const Eigen::MatrixXd& inC)
 {
@@ -91,8 +97,17 @@ bool CMA::CMAValues::decompose(const Eigen::MatrixXd& inC)
 	if(lSolver.info() != Eigen::Success) return false;
 	mB.eigen() = lSolver.eigenvectors().rowwise().reverse();
 	mD.eigen() = lSolver.eigenvalues().reverse();
-	// Rounding can leave an eigenvalue of a positive semi-definite C slightly
-	// negative: clamp it to 0 instead of taking the square root of it (NaN).
+	// Limit the condition number of C to 1e14 (Hansen's cmaes.m): a zero or
+	// slightly negative eigenvalue (rounding) would give D_i = 0, and the update
+	// divides by D_i.
+	const Eigen::Index lN = mD.eigen().size();
+	if(lN > 0) {
+		const double lMaxEW = mD.eigen()[0];
+		const double lMinEW = mD.eigen()[lN - 1];
+		if(lMaxEW > (1e14 * lMinEW)) mD.eigen().array() += (lMaxEW / 1e14) - lMinEW;
+	}
+	// If every eigenvalue is nonpositive, clamp to 0 instead of taking the
+	// square root of a negative number (NaN).
 	for(Eigen::Index i = 0; i < mD.eigen().size(); ++i) mD.eigen()[i] = std::sqrt(std::max(0.0, mD.eigen()[i]));
 	return true;
 	Beagle_StackTraceEndM();
