@@ -153,7 +153,19 @@ void History::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem
 			if(lHID == NULL) {
 				throw Beagle_IOExceptionNodeM(*lChild, "individuals in History should have an ID!");
 			}
-			HistoryEntry::Handle lHistoryEntry = (*mTraces[lHID->getID() - mTracesFirst])[lHID->getVar()];
+			// The ID and the variation must name an entry of the traces read above.
+			const unsigned int lID = lHID->getID();
+			const unsigned int lVar = lHID->getVar();
+			if((lID < mTracesFirst) || ((lID - mTracesFirst) >= mTraces.size()) ||
+			   (lVar >= mTraces[lID - mTracesFirst]->size()) ||
+			   ((*mTraces[lID - mTracesFirst])[lVar] == NULL)) {
+				std::ostringstream lOSS;
+				lOSS << "inconsistent history: the individual of ID " << lID << " (variation " << lVar;
+				lOSS << ") has no entry among the " << mTraces.size() << " traces read (first ID ";
+				lOSS << mTracesFirst << ")!";
+				throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+			}
+			HistoryEntry::Handle lHistoryEntry = (*mTraces[lID - mTracesFirst])[lVar];
 			lHistoryEntry->setIndividual(lIndividual);
 		}
 	}

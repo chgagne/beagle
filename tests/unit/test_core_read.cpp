@@ -146,6 +146,60 @@ TEST_CASE("History::trace accepts an individual with no fitness")
 }
 
 
+// R3-5 (coreB-15): History::readWithSystem stops with an IOException, not an
+// out-of-range access, when an individual's history ID names no entry of the
+// traces read.
+TEST_CASE("History::readWithSystem rejects an individual whose ID has no trace entry")
+{
+	Beagle::System::Handle  lSystem = makeBitStrSystem();
+	Beagle::History::Handle lHistory = new Beagle::History;
+	lHistory->registerParams(*lSystem);
+	Beagle::Context::Handle    lContext = makeContext(lSystem);
+	Beagle::Individual::Handle lIndividual = makeIndividual(*lSystem);
+	lHistory->allocateID(*lIndividual);
+	lHistory->trace(*lContext, std::vector<Beagle::HistoryID>(), lIndividual, "InitOp", "initialization");
+	std::ostringstream lOSS;
+	{
+		Beagle::XML::Streamer lStreamer(lOSS);
+		lHistory->write(lStreamer, false);
+	}
+	const std::string lText = lOSS.str();
+	REQUIRE(lText.find("idfirst=\"0\"") != std::string::npos);
+
+	// The history as written reads back.
+	{
+		std::istringstream      lStream(lText);
+		Beagle::XML::Document   lDocument(lStream);
+		Beagle::History::Handle lRead = new Beagle::History;
+		lRead->registerParams(*lSystem);
+		lRead->readWithSystem(lDocument.getFirstDataTag(), *lSystem);
+		REQUIRE(lRead->getTraces().size() == 1);
+		Beagle::HistoryTrace::Handle lTrace = lRead->getTraces()[0];
+		REQUIRE(lTrace->size() == 1);
+		Beagle::HistoryEntry::Handle lEntry = (*lTrace)[0];
+		CHECK(lEntry->getIndividual().getPointer() != nullptr);
+	}
+
+	// The same individual with a first trace ID past its own ID (no trace for it), or
+	// with no trace at all.
+	std::string lPastFirst = lText;
+	lPastFirst.replace(lPastFirst.find("idfirst=\"0\""), 11, "idfirst=\"5\"");
+	std::string       lNoTrace = lText;
+	const std::size_t lBegin = lNoTrace.find("<Trace");
+	const std::size_t lEnd = lNoTrace.find("</Trace>") + std::string("</Trace>").size();
+	REQUIRE(lBegin != std::string::npos);
+	lNoTrace.erase(lBegin, lEnd - lBegin);
+	for(const std::string& lBad : {lPastFirst, lNoTrace}) {
+		CAPTURE(lBad);
+		std::istringstream      lStream(lBad);
+		Beagle::XML::Document   lDocument(lStream);
+		Beagle::History::Handle lRead = new Beagle::History;
+		lRead->registerParams(*lSystem);
+		CHECK(ioErrorOf([&] { lRead->readWithSystem(lDocument.getFirstDataTag(), *lSystem); }).find("inconsistent history") != std::string::npos);
+	}
+}
+
+
 // coreB-05: a <Trace> without an id attribute has the dummy individual ID.
 TEST_CASE("HistoryTrace::read gives the dummy ID to a trace without an id")
 {
