@@ -268,7 +268,9 @@ void History::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) con
  *  \param inOpName Name of the operator, usually its getName().
  *  \param inAction Short name of the operation, such as "crossover" or "evaluation".
  *  \throw Beagle::RunTimeException If \p inIndividual is NULL, has no HistoryID
- *    member, or has an ID below getFirstID().
+ *    member, or has an ID below getFirstID(); with `hs.record.activated` set, also
+ *    if its ID is beyond the next one (first ID + number of traces), or its
+ *    variation beyond the next one of its ID's trace.
  *
  *  Builds a one-entry Beagle::HistoryTrace for the individual's pair, with the
  *  deme index, the generation, the parents, the operator name and the action, and
@@ -280,13 +282,13 @@ void History::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) con
  *    entry of that variation (the parents given are not recorded).
  *
  *  If the individual's fitness is NULL or invalid, a copy of the individual is
- *  attached to the new entry; in the third case that entry is not stored, so the
- *  copy is dropped. If the fitness is valid and the stored entry of the pair holds
- *  a copy without a valid fitness, a copy of the fitness is given to it.
+ *  attached to the stored entry of the pair (the new one, or in the third case
+ *  the existing one, whose earlier copy it replaces). If the fitness is valid and
+ *  the stored entry of the pair holds a copy without a valid fitness, a copy of
+ *  the fitness is given to it.
  *
- *  \pre The ID is at most first ID + number of traces, and the variation at most
- *    the size of its trace: IDs and variations are traced in the order they are
- *    allocated. This is not checked; a gap indexes past the end of the traces.
+ *  IDs and variations are traced in the order they are allocated: a gap (an ID
+ *  or a variation beyond the next one) is refused.
  */
 void History::trace(Context&                      ioContext,
                     const std::vector<HistoryID>& inParents,
@@ -334,14 +336,31 @@ void History::trace(Context&                      ioContext,
 		// A new entry is made in the records only if the history id or variation
 		// of the individual is new; otherwise the action and opname are added to
 		// the existing entry for that individual.
+		// IDs and variations are recorded in the order they are allocated.
+		if(lHistoryId > mTraces.size() + mTracesFirst) {
+			std::ostringstream lOSS;
+			lOSS << "Individual passed to History::trace() has history ID " << lHistoryId;
+			lOSS << ", beyond the next ID to record (" << (mTraces.size() + mTracesFirst) << ").";
+			throw Beagle_RunTimeExceptionM(lOSS.str());
+		}
+		if((lHistoryId < mTraces.size() + mTracesFirst) &&
+		   (lHistoryVar > (*mTraces[lHistoryId - mTracesFirst]).size())) {
+			std::ostringstream lOSS;
+			lOSS << "Individual passed to History::trace() has history variation " << lHistoryVar;
+			lOSS << " of ID " << lHistoryId << ", beyond the next variation to record (";
+			lOSS << (*mTraces[lHistoryId - mTracesFirst]).size() << ").";
+			throw Beagle_RunTimeExceptionM(lOSS.str());
+		}
+		// Entry of the records that holds the operation.
+		HistoryEntry::Handle lStoredEntry = lHistoryEntry;
 		if(lHistoryId == mTraces.size() + mTracesFirst) {
 			mTraces.push_back(lHistoryTrace);
 		} else if(lHistoryVar == (*mTraces[lHistoryId - mTracesFirst]).size()) {
 			(*mTraces[lHistoryId - mTracesFirst]).push_back(lHistoryEntry);
 		} else {
-			HistoryEntry::Handle lIndividualEntry = (*mTraces[lHistoryId - mTracesFirst])[lHistoryVar];
-			lIndividualEntry->addAction(inAction);
-			lIndividualEntry->addOpName(inOpName);
+			lStoredEntry = (*mTraces[lHistoryId - mTracesFirst])[lHistoryVar];
+			lStoredEntry->addAction(inAction);
+			lStoredEntry->addOpName(inOpName);
 		}
 
 		// Store a copy of the individual in the history records if the individual
@@ -356,7 +375,7 @@ void History::trace(Context&                      ioContext,
 				castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
 			Individual::Handle lCopyIndiv = castHandleT<Individual>(lIndividualAlloc->allocate());
 			lCopyIndiv->copy(*inIndividual, ioContext.getSystem());
-			lHistoryEntry->setIndividual(lCopyIndiv);
+			lStoredEntry->setIndividual(lCopyIndiv);
 		} else {
 			Individual::Handle lIndividual = (*mTraces[lHistoryId - mTracesFirst])[lHistoryVar]->getIndividual();
 			if((lIndividual != NULL) && ((lIndividual->getFitness() == NULL) || (lIndividual->getFitness()->isValid() == false))) {

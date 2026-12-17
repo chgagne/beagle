@@ -424,3 +424,66 @@ TEST_CASE("Vivarium::readWithContext refuses several Population elements")
 	Beagle::Vivarium      lVivarium;
 	CHECK_THROWS_AS(lVivarium.readWithContext(lDocument.getFirstDataTag(), *lContext), Beagle::IOException);
 }
+
+
+// [Core-3] History::trace indexed past the end of the traces for an ID or a
+// variation beyond the next one.
+TEST_CASE("History::trace refuses an ID or a variation that skips ahead")
+{
+	Beagle::System::Handle  lSystem = makeBitStrSystem();
+	Beagle::History::Handle lHistory = new Beagle::History;
+	lHistory->registerParams(*lSystem);
+	Beagle::Context::Handle lContext = makeContext(lSystem);
+
+	Beagle::Individual::Handle lIndividual = makeIndividual(*lSystem);
+	lIndividual->addMember(new Beagle::HistoryID(5, 0));
+	CHECK_THROWS_AS(lHistory->trace(*lContext, std::vector<Beagle::HistoryID>(), lIndividual, "Op", "init"),
+	                Beagle::RunTimeException);
+
+	Beagle::Individual::Handle lSecond = makeIndividual(*lSystem);
+	lHistory->allocateID(*lSecond);
+	lHistory->trace(*lContext, std::vector<Beagle::HistoryID>(), lSecond, "Op", "init");
+	Beagle::HistoryID::Handle lHID = Beagle::castHandleT<Beagle::HistoryID>(lSecond->getMember("HistoryID"));
+	for(int i = 0; i < 3; ++i) lHID->incrementVar();
+	CHECK_THROWS_AS(lHistory->trace(*lContext, std::vector<Beagle::HistoryID>(), lSecond, "Op", "mutation"),
+	                Beagle::RunTimeException);
+}
+
+
+// [Core-3] A second operation on the same pair (same ID and variation) dropped
+// the copy of the changed individual: the record kept the earlier copy.
+TEST_CASE("History::trace stores the copy made by a second operation on the same variation")
+{
+	Beagle::System::Handle  lSystem = makeBitStrSystem();
+	Beagle::History::Handle lHistory = new Beagle::History;
+	lHistory->registerParams(*lSystem);
+	Beagle::Context::Handle lContext = makeContext(lSystem);
+
+	Beagle::Individual::Handle lIndividual = makeIndividual(*lSystem);
+	lHistory->allocateID(*lIndividual);
+	lHistory->trace(*lContext, std::vector<Beagle::HistoryID>(), lIndividual, "InitOp", "initialization");
+	// Changed again without a new variation, fitness still invalid.
+	Beagle::BitStr::BitString::Handle lGenotype = Beagle::castHandleT<Beagle::BitStr::BitString>((*lIndividual)[0]);
+	(*lGenotype)[0] = false;
+	lHistory->trace(*lContext, std::vector<Beagle::HistoryID>(), lIndividual, "MutOp", "mutation");
+
+	Beagle::HistoryEntry::Handle lEntry = (*lHistory->getTraces()[0])[0];
+	REQUIRE(lEntry->getIndividual().getPointer() != nullptr);
+	Beagle::BitStr::BitString::Handle lStored =
+		Beagle::castHandleT<Beagle::BitStr::BitString>((*lEntry->getIndividual())[0]);
+	CHECK((*lStored)[0] == false);
+}
+
+
+// [Core-3] A Parent element without its id or var attribute read as pair (0, 0).
+TEST_CASE("HistoryEntry::read refuses a Parent without id or var")
+{
+	for(const char* lText : {"<Entry var=\"0\" generation=\"1\"><Parent var=\"0\"/></Entry>",
+	                         "<Entry var=\"0\" generation=\"1\"><Parent id=\"3\"/></Entry>"}) {
+		INFO(lText);
+		std::istringstream    lStream(lText);
+		Beagle::XML::Document lDocument(lStream);
+		Beagle::HistoryEntry  lEntry;
+		CHECK_THROWS_AS(lEntry.read(lDocument.getFirstDataTag()), Beagle::IOException);
+	}
+}
