@@ -83,3 +83,41 @@ TEST_CASE("System: a Logger or Randomizer concept naming an alias keeps the comp
 	(void)lRandomizer;
 #endif
 }
+
+namespace
+{
+
+// Exposes the protected Evolver::readMilestone().
+class MilestoneEvolver : public Beagle::Evolver
+{
+public:
+	void readMilestoneForTest(const std::string& inFileName, Beagle::System& ioSystem)
+	{
+		readMilestone(inFileName, ioSystem);
+	}
+};
+
+// Writes a text into a file of the build directory and returns its name.
+std::string writeFile(const std::string& inName, const std::string& inText)
+{
+	std::ofstream lFile(inName.c_str());
+	lFile << inText;
+	return inName;
+}
+
+}
+
+TEST_CASE("Evolver::readMilestone refuses a negative or malformed generation or deme")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::BitStr::Package(8));
+	MilestoneEvolver  lEvolver;
+	const std::string lNegative = writeFile("core_run_milestone_negative.xml",
+	                                        "<?xml version=\"1.0\"?>\n<Beagle version=\"4.0.0\" generation=\"-1\" deme=\"0\"></Beagle>\n");
+	CHECK_THROWS_AS(lEvolver.readMilestoneForTest(lNegative, *lSystem), Beagle::IOException);
+	const std::string lMalformed = writeFile("core_run_milestone_malformed.xml",
+	                                         "<?xml version=\"1.0\"?>\n<Beagle version=\"4.0.0\" generation=\"3\" deme=\"x1\"></Beagle>\n");
+	CHECK_THROWS_AS(lEvolver.readMilestoneForTest(lMalformed, *lSystem), Beagle::IOException);
+	std::remove(lNegative.c_str());
+	std::remove(lMalformed.c_str());
+}

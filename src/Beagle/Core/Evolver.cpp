@@ -644,8 +644,9 @@ void Evolver::read(Beagle::XML::ConstIterator)
  *    built with zlib.
  *  \param ioSystem Evolutionary system, configured from the milestone.
  *  \throw Beagle::RunTimeException If the file cannot be opened.
- *  \throw Beagle::IOException If the file has no `<Beagle>` root element, or
- *    if its content cannot be read.
+ *  \throw Beagle::IOException If the file has no `<Beagle>` root element, if its
+ *    `generation` or `deme` attribute is not a non-negative integer, or if its
+ *    content cannot be read.
  *
  *  Takes the `generation` and `deme` attributes of the `<Beagle>` root as the
  *  restart position and remembers the file name, so that evolve() reads the
@@ -683,13 +684,17 @@ void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 	if(!lPosMS) {
 		throw Beagle_IOExceptionMessageM(std::string("Milestone file '") + inFileName + "' has no <Beagle> root element!");
 	}
-	const std::string& lGenerationStr = lPosMS->getAttribute("generation");
-	if(lGenerationStr.empty() == false) {
-		mGeneration = str2int(lGenerationStr);
-	}
-	const std::string& lDemeIndexStr = lPosMS->getAttribute("deme");
-	if(lDemeIndexStr.empty() == false) {
-		mDemeIndex = str2int(lDemeIndexStr);
+	// Read strictly: a negative or malformed value would wrap or read as 0.
+	const char*   lAttributes[2] = {"generation", "deme"};
+	unsigned int* lValues[2] = {&mGeneration, &mDemeIndex};
+	for(unsigned int i = 0; i < 2; ++i) {
+		const std::string& lValueStr = lPosMS->getAttribute(lAttributes[i]);
+		if(lValueStr.empty()) continue;
+		if(!detail::parseWrappedValue(lValueStr, *lValues[i])) {
+			throw Beagle_IOExceptionMessageM(std::string("Milestone file '") + inFileName + "' has an invalid " +
+			                                 lAttributes[i] + " attribute '" + lValueStr +
+			                                 "' (a non-negative integer is expected)!");
+		}
 	}
 	mVivariumFileName = inFileName;
 
