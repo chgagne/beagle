@@ -113,3 +113,42 @@ TEST_CASE("EvaluationMultipleOp pads a group without drawing the same individual
 		CHECK(lIndividuals[2] != (*lDeme)[0]);
 	}
 }
+
+TEST_CASE("StatsCalcFitnessSimpleOp gives a zero deviation, not nan, for equal fitnesses")
+{
+	// The one-pass variance of three fitnesses equal to 0.1 is about -1.7e-18,
+	// and its square root was nan (ledger ec-09).
+	Beagle::Deme lDeme;
+	for(unsigned int i = 0; i < 3; ++i) {
+		Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+		lIndividual->setFitness(new Beagle::EC::FitnessSimple(0.1));
+		lDeme.push_back(lIndividual);
+	}
+	Beagle::Context                      lContext;
+	Beagle::Stats                        lStats;
+	Beagle::EC::StatsCalcFitnessSimpleOp lOp;
+	lOp.calculateStatsDeme(lStats, lDeme, lContext);
+	REQUIRE(lStats.size() == 1);
+	CHECK(lStats[0].mStd == 0.0);
+}
+
+TEST_CASE("StatsCalculateOp gives a zero vivarium deviation, not nan, for equal deme averages")
+{
+	// Three demes of two individuals, all with the fitness below: the one-pass
+	// variance of the vivarium is about -1.4e-14 (ledger ec-09).
+	const double     lValue = 3.7052266664574676;
+	Beagle::Vivarium lVivarium;
+	for(unsigned int i = 0; i < 3; ++i) {
+		Beagle::Deme::Handle  lDeme = new Beagle::Deme;
+		Beagle::Stats::Handle lStats = new Beagle::Stats("", 0, 2, true);
+		lStats->push_back(Beagle::Measure("fitness", lValue, 0.0, lValue, lValue));
+		lDeme->addMember(lStats);
+		lVivarium.push_back(lDeme);
+	}
+	Beagle::Context                      lContext;
+	Beagle::Stats                        lStats;
+	Beagle::EC::StatsCalcFitnessSimpleOp lOp;
+	lOp.calculateStatsVivarium(lStats, lVivarium, lContext);
+	REQUIRE(lStats.size() == 1);
+	CHECK(lStats[0].mStd == 0.0);
+}

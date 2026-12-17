@@ -219,3 +219,18 @@ TEST_CASE("The EMO package's SelectionOp concept is a selection operator (Select
 	Beagle::Object::Handle lSelection = lFactory.getConceptAllocator("SelectionOp")->allocate();
 	CHECK(dynamic_cast<Beagle::EC::SelectionOp*>(lSelection.getPointer()) != nullptr);
 }
+
+
+TEST_CASE("StatsCalcFitnessMultiObjOp gives a zero deviation, not nan, for equal objectives")
+{
+	// The one-pass variance of three objectives equal to 0.1 is about -1.7e-18,
+	// and its square root was nan (ledger ec-09).
+	Beagle::Deme::Handle                    lDeme = makeDeme({{0.1, 0.2}, {0.1, 0.2}, {0.1, 0.2}});
+	Beagle::Context                         lContext;
+	Beagle::Stats                           lStats;
+	Beagle::EMO::StatsCalcFitnessMultiObjOp lOp;
+	lOp.calculateStatsDeme(lStats, *lDeme, lContext);
+	REQUIRE(lStats.size() == 2);
+	CHECK(lStats[0].mStd == 0.0);
+	CHECK(lStats[1].mStd == 0.0);
+}

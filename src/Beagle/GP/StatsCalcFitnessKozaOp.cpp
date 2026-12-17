@@ -33,6 +33,7 @@
 
 #include "Beagle/GP.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <sstream>
 
@@ -244,37 +245,38 @@ void GP::StatsCalcFitnessKozaOp::calculateStatsDeme(Beagle::Stats&   outStats,
 	float lNrmAverage = (float)(lSumNrm / ioDeme.size());
 	float lNrmStdError =
 		(float)(lPow2SumNrm - (pow2Of<double>(lSumNrm) / ioDeme.size())) / (ioDeme.size() - 1);
-	lNrmStdError = sqrt(lNrmStdError);
+	// Rounding can make the one-pass variances slightly negative.
+	lNrmStdError = sqrt(std::max(lNrmStdError, 0.0f));
 
 	float lAdjAverage = (float)(lSumAdj / ioDeme.size());
 	float lAdjStdError =
 		(float)(lPow2SumAdj - (pow2Of<double>(lSumAdj) / ioDeme.size())) / (ioDeme.size() - 1);
-	lAdjStdError = sqrt(lAdjStdError);
+	lAdjStdError = sqrt(std::max(lAdjStdError, 0.0f));
 
 	float lStdAverage = (float)(lSumStd / ioDeme.size());
 	float lStdStdError =
 		(float)(lPow2SumStd - (pow2Of<double>(lSumStd) / ioDeme.size())) / (ioDeme.size() - 1);
-	lStdStdError = sqrt(lStdStdError);
+	lStdStdError = sqrt(std::max(lStdStdError, 0.0f));
 
 	float lRawAverage = (float)(lSumRaw / ioDeme.size());
 	float lRawStdError =
 		(float)(lPow2SumRaw - (pow2Of<double>(lSumRaw) / ioDeme.size())) / (ioDeme.size() - 1);
-	lRawStdError = sqrt(lRawStdError);
+	lRawStdError = sqrt(std::max(lRawStdError, 0.0f));
 
 	float lHitAverage = (float)(lSumHit / ioDeme.size());
 	float lHitStdError =
 		(float)(lPow2SumHit - (pow2Of<double>(lSumHit) / ioDeme.size())) / (ioDeme.size() - 1);
-	lHitStdError = sqrt(lHitStdError);
+	lHitStdError = sqrt(std::max(lHitStdError, 0.0f));
 
 	float lDepthAverage = (float)(lSumDepth / ioDeme.size());
 	float lDepthStdError =
 		(float)(lPow2SumDepth - (pow2Of<double>(lSumDepth) / ioDeme.size())) / (ioDeme.size() - 1);
-	lDepthStdError = sqrt(lDepthStdError);
+	lDepthStdError = sqrt(std::max(lDepthStdError, 0.0f));
 
 	float lSizeAverage = (float)(lSumSize / ioDeme.size());
 	float lSizeStdError =
 		(float)(lPow2SumSize - (pow2Of<double>(lSumSize) / ioDeme.size())) / (ioDeme.size() - 1);
-	lSizeStdError = sqrt(lSizeStdError);
+	lSizeStdError = sqrt(std::max(lSizeStdError, 0.0f));
 
 	outStats.setGenerationValues(std::string("deme") + uint2str(ioContext.getDemeIndex()),
 	                             ioContext.getGeneration(), ioDeme.size(), true);

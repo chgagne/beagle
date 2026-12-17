@@ -33,6 +33,7 @@
 
 #include "Beagle/GP.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <sstream>
 
@@ -158,17 +159,18 @@ void GP::StatsCalcFitnessSimpleOp::calculateStatsDeme(Beagle::Stats&   outStats,
 
 	double lAverage = lSum / ioDeme.size();
 	double lStdError = (lPow2Sum - (pow2Of<double>(lSum) / ioDeme.size())) / (ioDeme.size() - 1);
-	lStdError = sqrt(lStdError);
+	// Rounding can make the one-pass variances slightly negative.
+	lStdError = sqrt(std::max(lStdError, 0.0));
 
 	float lDepthAverage = (float)(lSumDepth / ioDeme.size());
 	float lDepthStdError =
 		(float)(lPow2SumDepth - (pow2Of<double>(lSumDepth) / ioDeme.size())) / (ioDeme.size() - 1);
-	lDepthStdError = sqrt(lDepthStdError);
+	lDepthStdError = sqrt(std::max(lDepthStdError, 0.0f));
 
 	float lSizeAverage = (float)(lSumSize / ioDeme.size());
 	float lSizeStdError =
 		(float)(lPow2SumSize - (pow2Of<double>(lSumSize) / ioDeme.size())) / (ioDeme.size() - 1);
-	lSizeStdError = sqrt(lSizeStdError);
+	lSizeStdError = sqrt(std::max(lSizeStdError, 0.0f));
 
 	outStats.setGenerationValues(std::string("deme") + uint2str(ioContext.getDemeIndex()),
 	                             ioContext.getGeneration(),

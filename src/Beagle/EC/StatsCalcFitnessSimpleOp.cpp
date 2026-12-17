@@ -35,6 +35,7 @@
 
 #include "Beagle/EC.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <sstream>
 
@@ -133,7 +134,8 @@ void StatsCalcFitnessSimpleOp::calculateStatsDeme(Stats&   outStats,
 #endif
 	double lAverage = lSum / ioDeme.size();
 	double lStdError = (lPow2Sum - (pow2Of<double>(lSum) / ioDeme.size())) / (ioDeme.size() - 1);
-	lStdError = sqrt(lStdError);
+	// Rounding can make the one-pass variance slightly negative.
+	lStdError = sqrt(std::max(lStdError, 0.0));
 
 	outStats.setGenerationValues(string("deme") + uint2str(ioContext.getDemeIndex()),
 	                             ioContext.getGeneration(),
