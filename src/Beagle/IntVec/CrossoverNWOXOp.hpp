@@ -61,8 +61,7 @@ namespace IntVec
  *  (Beagle::IntVec::CrossoverOrderedOp), the fill starts at position 0 and does
  *  not wrap around the end of the vector, so a value outside the section moves
  *  at most by the length of the section. Pairing, fitness invalidation and
- *  History come from
- *  Beagle::EC::CrossoverOp; this class implements mate().
+ *  History come from Beagle::EC::CrossoverOp; this class implements mate().
  *
  *  \par Algorithm
  *  For each genotype present in both individuals, with parents \f$P_1\f$ and

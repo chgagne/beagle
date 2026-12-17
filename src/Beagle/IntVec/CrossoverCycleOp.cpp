@@ -104,8 +104,9 @@ void Beagle::IntVec::CrossoverCycleOp::registerParams(Beagle::System& ioSystem)
  *    the offspring equal their parents.
  *
  *  Crosses each pair of genotypes present in both individuals, as described in
- *  the class description. The positions of the cycle and the values outside it
- *  are kept in maps from value to position (CCXMap).
+ *  the class description. The positions of the first parent's values, and
+ *  offspring 1 while it is built, are kept in maps from value to position
+ *  (CCXMap); offspring 2 is built in a vector.
  */
 bool Beagle::IntVec::CrossoverCycleOp::mate(Beagle::Individual&               ioIndiv1,
                                             [[maybe_unused]] Beagle::Context& ioContext1,

@@ -63,10 +63,12 @@
  *    draws random permutations. The permutation crossovers (cycle, indices,
  *    non-wrapping order, non-Abel, order, PMX, UPMX) and the mutations that move
  *    values around (shuffle, move, reverse and shuffle a sequence) produce
- *    permutations again when they are given permutations. Most of them rely on
- *    it: they use the values as indices into arrays of size \e n, so a vector
- *    that is not a permutation of 0 to \e n - 1 gives wrong results or reads
- *    out of bounds (each class states its precondition).
+ *    permutations again when they are given permutations. The indices,
+ *    non-wrapping order, non-Abel, order and UPMX crossovers also rely on it:
+ *    they use the values as indices into arrays of size \e n, so a vector that
+ *    is not a permutation of 0 to \e n - 1 gives wrong results or reads out of
+ *    bounds (each class states its precondition). The cycle crossover and PMX
+ *    accept any distinct integers, and the mutations only exchange values.
  *
  *  A program adds a Beagle::IntVec::Package to its Beagle::System, with the
  *  size of the vectors. The package registers every class of the library in the
