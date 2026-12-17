@@ -542,3 +542,14 @@ TEST_CASE("HistoryEntry::read refuses a Parent without id or var")
 		CHECK_THROWS_AS(lEntry.read(lDocument.getFirstDataTag()), Beagle::IOException);
 	}
 }
+
+
+// [Core-4 rev] An entry whose key holds a NULL handle was dereferenced.
+TEST_CASE("Map::read refuses an entry whose value is NULL")
+{
+	Beagle::Map lMap;
+	lMap["key"] = NULL;
+	std::istringstream    lStream("<Map><Entry key=\"key\">1</Entry></Map>");
+	Beagle::XML::Document lDocument(lStream);
+	CHECK_THROWS_AS(lMap.read(lDocument.getFirstDataTag()), Beagle::IOException);
+}
