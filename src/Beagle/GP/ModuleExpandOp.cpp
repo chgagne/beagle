@@ -92,14 +92,14 @@ void GP::ModuleExpandOp::registerParams(Beagle::System& ioSystem)
  *    stack is set to the path to the call (Beagle::GP::Tree::setContextToNode())
  *    and left so.
  *  \throw Beagle::RunTimeException If the system has no `GP-ModuleVector`
- *    component.
+ *    component, or the call's slot holds no module.
  *
  *  Copies the module's nodes, each `ARG` node (a node whose primitive has the
  *  module's argument name) replaced by the subtree of the matching child of the
  *  call, found with Beagle::GP::Primitive::getChildrenNodeIndex(); see the class
  *  description. An argument used several times in the module gets as many copies.
- *  The module must be in its slot: the operator does not check it, which holds as
- *  long as cleanup() empties only the slots that no tree calls.
+ *  The module must be in its slot, which holds as long as cleanup() empties only
+ *  the slots that no tree calls.
  */
 void GP::ModuleExpandOp::expand(unsigned int inNodeToExpand,
                                 GP::Tree&    ioTree,
@@ -127,6 +127,10 @@ void GP::ModuleExpandOp::expand(unsigned int inNodeToExpand,
 	if(lModuleVectorComponent == NULL) {
 		throw Beagle_RunTimeExceptionM(std::string("GP system is not configured with a module vector. ") +
 		                               std::string("Consider adding a GP::ModuleVectorComponent object to the system."));
+	}
+	if((lModuleIndex >= lModuleVectorComponent->size()) || ((*lModuleVectorComponent)[lModuleIndex] == NULL)) {
+		throw Beagle_RunTimeExceptionM(std::string("Could not expand the call to module ") + uint2str(lModuleIndex) +
+		                               ": no module in slot " + uint2str(lModuleIndex) + " of the module vector");
 	}
 	Beagle::GP::Tree::Handle lModule = (*lModuleVectorComponent)[lModuleIndex];
 	Beagle_LogDebugM(

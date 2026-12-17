@@ -383,3 +383,28 @@ TEST_CASE("GP-3: GP::ModuleCompressOp rejects gp.ema.maxargs=0")
 	}
 	CHECK(lMessage == "The parameter gp.ema.maxargs is invalid (>0).");
 }
+
+TEST_CASE("GP-3: GP::ModuleExpandOp::expand stops with a message on a call to an empty module slot")
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+	lSet->insert(new Beagle::GP::Module);
+	Beagle::System::Handle     lSystem = makeGPSystem(lSet);
+	Beagle::GP::ModuleExpandOp lExpandOp;
+	initSystem(*lSystem, {&lExpandOp});
+	Beagle::GP::ModuleVectorComponent::Handle lModules =
+		Beagle::castHandleT<Beagle::GP::ModuleVectorComponent>(lSystem->getComponent("GP-ModuleVector"));
+	lModules->add(NULL);
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	Beagle::GP::Tree::Handle       lTree = makeTree(0, {Beagle::GP::Node(new Beagle::GP::Module(0, 0), 1)});
+	lIndividual->push_back(lTree);
+	Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+	lContext->setGenotypeHandle(lTree);
+	lContext->setGenotypeIndex(0);
+	std::string lMessage;
+	try {
+		lExpandOp.expand(0, *lTree, *lContext);
+	} catch(Beagle::RunTimeException& inException) {
+		lMessage = inException.getMessage();
+	}
+	CHECK(lMessage.find("no module in slot 0") != std::string::npos);
+}
