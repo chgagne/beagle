@@ -113,7 +113,7 @@ void GP::PrimitiveSet::setNumberOfThreads(unsigned int inCount)
  *    instance (see Beagle::GP::Primitive::giveReference()).
  *  \param inBias Selection bias of the primitive, a factor of its weight in select()
  *    (default 1); must not be negative (checked at the draw, in Debug builds).
- *  \throw Beagle::AssertException If \p inPrimitive is NULL.
+ *  \throw Beagle::AssertException If \p inPrimitive is NULL (Debug builds only).
  *  \throw Beagle::RunTimeException If a primitive of the same name is already in the set.
  *
  *  Call before the first select(): the roulettes already built are not updated.
@@ -260,9 +260,10 @@ GP::Primitive::Handle GP::PrimitiveSet::selectWithType(unsigned int          inN
  *
  *  The names are looked up in the map of the System's primitive super set
  *  (Beagle::GP::PrimitiveSuperSet::getPrimitiveMap()), so that a configuration file can
- *  use any primitive predefined there or inserted in a set in code. The current
- *  primitives of the set are first added to that map (if the System has no super
- *  set, only the current primitives can be named). The set is then cleared
+ *  use any primitive predefined there or inserted in a set in code; the System
+ *  must hold that component (Beagle::System::getComponent() throws a
+ *  Beagle::RunTimeException otherwise). The current primitives of the set are
+ *  first added to that map. The set is then cleared
  *  (primitives, biases, names, roulettes) and each `GP-Primitive` child is inserted
  *  in order, with its `bias` attribute (default 1). A name not found is looked up
  *  again through the aliases of the set (addAlias()). Elements other than
