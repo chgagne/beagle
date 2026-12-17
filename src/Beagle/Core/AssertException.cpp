@@ -39,10 +39,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct an AssertException.
- *  \param inMessage    Message relating the assert.
- *  \param inFileName   File name where the exception is detected.
- *  \param inLineNumber Line number in the file where the exception is detected.
+ *  \brief Constructs an AssertException.
+ *  \param inMessage    Message describing the failed check.
+ *  \param inFileName   Source file of the check (\c __FILE__ in the macros).
+ *  \param inLineNumber Line of the check (\c __LINE__ in the macros).
  */
 AssertException::AssertException(std::string  inMessage,
                                  std::string  inFileName,
@@ -52,8 +52,8 @@ AssertException::AssertException(std::string  inMessage,
 
 
 /*!
- *  \brief  Get the name of the exception.
- *  \return Name of the exception.
+ *  \brief  Returns the name of the exception class.
+ *  \return "Beagle::AssertException".
  */
 const char* AssertException::getExceptionName() const throw()
 {

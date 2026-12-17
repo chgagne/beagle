@@ -38,7 +38,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct abstract algorithm.
+ *  \brief Constructs an algorithm.
+ *  \param inName Name of the algorithm.
  */
 Algorithm::Algorithm(std::string inName) :
 	NamedObject(inName)

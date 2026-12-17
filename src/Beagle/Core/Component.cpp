@@ -39,8 +39,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Component class constructor.
- *  \param inName Name of the component.
+ *  \brief Constructs a component, neither registered nor initialized.
+ *  \param inName Name of the component: its key in the system and its XML tag.
  */
 Component::Component(std::string inName) :
 	NamedObject(inName),
@@ -50,16 +50,20 @@ Component::Component(std::string inName) :
 
 
 /*!
- *  \brief Initialize this component.
+ *  \brief Initializes the component once the configuration is read; does nothing here.
+ *  \param ioSystem System that holds the component.
  */
 void Component::init(System&)
 { }
 
 
 /*!
- *  \brief Read the system component.
- *  \param inIter Iterator to XML node to read component from.
- *  \param ioSystem Evolutionary system.
+ *  \brief Checks that an XML element is this component's element; reads no content.
+ *  \param inIter Element read.
+ *  \param ioSystem System that holds the component (unused here).
+ *  \throw Beagle::IOException If \p inIter is not an element named after the component.
+ *
+ *  Subclasses that read content usually make the same check first.
  */
 void Component::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -80,18 +84,19 @@ void Component::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSy
 
 
 /*!
- *  \brief Register the parameters of this component.
+ *  \brief Registers the parameters of the component; does nothing here.
+ *  \param ioSystem System whose register receives the parameters.
  */
 void Component::registerParams(System&)
 { }
 
 
 /*!
- *  \brief Write the system component.
- *  \param ioStreamer XML streamer used to write component into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the component as an element named after it.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
  *
- *  This method opens an XML tag and calls methode Component::writeContent.
+ *  Opens the element, calls writeContent() and closes the element.
  */
 void Component::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -106,7 +111,9 @@ void Component::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 
 
 /*!
- *  \brief Write content of the system component.
+ *  \brief Writes the attributes and content of the component's element; writes nothing here.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
  */
 void Component::writeContent(Beagle::XML::Streamer&, bool) const
 { }

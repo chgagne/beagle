@@ -28,53 +28,72 @@
 
 /*!
  *  \file   Beagle/Core/Allocator.hpp
- *  \brief  Definition of abstract class Allocator.
+ *  \brief  Definition of class Allocator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Allocator, the base class of all allocators, and the \ref Allocs
+ *  group.
  */
 
 /*!
  *  \defgroup Allocs Allocators
  *  \ingroup Core
- *  \brief Object allocators of the framework, part of the Core library.
+ *  \brief Object factories: each Open BEAGLE class has an allocator type that creates,
+ *    clones and copies its objects.
  *
- *  An important design choice that gives flexibility to Open BEAGLE is the allocators, a kind of
- *  object factory that generates objects in an abstract fashion. An abstract allocator class named
- *  Beagle::Allocator is implemented to define the methods to create objects on the heap.
- *  \code
- *  class Allocator : public Object {
- *  public:
- *    virtual Object* allocate() const =0;
- *    virtual Object* clone(const Object&) const =0;
- *    virtual void    copy(Object&, const Object&) const =0;
- *  };
- *  \endcode
+ *  An allocator creates objects of one type without its user knowing the type. It
+ *  is the \e Factory \e Method pattern: code that holds an allocator handle of a
+ *  base type gets, from allocate(), an object of whatever derived type the
+ *  allocator was made for. This is how the framework builds individuals, genotypes,
+ *  fitnesses, contexts and operators whose concrete type is chosen by the program
+ *  or by the configuration file: the Beagle::Factory maps type names (such as
+ *  `BitStr-BitString` or `Beagle::Context`) and concepts (such as `Genotype`) to
+ *  allocator objects, and the code calls them.
  *
- *  The purpose of the allocators is to provide factory methods to create and clone new types of
- *  objects derived from Open BEAGLE constituents. With such mechanism, any user could create new type
- *  of objects that redefine the default one and use associated allocators that return pointers to
- *  this new type of objects. This mechanism is similar and coherent with the \e Factory \e Method
- *  design pattern. Usually, an allocator is used to allocate objects through their default
- *  constructor and clones the objects by calling their copy constructor. An allocator can also copy
- *  an existing object of a given type into an other. To simplify the task, a simple standard
- *  parametrized allocator named Beagle::AllocatorT is defined to override the virtual method of the
- *  abstract class Beagle::Allocator. Like the smart pointers \c Handle type, each component of
- *  Open BEAGLE has a nested allocator type called \c Alloc. The users are encouraged to define it
- *  in their classes.
+ *  \par The three methods
+ *  Beagle::Allocator declares, and every allocator implements:
+ *  - `Object* allocate() const`: a new object, made with the default constructor;
+ *  - `Object* clone(const Object&) const`: a new object, made with the copy
+ *    constructor from an existing one;
+ *  - `void copy(Object& outCopy, const Object&) const`: assigns one existing object
+ *    to another with the assignment operator.
+ *
+ *  The objects are created with \c new and are meant to be held by a smart pointer
+ *  (\c Handle), which deletes them when the last handle goes away.
+ *
+ *  \par A parallel hierarchy
+ *  Each class declares, beside its \c Handle and \c Bag types, a nested \c Alloc
+ *  type, and the allocator types form a hierarchy parallel to the classes:
  *  \code
  *  class AnyClass : public SuperClass {
  *  public:
- *    typedef PointerT<AnyClass,SuperClass::Handle>  Handle;
- *    typedef AllocatorT<AnyClass,SuperClass::Alloc> Alloc
+ *    typedef AllocatorT<AnyClass, SuperClass::Alloc> Alloc;   // or AbstractAllocT
+ *    typedef PointerT<AnyClass, SuperClass::Handle>  Handle;
+ *    typedef ContainerT<AnyClass, SuperClass::Bag>   Bag;
  *  };
  *  \endcode
- *  However, the template Beagle::AllocatorT cannot be used to define an \c Alloc type for an
- *  abstract type. The reason is that the method \c allocate and \c clone cannot be implemented
- *  to instantiate object of the abstract allocated type. To solve this problem, another templated
- *  allocator type is implemented, Beagle::AbstractAllocT. This allocator does not define the methods
- *  \c allocate and \c clone, but is usable in the same way than Beagle::AllocatorT as an allocator
- *  type for abstract types.
+ *  Beagle::AllocatorT<T, BaseType> derives from \c BaseType (the allocator of the
+ *  base class) and implements the three methods for \c T. A class that cannot be
+ *  instantiated uses Beagle::AbstractAllocT instead, which declares the three
+ *  methods pure virtual again. For example, for a bit string genotype:
+ *  \verbatim
+    allocator type                                        is the Alloc of     allocate() returns
+    Allocator                                             Object              a new Object
+     +- AbstractAllocT<Member, Object::Alloc>             Member (abstract)   (pure virtual)
+         +- AbstractAllocT<Genotype, Member::Alloc>       Genotype (abstract) (pure virtual)
+             +- AllocatorT<BitString, Genotype::Alloc>    BitStr::BitString   a new BitString
+    \endverbatim
+ *  A `BitString::Alloc` is therefore a `Genotype::Alloc`: code that builds genotypes
+ *  holds a `Genotype::Alloc::Handle` and does not know which representation it
+ *  creates. Allocators are objects themselves, so each allocator type also has an
+ *  \c Alloc, \c Handle and \c Bag type.
  *
+ *  \par Type checks
+ *  clone() and copy() take a Beagle::Object and convert it to the allocated type
+ *  with Beagle::castObjectT. In a Debug build the conversion is checked and a wrong
+ *  type throws Beagle::BadCastException; in other builds (BEAGLE_NDEBUG defined) it
+ *  is a static_cast and is not checked.
  */
 
 
@@ -99,9 +118,16 @@ class ContainerT;
 
 /*!
  *  \class Allocator Beagle/Core/Allocator.hpp "Beagle/Core/Allocator.hpp"
- *  \brief Basic Beagle allocator class.
+ *  \brief Base class of all allocators; allocates plain Beagle::Object instances.
  *  \ingroup Core
  *  \ingroup Allocs
+ *
+ *  Allocator is the \c Alloc type of Beagle::Object and the root of the allocator
+ *  hierarchy described in \ref Allocs. Its own methods create, clone and copy
+ *  plain Beagle::Object instances; the allocators of other classes override them
+ *  (Beagle::AllocatorT) or make them pure virtual again (Beagle::AbstractAllocT).
+ *  The Beagle::Factory stores allocators as `Allocator::Handle`, and its users cast
+ *  them to the allocator type they need with Beagle::castHandleT.
  */
 class Allocator : public Object
 {
@@ -115,8 +141,10 @@ public:
 	//! Allocator bag type.
 	typedef ContainerT<Allocator, Object::Bag> Bag;
 
+	//! Constructs an allocator.
 	Allocator()
 	{ }
+	//! Destroys the allocator.
 	virtual ~Allocator()
 	{ }
 

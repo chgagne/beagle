@@ -30,6 +30,9 @@
  *  \file   Beagle/Core/ComponentMap.hpp
  *  \brief  Definition of class ComponentMap.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::ComponentMap, the map from names to components that
+ *  Beagle::System derives from.
  */
 
 #ifndef Beagle_Core_ComponentMap_hpp
@@ -50,10 +53,15 @@ namespace Beagle
 
 /*!
  *  \class ComponentMap Beagle/Core/ComponentMap.hpp "Beagle/Core/ComponentMap.hpp"
- *  \brief Associative container using a string as key accessors to the
- *    Component::Handle instances.
+ *  \brief Map from names to component handles; the base class of Beagle::System.
  *  \ingroup Core
  *  \ingroup Sys
+ *
+ *  A Beagle::Map (string keys, Object::Handle values) whose operator[] returns a
+ *  Component::Handle. The keys are the components' names. Beagle::System adds the
+ *  methods that check the names (System::addComponent(),
+ *  System::getComponent(), System::haveComponent()); use them rather than
+ *  operator[], which creates an entry for an unknown name.
  */
 class ComponentMap : public Map
 {
@@ -70,15 +78,19 @@ public:
 	typedef ContainerT<ComponentMap, Map::Bag>
 		Bag;
 
+	//! Constructs an empty map.
 	ComponentMap()
 	{ }
+	//! Destroys the map; the components are released through their handles.
 	virtual ~ComponentMap()
 	{ }
 
 	/*!
-	 *  \brief Get component from the map.
-	 *  \param inKey Key associated to the component.
-	 *  \return Smart pointer to the component, a NULL pointer if the component isn't in the map.
+	 *  \brief Returns the entry of a name, creating it if absent.
+	 *  \param inKey Name of the component.
+	 *  \return Reference to the handle stored under \p inKey. If the name was not in
+	 *    the map, an entry holding a NULL handle is inserted and returned, as with
+	 *    std::map::operator[].
 	 */
 	inline Component::Handle& operator[](std::string inKey)
 	{

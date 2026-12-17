@@ -31,6 +31,8 @@
  *  \brief  Definition of class template AllocatorT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares and implements Beagle::AllocatorT, the allocator of a concrete class.
  */
 
 #ifndef Beagle_Core_AllocatorT_hpp
@@ -56,11 +58,18 @@ class PointerT;
 
 /*!
  *  \class AllocatorT Beagle/Core/AllocatorT.hpp "Beagle/Core/AllocatorT.hpp"
- *  \brief Templated class defining a T-type allocator.
- *  \param T Type of object allocated.
- *  \param BaseType Base type from which the actual allocator type is derived.
+ *  \brief Allocator of a concrete class \p T: creates with the default constructor,
+ *    clones with the copy constructor, copies with the assignment operator.
+ *  \tparam T Class allocated; it must be default-constructible, copy-constructible
+ *    and assignable.
+ *  \tparam BaseType Allocator type of the base class of \p T (\c Base::Alloc); the
+ *    new allocator derives from it.
  *  \ingroup Core
  *  \ingroup Allocs
+ *
+ *  Most classes declare `typedef AllocatorT<T, Base::Alloc> Alloc;`. Since the
+ *  allocator derives from the base class's allocator, a handle to an allocator of a
+ *  base class can hold it, and its methods then create \p T objects. See \ref Allocs.
  */
 template <class T, class BaseType>
 class AllocatorT : public BaseType
@@ -75,8 +84,10 @@ public:
 	//! AllocatorT bag type.
 	typedef ContainerT<AllocatorT<T, BaseType>, typename BaseType::Bag> Bag;
 
+	//! Constructs the allocator.
 	AllocatorT()
 	{ }
+	//! Destroys the allocator.
 	virtual ~AllocatorT()
 	{ }
 
@@ -89,8 +100,8 @@ public:
 
 
 /*!
- *  \brief  Allocate a new T-type object and the heap.
- *  \return Pointer to the allocated T-type object.
+ *  \brief  Allocates a new \p T with its default constructor.
+ *  \return Pointer to the new object; the caller owns it.
  */
 template <class T, class BaseType>
 Beagle::Object* Beagle::AllocatorT<T, BaseType>::allocate() const
@@ -108,10 +119,12 @@ Beagle::Object* Beagle::AllocatorT<T, BaseType>::allocate() const
 
 
 /*!
- *  \brief  Allocate a new T-type object on the heap that is a clone an existing object.
- *  \param  inOriginal Constant reference to the original T-type object to clone.
- *  \return Pointer to the allocated T-type object.
- *  \throw  BasCastException If the type of the parameter is not as specified.
+ *  \brief  Allocates a new \p T, copy-constructed from an existing object.
+ *  \param  inOrigObj Object copied; it must be a \p T or derive from it (only its
+ *    \p T part is copied).
+ *  \return Pointer to the new object; the caller owns it.
+ *  \throw  Beagle::BadCastException In a Debug build, if \p inOrigObj is not a \p T.
+ *    Other builds do not check the type.
  */
 template <class T, class BaseType>
 Beagle::Object* Beagle::AllocatorT<T, BaseType>::clone(const Beagle::Object& inOriginal) const
@@ -131,10 +144,11 @@ Beagle::Object* Beagle::AllocatorT<T, BaseType>::clone(const Beagle::Object& inO
 
 
 /*!
- *  \brief Copy a T-type object into another.
- *  \param outCopy Reference to the object that is a copy of the original.
- *  \param inOriginal Constant reference to the original object to copy.
- *  \throw BasCastException If the types of the parameters are not as specified.
+ *  \brief Assigns a \p T to another with the assignment operator of \p T.
+ *  \param outCopy Object assigned to; must be a \p T.
+ *  \param inOriginal Object assigned from; must be a \p T.
+ *  \throw Beagle::BadCastException In a Debug build, if either object is not a \p T.
+ *    Other builds do not check the types.
  */
 template <class T, class BaseType>
 void Beagle::AllocatorT<T, BaseType>::copy(Beagle::Object&       outCopy,

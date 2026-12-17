@@ -28,9 +28,11 @@
 
 /*!
  *  \file   Beagle/Core/AbstractAllocT.hpp
- *  \brief  Definition of abstract templated class AbstractAllocT.
+ *  \brief  Definition of class template AbstractAllocT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::AbstractAllocT, the allocator type of abstract classes.
  */
 
 #ifndef Beagle_Core_AbstractAllocT_hpp
@@ -48,13 +50,20 @@ namespace Beagle
 
 /*!
  *  \class AbstractAllocT Beagle/Core/AbstractAllocT.hpp "Beagle/Core/AbstractAllocT.hpp"
- *  \brief Abstract templated allocator class.
- *  \param T Type (abtsract) of object allocated.
- *  \param BaseType Base type from which the actual allocator type is derived.
+ *  \brief Allocator type of an abstract class: keeps the allocator hierarchy without
+ *    implementing the allocation.
+ *  \tparam T Abstract class the allocator stands for.
+ *  \tparam BaseType Allocator type of the base class of \p T (\c Base::Alloc).
  *  \ingroup Core
  *  \ingroup Allocs
- *  \par Note:
- *    This class is usually used to define the Alloc type of an abstract Beagle class.
+ *
+ *  An abstract class cannot use Beagle::AllocatorT as its \c Alloc type, since
+ *  `new T` does not compile. AbstractAllocT derives from the base class's allocator
+ *  and declares allocate(), clone() and copy() pure virtual again, so that
+ *  `T::Alloc` exists, cannot be instantiated, and is the base of the allocators of
+ *  the classes derived from \p T. For example Beagle::Genotype declares
+ *  `typedef AbstractAllocT<Genotype, Member::Alloc> Alloc;`, and the allocator of
+ *  each concrete genotype derives from `Genotype::Alloc`. See \ref Allocs.
  */
 template <class T, class BaseType>
 class AbstractAllocT : public BaseType
@@ -69,28 +78,30 @@ public:
 	//! AbstractAllocT bag type.
 	typedef ContainerT<AbstractAllocT<T, BaseType>, typename BaseType::Bag> Bag;
 
+	//! Constructs the allocator.
 	AbstractAllocT()
 	{ }
+	//! Destroys the allocator.
 	virtual ~AbstractAllocT()
 	{ }
 
 	/*!
-	 *  \brief  Allocate a new object on the heap.
-	 *  \return Pointer to the allocated object.
+	 *  \brief  Allocates a new object of a concrete class derived from \p T.
+	 *  \return Pointer to the new object; the caller owns it.
 	 */
 	virtual Object* allocate() const = 0;
 
 	/*!
-	 *  \brief  Allocate a new object on the heap that is a clone of an existing object.
-	 *  \param  inOriginal Constant reference to the original object to clone.
-	 *  \return Pointer to the allocated object.
+	 *  \brief  Allocates a new object, copy-constructed from an existing one.
+	 *  \param  inOriginal Object copied.
+	 *  \return Pointer to the new object; the caller owns it.
 	 */
 	virtual Object* clone(const Object& inOriginal) const = 0;
 
 	/*!
-	 *  \brief Copy an object to another.
-	 *  \param outCopy Constant reference to the original object to copy.
-	 *  \param inOriginal  Reference to the object that is a copy of the original.
+	 *  \brief Assigns an existing object to another of the same type.
+	 *  \param outCopy Object assigned to.
+	 *  \param inOriginal Object assigned from.
 	 */
 	virtual void copy(Object& outCopy, const Object& inOriginal) const = 0;
 };

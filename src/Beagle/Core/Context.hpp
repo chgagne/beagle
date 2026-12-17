@@ -31,6 +31,8 @@
  *  \brief  Definition of the class Context.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Context, the evolutionary context passed to every operator.
  */
 
 #ifndef Beagle_Core_Context_hpp
@@ -56,9 +58,67 @@ namespace Beagle
 
 /*!
  *  \class Context Beagle/Core/Context.hpp "Beagle/Core/Context.hpp"
- *  \brief Evolutionary context.
+ *  \brief Evolutionary context: where the evolution is, passed to every operator.
  *  \ingroup Core
  *  \ingroup Sys
+ *
+ *  An operator receives the deme it works on and a context. The context gives
+ *  access to the objects of the run (the system, the evolver, the vivarium) and
+ *  tells where the evolution is: the current generation, deme, individual and
+ *  genotype, and the number of evaluations done. It also carries the flags with
+ *  which an operator stops the evolution.
+ *
+ *  \par Who sets what
+ *  | Field | Set by | Read by (examples) |
+ *  |---|---|---|
+ *  | system, evolver, vivarium | Beagle::Evolver::evolve(), once | every operator (getSystem() for the register, the randomizer, the logger) |
+ *  | generation, deme index and handle | Evolver::evolve(), before each deme is processed | statistics, milestones, termination and migration operators |
+ *  | individual index and handle | the operators that process one individual at a time: evaluation, initialization, selection, crossover, mutation | evaluation and history code, log messages |
+ *  | genotype index and handle | code that works on one genotype of an individual (Individual's reading, GP evaluation) | primitives and per-genotype code |
+ *  | evaluation counts | Beagle::EvaluationOp | statistics operators (`processed`, `total-processed`), EC::TermMaxEvalsOp |
+ *  | selection index | Evolver::evolve() sets it to 0 each generation | saved and restored by migration operators; no built-in selection operator reads it |
+ *  | continue flag | Evolver::evolve() sets it true; termination operators set it false | Evolver::evolve(), which stops after the current deme |
+ *  | successful termination | termination operators that reach their target (EC::TermMaxFitnessOp...) | the end-of-evolution log message, Island::TermSendOp |
+ *
+ *  The handles of the current deme, individual and genotype are only meaningful
+ *  while an operator works on them: they are not reset afterwards and may point to
+ *  an object no longer in the population.
+ *
+ *  \par Evaluation counts
+ *  The context counts evaluations for the current deme and for the whole vivarium,
+ *  each in the current generation (getProcessedDeme(), getProcessedVivarium()) and
+ *  since the start of the run (getTotalProcessedDeme(),
+ *  getTotalProcessedVivarium()). EvaluationOp adds one per individual evaluated.
+ *  Before the first evaluation of a deme in a generation (when the deme's
+ *  statistics are missing or still valid from the previous generation), it resets
+ *  the deme's count of the generation and takes the deme's total from the
+ *  `total-processed` item of the deme statistics; it does the same for the
+ *  vivarium counts at the first deme, from the vivarium statistics. Each deme's
+ *  total thus follows it as the context moves from deme to deme, and a restart from
+ *  a milestone continues the counts.
+ *
+ *  \par Concrete type and copies
+ *  The evolver allocates its context from the factory concept `Context`, so a
+ *  package can use a subclass: GP uses Beagle::GP::Context, which adds the call
+ *  stack of the primitives. The default copy constructor copies the handles, so a
+ *  copy refers to the same system, deme and individual. Operators that need a
+ *  second context clone the first one with the context allocator (a crossover
+ *  breeds its two parents with two contexts).
+ *
+ *  \par Threading
+ *  A context is not shared between threads. In an OpenMP build, operators that
+ *  work in parallel (evaluation, selection) clone one context per thread from the
+ *  current one, and only the thread's own context is modified inside the parallel
+ *  loop.
+ *
+ *  \par Checks
+ *  In a Debug build, getSystem(), getEvolver(), getVivarium(), getDeme(),
+ *  getIndividual() and getGenotype() throw Beagle::RunTimeException when the
+ *  handle is NULL; in other builds they dereference it without check. The
+ *  get...Handle() methods return the handle, possibly NULL, in every build.
+ *
+ *  A context is not read or written in XML: milestones store the generation and
+ *  the deme index through the evolver.
  */
 class Context : public Object
 {
@@ -76,12 +136,13 @@ public:
 		Bag;
 
 	Context();
+	//! Destroys the context; the objects it refers to are released through their handles.
 	virtual ~Context()
 	{ }
 
 	/*!
-	 *  \brief Return the continuing flag value.
-	 *  \return Continuing flag value.
+	 *  \brief Returns whether the evolution continues after the current deme.
+	 *  \return The continue flag: true until a termination operator clears it.
 	 */
 	inline bool getContinueFlag() const
 	{
@@ -91,8 +152,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a constant reference to the actual deme.
-	 *  \return Actual deme constant reference.
+	 *  \brief Returns the current deme.
+	 *  \return Constant reference to the deme being processed.
+	 *  \throw Beagle::RunTimeException In a Debug build, if no deme is set.
 	 */
 	inline const Deme& getDeme() const
 	{
@@ -107,8 +169,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a reference to the actual deme.
-	 *  \return Actual deme reference.
+	 *  \brief Returns the current deme.
+	 *  \return Reference to the deme being processed.
+	 *  \throw Beagle::RunTimeException In a Debug build, if no deme is set.
 	 */
 	inline Deme& getDeme()
 	{
@@ -123,8 +186,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a handle to the actual deme.
-	 *  \return Actual deme handle.
+	 *  \brief Returns the handle of the current deme.
+	 *  \return Handle to the deme being processed; NULL before the first deme.
 	 */
 	inline Deme::Handle getDemeHandle()
 	{
@@ -134,8 +197,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return the actual deme index.
-	 *  \return Actual deme index.
+	 *  \brief Returns the index of the current deme in the vivarium.
+	 *  \return Index of the deme, from 0.
 	 */
 	inline unsigned int getDemeIndex() const
 	{
@@ -145,8 +208,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a constant reference to the actual evolver.
-	 *  \return Actual evolver constant reference.
+	 *  \brief Returns the evolver of the run.
+	 *  \return Constant reference to the evolver.
+	 *  \throw Beagle::RunTimeException In a Debug build, if no evolver is set.
 	 */
 	inline const Evolver& getEvolver() const
 	{
@@ -161,8 +225,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a reference to the actual evolver.
-	 *  \return Actual evolver reference.
+	 *  \brief Returns the evolver of the run.
+	 *  \return Reference to the evolver.
+	 *  \throw Beagle::RunTimeException In a Debug build, if no evolver is set.
 	 */
 	inline Evolver& getEvolver()
 	{
@@ -177,8 +242,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a handle to the actual evolver.
-	 *  \return Actual evolver handle.
+	 *  \brief Returns the handle of the evolver of the run.
+	 *  \return Handle to the evolver; NULL if none is set.
 	 */
 	inline Evolver::Handle getEvolverHandle()
 	{
@@ -188,8 +253,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a constant reference to the actual individual.
-	 *  \return Actual individual constant reference.
+	 *  \brief Returns the current individual.
+	 *  \return Constant reference to the individual last set by an operator.
+	 *  \throw Beagle::RunTimeException In a Debug build, if no individual is set.
 	 */
 	inline const Individual& getIndividual() const
 	{
@@ -204,8 +270,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a reference to the actual individual.
-	 *  \return Actual individual reference.
+	 *  \brief Returns the current individual.
+	 *  \return Reference to the individual last set by an operator.
+	 *  \throw Beagle::RunTimeException In a Debug build, if no individual is set.
 	 */
 	inline Individual& getIndividual()
 	{
@@ -220,8 +287,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a handle to the actual individual.
-	 *  \return Actual individual handle.
+	 *  \brief Returns the handle of the current individual.
+	 *  \return Handle to the individual last set by an operator; NULL if none.
 	 */
 	inline Individual::Handle getIndividualHandle()
 	{
@@ -231,8 +298,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return the actual individual index.
-	 *  \return Actual individual index.
+	 *  \brief Returns the index of the current individual in its deme.
+	 *  \return Index last set by an operator, from 0.
 	 */
 	inline unsigned int getIndividualIndex() const
 	{
@@ -242,8 +309,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a constant reference to the actual genotype.
-	 *  \return Actual genotype constant reference.
+	 *  \brief Returns the current genotype.
+	 *  \return Constant reference to the genotype last set.
+	 *  \throw Beagle::RunTimeException In a Debug build, if no genotype is set.
 	 */
 	inline const Genotype& getGenotype() const
 	{
@@ -258,8 +326,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a reference to the actual genotype.
-	 *  \return Actual genotype reference.
+	 *  \brief Returns the current genotype.
+	 *  \return Reference to the genotype last set.
+	 *  \throw Beagle::RunTimeException In a Debug build, if no genotype is set.
 	 */
 	inline Genotype& getGenotype()
 	{
@@ -274,8 +343,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a handle to the actual genotype.
-	 *  \return Actual genotype handle.
+	 *  \brief Returns the handle of the current genotype.
+	 *  \return Handle to the genotype last set; NULL if none.
 	 */
 	inline Genotype::Handle getGenotypeHandle()
 	{
@@ -285,8 +354,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return the actual genotype index.
-	 *  \return Actual genotype index.
+	 *  \brief Returns the index of the current genotype in its individual.
+	 *  \return Index last set, from 0.
 	 */
 	inline unsigned int getGenotypeIndex() const
 	{
@@ -296,8 +365,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return the actual generation number.
-	 *  \return Actual generation number.
+	 *  \brief Returns the current generation.
+	 *  \return Generation number; 0 is the generation of the bootstrap operators.
 	 */
 	inline unsigned int getGeneration() const
 	{
@@ -307,8 +376,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return the actual selection index value.
-	 *  \return Actual selection index value.
+	 *  \brief Returns the selection index, a state that selection code may keep
+	 *    between calls in a generation.
+	 *  \return Selection index; set to 0 by the evolver at each generation.
 	 */
 	inline unsigned int getSelectionIndex() const
 	{
@@ -318,7 +388,8 @@ public:
 	}
 
 	/*!
-	 *  \return Number of individuals processed by the actual deme in this generation.
+	 *  \brief  Returns the number of evaluations in the current deme in this generation.
+	 *  \return Evaluation count; see the class description.
 	 */
 	inline unsigned int getProcessedDeme() const
 	{
@@ -328,7 +399,9 @@ public:
 	}
 
 	/*!
-	 *  \return Total number of individuals processed by the actual deme in the evolution.
+	 *  \brief  Returns the number of evaluations in the current deme since the start of
+	 *    the run.
+	 *  \return Evaluation count; see the class description.
 	 */
 	inline unsigned int getTotalProcessedDeme() const
 	{
@@ -338,7 +411,8 @@ public:
 	}
 
 	/*!
-	 *  \return Number of individuals processed by the actual vivarium in this generation.
+	 *  \brief  Returns the number of evaluations in the vivarium in this generation.
+	 *  \return Evaluation count; see the class description.
 	 */
 	inline unsigned int getProcessedVivarium() const
 	{
@@ -348,7 +422,8 @@ public:
 	}
 
 	/*!
-	 *  \return Total number of individuals processed by the actual vivarium in the evolution.
+	 *  \brief  Returns the number of evaluations in the vivarium since the start of the run.
+	 *  \return Evaluation count, tested by EC::TermMaxEvalsOp; see the class description.
 	 */
 	inline unsigned int getTotalProcessedVivarium() const
 	{
@@ -358,8 +433,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a constant reference to the system.
-	 *  \return Evolution system constant reference.
+	 *  \brief Returns the system of the run.
+	 *  \return Constant reference to the system.
+	 *  \throw Beagle::RunTimeException In a Debug build, if no system is set.
 	 */
 	inline const System& getSystem() const
 	{
@@ -374,8 +450,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a reference to the system.
-	 *  \return Evolution system reference.
+	 *  \brief Returns the system of the run.
+	 *  \return Reference to the system.
+	 *  \throw Beagle::RunTimeException In a Debug build, if no system is set.
 	 */
 	inline System& getSystem()
 	{
@@ -390,8 +467,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a handle to the system.
-	 *  \return Evolution system handle.
+	 *  \brief Returns the handle of the system of the run.
+	 *  \return Handle to the system; NULL if none is set.
 	 */
 	inline System::Handle getSystemHandle()
 	{
@@ -401,8 +478,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a constant reference to the vivarium.
-	 *  \return Evolution vivarium constant reference.
+	 *  \brief Returns the vivarium evolved.
+	 *  \return Constant reference to the vivarium.
+	 *  \throw Beagle::RunTimeException In a Debug build, if no vivarium is set.
 	 */
 	inline const Vivarium& getVivarium() const
 	{
@@ -417,8 +495,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a reference to the vivarium.
-	 *  \return Evolution vivarium reference.
+	 *  \brief Returns the vivarium evolved.
+	 *  \return Reference to the vivarium.
+	 *  \throw Beagle::RunTimeException In a Debug build, if no vivarium is set.
 	 */
 	inline Vivarium& getVivarium()
 	{
@@ -433,8 +512,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return a handle to the vivarium.
-	 *  \return Evolution vivarium handle.
+	 *  \brief Returns the handle of the vivarium evolved.
+	 *  \return Handle to the vivarium; NULL if none is set.
 	 */
 	inline Vivarium::Handle getVivariumHandle()
 	{
@@ -444,8 +523,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Whether evolution terminated on success (e.g. individual is adequate fitness).
-	 *  \return True is terminated successfuly, false if not.
+	 *  \brief Returns whether a termination operator reached its target (a fitness, a
+	 *    number of hits...).
+	 *  \return True if a termination operator called setTerminationSuccessful().
 	 */
 	inline bool isTerminationSuccessful() const
 	{
@@ -455,8 +535,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the evolution continuing flag.
-	 *  \param inContinueFlag Continuing flag value.
+	 *  \brief Sets whether the evolution continues.
+	 *  \param inContinueFlag False stops the evolution once the current deme has been
+	 *    processed by all the operators of its set.
 	 */
 	inline void setContinueFlag(bool inContinueFlag)
 	{
@@ -466,8 +547,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set an handle to the actual deme.
-	 *  \param inDemeHandle Actual deme handle.
+	 *  \brief Sets the current deme.
+	 *  \param inDemeHandle Handle to the deme.
 	 */
 	inline void setDemeHandle(Deme::Handle inDemeHandle)
 	{
@@ -477,8 +558,10 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the actual deme index.
-	 *  \param inDemeIndex Actual deme index.
+	 *  \brief Sets the index of the current deme.
+	 *  \param inDemeIndex Index in the vivarium, from 0. If an operator changes it,
+	 *    the evolver, once the current deme is done, continues from that deme instead
+	 *    of the next one.
 	 */
 	inline void setDemeIndex(unsigned int inDemeIndex)
 	{
@@ -488,8 +571,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set an handle to the evolver.
-	 *  \param inEvolverHandle Evolver handle.
+	 *  \brief Sets the evolver of the run.
+	 *  \param inEvolverHandle Handle to the evolver.
 	 */
 	inline void setEvolverHandle(Evolver::Handle inEvolverHandle)
 	{
@@ -499,8 +582,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set an handle to the actual individual.
-	 *  \param inIndividualHandle Actual individual handle.
+	 *  \brief Sets the current individual.
+	 *  \param inIndividualHandle Handle to the individual.
 	 */
 	inline void setIndividualHandle(Individual::Handle inIndividualHandle)
 	{
@@ -510,8 +593,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the actual individual index.
-	 *  \param inIndividualIndex Actual individual index.
+	 *  \brief Sets the index of the current individual.
+	 *  \param inIndividualIndex Index in the deme, from 0.
 	 */
 	inline void setIndividualIndex(unsigned int inIndividualIndex)
 	{
@@ -521,8 +604,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set an handle to the actual genotype.
-	 *  \param inGenotypeHandle Actual genotype handle.
+	 *  \brief Sets the current genotype.
+	 *  \param inGenotypeHandle Handle to the genotype.
 	 */
 	inline void setGenotypeHandle(Genotype::Handle inGenotypeHandle)
 	{
@@ -532,8 +615,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the actual genotype index.
-	 *  \param inGenotypeIndex Actual genotype index.
+	 *  \brief Sets the index of the current genotype.
+	 *  \param inGenotypeIndex Index in the individual, from 0.
 	 */
 	inline void setGenotypeIndex(unsigned int inGenotypeIndex)
 	{
@@ -543,8 +626,10 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the actual generation number.
-	 *  \param inGeneration Actual generation number.
+	 *  \brief Sets the current generation.
+	 *  \param inGeneration Generation number. If an operator changes it, the evolver,
+	 *    once the current deme is done, goes on with that generation, from the deme
+	 *    index of the context.
 	 */
 	inline void setGeneration(unsigned int inGeneration)
 	{
@@ -554,8 +639,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the actual selection index value.
-	 *  \param inGeneration Actual selection index.
+	 *  \brief Sets the selection index.
+	 *  \param inSelectionIndex New value.
 	 */
 	inline void setSelectionIndex(unsigned int inSelectionIndex)
 	{
@@ -565,8 +650,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the number of individuals processed by the deme for the actual generation.
-	 *  \param inProcessedDeme Number of individuals processed by the deme.
+	 *  \brief Sets the number of evaluations in the current deme in this generation.
+	 *  \param inProcessedDeme Evaluation count.
 	 */
 	inline void setProcessedDeme(unsigned int inProcessedDeme)
 	{
@@ -576,8 +661,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the total number of individuals processed by the deme for the evolution.
-	 *  \param inTotalProcDeme Total number of individuals processed by the deme.
+	 *  \brief Sets the number of evaluations in the current deme since the start of the run.
+	 *  \param inTotalProcDeme Evaluation count.
 	 */
 	inline void setTotalProcessedDeme(unsigned int inTotalProcDeme)
 	{
@@ -588,8 +673,8 @@ public:
 
 
 	/*!
-	 *  \brief Set the number of individuals processed by the vivarium for the actual generation.
-	 *  \param inProcessedViva Number of individuals processed by the vivarium.
+	 *  \brief Sets the number of evaluations in the vivarium in this generation.
+	 *  \param inProcessedViva Evaluation count.
 	 */
 	inline void setProcessedVivarium(unsigned int inProcessedViva)
 	{
@@ -599,8 +684,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the total number of individuals processed by the vivarium for the evolution.
-	 *  \param inTotalProcViva Total number of individuals processed by the vivarium.
+	 *  \brief Sets the number of evaluations in the vivarium since the start of the run.
+	 *  \param inTotalProcViva Evaluation count.
 	 */
 	inline void setTotalProcessedVivarium(unsigned int inTotalProcViva)
 	{
@@ -610,7 +695,7 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the system handle.
+	 *  \brief Sets the system of the run.
 	 *  \param inSystemHandle Handle to the system.
 	 */
 	inline void setSystemHandle(System::Handle inSystemHandle)
@@ -621,8 +706,11 @@ public:
 	}
 
 	/*!
-	 *  \brief Set whether the termination has been successful.
-	 *  \param inSuccessfulTermination State of termination, true if successful, false if not.
+	 *  \brief Records whether the evolution reached its target.
+	 *  \param inSuccessfulTermination True if a termination criterion of success is met.
+	 *
+	 *  This does not stop the evolution: the termination operators also clear the
+	 *  continue flag.
 	 */
 	inline void setTerminationSuccessful(bool inSuccessfulTermination = true)
 	{
@@ -632,7 +720,7 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the vivarium handle.
+	 *  \brief Sets the vivarium evolved.
 	 *  \param inVivariumHandle Handle to the vivarium.
 	 */
 	inline void setVivariumHandle(Vivarium::Handle inVivariumHandle)
@@ -644,23 +732,23 @@ public:
 
 protected:
 
-	System::Handle     mSystemHandle;           //!< Handle to the system of the evolution.
-	Evolver::Handle    mEvolverHandle;          //!< Handle to the evolver of the evolution.
-	Vivarium::Handle   mVivariumHandle;         //!< Handle to the vivarium of the evolution.
-	Deme::Handle       mDemeHandle;             //!< Handle to the actual deme of the evolution.
-	unsigned int       mDemeIndex;              //!< Index of the actual deme of the evolution.
-	Individual::Handle mIndividualHandle;       //!< Handle to the actual individual of the evolution.
-	unsigned int       mIndividualIndex;        //!< Index of the actual individual of the evolution.
-	Genotype::Handle   mGenotypeHandle;         //!< Handle to the actual genotype of the evolution.
-	unsigned int       mGenotypeIndex;          //!< Index of the actual genotype of the evolution.
-	unsigned int       mGeneration;             //!< Actual generation number of the evolution.
-	unsigned int       mSelectionIndex;         //!< Index used to keep some state during selection.
-	unsigned int       mProcessedDeme;          //!< # of indiv. processed by deme during actual gen.
-	unsigned int       mTotalProcDeme;          //!< Total # of indiv. processed by the deme.
-	unsigned int       mProcessedViva;          //!< # of indiv. processed by vivarium during actual gen.
-	unsigned int       mTotalProcViva;          //!< Total # of indiv. processed by the vivarium.
-	bool               mContinueFlag;           //!< Flag set if the evolution must continue.
-	bool               mSuccessfulTermination;  //!< Flag set if evolution terminated on success.
+	System::Handle     mSystemHandle;           //!< System of the run.
+	Evolver::Handle    mEvolverHandle;          //!< Evolver of the run.
+	Vivarium::Handle   mVivariumHandle;         //!< Vivarium evolved.
+	Deme::Handle       mDemeHandle;             //!< Current deme.
+	unsigned int       mDemeIndex;              //!< Index of the current deme in the vivarium.
+	Individual::Handle mIndividualHandle;       //!< Current individual.
+	unsigned int       mIndividualIndex;        //!< Index of the current individual in its deme.
+	Genotype::Handle   mGenotypeHandle;         //!< Current genotype.
+	unsigned int       mGenotypeIndex;          //!< Index of the current genotype in its individual.
+	unsigned int       mGeneration;             //!< Current generation.
+	unsigned int       mSelectionIndex;         //!< State kept by selection code within a generation.
+	unsigned int       mProcessedDeme;          //!< Evaluations in the current deme in this generation.
+	unsigned int       mTotalProcDeme;          //!< Evaluations in the current deme since the start.
+	unsigned int       mProcessedViva;          //!< Evaluations in the vivarium in this generation.
+	unsigned int       mTotalProcViva;          //!< Evaluations in the vivarium since the start.
+	bool               mContinueFlag;           //!< Whether the evolution continues.
+	bool               mSuccessfulTermination;  //!< Whether a termination operator reached its target.
 };
 
 }

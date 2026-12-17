@@ -39,7 +39,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a context.
+ *  \brief Constructs an empty context: no system, evolver, vivarium, deme,
+ *    individual or genotype, all indices and counts 0, generation 0, continue flag
+ *    set, termination not successful.
  */
 Context::Context() :
 	mSystemHandle(NULL),

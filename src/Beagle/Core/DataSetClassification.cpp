@@ -40,8 +40,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct data set component useful for classification problems.
- *  \param inName Name of the component.
+ *  \brief Constructs an empty classification data set.
+ *  \param inName Name of the component: its key in the system and its XML tag.
  */
 DataSetClassification::DataSetClassification(const std::string& inName) :
 	Component(inName)
@@ -49,8 +49,20 @@ DataSetClassification::DataSetClassification(const std::string& inName) :
 
 
 /*!
- *  \brief Read data set from a CVS file.
- *  \param ioIS Input stream referring to CVS file.
+ *  \brief Replaces the data set with the samples of a CSV text.
+ *  \param ioIS Stream read to its end.
+ *
+ *  Each non-empty line is one sample: numbers separated by commas, the last one
+ *  being the class label (converted to int by truncation) and the others the
+ *  features. Blanks after a comma are skipped; there is no header line and no
+ *  quoting. For example `0.5,0,3.25,1` gives the features (0.5, 0, 3.25) and the
+ *  label 1. Lines may be of any length.
+ *
+ *  Errors are not reported. Reading a line stops at the first number that is not
+ *  followed by a comma: a value that does not parse (text, a blank before the
+ *  comma) ends the line there, and the last number read, or 0 if the parse
+ *  failed, becomes the label. A line with a single number gives a sample with no
+ *  feature.
  */
 void DataSetClassification::readCSV(std::istream& ioIS)
 {
@@ -76,9 +88,16 @@ void DataSetClassification::readCSV(std::istream& ioIS)
 
 
 /*!
- *  \brief Read data set for regression component.
- *  \param inIter XML iterator to use to read the set.
- *  \param ioSystem Evolutionary system.
+ *  \brief Replaces the data set with the samples of its XML element.
+ *  \param inIter Element of the component (named after it).
+ *  \param ioSystem System that holds the component (unused).
+ *  \throw Beagle::IOException If the element is not named after the component, if
+ *    the `size` attribute differs from the number of `Data` elements, if a `Data`
+ *    element has no `id` attribute, or if its content is not text.
+ *
+ *  See the class description for the format. Children other than `Data` elements
+ *  are ignored. The `id` is read leniently (Beagle::str2int(): a non-numeric id
+ *  gives 0).
  */
 void DataSetClassification::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -134,9 +153,9 @@ void DataSetClassification::readWithSystem(Beagle::XML::ConstIterator inIter, Sy
 
 
 /*!
- *  \brief Write data set for regression into XML streamer.
- *  \param ioStreamer XML streamer.
- *  \param inIndent Indent (or not) XML output.
+ *  \brief Writes the `size` attribute and one `Data` element per sample.
+ *  \param ioStreamer XML streamer written to, inside the component's element.
+ *  \param inIndent Unused: the `Data` elements are written without indentation.
  */
 void DataSetClassification::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {

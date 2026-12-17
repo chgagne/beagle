@@ -31,6 +31,8 @@
  *  \brief  Definition of class BadCastException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::BadCastException and the macro Beagle_BadCastExceptionM.
  */
 
 #ifndef Beagle_Core_BadCastException_hpp
@@ -48,8 +50,8 @@
 
 /*!
  *  \def   Beagle_BadCastExceptionM
- *  \brief Construct a Beagle::BadCastException.
- *  \param MESS Message explaining the bad cast problem.
+ *  \brief Constructs a Beagle::BadCastException with the current file and line.
+ *  \param MESS Message explaining the failed conversion.
  *  \ingroup Except
  */
 #define Beagle_BadCastExceptionM(MESS) \
@@ -67,10 +69,20 @@ class ContainerT;
 
 /*!
  *  \class BadCastException Beagle/Core/BadCastException.hpp "Beagle/Core/BadCastException.hpp"
- *  \brief Beagle exception indicating that a bad cast (by a call to castObjectT) happen.
+ *  \brief Exception thrown by Beagle::castObjectT and Beagle::castHandleT when an
+ *    object is not of the requested type (Debug builds only).
  *  \ingroup Core
  *  \ingroup Except
  *  \ingroup ObjPt
+ *
+ *  The cast functions check the conversion with \c dynamic_cast only when
+ *  BEAGLE_NDEBUG is not defined, that is in Debug builds; the message then names
+ *  the dynamic type of the object and the requested type. In the other builds they
+ *  use \c static_cast and never throw this exception, so code that must detect a
+ *  wrong type in every build (for example an operator named in a configuration
+ *  file that is not a breeder operator) tests it with \c dynamic_cast itself.
+ *  Only the reference and handle versions of the casts throw: the pointer
+ *  versions return a null pointer.
  */
 class BadCastException : public TargetedException
 {
@@ -90,6 +102,7 @@ public:
 	explicit BadCastException(std::string  inMessage = "",
 	                          std::string  inFileName = "",
 	                          unsigned int inLineNumber = 0);
+	//! Destroys the exception.
 	virtual ~BadCastException() throw()
 	{ }
 

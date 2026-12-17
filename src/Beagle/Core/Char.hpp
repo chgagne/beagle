@@ -31,6 +31,9 @@
  *  \brief  Definition of the type Char and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares the typedef Beagle::Char and its comparison and arithmetic operators,
+ *  with another Char or with a char.
  */
 
 #ifndef Beagle_Core_Char_hpp
@@ -45,8 +48,12 @@ namespace Beagle
 {
 
 /*!
- *  \brief Beagle wrapper of the atomic char type.
+ *  \brief A char as a Beagle::Object (Beagle::WrapperT<char>).
  *  \ingroup Adapt
+ *
+ *  Written as the character itself and read with `operator>>`, which skips blanks.
+ *  The arithmetic operators below compute in int, as C++ does for char, and
+ *  convert the result back to char.
  */
 typedef WrapperT<char>
 	Char;
@@ -55,12 +62,10 @@ typedef WrapperT<char>
 
 
 /*!
- *  \brief     Test whether an char is less than another.
- *  \param     inLeftChar  Left char compared.
- *  \param     inRightChar Right char compared.
- *  \return    True if left char is less than the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isLess of Beagle::Char.
+ *  \brief     Tests whether a Char is less than another (WrapperT::isLess).
+ *  \param     inLeftChar  Left operand.
+ *  \param     inRightChar Right operand.
+ *  \return    True if \p inLeftChar < \p inRightChar.
  */
 inline bool operator<(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
@@ -71,12 +76,10 @@ inline bool operator<(const Beagle::Char& inLeftChar, const Beagle::Char& inRigh
 
 
 /*!
- *  \brief     Test whether an char is less than, or equal to another.
- *  \param     inLeftChar  Left char compared.
- *  \param     inRightChar Right char compared.
- *  \return    True if left char is less than, or equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::Char.
+ *  \brief     Tests whether a Char is less than or equal to another (isLess or isEqual).
+ *  \param     inLeftChar  Left operand.
+ *  \param     inRightChar Right operand.
+ *  \return    True if \p inLeftChar <= \p inRightChar.
  */
 inline bool operator<=(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
@@ -87,12 +90,10 @@ inline bool operator<=(const Beagle::Char& inLeftChar, const Beagle::Char& inRig
 
 
 /*!
- *  \brief     Test whether an char is more than another.
- *  \param     inLeftChar  Left char compared.
- *  \param     inRightChar Right char compared.
- *  \return    True if left char is more than the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isLess of Beagle::Char.
+ *  \brief     Tests whether a Char is greater than another (WrapperT::isLess, operands swapped).
+ *  \param     inLeftChar  Left operand.
+ *  \param     inRightChar Right operand.
+ *  \return    True if \p inLeftChar > \p inRightChar.
  */
 inline bool operator>(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
@@ -103,12 +104,10 @@ inline bool operator>(const Beagle::Char& inLeftChar, const Beagle::Char& inRigh
 
 
 /*!
- *  \brief     Test whether an char is more than, or equal to another.
- *  \param     inLeftChar  Left char compared.
- *  \param     inRightChar Right char compared.
- *  \return    True if left char is more than, or equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::Char.
+ *  \brief     Tests whether a Char is greater than or equal to another (isLess or isEqual).
+ *  \param     inLeftChar  Left operand.
+ *  \param     inRightChar Right operand.
+ *  \return    True if \p inLeftChar >= \p inRightChar.
  */
 inline bool operator>=(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
@@ -119,12 +118,10 @@ inline bool operator>=(const Beagle::Char& inLeftChar, const Beagle::Char& inRig
 
 
 /*!
- *  \brief     Test whether an char is equal to another.
- *  \param     inLeftChar  Left char compared.
- *  \param     inRightChar Right char compared.
- *  \return    True if left char is equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::Char.
+ *  \brief     Tests whether two Char are equal (WrapperT::isEqual).
+ *  \param     inLeftChar  Left operand.
+ *  \param     inRightChar Right operand.
+ *  \return    True if the values are equal.
  */
 inline bool operator==(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
@@ -135,12 +132,10 @@ inline bool operator==(const Beagle::Char& inLeftChar, const Beagle::Char& inRig
 
 
 /*!
- *  \brief     Test whether an char is not equal to another.
- *  \param     inLeftChar  Left char compared.
- *  \param     inRightChar Right char compared.
- *  \return    True if left char is not equal to the right one, false if it is.
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::Char.
+ *  \brief     Tests whether two Char differ (WrapperT::isEqual).
+ *  \param     inLeftChar  Left operand.
+ *  \param     inRightChar Right operand.
+ *  \return    True if the values differ.
  */
 inline bool operator!=(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
@@ -151,10 +146,10 @@ inline bool operator!=(const Beagle::Char& inLeftChar, const Beagle::Char& inRig
 
 
 /*!
- *  \brief   Compare equality of a Char with a char.
- *  \param   inLeftChar Left value to compare.
- *  \param   inRightChar Right value to compare.
- *  \return  Result of the comparison.
+ *  \brief   Tests whether the value of a Char equals a char.
+ *  \param   inLeftChar Left operand.
+ *  \param   inRightChar Right operand.
+ *  \return  Result of `inLeftChar.getWrappedValue() == inRightChar`.
  */
 inline bool operator==(const Beagle::Char& inLeftChar, char inRightChar)
 {
@@ -165,10 +160,10 @@ inline bool operator==(const Beagle::Char& inLeftChar, char inRightChar)
 
 
 /*!
- *  \brief   Compare inequality of a Char with a char.
- *  \param   inLeftChar Left value to compare.
- *  \param   inRightChar Right value to compare.
- *  \return  Result of the comparison.
+ *  \brief   Tests whether the value of a Char differs from a char.
+ *  \param   inLeftChar Left operand.
+ *  \param   inRightChar Right operand.
+ *  \return  Result of `inLeftChar.getWrappedValue() != inRightChar`.
  */
 inline bool operator!=(const Beagle::Char& inLeftChar, char inRightChar)
 {
@@ -179,10 +174,10 @@ inline bool operator!=(const Beagle::Char& inLeftChar, char inRightChar)
 
 
 /*!
- *  \brief   Test if a Char is < than a char.
- *  \param   inLeftChar Left value to compare.
- *  \param   inRightChar Right value to compare.
- *  \return  Result of the comparison.
+ *  \brief   Tests whether the value of a Char is less than a char.
+ *  \param   inLeftChar Left operand.
+ *  \param   inRightChar Right operand.
+ *  \return  Result of `inLeftChar.getWrappedValue() < inRightChar`.
  */
 inline bool operator<(const Beagle::Char& inLeftChar, char inRightChar)
 {
@@ -193,10 +188,10 @@ inline bool operator<(const Beagle::Char& inLeftChar, char inRightChar)
 
 
 /*!
- *  \brief   Test if a Char is <= than a char.
- *  \param   inLeftChar Left value to compare.
- *  \param   inRightChar Right value to compare.
- *  \return  Result of the comparison.
+ *  \brief   Tests whether the value of a Char is less than or equal to a char.
+ *  \param   inLeftChar Left operand.
+ *  \param   inRightChar Right operand.
+ *  \return  Result of `inLeftChar.getWrappedValue() <= inRightChar`.
  */
 inline bool operator<=(const Beagle::Char& inLeftChar, char inRightChar)
 {
@@ -207,10 +202,10 @@ inline bool operator<=(const Beagle::Char& inLeftChar, char inRightChar)
 
 
 /*!
- *  \brief   Test if a Char is > than a char.
- *  \param   inLeftChar Left value to compare.
- *  \param   inRightChar Right value to compare.
- *  \return  Result of the comparison.
+ *  \brief   Tests whether the value of a Char is greater than a char.
+ *  \param   inLeftChar Left operand.
+ *  \param   inRightChar Right operand.
+ *  \return  Result of `inLeftChar.getWrappedValue() > inRightChar`.
  */
 inline bool operator>(const Beagle::Char& inLeftChar, char inRightChar)
 {
@@ -221,10 +216,10 @@ inline bool operator>(const Beagle::Char& inLeftChar, char inRightChar)
 
 
 /*!
- *  \brief   Test if a Char is >= than a char.
- *  \param   inLeftChar Left value to compare.
- *  \param   inRightChar Right value to compare.
- *  \return  Result of the comparison.
+ *  \brief   Tests whether the value of a Char is greater than or equal to a char.
+ *  \param   inLeftChar Left operand.
+ *  \param   inRightChar Right operand.
+ *  \return  Result of `inLeftChar.getWrappedValue() >= inRightChar`.
  */
 inline bool operator>=(const Beagle::Char& inLeftChar, char inRightChar)
 {
@@ -235,9 +230,9 @@ inline bool operator>=(const Beagle::Char& inLeftChar, char inRightChar)
 
 
 /*!
- *  \brief   Increment a Char (prefix version).
+ *  \brief   Increments a Char in place (prefix).
  *  \param   inChar Char to increment.
- *  \return  Char incremented.
+ *  \return  Reference to \p inChar, incremented.
  */
 inline Beagle::Char& operator++(Beagle::Char& inChar)
 {
@@ -249,9 +244,9 @@ inline Beagle::Char& operator++(Beagle::Char& inChar)
 
 
 /*!
- *  \brief   Increment a Char (postfix version).
+ *  \brief   Increments a Char in place (postfix).
  *  \param   inChar Char to increment.
- *  \return  Char before being incremented.
+ *  \return  Copy of \p inChar before the increment.
  */
 inline Beagle::Char operator++(Beagle::Char& inChar, int)
 {
@@ -264,10 +259,10 @@ inline Beagle::Char operator++(Beagle::Char& inChar, int)
 
 
 /*!
- *  \brief   Add two Char.
- *  \param   inLeftChar Left value to add.
- *  \param   inRightChar Right value to add.
- *  \return  Result of the addition.
+ *  \brief   Returns the sum of a Char and a Char.
+ *  \param   inLeftChar Left operand.
+ *  \param   inRightChar Right operand.
+ *  \return  New Char holding the result, computed in int and converted to char.
  */
 inline Beagle::Char operator+(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
@@ -278,10 +273,10 @@ inline Beagle::Char operator+(const Beagle::Char& inLeftChar, const Beagle::Char
 
 
 /*!
- *  \brief   Add a Char with a char.
- *  \param   inLeftChar Left value to add.
- *  \param   inRightChar Right value to add.
- *  \return  Result of the addition.
+ *  \brief   Returns the sum of a Char and a char.
+ *  \param   inLeftChar Left operand.
+ *  \param   inRightChar Right operand.
+ *  \return  New Char holding the result, computed in int and converted to char.
  */
 inline Beagle::Char operator+(const Beagle::Char& inLeftChar, char inRightChar)
 {
@@ -292,10 +287,10 @@ inline Beagle::Char operator+(const Beagle::Char& inLeftChar, char inRightChar)
 
 
 /*!
- *  \brief   Add a Char to a Char.
- *  \param   inLeftChar Left value to which the right one is added.
- *  \param   inRightChar Value to add.
- *  \return  Result of the addition.
+ *  \brief   Applies `+=` with a Char to a Char in place.
+ *  \param   inLeftChar Char modified.
+ *  \param   inRightChar Right operand.
+ *  \return  \p inLeftChar, modified.
  */
 inline Beagle::Char& operator+=(Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
@@ -307,10 +302,10 @@ inline Beagle::Char& operator+=(Beagle::Char& inLeftChar, const Beagle::Char& in
 
 
 /*!
- *  \brief   Add a char to a Char.
- *  \param   inLeftChar Left value to which the right one is added.
- *  \param   inRightChar Value to add.
- *  \return  Result of the addition.
+ *  \brief   Applies `+=` with a char to a Char in place.
+ *  \param   inLeftChar Char modified.
+ *  \param   inRightChar Right operand.
+ *  \return  \p inLeftChar, modified.
  */
 inline Beagle::Char& operator+=(Beagle::Char& inLeftChar, char inRightChar)
 {
@@ -322,9 +317,9 @@ inline Beagle::Char& operator+=(Beagle::Char& inLeftChar, char inRightChar)
 
 
 /*!
- *  \brief   Decrement a Char (prefix version).
+ *  \brief   Decrements a Char in place (prefix).
  *  \param   inChar Char to decrement.
- *  \return  Char decremented.
+ *  \return  Reference to \p inChar, decremented.
  */
 inline Beagle::Char& operator--(Beagle::Char& inChar)
 {
@@ -336,9 +331,9 @@ inline Beagle::Char& operator--(Beagle::Char& inChar)
 
 
 /*!
- *  \brief   Decrement a Char (postfix version).
+ *  \brief   Decrements a Char in place (postfix).
  *  \param   inChar Char to decrement.
- *  \return  Char before being decremented.
+ *  \return  Copy of \p inChar before the decrement.
  */
 inline Beagle::Char operator--(Beagle::Char& inChar, int)
 {
@@ -351,10 +346,10 @@ inline Beagle::Char operator--(Beagle::Char& inChar, int)
 
 
 /*!
- *  \brief   Subtract two Char.
- *  \param   inLeftChar Left value to subtract.
- *  \param   inRightChar Right value to subtract.
- *  \return  Result of the subtract.
+ *  \brief   Returns the difference of a Char and a Char.
+ *  \param   inLeftChar Left operand.
+ *  \param   inRightChar Right operand.
+ *  \return  New Char holding the result, computed in int and converted to char.
  */
 inline Beagle::Char operator-(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
@@ -365,10 +360,10 @@ inline Beagle::Char operator-(const Beagle::Char& inLeftChar, const Beagle::Char
 
 
 /*!
- *  \brief   Subtract a char from a Char.
- *  \param   inLeftChar Left value to subtract.
- *  \param   inRightChar Right value to subtract.
- *  \return  Result of the subtract.
+ *  \brief   Returns the difference of a Char and a char.
+ *  \param   inLeftChar Left operand.
+ *  \param   inRightChar Right operand.
+ *  \return  New Char holding the result, computed in int and converted to char.
  */
 inline Beagle::Char operator-(const Beagle::Char& inLeftChar, char inRightChar)
 {
@@ -379,10 +374,10 @@ inline Beagle::Char operator-(const Beagle::Char& inLeftChar, char inRightChar)
 
 
 /*!
- *  \brief   Subtract a Char from a Char.
- *  \param   inLeftChar Left value from which the right char is subtracted.
- *  \param   inRightChar Value to subtract.
- *  \return  Result of the subtraction.
+ *  \brief   Applies `-=` with a Char to a Char in place.
+ *  \param   inLeftChar Char modified.
+ *  \param   inRightChar Right operand.
+ *  \return  \p inLeftChar, modified.
  */
 inline Beagle::Char& operator-=(Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
@@ -394,10 +389,10 @@ inline Beagle::Char& operator-=(Beagle::Char& inLeftChar, const Beagle::Char& in
 
 
 /*!
- *  \brief   Subtract a char from a Char.
- *  \param   inLeftChar Left value from which the right char is subtracted.
- *  \param   inRightChar Value to subtract.
- *  \return  Result of the subtraction.
+ *  \brief   Applies `-=` with a char to a Char in place.
+ *  \param   inLeftChar Char modified.
+ *  \param   inRightChar Right operand.
+ *  \return  \p inLeftChar, modified.
  */
 inline Beagle::Char& operator-=(Beagle::Char& inLeftChar, char inRightChar)
 {
@@ -409,10 +404,10 @@ inline Beagle::Char& operator-=(Beagle::Char& inLeftChar, char inRightChar)
 
 
 /*!
- *  \brief   Multiply two Char.
- *  \param   inLeftChar Left value to multiply.
- *  \param   inRightChar Right value to multiply.
- *  \return  Result of the multiply.
+ *  \brief   Returns the product of a Char and a Char.
+ *  \param   inLeftChar Left operand.
+ *  \param   inRightChar Right operand.
+ *  \return  New Char holding the result, computed in int and converted to char.
  */
 inline Beagle::Char operator*(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
@@ -423,10 +418,10 @@ inline Beagle::Char operator*(const Beagle::Char& inLeftChar, const Beagle::Char
 
 
 /*!
- *  \brief   Multiply a Char with a char.
- *  \param   inLeftChar Left value to multiply.
- *  \param   inRightChar Right value to multiply.
- *  \return  Result of the multiply.
+ *  \brief   Returns the product of a Char and a char.
+ *  \param   inLeftChar Left operand.
+ *  \param   inRightChar Right operand.
+ *  \return  New Char holding the result, computed in int and converted to char.
  */
 inline Beagle::Char operator*(const Beagle::Char& inLeftChar, char inRightChar)
 {
@@ -437,10 +432,10 @@ inline Beagle::Char operator*(const Beagle::Char& inLeftChar, char inRightChar)
 
 
 /*!
- *  \brief   Multiply a Char with a Char.
- *  \param   inLeftChar Left value to which the right char is multiplied.
- *  \param   inRightChar Right value to multiply.
- *  \return  Result of the multiplication.
+ *  \brief   Applies `*=` with a Char to a Char in place.
+ *  \param   inLeftChar Char modified.
+ *  \param   inRightChar Right operand.
+ *  \return  \p inLeftChar, modified.
  */
 inline Beagle::Char& operator*=(Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
@@ -452,10 +447,10 @@ inline Beagle::Char& operator*=(Beagle::Char& inLeftChar, const Beagle::Char& in
 
 
 /*!
- *  \brief   Multiply a Char with a char.
- *  \param   inLeftChar Left value from which the right char is multiplied.
- *  \param   inRightChar Right value to multiply.
- *  \return  Result of the multiplication.
+ *  \brief   Applies `*=` with a char to a Char in place.
+ *  \param   inLeftChar Char modified.
+ *  \param   inRightChar Right operand.
+ *  \return  \p inLeftChar, modified.
  */
 inline Beagle::Char& operator*=(Beagle::Char& inLeftChar, char inRightChar)
 {
@@ -467,10 +462,10 @@ inline Beagle::Char& operator*=(Beagle::Char& inLeftChar, char inRightChar)
 
 
 /*!
- *  \brief   Divide two Char.
- *  \param   inLeftChar Left value to divide.
- *  \param   inRightChar Right value to divide.
- *  \return  Result of the division.
+ *  \brief   Returns the quotient of a Char and a Char; integer division, undefined if the divisor is 0.
+ *  \param   inLeftChar Left operand.
+ *  \param   inRightChar Right operand.
+ *  \return  New Char holding the result, computed in int and converted to char.
  */
 inline Beagle::Char operator/(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
@@ -481,10 +476,10 @@ inline Beagle::Char operator/(const Beagle::Char& inLeftChar, const Beagle::Char
 
 
 /*!
- *  \brief   Divide a Char with a char.
- *  \param   inLeftChar Left value to divide.
- *  \param   inRightChar Right value to divide.
- *  \return  Result of the division.
+ *  \brief   Returns the quotient of a Char and a char; integer division, undefined if the divisor is 0.
+ *  \param   inLeftChar Left operand.
+ *  \param   inRightChar Right operand.
+ *  \return  New Char holding the result, computed in int and converted to char.
  */
 inline Beagle::Char operator/(const Beagle::Char& inLeftChar, char inRightChar)
 {
@@ -495,10 +490,10 @@ inline Beagle::Char operator/(const Beagle::Char& inLeftChar, char inRightChar)
 
 
 /*!
- *  \brief   Divide a Char with a Char.
- *  \param   inLeftChar Left value to which the right char is divided.
- *  \param   inRightChar Right value to divide.
- *  \return  Result of the division.
+ *  \brief   Applies `/=` with a Char to a Char in place (integer division, undefined if the divisor is 0).
+ *  \param   inLeftChar Char modified.
+ *  \param   inRightChar Right operand.
+ *  \return  \p inLeftChar, modified.
  */
 inline Beagle::Char& operator/=(Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
@@ -510,10 +505,10 @@ inline Beagle::Char& operator/=(Beagle::Char& inLeftChar, const Beagle::Char& in
 
 
 /*!
- *  \brief   Divide a Char with a char.
- *  \param   inLeftChar Left value from which the right char is divided.
- *  \param   inRightChar Right value to divide.
- *  \return  Result of the division.
+ *  \brief   Applies `/=` with a char to a Char in place (integer division, undefined if the divisor is 0).
+ *  \param   inLeftChar Char modified.
+ *  \param   inRightChar Right operand.
+ *  \return  A copy of \p inLeftChar after the operation (this overload returns by value).
  */
 inline Beagle::Char operator/=(Beagle::Char& inLeftChar, char inRightChar)
 {

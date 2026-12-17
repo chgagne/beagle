@@ -28,9 +28,12 @@
 
 /*!
  *  \file   Beagle/Core/ContainerT.hpp
- *  \brief  Definition of template ContainerT.
+ *  \brief  Definition of class template ContainerT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::ContainerT, the typed container used for the \c Bag type of
+ *  every class.
  */
 
 #ifndef Beagle_Core_ContainerT_hpp
@@ -51,11 +54,22 @@ namespace Beagle
 
 /*!
  *  \class ContainerT Beagle/Core/ContainerT.hpp "Beagle/Core/ContainerT.hpp"
- *  \brief Templated class defining a T-type container, inheriting from BaseType container.
- *  \param T Type of the values contained.
- *  \param BaseType Base type from which the actual uniform bag type is derived.
+ *  \brief Container of handles to \p T: the \c Bag type of class \p T.
+ *  \tparam T Class of the elements; must declare a \c Handle type.
+ *  \tparam BaseType Bag type of the base class of \p T (\c Base::Bag), from which
+ *    this container derives; ultimately Beagle::Container.
  *  \ingroup Core
  *  \ingroup DataStruct
+ *
+ *  ContainerT adds no storage to Beagle::Container: the elements are the
+ *  Object::Handle of its std::vector. It adds element access that returns
+ *  `T::Handle&` instead of `Object::Handle&` (operator[], at(), back()), by casting
+ *  the stored handle with Beagle::castHandleT. In a Debug build the cast and the
+ *  index are checked (Beagle::BadCastException, Beagle::AssertException); in other
+ *  builds they are not. Elements added through the std::vector interface
+ *  (push_back(), insert(), resize()) are not checked: storing a handle that does
+ *  not point to a \p T is an error found only when the element is accessed in a
+ *  Debug build. See \ref DataStruct.
  */
 template <class T, class BaseType>
 class ContainerT : public BaseType
@@ -71,13 +85,16 @@ public:
 	typedef ContainerT<ContainerT<T, BaseType>, typename BaseType::Bag> Bag;
 
 	explicit ContainerT(unsigned int inN = 0, typename T::Handle inModel = NULL);
+	//! Destroys the container; the objects are released through their handles.
 	virtual ~ContainerT()
 	{ }
 
 	/*!
-	 *  \brief  Access to a constant handle to the Nth element of the ContainerT.
-	 *  \param  inN Indice of the constant handle (T::Handle) to get.
-	 *  \return Constant handle (T::Handle) at the indice N.
+	 *  \brief  Returns the handle at an index, as a handle to \p T.
+	 *  \param  inN Index of the element, from 0.
+	 *  \return Constant reference to the handle; it may be NULL.
+	 *  \throw  Beagle::AssertException In a Debug build, if \p inN >= size().
+	 *  \throw  Beagle::BadCastException In a Debug build, if the element is not a \p T.
 	 */
 	inline const typename T::Handle& operator[](unsigned int inN) const
 	{
@@ -88,9 +105,11 @@ public:
 	}
 
 	/*!
-	 *  \brief  Acces to an handle the Nth element of the ContainerT.
-	 *  \param  inN Indice of the handle (T::Handle) to get.
-	 *  \return Pointer (T::Handle) at the indice N.
+	 *  \brief  Returns the handle at an index, as a handle to \p T that may be assigned.
+	 *  \param  inN Index of the element, from 0.
+	 *  \return Reference to the handle; it may be NULL.
+	 *  \throw  Beagle::AssertException In a Debug build, if \p inN >= size().
+	 *  \throw  Beagle::BadCastException In a Debug build, if the element is not a \p T.
 	 */
 	inline typename T::Handle& operator[](unsigned int inN)
 	{
@@ -101,9 +120,12 @@ public:
 	}
 
 	/*!
-	 *  \brief  Access to a handle to the Nth element of the ContainerT.
-	 *  \param  inN Index of the handle (T::Handle) to get.
-	 *  \return Pointer (T::Handle) at the index N.
+	 *  \brief  Returns the handle at an index, as operator[] does.
+	 *  \param  inN Index of the element, from 0.
+	 *  \return Reference to the handle; it may be NULL.
+	 *  \throw  Beagle::AssertException In a Debug build, if \p inN >= size(). Unlike
+	 *    std::vector::at(), there is no check in other builds.
+	 *  \throw  Beagle::BadCastException In a Debug build, if the element is not a \p T.
 	 */
 	inline typename T::Handle& at(unsigned int inN)
 	{
@@ -114,9 +136,12 @@ public:
 	}
 
 	/*!
-	 *  \brief  Access to a handle to the Nth element of the ContainerT.
-	 *  \param  inN Index of the handle (T::Handle) to get.
-	 *  \return const Pointer (T::Handle) at the index N.
+	 *  \brief  Returns the handle at an index, as operator[] does.
+	 *  \param  inN Index of the element, from 0.
+	 *  \return Constant reference to the handle; it may be NULL.
+	 *  \throw  Beagle::AssertException In a Debug build, if \p inN >= size(). Unlike
+	 *    std::vector::at(), there is no check in other builds.
+	 *  \throw  Beagle::BadCastException In a Debug build, if the element is not a \p T.
 	 */
 	inline const typename T::Handle& at(unsigned int inN) const
 	{
@@ -127,8 +152,10 @@ public:
 	}
 
 	/*!
-	 *  \brief  Access to a handle to the last element of the ContainerT.
-	 *  \return Pointer (T::Handle) at the index N.
+	 *  \brief  Returns the handle of the last element, as a handle to \p T.
+	 *  \return Reference to the last handle; it may be NULL.
+	 *  \throw  Beagle::RunTimeException If the container is empty (in every build).
+	 *  \throw  Beagle::BadCastException In a Debug build, if the element is not a \p T.
 	 */
 	inline typename T::Handle& back()
 	{
@@ -144,8 +171,10 @@ public:
 	}
 
 	/*!
-	 *  \brief  Access to a handle to the last element of the ContainerT.
-	 *  \return Pointer (T::Handle) at the index N.
+	 *  \brief  Returns the handle of the last element, as a handle to \p T.
+	 *  \return Constant reference to the last handle; it may be NULL.
+	 *  \throw  Beagle::RunTimeException If the container is empty (in every build).
+	 *  \throw  Beagle::BadCastException In a Debug build, if the element is not a \p T.
 	 */
 	inline const typename T::Handle& back() const
 	{
@@ -165,9 +194,10 @@ public:
 
 
 /*!
- *  \brief Construct a container.
- *  \param inN Initial size of the container.
- *  \param inModel Initial value of the composing elements.
+ *  \brief Constructs a container of \p inN copies of a handle.
+ *  \param inN Initial number of elements.
+ *  \param inModel Handle copied into every element: all the elements point to the
+ *    same object (NULL by default).
  */
 template <class T, class BaseType>
 Beagle::ContainerT<T, BaseType>::ContainerT(unsigned int inN, typename T::Handle inModel) :

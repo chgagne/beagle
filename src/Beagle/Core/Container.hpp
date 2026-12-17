@@ -28,42 +28,58 @@
 
 /*!
  *  \file   Beagle/Core/Container.hpp
- *  \brief  Container class for implementing the Bag data type.
+ *  \brief  Definition of class Container, the base of the Bag types.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Container, a vector of object handles that is itself an
+ *  object, and the \ref DataStruct group.
  */
 
 /*!
  *  \defgroup DataStruct Data Structures
  *  \ingroup Core
- *  \brief Object oriented data structures, part of the Core library.
+ *  \brief Containers of objects: Beagle::Container, its typed form Beagle::ContainerT
+ *    (the \c Bag types) and the string-keyed Beagle::Map.
  *
- *  The Open BEAGLE container is a random access table of heterogeneous objects. It is implemented as
- *  a dynamic array of specified smart pointers. Any objects that is a specialization of the contained
- *  type could be put in a container. The constraints are the same as those of the smart pointers: the
- *  objects must be allocated on the heap (via the \c new operator) and these objects must not be
- *  unallocated explicitly (i.e. \c delete of the objects are forbidden). Our container is
- *  implemented as a Beagle object that is also a STL vector of object handles.
+ *  \par Containers of handles
+ *  Beagle::Container is a Beagle::Object and a std::vector of Beagle::Object::Handle:
  *  \code
  *  class Container : public Object, public std::vector<Object::Handle> { ... };
  *  \endcode
- *  Built this way, our container could be manipulated by the STL generic algorithms. It is also possible
- *  to make container of containers, since a container is an object that can be smart pointed.
+ *  It holds smart pointers, not objects: its elements may be of any class derived
+ *  from Beagle::Object, several elements may point to the same object, and an
+ *  element may be a NULL handle. The objects must be allocated with \c new and are
+ *  deleted by the handles when no handle points to them any more; they must never
+ *  be deleted explicitly. Since a container is an object, it can itself be held by
+ *  a handle and be an element of another container. The std::vector interface and
+ *  the STL algorithms work on it directly.
  *
- *  As with the smart pointers and allocators, every Open BEAGLE type has a nested type that define a
- *  container of the specified type, the nested type named \c Bag. For example, the type that is a
- *  container of floating-point values, Beagle::Float, is the type Beagle::Float::Bag. The nested type
- *  is declared in classes as usual for the nested types \c Handle and \c Alloc, using a \c typedef
- *  to a template, in this case to template class Beagle::ContainerT.
+ *  \par Typed containers: the Bag types
+ *  Every class declares, beside its \c Handle and \c Alloc types, a nested type
+ *  \c Bag, a container of handles to that class:
  *  \code
  *  class MyClass : public SuperClass {
  *  public:
- *    typedef AllocatorT<MyClass,SuperClass::Alloc> Alloc;
- *    typedef PointerT<MyClass,SuperClass::Handle> Handle;
- *    typedef ContainerT<MyClass,SuperClass::Bag> Bag;
+ *    typedef AllocatorT<MyClass, SuperClass::Alloc> Alloc;
+ *    typedef PointerT<MyClass, SuperClass::Handle>  Handle;
+ *    typedef ContainerT<MyClass, SuperClass::Bag>   Bag;
  *  };
  *  \endcode
+ *  Beagle::ContainerT<T, BaseType> derives from the \c Bag of the base class, so
+ *  the bags form a hierarchy parallel to the classes (`BitStr::BitString::Bag`
+ *  derives from `Genotype::Bag`, which derives from `Member::Bag`, which derives
+ *  from Container) and adds an operator[] that returns `T::Handle`. The storage is the same in every bag: the vector of
+ *  Object::Handle of Beagle::Container. A ContainerT does not check, when an
+ *  element is inserted through the std::vector interface, that it is a \p T; the
+ *  check is made on access, in Debug builds only.
  *
+ *  Several framework classes are bags: a Beagle::Individual is a bag of genotypes,
+ *  a Beagle::Deme a bag of individuals, a Beagle::Vivarium a bag of demes.
+ *
+ *  \par Maps
+ *  Beagle::Map maps strings to object handles; Beagle::ComponentMap, the base of
+ *  Beagle::System, is a map of components.
  */
 
 
@@ -95,9 +111,31 @@ class PointerT;
 
 /*!
  *  \class Container Beagle/Core/Container.hpp "Beagle/Core/Container.hpp"
- *  \brief Basic container data structure, implemented as a vector of smart pointers.
+ *  \brief A vector of object handles that is itself an object.
  *  \ingroup Core
  *  \ingroup DataStruct
+ *
+ *  See \ref DataStruct for the role of containers and of the \c Bag types derived
+ *  from this class.
+ *
+ *  \par Comparison
+ *  isEqual() and isLess() compare the pointed objects element by element, with
+ *  their own isEqual() and isLess(), not the handles.
+ *
+ *  \par XML
+ *  A container is written as a `Bag` element holding one element per handle, as
+ *  written by the object's write(), or `<NullHandle/>` for a NULL handle:
+ *  \verbatim
+    <Bag>
+      (what the first object writes)
+      <NullHandle/>
+      (what the third object writes)
+    </Bag>
+    \endverbatim
+ *  read() does not create objects: the container must already hold as many
+ *  objects as the element has children, and each one reads its own child. Classes
+ *  whose elements must be allocated while reading (individuals, demes) override
+ *  read() or use their own reading methods.
  */
 class Container : public Object, public std::vector<Object::Handle>
 {
@@ -112,6 +150,7 @@ public:
 	typedef ContainerT<Container, Object::Bag> Bag;
 
 	explicit Container(unsigned int inN = 0, Object::Handle inModel = NULL);
+	//! Destroys the container; the objects are released through their handles.
 	virtual ~Container()
 	{ }
 
@@ -121,9 +160,10 @@ public:
 	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief  Standard const operator for accessing elements by index.
-	 *  \param  inN Index of element (first is 0).
-	 *  \return Smart pointer to element.
+	 *  \brief  Returns the handle at an index.
+	 *  \param  inN Index of the element, from 0.
+	 *  \return Constant reference to the handle; it may be NULL.
+	 *  \throw  Beagle::AssertException In a Debug build, if \p inN >= size().
 	 */
 	inline const Object::Handle& operator[](unsigned int inN) const
 	{
@@ -134,9 +174,10 @@ public:
 	}
 
 	/*!
-	 *  \brief Standard  operator for accessing elements by index.
-	 *  \param inN Index of element (first is 0).
-	 *  \return Smart pointer to element.
+	 *  \brief  Returns the handle at an index, which may be assigned.
+	 *  \param  inN Index of the element, from 0.
+	 *  \return Reference to the handle; it may be NULL.
+	 *  \throw  Beagle::AssertException In a Debug build, if \p inN >= size().
 	 */
 	inline Object::Handle& operator[](unsigned int inN)
 	{

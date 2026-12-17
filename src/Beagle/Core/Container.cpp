@@ -41,9 +41,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Container constructor.
+ *  \brief Constructs a container of \p inN copies of a handle.
  *  \param inN Initial number of elements.
- *  \param inModel Model of initial elements.
+ *  \param inModel Handle copied into every element: all the elements point to the
+ *    same object (NULL by default).
  */
 Container::Container(unsigned int inN, Object::Handle inModel) :
 	std::vector<Object::Handle>(inN, inModel)
@@ -51,13 +52,12 @@ Container::Container(unsigned int inN, Object::Handle inModel) :
 
 
 /*!
- *  \brief Compare equality of two containers.
- *  \param inRightObj Container to compare with *this.
- *  \return True if containers are equals, false otherwise.
- *  \throw BadCastException If compared containers are not of the same type.
- *  \par Note:
- *    Returns false if the container does not have the same size, returns true if the
- *    range [ 0, size()) are identical when compared element-by-element, and otherwise returns false.
+ *  \brief Tests whether two containers have the same size and equal elements.
+ *  \param inRightObj Container compared with this one.
+ *  \return True if the sizes are equal and each pair of elements is equal: both NULL,
+ *    or both non-NULL with Object::isEqual() true.
+ *  \throw Beagle::BadCastException In a Debug build, if \p inRightObj is not a
+ *    Container.
  */
 bool Container::isEqual(const Object& inRightObj) const
 {
@@ -73,14 +73,17 @@ bool Container::isEqual(const Object& inRightObj) const
 
 
 /*!
- *  \brief Evaluate lexicographical order of two containers.
- *  \param inRightObj Container to compare with *this.
- *  \return True if left container is less that the right one, false otherwise.
- *  \throw BadCastException If compared containers are not of the same type.
- *  \par Note:
- *    Returns true if the actual object is lexicographically less than the right object
- *    in the range [ 0, min(end(),inRightObj.end()) ) when compared element-by-element,
- *    and otherwise returns false.
+ *  \brief Tests whether this container comes before another, comparing their common
+ *    prefix.
+ *  \param inRightObj Container compared with this one.
+ *  \return True if, over the first \f$\min(n_1, n_2)\f$ elements, this container is
+ *    lexicographically less than \p inRightObj, the elements being compared with
+ *    Object::isLess() (a NULL handle is never less, nor greater).
+ *  \throw Beagle::BadCastException In a Debug build, if \p inRightObj is not a
+ *    Container.
+ *
+ *  The sizes are not compared: when one container is a prefix of the other, neither
+ *  is less than the other.
  */
 bool Container::isLess(const Object& inRightObj) const
 {
@@ -101,9 +104,15 @@ bool Container::isLess(const Object& inRightObj) const
 
 
 /*!
- *  \brief Read container from XML iterator.
- *  \param inIter XML iterator to read container from.
- *  \throw Beagle::IOException If any read error occur.
+ *  \brief Reads the elements of the container in place from a `Bag` element.
+ *  \param inIter The `Bag` element.
+ *  \throw Beagle::IOException If \p inIter is not a `Bag` element, or if its number
+ *    of child nodes differs from size().
+ *  \throw Beagle::AssertException In a Debug build, if an element to read is NULL.
+ *
+ *  The container is not resized and no object is allocated: the i-th child is read
+ *  by the i-th object, and a `<NullHandle/>` child sets the i-th handle to NULL.
+ *  All child nodes are counted, text and comments included.
  */
 void Container::read(Beagle::XML::ConstIterator inIter)
 {
@@ -134,9 +143,11 @@ void Container::read(Beagle::XML::ConstIterator inIter)
 
 
 /*!
- *  \brief Write Container into XML streamer.
- *  \param ioStreamer XML streamer.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the container as a `Bag` element, one child per element.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  Each object writes itself; a NULL handle is written `<NullHandle/>`.
  */
 void Container::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

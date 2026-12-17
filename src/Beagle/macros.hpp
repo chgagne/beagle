@@ -28,15 +28,38 @@
 
 /*!
  *  \file   Beagle/macros.hpp
- *  \brief  Contains some general Beagle macros and global functions.
+ *  \brief  General macros and inline utility functions of the Core library.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares the min, max and square macros, and the inline functions of the
+ *  \ref Utils group: NaN and infinity tests, NaN-aware minimum and maximum,
+ *  conversions between numbers and strings, ordinals and text wrapping.
  */
 
 /*!
  *  \defgroup Utils Utilities
  *  \ingroup Core
- *  \brief Miscelaneous utility classes and functions, part of the Core library.
+ *  \brief Small inline functions of the Core library: numeric tests, conversions
+ *    between numbers and strings, and text formatting.
+ *
+ *  The functions of this group are templates or inline functions declared in
+ *  `Beagle/macros.hpp`, in namespace Beagle. They are used throughout the
+ *  framework to write values into logs, milestones and messages and to read them
+ *  back:
+ *  - isNaN(), isInfinity() and isFinite() test floating-point values; maxOf() and
+ *    minOf() ignore a NaN operand (the other one is returned);
+ *  - int2str(), uint2str() and dbl2str() write numbers; str2int(), str2uint() and
+ *    str2dbl() read them. The readers are lenient: they read the longest valid
+ *    prefix and return 0 when there is none, without reporting an error. Code that
+ *    must reject malformed values reads them through a wrapper (Beagle::WrapperT
+ *    reads strictly). dbl2str() and str2dbl() write and read NaN and infinities as
+ *    `nan`, `inf` and `-inf`;
+ *  - uint2ordinal() writes "1st", "22nd", "113th" for log messages; wrapString()
+ *    wraps exception messages and the descriptions shown by `-OBhelp`.
+ *
+ *  The macros Beagle_MinM(), Beagle_MaxM() and Beagle_Pow2M() are kept for older
+ *  code; they evaluate their arguments more than once.
  */
 
 #ifndef Beagle_macros_hpp
@@ -61,31 +84,31 @@
 
 /*!
  *  \def    Beagle_MinM(X1,X2)
- *  \brief  Calculate the minimum between two values.
+ *  \brief  Expands to the smaller of two values; each argument may be evaluated twice.
  *  \param  X1 First value to compare.
  *  \param  X2 Second value to compare.
- *  \return Minimum of the two values.
- *  \deprecated Use inline function minOf instead.
+ *  \return \p X2 if \p X1 < \p X2 is false (equal values, or a NaN), else \p X1.
+ *  \deprecated Use the inline function Beagle::minOf instead.
  */
 #define Beagle_MinM(X1, X2) (((X1) < (X2)) ? (X1) : (X2))
 
 
 /*!
  *  \def    Beagle_MaxM(X1,X2)
- *  \brief  Calculate the maximum between two values.
+ *  \brief  Expands to the larger of two values; each argument may be evaluated twice.
  *  \param  X1 First value to compare.
  *  \param  X2 Second value to compare.
- *  \return Maximum of the two values.
- *  \deprecated Use inline function maxOf instead.
+ *  \return \p X2 if \p X1 > \p X2 is false (equal values, or a NaN), else \p X1.
+ *  \deprecated Use the inline function Beagle::maxOf instead.
  */
 #define Beagle_MaxM(X1, X2) (((X1) > (X2)) ? (X1) : (X2))
 
 /*!
- *  \def    Beagle_Pow2M(X1,X2)
- *  \brief  Calculate the square of a value.
- *  \param  X Value to compute the square.
- *  \return Square of value.
- *  \deprecated Use inline function pow2Of instead.
+ *  \def    Beagle_Pow2M(X)
+ *  \brief  Expands to the square of a value; the argument is evaluated twice.
+ *  \param  X Value to square.
+ *  \return \p X * \p X.
+ *  \deprecated Use the inline function Beagle::pow2Of instead.
  */
 #define Beagle_Pow2M(X) ((X) * (X))
 
@@ -95,9 +118,9 @@ namespace Beagle
 
 
 /*!
- *  \brief Test if a floating-point number is in a not-a-number state.
- *  \param inValue Value to evaluate not-a-number state.
- *  \return True if the floating-point value is not-a-number, otherwise false.
+ *  \brief Tests whether a floating-point value is NaN.
+ *  \param inValue Value tested.
+ *  \return True if \p inValue is NaN, that is if it does not compare equal to itself.
  *  \ingroup Utils
  */
 template <class T>
@@ -108,9 +131,10 @@ inline bool isNaN(const T& inValue)
 
 
 /*!
- *  \brief Test if a floating-point number is infinite.
- *  \param inValue Value to evaluate finiteness.
- *  \return True if the floating-point value is equal to infinity, otherwise false.
+ *  \brief Tests whether a floating-point value is plus or minus infinity.
+ *  \param inValue Value tested.
+ *  \return True if \p inValue equals \f$+\infty\f$ or \f$-\infty\f$, false otherwise
+ *    (NaN included).
  *  \ingroup Utils
  */
 template <class T>
@@ -129,9 +153,9 @@ inline bool isInfinity(const T& inValue)
 
 
 /*!
- *  \brief Test if a floating-point number is finite, that is not NaN or infinite.
- *  \param inValue Value to evaluate finiteness.
- *  \return True if the floating-point value is finite, otherwise false.
+ *  \brief Tests whether a floating-point value is finite, that is neither NaN nor infinite.
+ *  \param inValue Value tested.
+ *  \return True if \p inValue is finite.
  *  \ingroup Utils
  */
 template <class T>
@@ -142,10 +166,11 @@ inline bool isFinite(const T& inValue)
 
 
 /*!
- *  \brief Evaluate the maximum of two values.
- *  \param inValue1 First value from which we want the maximum.
- *  \param inValue2 Second value from which we want the maximum.
- *  \return Maximum value between inValue1 and inValue2.
+ *  \brief Returns the larger of two values, ignoring a NaN.
+ *  \param inValue1 First value.
+ *  \param inValue2 Second value.
+ *  \return The larger value. If one value is NaN, the other one is returned
+ *    (\p inValue2 if both are); if the values are equal, \p inValue2.
  *  \ingroup Utils
  */
 template <class T>
@@ -160,10 +185,11 @@ inline T maxOf(const T& inValue1, const T& inValue2)
 
 
 /*!
- *  \brief Evaluate the minimum of two values.
- *  \param inValue1 First value from which we want the minimum.
- *  \param inValue2 Second value from which we want the minimum.
- *  \return Minimum value between inValue1 and inValue2.
+ *  \brief Returns the smaller of two values, ignoring a NaN.
+ *  \param inValue1 First value.
+ *  \param inValue2 Second value.
+ *  \return The smaller value. If one value is NaN, the other one is returned
+ *    (\p inValue2 if both are); if the values are equal, \p inValue2.
  *  \ingroup Utils
  */
 template <class T>
@@ -178,9 +204,9 @@ inline T minOf(const T& inValue1, const T& inValue2)
 
 
 /*!
- *  \brief Evaluate square of a number (X^2).
- *  \param inValue Value to evaluate the square.
- *  \return Square of the value.
+ *  \brief Returns the square of a value.
+ *  \param inValue Value to square.
+ *  \return \f$x^2\f$, computed as \p inValue * \p inValue.
  *  \ingroup Utils
  */
 template <class T>
@@ -191,9 +217,10 @@ inline T pow2Of(const T& inValue)
 
 
 /*!
- *  \brief Evaluate absolute value of a number.
- *  \param inValue Value to evaluate the absolute value.
- *  \return Absolute value of the input.
+ *  \brief Returns the absolute value of a number.
+ *  \param inValue Value.
+ *  \return -\p inValue if \p inValue < 0, else \p inValue. Specializations for
+ *    double, float, long and int call the C library functions.
  *  \ingroup Utils
  */
 template <class T>
@@ -204,9 +231,9 @@ inline T absolute(const T& inValue)
 
 
 /*!
- *  \brief Evaluate absolute value of a double.
- *  \param inValue Double to evaluate the absolute value.
- *  \return Absolute value of the input.
+ *  \brief Returns the absolute value of a double, with std::fabs.
+ *  \param inValue Value.
+ *  \return Absolute value of \p inValue.
  *  \ingroup Utils
  */
 template <>
@@ -217,9 +244,9 @@ inline double absolute(const double& inValue)
 
 
 /*!
- *  \brief Evaluate absolute value of a float.
- *  \param inValue Float to evaluate the absolute value.
- *  \return Absolute value of the input.
+ *  \brief Returns the absolute value of a float, with std::fabs.
+ *  \param inValue Value.
+ *  \return Absolute value of \p inValue.
  *  \ingroup Utils
  */
 template <>
@@ -230,9 +257,9 @@ inline float absolute(const float& inValue)
 
 
 /*!
- *  \brief Evaluate absolute value of a long integer.
- *  \param inValue Long integer to evaluate the absolute value.
- *  \return Absolute value of the input.
+ *  \brief Returns the absolute value of a long, with std::labs.
+ *  \param inValue Value.
+ *  \return Absolute value of \p inValue.
  *  \ingroup Utils
  */
 template <>
@@ -243,9 +270,9 @@ inline long absolute(const long& inValue)
 
 
 /*!
- *  \brief Evaluate absolute value of a int.
- *  \param inValue Integer to evaluate the absolute value.
- *  \return Absolute value of the input.
+ *  \brief Returns the absolute value of an int, with std::abs.
+ *  \param inValue Value.
+ *  \return Absolute value of \p inValue.
  *  \ingroup Utils
  */
 template <>
@@ -256,9 +283,10 @@ inline int absolute(const int& inValue)
 
 
 /*!
- *  \brief Round double to the nearest integer, rounding half-way cases away from 0.
- *  \param inValue Value to round
- *  \return Rounded values to nearest integer.
+ *  \brief Rounds a double to the nearest integer, half-way cases away from 0.
+ *  \param inValue Value to round.
+ *  \return \f$\lfloor x + 0.5 \rfloor\f$ for \f$x \ge 0\f$, \f$\lceil x - 0.5 \rceil\f$
+ *    for \f$x < 0\f$ (2.5 gives 3, -2.5 gives -3), as a double.
  *  \ingroup Utils
  */
 inline double round(double inValue)
@@ -268,9 +296,9 @@ inline double round(double inValue)
 
 
 /*!
- *  \brief  Convert an integer into a string.
- *  \param  inInteger Integer to convert into a string.
- *  \return string containing conversion of the integer.
+ *  \brief  Writes an integer in decimal.
+ *  \param  inInteger Integer to write.
+ *  \return Decimal text of \p inInteger, with a leading '-' if negative.
  *  \ingroup Utils
  */
 inline std::string int2str(long inInteger)
@@ -283,9 +311,11 @@ inline std::string int2str(long inInteger)
 
 
 /*!
- *  \brief  Convert a string into a integer.
- *  \param  inString String to convert into an integer.
- *  \return Long containing the conversion of the string.
+ *  \brief  Reads an integer from a string, leniently.
+ *  \param  inString Text to read; leading blanks are skipped.
+ *  \return The integer read with std::istream (the longest valid prefix, so "12abc"
+ *    gives 12). An empty or non-numeric string gives 0, an out-of-range value the
+ *    nearest bound of long; no error is reported.
  *  \ingroup Utils
  */
 inline long str2int(const std::string& inString)
@@ -298,9 +328,9 @@ inline long str2int(const std::string& inString)
 
 
 /*!
- *  \brief  Convert an unsigned integer into a string.
- *  \param  inInteger Integer to convert into a string.
- *  \return string containing conversion of the integer.
+ *  \brief  Writes an unsigned integer in decimal.
+ *  \param  inInteger Integer to write.
+ *  \return Decimal text of \p inInteger.
  *  \ingroup Utils
  */
 inline std::string uint2str(unsigned long inInteger)
@@ -313,9 +343,11 @@ inline std::string uint2str(unsigned long inInteger)
 
 
 /*!
- *  \brief  Convert a string into an unsigned integer.
- *  \param  inString String to convert into an integer.
- *  \return Unsigned long containing the conversion of the string.
+ *  \brief  Reads an unsigned integer from a string, leniently.
+ *  \param  inString Text to read; leading blanks are skipped.
+ *  \return The value read with std::istream (the longest valid prefix). An empty or
+ *    non-numeric string gives 0; no error is reported. A leading '-' is accepted by
+ *    the stream and wraps the value ("-1" gives the largest unsigned long).
  *  \ingroup Utils
  */
 inline unsigned long str2uint(const std::string& inString)
@@ -328,10 +360,12 @@ inline unsigned long str2uint(const std::string& inString)
 
 
 /*!
- *  \brief  Convert a double into a string.
- *  \param  inDouble Double to convert into a string.
- *  \param  inPrecision Precision of the conversion (significant digits).
- *  \return String containing conversion of the double.
+ *  \brief  Writes a double as text.
+ *  \param  inDouble Value to write.
+ *  \param  inPrecision Number of significant digits (std::ostream precision in the
+ *    default floating-point format, as printf's `%g`).
+ *  \return Text of \p inDouble; NaN is written `nan` and infinities `inf` and `-inf`,
+ *    which str2dbl() reads back.
  *  \ingroup Utils
  *
  *  The default of 12 digits is meant for messages and descriptions. A value that is
@@ -358,9 +392,11 @@ inline std::string dbl2str(double inDouble, unsigned int inPrecision = 12)
 
 
 /*!
- *  \brief  Convert a string into a double.
- *  \param  inString String to convert into a double.
- *  \return Double containing the conversion of the string.
+ *  \brief  Reads a double from a string, leniently.
+ *  \param  inString Text to read. The exact strings `nan`, `inf` and `-inf` give NaN
+ *    and the infinities; anything else is read with std::istream.
+ *  \return The value read (the longest valid prefix). An empty or non-numeric string
+ *    gives 0; no error is reported.
  *  \ingroup Utils
  */
 inline double str2dbl(const std::string& inString)
@@ -393,9 +429,12 @@ inline double str2dbl(const std::string& inString)
 
 
 /*!
- *  \brief Convert a integer to its ordinal form , i.e. 1 -> 1st, 22 -> 22nd.
- *  \param inNumber Integer to convert.
- *  \return Ordinal form of the number.
+ *  \brief Writes an unsigned integer as an English ordinal: 1st, 22nd, 113th.
+ *  \param inNumber Integer to write.
+ *  \return Ordinal text. The suffix is "th" for numbers ending in 11, 12 or 13, else
+ *    "st", "nd" or "rd" for a last digit of 1, 2 or 3, else "th". Numbers of five
+ *    digits or more get a comma every three digits ("12,345th"); 1000 to 9999 do
+ *    not.
  *  \author Matthew Walker
  *  \author Christian Gagne
  *  \ingroup Utils
@@ -447,10 +486,25 @@ inline std::string uint2ordinal(unsigned int inNumber)
 
 
 /*!
- *  \brief Wrap a string to fit a given line witdh.
- *  \param ioString String to wrap.
- *  \param inLineWidth Line width of the converted string.
+ *  \brief Wraps a text in place to lines of at most a given width.
+ *  \param ioString Text to wrap; modified in place.
+ *  \param inLineWidth Maximum number of characters per line; 0 leaves the text
+ *    unchanged.
  *  \ingroup Utils
+ *
+ *  The text is scanned once, line by line:
+ *  - at the start of each line (the first one, and each line that follows a
+ *    newline, inserted or already in the text), the blanks (spaces and tabs) are
+ *    removed, and then one newline if it comes next. An empty line of the text is
+ *    therefore removed;
+ *  - when a line reaches \p inLineWidth characters, the last blank seen in it is
+ *    replaced by a newline; if the line has no blank, a newline is inserted at the
+ *    width, cutting the word;
+ *  - if only blanks remain, they are erased together with the character before them
+ *    (the newline that ended the previous line).
+ *
+ *  A text made only of blanks makes the last step erase from position -1, which
+ *  throws std::out_of_range.
  */
 inline void wrapString(std::string& ioString, unsigned int inLineWidth = 80)
 {

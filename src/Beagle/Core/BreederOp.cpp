@@ -39,8 +39,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Build breeder operator.
- *  \param inName Name of the breeder operator.
+ *  \brief Constructs a breeder operator.
+ *  \param inName Name of the operator, normally its type name in the factory.
  */
 BreederOp::BreederOp(std::string inName) :
 	Operator(inName)
@@ -48,9 +48,10 @@ BreederOp::BreederOp(std::string inName) :
 
 
 /*!
- *  \brief Write breeder operator into XML streamer.
- *  \param ioStreamer XML streamer to write breeder operator into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the operator as an element named after it, with the content written
+ *    by writeContent().
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
  */
 void BreederOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -63,7 +64,14 @@ void BreederOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 
 
 /*!
- *  \brief Write breeder operator content into XML streamer, without opening/closing tags.
+ *  \brief Writes the attributes and content of the operator's element, without the
+ *    element itself; writes nothing here.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  Subclasses override it to write their attributes, such as the register keys
+ *  they use (`repropb="ec.repro.prob"` for a selection operator). It is called by
+ *  write() and by Beagle::BreederNode::write().
  */
 void BreederOp::writeContent(Beagle::XML::Streamer&, bool) const
 { }

@@ -39,10 +39,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new BadCastException using data given.
- *  \param inMessage    Message related to the exception.
- *  \param inFileName   File name where the exception is detected (throwed).
- *  \param inLineNumber Line number where the exception is detected (throwed).
+ *  \brief Constructs a BadCastException.
+ *  \param inMessage    Message explaining the failed conversion.
+ *  \param inFileName   Source file where the conversion failed.
+ *  \param inLineNumber Line where the conversion failed.
  */
 BadCastException::BadCastException(std::string  inMessage,
                                    std::string  inFileName,
@@ -52,8 +52,8 @@ BadCastException::BadCastException(std::string  inMessage,
 
 
 /*!
- *  \brief  Get the name of the exception.
- *  \return Name of the exception.
+ *  \brief  Returns the name of the exception class.
+ *  \return "Beagle::BadCastException".
  */
 const char* BadCastException::getExceptionName() const throw()
 {
