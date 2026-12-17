@@ -133,6 +133,29 @@ void Evolver::evolve(Vivarium::Handle ioVivarium, System::Handle ioSystem)
 		}
 		lEvolContext->setDemeIndex(lDemeIndex);
 		lEvolContext->setGeneration(lGeneration);
+		// A milestone written within a generation: the evaluation counts of the
+		// vivarium are kept in the context, not in the milestone (whose vivarium
+		// statistics, invalidated by the first deme's evaluation operator, are written
+		// empty). They are rebuilt from the deme statistics: the count of the
+		// generation is the sum of the counts of the demes already done in it, and the
+		// vivarium total is the sum of the deme totals (each evaluation adds one to
+		// its deme's total and to the vivarium's). The vivarium statistics of the
+		// generation then count every evaluation, as in an uninterrupted run.
+		if(lDemeIndex != 0) {
+			unsigned int lProcessed = 0, lTotal = 0;
+			for(unsigned int i = 0; i < ioVivarium->size(); ++i) {
+				Stats::Handle lDemeStats = (*ioVivarium)[i]->getStats();
+				if((lDemeStats == NULL) || (lDemeStats->isValid() == false)) continue;
+				if(lDemeStats->existItem("total-processed")) {
+					lTotal += (unsigned int)lDemeStats->getItem("total-processed");
+				}
+				if((i < lDemeIndex) && (lDemeStats->getGeneration() == lGeneration) && lDemeStats->existItem("processed")) {
+					lProcessed += (unsigned int)lDemeStats->getItem("processed");
+				}
+			}
+			lEvolContext->setProcessedVivarium(lProcessed);
+			lEvolContext->setTotalProcessedVivarium(lTotal);
+		}
 	}
 
 	while(lEvolContext->getContinueFlag()) {
