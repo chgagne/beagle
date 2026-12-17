@@ -55,6 +55,7 @@ ctest --test-dir build --output-on-failure -LE slow
 
 ## Style
 
+- Doxygen comments: `docs/doxygen-style.md` (class blocks with Algorithm, Register parameters, XML, Threading and life cycle sections where they apply; every `\param`, `\return`, `\throw`; explain layouts and algorithms in depth where it matters). Every member must be documented: `Doxyfile.in` warns on undocumented members and parameters, and `docs.yml` fails on any warning but the six "potential recursive class relation" notes of ContainerT/PointerT. Name base types and typedefs of another scope with their full namespace (`Beagle::Genotype::Bag::Alloc`), or Doxygen detaches the class's definitions. `scripts/strip-comments-compare.py <rev>` proves a change touches comments only.
 - C++ layout: `scripts/format.sh` (clang-format 23 with the repository's `.clang-format`: tabs, Beagle brace placement, aligned declarations, spaces around binary operators, no column limit, comments and include order untouched). Run it before committing; the CI job `clang-format` runs `scripts/format.sh --check`. Unbuilt code and `third_party/` are out of its scope. The one-time reformat commit is listed in `.git-blame-ignore-revs` (`git config blame.ignoreRevsFile .git-blame-ignore-revs`).
 - Commit messages: short imperative subject, body explaining why, list of changed sources when relevant.
 - Docs, ChangeLog, PR text: plain and factual, no em dashes, no marketing tone, no claim that the branch doesn't back up (for example, don't say an issue is fixed until the CI job that exercises it has passed).

@@ -751,6 +751,19 @@ Open BEAGLE Change Log
     under the ant was lost). spambase read out of range on a data set of
     fewer than 400 rows. The knapsack size message names the right keys.
 
+- Reference manual rewritten
+  Every class, method and member of the built libraries and examples has a
+  Doxygen comment written from the code, following docs/doxygen-style.md:
+  data layouts, algorithms (with formulas and references, and the points
+  where the code departs from them), register parameters with their types
+  and defaults, XML formats with examples, threading and life cycle. The
+  examples are part of the manual, as tutorials. Formulas are rendered
+  with LaTeX: with BEAGLE_BUILD_DOCS=ON the configure needs latex, dvips
+  and gs (see building.md). The docs workflow fails on any undocumented
+  member or parameter. Nine headers name their base types with their full
+  namespace, so that Doxygen attaches every definition to its class; the
+  compiled code is unchanged. Copyright notices run to 2026.
+
 - Restarts reproduce uninterrupted runs
   Every double read back from a milestone is written with 17 significant
   digits (9 for float), the minimum for an exact round trip: Double, Float
