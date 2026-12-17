@@ -538,10 +538,9 @@ inline Beagle::UInt& operator/=(Beagle::UInt& inLeftUInt, const Beagle::UInt& in
  *  \brief Divides a Beagle::UInt by an `unsigned int` in place.
  *  \param inLeftUInt Wrapper divided by \p inRightUInt; changed in place.
  *  \param inRightUInt Right operand.
- *  \return A copy of \p inLeftUInt after the division, not \p inLeftUInt itself as the
- *    other compound assignments return.
+ *  \return Reference to \p inLeftUInt, after the change.
  */
-inline Beagle::UInt operator/=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
+inline Beagle::UInt& operator/=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUInt.getWrappedValue() /= inRightUInt;

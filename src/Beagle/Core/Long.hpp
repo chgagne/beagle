@@ -553,12 +553,11 @@ inline Beagle::Long& operator/=(Beagle::Long& inLeftLong, const Beagle::Long& in
  *  \brief Divides a Beagle::Long by a long, in place.
  *  \param inLeftLong Wrapper modified.
  *  \param inRightLong Right operand.
- *  \return A copy of \p inLeftLong after the change. Unlike the other compound
- *    assignments, this one returns a copy, not a reference.
+ *  \return Reference to \p inLeftLong, after the change.
  *
  *  Integer division, truncated toward zero.
  */
-inline Beagle::Long operator/=(Beagle::Long& inLeftLong, long inRightLong)
+inline Beagle::Long& operator/=(Beagle::Long& inLeftLong, long inRightLong)
 {
 	Beagle_StackTraceBeginM();
 	inLeftLong.getWrappedValue() /= inRightLong;

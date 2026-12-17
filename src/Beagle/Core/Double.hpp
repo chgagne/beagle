@@ -311,10 +311,9 @@ inline Beagle::Double operator+(const Beagle::Double& inLeftDouble, double inRig
  *  \brief Adds a Double to a Double, in place.
  *  \param inLeftDouble Double modified, receives the sum.
  *  \param inRightDouble Right operand.
- *  \return A copy of \p inLeftDouble after the operation (returned by value,
- *    not by reference).
+ *  \return Reference to \p inLeftDouble, after the change.
  */
-inline Beagle::Double operator+=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+inline Beagle::Double& operator+=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	inLeftDouble.getWrappedValue() += inRightDouble.getWrappedValue();
@@ -327,10 +326,9 @@ inline Beagle::Double operator+=(Beagle::Double& inLeftDouble, const Beagle::Dou
  *  \brief Adds a plain double to a Double, in place.
  *  \param inLeftDouble Double modified, receives the sum.
  *  \param inRightDouble Right operand.
- *  \return A copy of \p inLeftDouble after the operation (returned by value,
- *    not by reference).
+ *  \return Reference to \p inLeftDouble, after the change.
  */
-inline Beagle::Double operator+=(Beagle::Double& inLeftDouble, double inRightDouble)
+inline Beagle::Double& operator+=(Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	inLeftDouble.getWrappedValue() += inRightDouble;
@@ -371,10 +369,9 @@ inline Beagle::Double operator-(const Beagle::Double& inLeftDouble, double inRig
  *  \brief Subtracts a Double from a Double, in place.
  *  \param inLeftDouble Double modified, receives the difference.
  *  \param inRightDouble Right operand.
- *  \return A copy of \p inLeftDouble after the operation (returned by value,
- *    not by reference).
+ *  \return Reference to \p inLeftDouble, after the change.
  */
-inline Beagle::Double operator-=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+inline Beagle::Double& operator-=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	inLeftDouble.getWrappedValue() -= inRightDouble.getWrappedValue();
@@ -387,10 +384,9 @@ inline Beagle::Double operator-=(Beagle::Double& inLeftDouble, const Beagle::Dou
  *  \brief Subtracts a plain double from a Double, in place.
  *  \param inLeftDouble Double modified, receives the difference.
  *  \param inRightDouble Right operand.
- *  \return A copy of \p inLeftDouble after the operation (returned by value,
- *    not by reference).
+ *  \return Reference to \p inLeftDouble, after the change.
  */
-inline Beagle::Double operator-=(Beagle::Double& inLeftDouble, double inRightDouble)
+inline Beagle::Double& operator-=(Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	inLeftDouble.getWrappedValue() -= inRightDouble;
@@ -431,10 +427,9 @@ inline Beagle::Double operator*(const Beagle::Double& inLeftDouble, double inRig
  *  \brief Multiplies a Double by a Double, in place.
  *  \param inLeftDouble Double modified, receives the product.
  *  \param inRightDouble Right operand.
- *  \return A copy of \p inLeftDouble after the operation (returned by value,
- *    not by reference).
+ *  \return Reference to \p inLeftDouble, after the change.
  */
-inline Beagle::Double operator*=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+inline Beagle::Double& operator*=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	inLeftDouble.getWrappedValue() *= inRightDouble.getWrappedValue();
@@ -447,10 +442,9 @@ inline Beagle::Double operator*=(Beagle::Double& inLeftDouble, const Beagle::Dou
  *  \brief Multiplies a Double by a plain double, in place.
  *  \param inLeftDouble Double modified, receives the product.
  *  \param inRightDouble Right operand.
- *  \return A copy of \p inLeftDouble after the operation (returned by value,
- *    not by reference).
+ *  \return Reference to \p inLeftDouble, after the change.
  */
-inline Beagle::Double operator*=(Beagle::Double& inLeftDouble, double inRightDouble)
+inline Beagle::Double& operator*=(Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	inLeftDouble.getWrappedValue() *= inRightDouble;
@@ -491,10 +485,9 @@ inline Beagle::Double operator/(const Beagle::Double& inLeftDouble, double inRig
  *  \brief Divides a Double by a Double, in place.
  *  \param inLeftDouble Double modified, receives the quotient.
  *  \param inRightDouble Right operand.
- *  \return A copy of \p inLeftDouble after the operation (returned by value,
- *    not by reference).
+ *  \return Reference to \p inLeftDouble, after the change.
  */
-inline Beagle::Double operator/=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+inline Beagle::Double& operator/=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	inLeftDouble.getWrappedValue() /= inRightDouble.getWrappedValue();
@@ -507,10 +500,9 @@ inline Beagle::Double operator/=(Beagle::Double& inLeftDouble, const Beagle::Dou
  *  \brief Divides a Double by a plain double, in place.
  *  \param inLeftDouble Double modified, receives the quotient.
  *  \param inRightDouble Right operand.
- *  \return A copy of \p inLeftDouble after the operation (returned by value,
- *    not by reference).
+ *  \return Reference to \p inLeftDouble, after the change.
  */
-inline Beagle::Double operator/=(Beagle::Double& inLeftDouble, double inRightDouble)
+inline Beagle::Double& operator/=(Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	inLeftDouble.getWrappedValue() /= inRightDouble;

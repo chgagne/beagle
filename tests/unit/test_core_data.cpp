@@ -198,3 +198,50 @@ TEST_CASE("LoggerXML closes the console document when the console is turned off 
 	CHECK(lOut.find("<Log>early-message</Log>") != std::string::npos);
 	CHECK(lOut.find("</Beagle>") != std::string::npos);
 }
+
+
+// [Core-4] [Core-6] [Core-1] operator/= with a fundamental right operand
+// returned a copy, unlike the other compound assignments; Double and Float
+// returned copies for all of them.
+TEST_CASE("The compound assignments of the numeric wrappers return a reference")
+{
+	Beagle::Char   lChar(8);
+	Beagle::UChar  lUChar(8);
+	Beagle::Short  lShort(8);
+	Beagle::UShort lUShort(8);
+	Beagle::Int    lInt(8);
+	Beagle::UInt   lUInt(8);
+	Beagle::Long   lLong(8);
+	Beagle::ULong  lULong(8);
+	Beagle::Float  lFloat(8.f);
+	Beagle::Double lDouble(8.);
+	CHECK(std::is_lvalue_reference<decltype(lChar /= char(2))>::value);
+	CHECK(std::is_lvalue_reference<decltype(lUChar /= (unsigned char)2)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lShort /= short(2))>::value);
+	CHECK(std::is_lvalue_reference<decltype(lUShort /= (unsigned short)2)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lInt /= 2)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lUInt /= 2u)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lLong /= 2l)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lULong /= 2ul)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lFloat += 2.f)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lFloat += lFloat)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lFloat -= 2.f)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lFloat -= lFloat)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lFloat *= 2.f)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lFloat *= lFloat)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lFloat /= 2.f)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lFloat /= lFloat)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lDouble += 2.)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lDouble += lDouble)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lDouble -= 2.)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lDouble -= lDouble)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lDouble *= 2.)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lDouble *= lDouble)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lDouble /= 2.)>::value);
+	CHECK(std::is_lvalue_reference<decltype(lDouble /= lDouble)>::value);
+	// The value itself is changed in place.
+	lInt /= 2;
+	CHECK(lInt.getWrappedValue() == 4);
+	lDouble /= 2.;
+	CHECK(lDouble.getWrappedValue() == 4.);
+}
