@@ -221,7 +221,14 @@ void GP::Invoker::execute(GP::Datum& outResult, GP::Context& ioContext)
 			throw Beagle_RunTimeExceptionM(lMessage);
 		}
 		lArg->pushExecutionContext(getNumberArguments(), ioContext);
-		invoke(outResult, lTree, ioContext);
+		try {
+			invoke(outResult, lTree, ioContext);
+		} catch(...) {
+			// Pop the frames of this call, so that a caller that catches the
+			// exception (a node or time limit, for example) can run again.
+			lArg->popExecutionContext();
+			throw;
+		}
 		lArg->popExecutionContext();
 	}
 	Beagle_StackTraceEndM();

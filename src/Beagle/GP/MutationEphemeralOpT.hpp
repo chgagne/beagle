@@ -232,7 +232,7 @@ bool Beagle::GP::MutationEphemeralOpT<T>::mutate(Beagle::Individual& ioIndividua
 	Beagle_StackTraceBeginM();
 	Beagle_LogDetailedM(
 		ioContext.getSystem().getLogger(),
-		std::string("Mutating ") + uint2ordinal(ioContext.getGenotypeIndex() + 1) +
+		std::string("Mutating ") + uint2ordinal(ioContext.getIndividualIndex() + 1) +
 			std::string(" individual with GP::MutationEphemeralOpT"));
 
 	GP::Individual& lIndividual = castObjectT<GP::Individual&>(ioIndividual);

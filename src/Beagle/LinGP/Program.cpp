@@ -165,8 +165,9 @@ bool LinGP::Program::isEqual(const Object& inRightObj) const
  *  \param ioContext Context of the reading; it must be a Beagle::LinGP::Context,
  *    and its genotype index selects the instruction set used.
  *  \throw Beagle::IOException If the element is not `Genotype`, its `type` is
- *    present and not `LinGP-Program`, a child is not an element, or a child names
- *    no instruction of the instruction set.
+ *    present and not `LinGP-Program`, the super set has no instruction set for
+ *    the genotype index, a child is not an element, or a child names no
+ *    instruction of the instruction set.
  *  \throw Beagle::RunTimeException If the system has no component named
  *    `LinGP-InstructionSuperSet`.
  *
@@ -193,6 +194,12 @@ void LinGP::Program::readWithContext(Beagle::XML::ConstIterator inIter, Beagle::
 	LinGP::Context&                    lLinGPContext = castObjectT<LinGP::Context&>(ioContext);
 	LinGP::InstructionSuperSet::Handle lInsSS =
 		castHandleT<LinGP::InstructionSuperSet>(lLinGPContext.getSystem().getComponent("LinGP-InstructionSuperSet"));
+	if(ioContext.getGenotypeIndex() >= lInsSS->getInstructionSets().size()) {
+		std::ostringstream lOSS;
+		lOSS << "no instruction set for program " << (ioContext.getGenotypeIndex() + 1);
+		lOSS << ": the instruction super set has " << lInsSS->getInstructionSets().size() << " instruction sets";
+		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
+	}
 	LinGP::InstructionSet::Handle lInstructionSet = lInsSS->getInstructionSets()[ioContext.getGenotypeIndex()];
 
 	clear();

@@ -87,8 +87,8 @@ void GP::ModuleCompressOp::registerParams(Beagle::System& ioSystem)
 	}
 	{
 		std::ostringstream lOSS;
-		lOSS << "Probability of an individual being compress. Expansion randomly selects a ";
-		lOSS << "subtree, create a module from it and change the subtree for a reference to ";
+		lOSS << "Probability of an individual being compressed. Compression randomly selects a ";
+		lOSS << "subtree, creates a module from it and replaces the subtree by a call to ";
 		lOSS << "the module.";
 		Register::Description lDescription(
 			"Probability of an individual being compressed",
@@ -419,6 +419,8 @@ bool GP::ModuleCompressOp::listCompressionCandidates(
  *  \param ioContext Evolutionary context; must be a Beagle::GP::Context. Its
  *    individual and genotype are set to each compressed individual and tree, and
  *    restored at the end.
+ *  \throw Beagle::ValidationException If `gp.ema.maxargs` is 0 (and
+ *    `gp.ema.compresspb` is not).
  *  \throw Beagle::RunTimeException If the system has no `GP-ModuleVector`
  *    component.
  *
@@ -439,6 +441,7 @@ void GP::ModuleCompressOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioCont
 		std::string("Creating modules of the ") +
 			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 	if(mCompressProba->getWrappedValue() == 0.0) return;
+	Beagle_ValidateParameterM(mMaxModulesArgs->getWrappedValue() > 0, "gp.ema.maxargs", ">0");
 
 	// Cleaning up module vector once at each generation.
 	if(ioContext.getDemeIndex() == 0) {

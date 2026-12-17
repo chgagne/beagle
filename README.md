@@ -29,6 +29,7 @@ The Open BEAGLE architecture follows strong principles of object oriented progra
 * Complete implementation of tree-based GP
 * Automatically defined functions (ADF) for GP
 * Constrained GP tree operators with support for strongly-typed GP
+* Linear GP (`Beagle::LinGP`: programs as sequences of instructions; example `lingp_symbreg`)
 * Co-evolution support based on multi-threading (`Beagle::Coev`: one `std::thread` per population, sharing a `Coev::Exchange`; examples `coev_symbreg` and `ipd`)
 * Island model (`Beagle::Island`: islands as threads of one program with an in-process transport, synchronous migration by default; an MPI transport, `Beagle::IslandMPI`, with the option `BEAGLE_MPI`; example `island_maxfct`)
 * Many examples for the various algorithms

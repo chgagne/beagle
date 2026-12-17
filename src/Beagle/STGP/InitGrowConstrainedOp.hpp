@@ -86,8 +86,9 @@ namespace STGP
  *    primitive set's weights;
  *
  *  and its arguments are built with \f$(\max(m - 1, 1), M - 1)\f$. If the root
- *  fails, initTree() starts again with an empty tree, without limit, as the full
- *  method does: it never ends when no valid tree exists within the depths.
+ *  fails, initTree() starts again with an empty tree, up to 1000 times, as the
+ *  full method does, then throws a Beagle::RunTimeException: no valid tree exists
+ *  within the depths.
  *
  *  \par
  *  With `gp.init.kozagrow` true and \f$M \ge 2\f$, initTree() replaces \e m by 2,

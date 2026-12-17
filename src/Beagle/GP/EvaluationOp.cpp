@@ -116,8 +116,9 @@ void GP::EvaluationOp::setNumberOfThreads(unsigned int /*inCount*/)
  *    must be the one the primitive holds.
  *  \param ioContext Context of the evaluation; its system gives the primitive
  *    super set.
- *  \throw Beagle::RunTimeException If the system has no primitive super set, or
- *    no primitive set holds a primitive named \p inName.
+ *  \throw Beagle::RunTimeException If the system has no primitive super set
+ *    (thrown by Beagle::System::getComponent()), or no primitive set holds a
+ *    primitive named \p inName.
  *
  *  Each primitive set that holds a primitive of that name has it set, so a
  *  variable shared by the main tree and the ADF trees is set once. The value is
@@ -134,9 +135,6 @@ void GP::EvaluationOp::setValue(std::string   inName,
 	Beagle_StackTraceBeginM();
 	GP::PrimitiveSuperSet::Handle lSuperSet =
 		castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
-	if(lSuperSet == NULL) {
-		throw Beagle_RunTimeExceptionM("There should be a GP::PrimitiveSuperSet component in the system");
-	}
 	bool lValueFound = false;
 	Beagle_LogDebugM(
 		ioContext.getSystem().getLogger(),

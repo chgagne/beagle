@@ -380,8 +380,7 @@ TEST_CASE("sle-07: the STGP shrink mutation and constrained initializations reje
 }
 
 
-#ifndef BEAGLE_NDEBUG
-// The size checks of LinGP::InitializationOp are compiled in Debug builds only.
+// The size checks of LinGP::InitializationOp run in every build (see also test_lingp.cpp).
 TEST_CASE("sle-04: LinGP::InitializationOp rejects a minimum size above the maximum size")
 {
 	Beagle::LinGP::InitializationOp lInitOp(Beagle::IntArray(1, 5), Beagle::IntArray(1, 2));
@@ -390,12 +389,11 @@ TEST_CASE("sle-04: LinGP::InitializationOp rejects a minimum size above the maxi
 	std::string                     lMessage;
 	try {
 		lInitOp.initIndividual(lIndividual, lContext);
-	} catch(Beagle::RunTimeException& inException) {
+	} catch(Beagle::ValidationException& inException) {
 		lMessage = inException.getMessage();
 	}
-	CHECK(lMessage.find("1st minimum initialization size parameter is bigger") != std::string::npos);
+	CHECK(lMessage == "The parameter lingp.init.maxsize is invalid (value 1 below the minimum size).");
 }
-#endif // BEAGLE_NDEBUG
 
 TEST_CASE("sle-05: LinGP::EvaluationOp can be constructed with a name")
 {
@@ -403,14 +401,15 @@ TEST_CASE("sle-05: LinGP::EvaluationOp can be constructed with a name")
 	CHECK(lEvalOp.getName() == "NamedLinGPEvalOp");
 }
 
-TEST_CASE("sle-10: LinGP::InstructionSuperSet::read rejects more sets than it holds")
+TEST_CASE("sle-10: LinGP::InstructionSuperSet::readWithSystem rejects more sets than it holds")
 {
 	Beagle::LinGP::InstructionSuperSet lSuperSet;
 	lSuperSet.insert(new Beagle::LinGP::InstructionSet);
+	Beagle::System             lSystem;
 	Beagle::XML::Document      lDocument;
 	Beagle::XML::ConstIterator lRoot =
-		parseText(lDocument, "<InstructionSuperSet><InstructionSet/><InstructionSet/></InstructionSuperSet>");
-	CHECK_THROWS_AS(lSuperSet.read(lRoot), Beagle::IOException);
+		parseText(lDocument, "<LinGP-InstructionSuperSet><InstructionSet/><InstructionSet/></LinGP-InstructionSuperSet>");
+	CHECK_THROWS_AS(lSuperSet.readWithSystem(lRoot, lSystem), Beagle::IOException);
 }
 
 TEST_CASE("gp-07: reading a GP tree does not draw random numbers")
@@ -539,3 +538,426 @@ TEST_CASE("sle-09: LinGP::Program::interpret resets the execution counter and co
 	lProgram->interpret(lContext);
 	CHECK(lSeen.size() == 1);
 }
+
+
+namespace
+{
+
+// A Double argument that shows the depth of its per-thread frame stacks.
+class StackArgument : public Beagle::GP::ArgumentT<Beagle::Double>
+{
+public:
+	explicit StackArgument(unsigned int inEvalMode, unsigned int inIndex = eGenerator) :
+		Beagle::GP::ArgumentT<Beagle::Double>(inEvalMode, inIndex, "ARG")
+	{ }
+	size_t caches() { return mSharedData->mCaches.local().size(); }
+	size_t contexts() { return mSharedData->mEvalContext.local().size(); }
+};
+
+// A terminal whose execution throws.
+class ThrowingLeaf : public Beagle::GP::Primitive
+{
+public:
+	ThrowingLeaf() :
+		Beagle::GP::Primitive(0, "THROW")
+	{ }
+	virtual void execute(Beagle::GP::Datum&, Beagle::GP::Context&) { throw Beagle_RunTimeExceptionM("thrown by THROW"); }
+};
+
+// A call with two arguments, standing in for the invoker of an ADF.
+class TwoArgNode : public Beagle::GP::Primitive
+{
+public:
+	TwoArgNode() :
+		Beagle::GP::Primitive(2, "TWOARGS")
+	{ }
+	virtual void execute(Beagle::GP::Datum&, Beagle::GP::Context&) { }
+};
+
+// A one-argument invoker of a fixed tree whose invocation throws.
+class ThrowingInvoker : public Beagle::GP::Invoker
+{
+public:
+	explicit ThrowingInvoker(Beagle::GP::Tree::Handle inTree) :
+		Beagle::GP::Invoker(0, 1, "TINV", "ARG"),
+		mTree(inTree)
+	{ }
+	virtual Handle                   generateInvoker(unsigned int, std::string, std::string, Beagle::GP::Context&) const { return NULL; }
+	virtual void                     getCandidatesToInvoke(std::vector<unsigned int>&, unsigned int, Beagle::GP::Context&) const { }
+	virtual Beagle::GP::Tree::Handle getInvokedTree(Beagle::GP::Context&) const { return mTree; }
+	virtual void                     invoke(Beagle::GP::Datum&, Beagle::GP::Tree::Handle, Beagle::GP::Context&) { throw Beagle_RunTimeExceptionM("thrown by the invoked tree"); }
+
+private:
+	Beagle::GP::Tree::Handle mTree;
+};
+
+} // namespace
+
+TEST_CASE("gp-19: GP::Argument keeps its frames when the evaluation of an argument throws")
+{
+	for(unsigned int lMode : {Beagle::GP::Argument::eCaching, Beagle::GP::Argument::eJustInTime}) {
+		CAPTURE(lMode);
+		Beagle::System::Handle   lSystem = makeGPSystem(new Beagle::GP::PrimitiveSet);
+		Beagle::GP::Tree::Handle lTree = new Beagle::GP::Tree;
+		lTree->push_back(Beagle::GP::Node(new TwoArgNode, 3));
+		lTree->push_back(Beagle::GP::Node(new ThrowingLeaf, 1));
+		lTree->push_back(Beagle::GP::Node(new Beagle::GP::TokenT<Beagle::Double>("B", Beagle::Double(2.5)), 1));
+		Beagle::GP::Context::Handle lContext = new Beagle::GP::Context;
+		lContext->setSystemHandle(lSystem);
+		lContext->setGenotypeHandle(lTree);
+		lContext->pushCallStack(0);
+
+		StackArgument lArg(lMode, 0);
+		lArg.pushExecutionContext(2, *lContext);
+		const size_t lCaches = lArg.caches();
+		REQUIRE(lArg.contexts() == 1);
+		Beagle::Double lResult;
+		CHECK_THROWS_AS(lArg.execute(lResult, *lContext), Beagle::RunTimeException);
+		CHECK(lArg.caches() == lCaches);
+		CHECK(lArg.contexts() == 1);
+		lArg.popExecutionContext();
+		CHECK(lArg.caches() == 0);
+		CHECK(lArg.contexts() == 0);
+	}
+}
+
+TEST_CASE("gp-19: GP::Invoker pops the argument frames when the invoked tree throws")
+{
+	StackArgument*                   lArg = new StackArgument(Beagle::GP::Argument::eCaching);
+	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
+	lSet->insert(new Beagle::GP::TokenT<Beagle::Double>("X", Beagle::Double(1.0)));
+	lSet->insert(lArg); // the set holds the reference
+	Beagle::System::Handle lSystem = makeGPSystem(lSet);
+	initSystem(*lSystem, {});
+	Beagle::GP::Tree::Handle lCalled = makeTree(0, {Beagle::GP::Node(new Beagle::GP::TokenT<Beagle::Double>("X", Beagle::Double(1.0)), 1)});
+	lCalled->setNumberArguments(1);
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	lIndividual->push_back(lCalled);
+	Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+	lContext->setGenotypeHandle(lCalled);
+	lContext->setGenotypeIndex(0);
+
+	ThrowingInvoker lInvoker(lCalled);
+	Beagle::Double  lResult;
+	CHECK_THROWS_AS(lInvoker.execute(lResult, *lContext), Beagle::RunTimeException);
+	CHECK(lArg->caches() == 0);
+	CHECK(lArg->contexts() == 0);
+}
+
+namespace
+{
+
+// The message of GP::InitHalfOp::initIndividual after inSet changes the register.
+std::string gpInitMessage(std::function<void(Beagle::Register&)> inSet, Beagle::GP::PrimitiveSuperSet::Handle inSuperSet = NULL)
+{
+	if(inSuperSet == NULL) {
+		inSuperSet = new Beagle::GP::PrimitiveSuperSet;
+		inSuperSet->insert(makeBoolSet());
+	}
+	Beagle::System::Handle lSystem = makeGPSystem(inSuperSet);
+	Beagle::GP::InitHalfOp lInitOp;
+	initSystem(*lSystem, {&lInitOp}, inSet);
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	Beagle::GP::Context::Handle    lContext = makeContext(lSystem, lIndividual);
+	try {
+		lInitOp.initIndividual(*lIndividual, *lContext);
+	} catch(Beagle::Exception& inException) {
+		return inException.getMessage();
+	}
+	return "";
+}
+
+} // namespace
+
+TEST_CASE("GP-2: GP::InitializationOp validates its depth, tree and argument ranges in every build")
+{
+	CHECK(gpInitMessage(nullptr) == "");
+	CHECK(gpInitMessage([](Beagle::Register& ioRegister) {
+			  entry<Beagle::UInt>(ioRegister, "gp.init.mindepth").getWrappedValue() = 4;
+			  entry<Beagle::UInt>(ioRegister, "gp.init.maxdepth").getWrappedValue() = 3;
+		  }) == "The parameter gp.init.maxdepth is invalid (below gp.init.mindepth).");
+	CHECK(gpInitMessage([](Beagle::Register& ioRegister) {
+			  entry<Beagle::UInt>(ioRegister, "gp.init.mintree").getWrappedValue() = 2;
+		  }) == "The parameter gp.init.maxtree is invalid (below gp.init.mintree).");
+	CHECK(gpInitMessage([](Beagle::Register& ioRegister) {
+			  entry<Beagle::UIntArray>(ioRegister, "gp.tree.minargs").assign(1, 2);
+			  entry<Beagle::UIntArray>(ioRegister, "gp.tree.maxargs").assign(1, 1);
+		  }) == "The parameter gp.tree.maxargs is invalid (below gp.tree.minargs for tree 1).");
+	CHECK(gpInitMessage(nullptr, new Beagle::GP::PrimitiveSuperSet).find("no primitive sets in the primitive super set") != std::string::npos);
+}
+
+TEST_CASE("GP-2: GP::Module::giveReference without a module to call returns a generator")
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
+	lSet->insert(new Beagle::GP::TokenT<Beagle::Double>("X", Beagle::Double(1.0)));
+	Beagle::GP::Module::Handle lModule = new Beagle::GP::Module;
+	lSet->insert(lModule);
+	Beagle::System::Handle lSystem = makeGPSystem(lSet);
+	initSystem(*lSystem, {});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	Beagle::GP::Tree::Handle       lTree = makeTree(0, {});
+	lIndividual->push_back(lTree);
+	Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+	lContext->setGenotypeHandle(lTree);
+	lContext->setGenotypeIndex(0);
+	Beagle::GP::Primitive::Handle lReference = lModule->giveReference(1, *lContext);
+	REQUIRE(lReference.getPointer() != nullptr);
+	CHECK(Beagle::castHandleT<Beagle::GP::Module>(lReference)->getIndex() == Beagle::GP::Invoker::eGenerator);
+}
+
+TEST_CASE("GP-2: GP::InitGrowOp names the primitive set of the tree, not the tree, when it has no leaf")
+{
+	// One set, without a leaf; the second tree of an individual uses it too.
+	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
+	lSet->insert(new Beagle::GP::And);
+	Beagle::System::Handle lSystem = makeGPSystem(lSet);
+	Beagle::GP::InitGrowOp lInitOp;
+	initSystem(*lSystem, {&lInitOp});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	Beagle::GP::Context::Handle    lContext = makeContext(lSystem, lIndividual);
+	Beagle::GP::Tree::Handle       lTree = makeTree(0, {});
+	lContext->setGenotypeHandle(lTree);
+	lContext->setGenotypeIndex(1);
+	std::string lMessage;
+	try {
+		lInitOp.initTree(*lTree, 1, 1, *lContext);
+	} catch(Beagle::RunTimeException& inException) {
+		lMessage = inException.getMessage();
+	}
+	CHECK(lMessage == "There is no leaf (primitive without argument) in the 1st primitive set!");
+}
+
+namespace
+{
+
+// What the console logger of ioSystem writes, at level inLevel, while inCall runs.
+std::string captureLog(Beagle::System& ioSystem, unsigned int inLevel, const std::function<void()>& inCall)
+{
+	entry<Beagle::UInt>(ioSystem.getRegister(), "lg.console.level").getWrappedValue() = inLevel;
+	std::ostringstream lCapture;
+	std::streambuf*    lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	try {
+		inCall();
+		ioSystem.getLogger().terminate();
+	} catch(...) {
+		std::cout.rdbuf(lOldBuf);
+		throw;
+	}
+	std::cout.rdbuf(lOldBuf);
+	return lCapture.str();
+}
+
+} // namespace
+
+TEST_CASE("GP-3/GP-4: GP log messages give 1-based ordinals")
+{
+#ifndef BEAGLE_NDEBUG
+	// Verbose messages are compiled in Debug builds only.
+	SUBCASE("Primitive::validate names the parent node from 1st")
+	{
+		Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet(&typeid(Beagle::Bool));
+		lSet->insert(new Beagle::GP::TokenT<Beagle::Double>("D", Beagle::Double(1.0)));
+		Beagle::System::Handle lSystem = makeGPSystem(lSet);
+		initSystem(*lSystem, {});
+		Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+		lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lSet->getPrimitiveByName("NOT"), 2), Beagle::GP::Node(lSet->getPrimitiveByName("D"), 1)}));
+		Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+		lContext->setGenotypeHandle((*lIndividual)[0]);
+		lContext->setGenotypeIndex(0);
+		lContext->pushCallStack(0);
+		lContext->pushCallStack(1);
+		bool              lValid = true;
+		const std::string lLog = captureLog(*lSystem, 6, [&]() { lValid = (*(*lIndividual)[0])[1].mPrimitive->validate(*lContext); });
+		CHECK_FALSE(lValid);
+		INFO(lLog);
+		CHECK(lLog.find("required by its parent ('NOT') at the 1st node of the same tree") != std::string::npos);
+	}
+#endif // BEAGLE_NDEBUG
+	SUBCASE("MutationInsertOp names the tree from 1st")
+	{
+		Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+		Beagle::System::Handle           lSystem = makeGPSystem(lSet);
+		Beagle::GP::MutationInsertOp     lMutationOp;
+		initSystem(*lSystem, {&lMutationOp});
+		Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+		lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1)}));
+		Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+		bool                        lMutated = false;
+		const std::string           lLog = captureLog(*lSystem, 6, [&]() { lMutated = lMutationOp.mutate(*lIndividual, *lContext); });
+		REQUIRE(lMutated);
+		INFO(lLog);
+		CHECK(lLog.find("of the 1st tree of the actual individual") != std::string::npos);
+	}
+	SUBCASE("MutationEphemeralOpT names the individual, not the tree")
+	{
+		Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
+		lSet->insert(new Beagle::GP::EphemeralDouble);
+		Beagle::System::Handle                lSystem = makeGPSystem(lSet);
+		Beagle::GP::MutationEphemeralDoubleOp lMutationOp;
+		initSystem(*lSystem, {&lMutationOp});
+		Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+		lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lSet->getPrimitiveByName("E"), 1)}));
+		Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+		lContext->setIndividualIndex(4);
+		lContext->setGenotypeIndex(0);
+		const std::string lLog = captureLog(*lSystem, 4, [&]() { lMutationOp.mutate(*lIndividual, *lContext); });
+		INFO(lLog);
+		CHECK(lLog.find("Mutating 5th individual") != std::string::npos);
+	}
+}
+
+namespace
+{
+
+// Mutates fresh copies of a tree inRuns times; after each call, the context must
+// hold the genotype it held before (a sentinel tree, index 7) and an empty call stack.
+void checkMutationRestoresContext(Beagle::EC::MutationOp& ioMutationOp, Beagle::GP::PrimitiveSet::Handle inSet,
+                                  const std::vector<Beagle::GP::Node>& inNodes, unsigned int inRuns,
+                                  std::function<void(Beagle::Register&)> inSet2 = nullptr)
+{
+	Beagle::System::Handle lSystem = makeGPSystem(inSet);
+	initSystem(*lSystem, {&ioMutationOp}, inSet2);
+	Beagle::GP::Tree::Handle lSentinel = makeTree(0, {});
+	for(unsigned int i = 0; i < inRuns; ++i) {
+		Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+		lIndividual->push_back(makeTree(0, inNodes));
+		Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+		lContext->setGenotypeHandle(lSentinel);
+		lContext->setGenotypeIndex(7);
+		lContext->emptyCallStack();
+		ioMutationOp.mutate(*lIndividual, *lContext);
+		CHECK(lContext->getGenotypeIndex() == 7);
+		CHECK(lContext->getGenotypeHandle() == lSentinel);
+		CHECK(lContext->getCallStackSize() == 0);
+	}
+}
+
+} // namespace
+
+TEST_CASE("GP-3: the GP mutations restore the context's genotype and leave the call stack empty")
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+	// AND(OR(A, B), NOT(A)): depth 3.
+	const std::vector<Beagle::GP::Node> lNodes = {
+		Beagle::GP::Node(lSet->getPrimitiveByName("AND"), 6), Beagle::GP::Node(lSet->getPrimitiveByName("OR"), 3),
+		Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1), Beagle::GP::Node(lSet->getPrimitiveByName("B"), 1),
+		Beagle::GP::Node(lSet->getPrimitiveByName("NOT"), 2), Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1)};
+	SUBCASE("MutationStandardOp, including the early return on a node deeper than gp.tree.maxdepth")
+	{
+		Beagle::GP::MutationStandardOp lOp;
+		checkMutationRestoresContext(lOp, lSet, lNodes, 20, [](Beagle::Register& ioRegister) {
+			entry<Beagle::UInt>(ioRegister, "gp.tree.maxdepth").getWrappedValue() = 1;
+		});
+	}
+	SUBCASE("MutationShrinkOp")
+	{
+		Beagle::GP::MutationShrinkOp lOp;
+		checkMutationRestoresContext(lOp, lSet, lNodes, 20);
+	}
+	SUBCASE("MutationSwapOp, including a node with no replacement")
+	{
+		Beagle::GP::MutationSwapOp lOp;
+		checkMutationRestoresContext(lOp, lSet, lNodes, 20);
+		// XOR has 2 arguments but is not in the set: no primitive of the set replaces NOT(A) below.
+		Beagle::GP::PrimitiveSet::Handle lNoNot = new Beagle::GP::PrimitiveSet;
+		lNoNot->insert(new Beagle::GP::And);
+		lNoNot->insert(new Beagle::GP::TokenT<Beagle::Bool>("A", Beagle::Bool(true)));
+		Beagle::GP::MutationSwapOp lOp2;
+		checkMutationRestoresContext(lOp2, lNoNot, {Beagle::GP::Node(new Beagle::GP::Not, 2), Beagle::GP::Node(lNoNot->getPrimitiveByName("A"), 1)}, 20);
+	}
+	SUBCASE("MutationSwapSubtreeOp")
+	{
+		Beagle::GP::MutationSwapSubtreeOp lOp;
+		checkMutationRestoresContext(lOp, lSet, lNodes, 20);
+	}
+	SUBCASE("MutationInsertOp")
+	{
+		Beagle::GP::MutationInsertOp lOp;
+		checkMutationRestoresContext(lOp, lSet, lNodes, 20);
+	}
+}
+
+#ifndef BEAGLE_NDEBUG
+TEST_CASE("GP-1/GP-3: the one-argument NOT primitives assert on an argument index of 1 (Debug)")
+{
+	Beagle::GP::Context    lContext;
+	Beagle::GP::Not        lNot;
+	Beagle::GP::BitwiseNot lBitwiseNot;
+	CHECK(lNot.getArgType(0, lContext) == &typeid(Beagle::Bool));
+	CHECK(lBitwiseNot.getArgType(0, lContext) == &typeid(Beagle::Int));
+	CHECK_THROWS_AS(lNot.getArgType(1, lContext), Beagle::AssertException);
+	CHECK_THROWS_AS(lBitwiseNot.getArgType(1, lContext), Beagle::AssertException);
+}
+#endif // BEAGLE_NDEBUG
+
+TEST_CASE("GP-1/GP-4: GP::Tree::deparse writes tokens by name and handles ABS and arguments")
+{
+	Beagle::GP::TokenT<Beagle::Double>::Handle lX = new Beagle::GP::TokenT<Beagle::Double>("X", Beagle::Double(0.5));
+	Beagle::GP::ArgumentT<Beagle::Double>      lArgGenerator;
+	Beagle::GP::Tree::Handle                   lTree = makeTree(0, {Beagle::GP::Node(new Beagle::GP::AddT<Beagle::Double>, 4), Beagle::GP::Node(lX, 1), Beagle::GP::Node(new Beagle::GP::AbsT<Beagle::Double>, 2), Beagle::GP::Node(lArgGenerator.generateArgument(1), 1)});
+	std::string                                lExpression;
+	CHECK_NOTHROW(lExpression = lTree->deparse());
+	CHECK(lExpression == "(X+ABS(ARG1))");
+}
+
+TEST_CASE("GP-4: GP::PrimitiveSet::insert makes the next selection see the new primitive")
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
+	lSet->insert(new Beagle::GP::TokenT<Beagle::Bool>("A", Beagle::Bool(true)));
+	Beagle::System::Handle lSystem = makeGPSystem(lSet);
+	initSystem(*lSystem, {});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	Beagle::GP::Context::Handle    lContext = makeContext(lSystem, lIndividual);
+	REQUIRE(lSet->select(Beagle::GP::Primitive::eTerminal, *lContext)->getName() == "A");
+	lSet->insert(new Beagle::GP::TokenT<Beagle::Bool>("B", Beagle::Bool(false)), 1000.0);
+	bool lSawB = false;
+	for(unsigned int i = 0; i < 50; ++i) {
+		if(lSet->select(Beagle::GP::Primitive::eTerminal, *lContext)->getName() == "B") lSawB = true;
+	}
+	CHECK(lSawB);
+}
+
+TEST_CASE("STGP-1: the constrained initializations stop with a message when no valid tree exists")
+{
+	// Root type Bool; NOT takes a Bool, and the only leaf is a Double: no valid tree.
+	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet(&typeid(Beagle::Bool));
+	lSet->insert(new Beagle::GP::Not);
+	lSet->insert(new Beagle::GP::TokenT<Beagle::Double>("D", Beagle::Double(1.0)));
+	Beagle::System::Handle              lSystem = makeGPSystem(lSet);
+	Beagle::STGP::InitGrowConstrainedOp lGrowOp;
+	Beagle::STGP::InitFullConstrainedOp lFullOp;
+	initSystem(*lSystem, {&lGrowOp, &lFullOp});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	Beagle::GP::Context::Handle    lContext = makeContext(lSystem, lIndividual);
+	Beagle::GP::Tree::Handle       lTree = makeTree(0, {});
+	lContext->setGenotypeHandle(lTree);
+	lContext->setGenotypeIndex(0);
+	CHECK_THROWS_AS(lFullOp.initTree(*lTree, 1, 2, *lContext), Beagle::RunTimeException);
+	CHECK_THROWS_AS(lGrowOp.initTree(*lTree, 1, 2, *lContext), Beagle::RunTimeException);
+}
+
+#ifndef BEAGLE_NDEBUG
+TEST_CASE("STGP-1: STGP::CrossoverConstrainedOp::mate asserts that the parents are distinct (Debug)")
+{
+	Beagle::GP::PrimitiveSet::Handle     lSet = makeBoolSet();
+	Beagle::System::Handle               lSystem = makeGPSystem(lSet);
+	Beagle::STGP::CrossoverConstrainedOp lCrossoverOp;
+	initSystem(*lSystem, {&lCrossoverOp});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lSet->getPrimitiveByName("AND"), 3), Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1), Beagle::GP::Node(lSet->getPrimitiveByName("B"), 1)}));
+	Beagle::GP::Context::Handle lContext1 = makeContext(lSystem, lIndividual);
+	Beagle::GP::Context::Handle lContext2 = makeContext(lSystem, lIndividual);
+	// The assertion must be the one at the start of mate(), not a later one.
+	std::string  lFile;
+	unsigned int lLine = 0;
+	try {
+		lCrossoverOp.mate(*lIndividual, *lContext1, *lIndividual, *lContext2);
+	} catch(Beagle::AssertException& inException) {
+		lFile = inException.getFileName();
+		lLine = inException.getLineNumber();
+	}
+	INFO(lFile << ":" << lLine);
+	CHECK(lFile.find("CrossoverConstrainedOp.cpp") != std::string::npos);
+	CHECK(lLine < 240);
+}
+#endif // BEAGLE_NDEBUG

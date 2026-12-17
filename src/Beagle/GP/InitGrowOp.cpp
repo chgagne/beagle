@@ -104,7 +104,7 @@ unsigned int GP::InitGrowOp::initSubTreeGrow(GP::Tree&    ioTree,
 		lPrimit = lPrimitSet.select(GP::Primitive::eBranch, ioContext);
 		if(!lPrimit) {
 			std::string lMessage = "There is no branch (primitive with arguments) in the ";
-			lMessage += uint2ordinal(ioContext.getGenotypeIndex() + 1);
+			lMessage += uint2ordinal(ioTree.getPrimitiveSetIndex() + 1);
 			lMessage += " primitive set!";
 			throw Beagle_RunTimeExceptionM(lMessage);
 		}
@@ -113,7 +113,7 @@ unsigned int GP::InitGrowOp::initSubTreeGrow(GP::Tree&    ioTree,
 		lPrimit = lPrimitSet.select(GP::Primitive::eTerminal, ioContext);
 		if(!lPrimit) {
 			std::string lMessage = "There is no leaf (primitive without argument) in the ";
-			lMessage += uint2ordinal(ioContext.getGenotypeIndex() + 1);
+			lMessage += uint2ordinal(ioTree.getPrimitiveSetIndex() + 1);
 			lMessage += " primitive set!";
 			throw Beagle_RunTimeExceptionM(lMessage);
 		}
@@ -122,7 +122,7 @@ unsigned int GP::InitGrowOp::initSubTreeGrow(GP::Tree&    ioTree,
 		lPrimit = lPrimitSet.select(GP::Primitive::eAny, ioContext);
 		if(!lPrimit) {
 			std::string lMessage = "There is no primitive in the ";
-			lMessage += uint2ordinal(ioContext.getGenotypeIndex() + 1);
+			lMessage += uint2ordinal(ioTree.getPrimitiveSetIndex() + 1);
 			lMessage += " primitive set!";
 			throw Beagle_RunTimeExceptionM(lMessage);
 		}

@@ -236,7 +236,7 @@ bool STGP::MutationInsertConstrainedOp::mutate(Beagle::Individual& ioIndividual,
 		// Mutation successful, log messages and return
 		std::ostringstream lOSS;
 		lOSS << "Successfully inserted a new node at index " << lChosenNodeIndex;
-		lOSS << " of the " << uint2ordinal(lChosenTree) << " tree of the actual individual";
+		lOSS << " of the " << uint2ordinal(lChosenTree + 1) << " tree of the actual individual";
 		Beagle_LogTraceM(
 			ioContext.getSystem().getLogger(),
 			lOSS.str());

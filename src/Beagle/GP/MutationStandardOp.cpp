@@ -117,9 +117,9 @@ void GP::MutationStandardOp::registerParams(Beagle::System& ioSystem)
  *  \brief Replaces the subtree at a random node of a GP individual by a new one.
  *  \param ioIndividual Individual to mutate; must be a Beagle::GP::Individual.
  *  \param ioContext Evolutionary context; must be a Beagle::GP::Context. Its
- *    genotype is set to the new tree while the subtree is grown and restored after
- *    a mutation; when the chosen node is too deep, it is left on the chosen tree.
- *    Its call stack is set to the ancestors of the chosen node and not restored.
+ *    genotype is set to the new tree while the subtree is grown and restored at the
+ *    end, also when the chosen node is too deep. Its call stack holds the ancestors
+ *    of the chosen node while the subtree is grown, and is left empty.
  *  \return True if the individual was mutated, false if the chosen node is deeper
  *    than `gp.tree.maxdepth`.
  *
@@ -171,6 +171,9 @@ bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Co
 				std::string(") is greater than the maximum depth allowed for a tree (") +
 				uint2str(lMaxTreeDepth) + std::string("; specified by the register variable ") +
 				std::string("'gp.tree.maxdepth').  Mutation attempt failed"));
+		lContext.emptyCallStack();
+		lContext.setGenotypeIndex(lOldGenotypeIndex);
+		lContext.setGenotypeHandle(lOldGenotypeHandle);
 		return false;
 	}
 
@@ -262,6 +265,7 @@ bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Co
 	lNewTree->fixSubTreeSize();
 
 	// Restore original context values
+	lContext.emptyCallStack();
 	lContext.setGenotypeIndex(lOldGenotypeIndex);
 	lContext.setGenotypeHandle(lOldGenotypeHandle);
 

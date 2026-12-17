@@ -117,7 +117,7 @@ unsigned int STGP::InitGrowConstrainedOp::initConstrainedSubTreeGrow(GP::Tree&  
 			lPrimit = lPrimitSet.select(GP::Primitive::eBranch, ioContext);
 			if(!lPrimit) {
 				string lMessage = "There is no branch (primitive with argument) in the ";
-				lMessage += uint2ordinal(ioContext.getGenotypeIndex() + 1);
+				lMessage += uint2ordinal(ioTree.getPrimitiveSetIndex() + 1);
 				lMessage += " primitive set!";
 				throw Beagle_RunTimeExceptionM(lMessage);
 			}
@@ -126,7 +126,7 @@ unsigned int STGP::InitGrowConstrainedOp::initConstrainedSubTreeGrow(GP::Tree&  
 			lPrimit = lPrimitSet.select(GP::Primitive::eTerminal, ioContext);
 			if(!lPrimit) {
 				string lMessage = "There is no leaf (primitive without argument) in the ";
-				lMessage += uint2ordinal(ioContext.getGenotypeIndex() + 1);
+				lMessage += uint2ordinal(ioTree.getPrimitiveSetIndex() + 1);
 				lMessage += " primitive set!";
 				throw Beagle_RunTimeExceptionM(lMessage);
 			}
@@ -135,7 +135,7 @@ unsigned int STGP::InitGrowConstrainedOp::initConstrainedSubTreeGrow(GP::Tree&  
 			lPrimit = lPrimitSet.select(GP::Primitive::eAny, ioContext);
 			if(!lPrimit) {
 				string lMessage = "There is no primitive in the ";
-				lMessage += uint2ordinal(ioContext.getGenotypeIndex() + 1);
+				lMessage += uint2ordinal(ioTree.getPrimitiveSetIndex() + 1);
 				lMessage += " primitive set!";
 				throw Beagle_RunTimeExceptionM(lMessage);
 			}
@@ -214,10 +214,10 @@ void STGP::InitGrowConstrainedOp::registerParams(Beagle::System& ioSystem)
  *    tree).
  *  \return Size of the tree or subtree built, never 0.
  *  \throw Beagle::ValidationException If `gp.try` is 0.
+ *  \throw Beagle::RunTimeException If 1000 calls build no valid tree.
  *
- *  Calls initConstrainedSubTreeGrow() until it succeeds, without limit (see the
- *  class description: it does not return when no valid tree exists within the
- *  depths).
+ *  Calls initConstrainedSubTreeGrow() until it succeeds, at most 1000 times (see
+ *  the class description).
  */
 unsigned int STGP::InitGrowConstrainedOp::initTree(GP::Tree&    outTree,
                                                    unsigned int inMinDepth,
@@ -245,10 +245,17 @@ unsigned int STGP::InitGrowConstrainedOp::initTree(GP::Tree&    outTree,
 			std::string(" and minimum depth ") + uint2str(inMinDepth) + std::string(") to initialize the ") +
 			uint2ordinal(ioContext.getGenotypeIndex() + 1) + std::string(" tree"));
 
-	unsigned int lSubTreeSize;
-	do {
-		lSubTreeSize = initConstrainedSubTreeGrow(outTree, inMinDepth, inMaxDepth, ioContext);
-	} while(lSubTreeSize == 0);
-	return lSubTreeSize;
+	// A typed primitive set may admit no valid tree at all: give up after a bound
+	// on the restarts instead of looping forever.
+	const unsigned int lMaxRestarts = 1000;
+	for(unsigned int lRestart = 0; lRestart < lMaxRestarts; ++lRestart) {
+		const unsigned int lSubTreeSize = initConstrainedSubTreeGrow(outTree, inMinDepth, inMaxDepth, ioContext);
+		if(lSubTreeSize != 0) return lSubTreeSize;
+	}
+	std::ostringstream lOSS;
+	lOSS << "Could not build a valid tree with the constrained 'grow' method in " << lMaxRestarts;
+	lOSS << " restarts: check that the primitive set of the " << uint2ordinal(ioContext.getGenotypeIndex() + 1);
+	lOSS << " tree has primitives of the types its root and arguments need";
+	throw Beagle_RunTimeExceptionM(lOSS.str());
 	Beagle_StackTraceEndM();
 }

@@ -182,6 +182,8 @@ endif()
 #                                      restart from that final milestone goes on)
 #   example_spambase_restart           STGP with the classification data set, whose CSV file
 #                                      ends with blank lines kept as entries without values
+#   example_lingp_symbreg_restart      Linear GP: the instruction super set in the milestone's
+#                                      System and the programs read back by instruction name
 if(BEAGLE_HAVE_LIBZ AND NOT "${_beagle_omp_mode}" STREQUAL "DYNAMIC")
   foreach(_restart
       "example_maxfctfloat_es_restart|maxfctfloat|maxfctfloat-1+1-es.conf|3|30|60"
@@ -189,7 +191,8 @@ if(BEAGLE_HAVE_LIBZ AND NOT "${_beagle_omp_mode}" STREQUAL "DYNAMIC")
       "example_maxfctes_restart|maxfctes|maxfctes-plus.conf|1|10|20"
       "example_symbreg_restart|symbreg|symbreg-generational.conf|1|10|20"
       "example_symbreg_ema_restart|symbreg|symbreg-ema.conf|1|2|4"
-      "example_spambase_restart|spambase|spambase-generational.conf|1|3|6")
+      "example_spambase_restart|spambase|spambase-generational.conf|1|3|6"
+      "example_lingp_symbreg_restart|lingp_symbreg|lingp_symbreg-generational.conf|1|10|20")
     string(REPLACE "|" ";" _restart "${_restart}")
     list(GET _restart 0 _name)
     list(GET _restart 1 _example)

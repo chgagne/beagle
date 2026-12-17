@@ -131,8 +131,7 @@ void GP::MutationSwapSubtreeOp::registerParams(Beagle::System& ioSystem)
  *  \param ioIndividual Individual to mutate; must be a Beagle::GP::Individual with
  *    at least one tree.
  *  \param ioContext Evolutionary context; must be a Beagle::GP::Context. Its
- *    genotype is restored at the end; its call stack is left as the last exchange
- *    set it.
+ *    genotype is restored at the end, and its call stack is left empty.
  *  \return True if a swap was applied, false if every attempt failed or the
  *    individual has no node.
  *  \throw Beagle::ValidationException If `gp.try` is 0.
@@ -368,6 +367,7 @@ bool GP::MutationSwapSubtreeOp::mutate(Beagle::Individual& ioIndividual, Beagle:
 	}
 
 	// Replace the contexts.
+	lContext1.emptyCallStack();
 	lContext1.setGenotypeHandle(lOldTreeHandle1);
 	lContext1.setGenotypeIndex(lOldTreeIndex1);
 

@@ -96,8 +96,8 @@ namespace STGP
  *     parent removes it and tries another primitive in turn.
  *
  *  \par
- *  If the root fails, initTree() starts again with an empty tree, without limit:
- *  it does not return before it has built a tree, and it never ends when no tree
+ *  If the root fails, initTree() starts again with an empty tree, up to 1000
+ *  times; it then throws a Beagle::RunTimeException, which happens when no tree
  *  of that depth can be built (for example when no terminal returns a type that
  *  some branch needs). The search works on any tree whose nodes before the
  *  insertion point are in place and whose call stack holds the path to the

@@ -101,8 +101,8 @@ namespace GP
  *  copy of the context set to this node so that the children are evaluated
  *  when the called tree reads its arguments). It then calls invoke(), which the subclass
  *  defines to switch the context to the called tree and execute its root, and
- *  pops the argument frame. An exception thrown during the call leaves the frame
- *  pushed.
+ *  pops the argument frame. An exception thrown during the call pops the frame
+ *  too, then goes on to the caller.
  *
  *  \par XML
  *  A bound invoker is written with the index of the called tree in the attribute

@@ -114,7 +114,7 @@ namespace GP
  *  \par Threading
  *  Under OpenMP, the individuals of a deme are evaluated in parallel, each thread
  *  setting the variables for its own fitness cases. The value is therefore held
- *  per thread in a Beagle::PerThreadT: execute(), getValue(), getToken() and deparse()
+ *  per thread in a Beagle::PerThreadT: execute(), getValue() and getToken()
  *  use the calling thread's value. setToken() and setValue() write only the calling
  *  thread's value inside a parallel region, and every thread's value outside one,
  *  so that a value set before the evaluation (a constant) is seen by all threads.
@@ -237,15 +237,15 @@ Beagle::GP::TokenT<T>::TokenT(std::string inName, const T& inToken) :
 
 
 /*!
- *  \brief Writes the token in an expression as its current value.
+ *  \brief Writes the token in an expression as its name.
  *  \param lSubTrees Unused (a token has no child).
- *  \return The calling thread's value, as written by its serialize() (for example
- *    `0.5`), not the token's name.
+ *  \return The token's name, for example `X`: the expression shows the variable,
+ *    not the value it held last.
  */
 template <class T>
 std::string Beagle::GP::TokenT<T>::deparse(std::vector<std::string>& /*lSubTrees*/) const
 {
-	return mToken.local().serialize();
+	return getName();
 }
 
 

@@ -53,13 +53,13 @@ GP::Not::Not(std::string inName) :
 
 /*!
  *  \brief Returns the type of an argument (strongly typed GP).
- *  \param inN Index of the argument, 0; Debug builds accept 0 or 1.
+ *  \param inN Index of the argument, 0 (checked in Debug builds only).
  *  \return The type_info of Beagle::Bool.
  */
 const std::type_info* GP::Not::getArgType([[maybe_unused]] unsigned int inN, GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inN < 2);
+	Beagle_AssertM(inN < 1);
 	return &typeid(Bool);
 	Beagle_StackTraceEndM();
 }

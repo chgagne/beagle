@@ -116,7 +116,8 @@ void GP::PrimitiveSet::setNumberOfThreads(unsigned int inCount)
  *  \throw Beagle::AssertException If \p inPrimitive is NULL (Debug builds only).
  *  \throw Beagle::RunTimeException If a primitive of the same name is already in the set.
  *
- *  Call before the first select(): the roulettes already built are not updated.
+ *  The roulettes already built are cleared; the next select() rebuilds them. Do not
+ *  call it while other threads draw from the set.
  */
 void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive, double inBias)
 {
@@ -134,6 +135,8 @@ void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive, double inBias)
 	(*this).push_back(inPrimitive);
 	mNames[inPrimitive->getName()] = inPrimitive;
 	mSelectionBiases.push_back(inBias);
+	// The cached roulettes do not hold the new primitive: rebuild them at the next selection.
+	mRoulettes.clear();
 	Beagle_StackTraceEndM();
 }
 
@@ -278,12 +281,8 @@ void GP::PrimitiveSet::readWithContext(Beagle::XML::ConstIterator inIter, GP::Co
 	// Add existing primitives to the super set's primitive map.
 	GP::PrimitiveSuperSet::Handle lSuperSet =
 		castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
-	GP::PrimitiveMap lNamesDuplicate;
-	if(lSuperSet == NULL)
-		lNamesDuplicate = mNames;
-	else
-		for(unsigned int i = 0; i < size(); ++i) lSuperSet->addPrimitive((*this)[i]);
-	GP::PrimitiveMap& lPrimitMap = (lSuperSet == NULL) ? lNamesDuplicate : lSuperSet->getPrimitiveMap();
+	for(unsigned int i = 0; i < size(); ++i) lSuperSet->addPrimitive((*this)[i]);
+	GP::PrimitiveMap& lPrimitMap = lSuperSet->getPrimitiveMap();
 
 	// Clean-up primitive set before reading.
 	clear();
