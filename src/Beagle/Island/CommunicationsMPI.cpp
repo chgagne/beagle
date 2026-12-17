@@ -30,6 +30,7 @@
 /*!
  *  \file   Beagle/Island/CommunicationsMPI.cpp
  *  \brief  Source code of class Island::CommunicationsMPI.
+ *  \author Christian Gagne
  */
 
 #include "Beagle/IslandMPI.hpp"
@@ -61,15 +62,15 @@ struct Island::CommunicationsMPI::PendingSend
 namespace
 {
 
-//! Longest wait of the transport, from ec.transport.timeout: a negative value counts as 0 (no
-//! wait), and the wait is capped at about 115 days, as in CommunicationsLocal.
+//! Longest wait of the transport, from `ec.transport.timeout`: a negative value counts as 0 (no
+//! wait), and the wait is capped at 10^7 s (about 115 days), as in CommunicationsLocal.
 std::chrono::milliseconds getWait(double inTimeout)
 {
 	const double lTimeout = std::min(std::max(inTimeout, 0.0), 1.0e7);
 	return std::chrono::milliseconds((long long)std::ceil(lTimeout * 1000.0));
 }
 
-//! Text of an MPI error code.
+//! Text of an MPI error code ("MPI error <code>" if MPI cannot give one).
 std::string getMPIError(int inCode)
 {
 	char lString[MPI_MAX_ERROR_STRING];
@@ -82,8 +83,8 @@ std::string getMPIError(int inCode)
 
 
 /*!
- *  \brief Construct the MPI transport (no address yet).
- *  \param inName Name of the component.
+ *  \brief Constructs the MPI transport, with no address and not initialized.
+ *  \param inName Name of the component; Island::PackageMPI gives "Island-Communications".
  */
 Island::CommunicationsMPI::CommunicationsMPI(const std::string& inName) :
 	Communications(inName),
@@ -93,11 +94,13 @@ Island::CommunicationsMPI::CommunicationsMPI(const std::string& inName) :
 
 
 /*!
- *  \brief Copy the configuration (the addresses) of a transport.
+ *  \brief Copies the addresses and the Communications members of a transport.
  *  \param inOriginal Transport copied.
  *
- *  Received messages, pending sends and the rank are not copied: the copy
- *  is not initialized (its destructor sends no goodbye) until init().
+ *  The members of Communications are copied, local queue and address
+ *  included. The MPI state (messages in mArrived, pending sends, goodbyes,
+ *  rank, closed flag) is not: the copy is not initialized (its destructor
+ *  sends no goodbye) until init().
  */
 Island::CommunicationsMPI::CommunicationsMPI(const CommunicationsMPI& inOriginal) :
 	Communications(inOriginal),
@@ -108,10 +111,13 @@ Island::CommunicationsMPI::CommunicationsMPI(const CommunicationsMPI& inOriginal
 
 
 /*!
- *  \brief Copy the configuration (the addresses) of a transport.
+ *  \brief Assigns the addresses and the Communications members of a transport.
  *  \param inOriginal Transport copied.
+ *  \return This transport.
  *
- *  This transport keeps its rank, received messages and pending sends.
+ *  The members of Communications are assigned, local queue and address
+ *  included. This transport keeps its own MPI state: rank, messages in
+ *  mArrived, pending sends, goodbyes and closed flag.
  */
 Island::CommunicationsMPI& Island::CommunicationsMPI::operator=(const CommunicationsMPI& inOriginal)
 {
@@ -123,7 +129,11 @@ Island::CommunicationsMPI& Island::CommunicationsMPI::operator=(const Communicat
 
 
 /*!
- *  \brief Close the transport (close()) if the program has not.
+ *  \brief Closes the transport (close()) if the program has not.
+ *
+ *  Exceptions of close() are swallowed. This is also what happens when an
+ *  island fails and its System is destroyed: see "Failures" in the class
+ *  description.
  */
 Island::CommunicationsMPI::~CommunicationsMPI()
 {
@@ -136,19 +146,22 @@ Island::CommunicationsMPI::~CommunicationsMPI()
 
 
 /*!
- *  \brief Say goodbye to the other islands and wait for theirs and for the pending sends.
+ *  \brief Says goodbye to the other islands and waits for theirs and for the pending sends.
  *
  *  Sends a goodbye (recipient cGoodbye) to every other island of the
- *  address list, then receives and drops every message of the transport
- *  until a goodbye has come from each of them and every send of this island
- *  has completed, or ec.transport.timeout seconds have passed with nothing
- *  happening (no send completed, no message or goodbye received): the island
- *  that stops first waits while its neighbours run their last generations,
- *  as long as each of them sends within the timeout. On a timeout
- *  a warning names what is missing, and the pending sends are released with
- *  MPI_Request_free (their buffers are left allocated). Does nothing if the
- *  component was never initialized, is already closed, or MPI is not
- *  running. Sending after close() throws.
+ *  address list, then drops the messages kept in mArrived and receives and
+ *  drops every message of the transport until a goodbye has come from each
+ *  of them and every send of this island has completed, or
+ *  `ec.transport.timeout` seconds have passed with nothing happening (no
+ *  send completed, no message or goodbye received): the island that stops
+ *  first waits while its neighbours run their last generations, as long as
+ *  something happens within each timeout. On a timeout a warning on
+ *  std::cerr names what is missing, and the pending sends are released with
+ *  MPI_Request_free (their buffers are left allocated, since MPI may still
+ *  read them). Does nothing if the component was never initialized, is
+ *  already closed, or MPI is not running; in every case the component counts
+ *  as closed afterwards, and sending throws. See "Shutdown" in the class
+ *  description for the bound on the timeout.
  */
 void Island::CommunicationsMPI::close()
 {
@@ -204,7 +217,7 @@ void Island::CommunicationsMPI::close()
 
 
 /*!
- *  \brief Add an island address.
+ *  \brief Adds an island address (nothing if the same name and rank are there).
  *  \param inName Island name.
  *  \param inRank Its rank in MPI_COMM_WORLD.
  *  \throw Beagle::RunTimeException If the name is empty, the rank negative,
@@ -238,8 +251,9 @@ void Island::CommunicationsMPI::addAddress(const std::string& inName, int inRank
 
 
 /*!
- *  \brief Return the rank of an island.
+ *  \brief Returns the rank of an island.
  *  \param inAddress Island name.
+ *  \return Its rank in MPI_COMM_WORLD.
  *  \throw Beagle::RunTimeException If the island has no address.
  */
 int Island::CommunicationsMPI::getRank(const std::string& inAddress) const
@@ -256,8 +270,9 @@ int Island::CommunicationsMPI::getRank(const std::string& inAddress) const
 
 
 /*!
- *  \brief Return true if the island has an address.
+ *  \brief Tells whether an island has an address.
  *  \param inAddress Island name.
+ *  \return True if \p inAddress has a rank.
  */
 bool Island::CommunicationsMPI::haveAddress(const std::string& inAddress)
 {
@@ -266,8 +281,10 @@ bool Island::CommunicationsMPI::haveAddress(const std::string& inAddress)
 
 
 /*!
- *  \brief Throw if MPI is not initialized, or already finalized.
- *  \param inWhat What the component was doing (for the message).
+ *  \brief Throws if MPI is not initialized or already finalized, or if the component is not initialized.
+ *  \param inWhat What the component was doing (for the message); with
+ *    "init", the component's own initialization is not checked.
+ *  \throw Beagle::RunTimeException In those cases.
  */
 void Island::CommunicationsMPI::checkMPI(const std::string& inWhat) const
 {
@@ -294,11 +311,12 @@ void Island::CommunicationsMPI::checkMPI(const std::string& inWhat) const
 
 
 /*!
- *  \brief Check MPI and the addresses, and set the island's address from its rank.
+ *  \brief Checks MPI and the addresses, and sets the island's address from its rank.
  *  \param ioSystem Evolutionary system.
- *  \throw Beagle::RunTimeException If ec.transport.timeout is not greater
- *    than 0, MPI is not initialized, a rank is not in MPI_COMM_WORLD, or no
- *    address has this process's rank.
+ *  \throw Beagle::RunTimeException If `ec.transport.timeout` is not greater
+ *    than 0 (in either migration mode), MPI is not initialized or already
+ *    finalized, a rank is not in MPI_COMM_WORLD, or no address has this
+ *    process's rank.
  */
 void Island::CommunicationsMPI::init(System& ioSystem)
 {
@@ -335,9 +353,14 @@ void Island::CommunicationsMPI::init(System& ioSystem)
 
 
 /*!
- *  \brief Read an island address: \c <Address name="island2"><Rank>1</Rank></Address>.
- *  \param inIter The \c <Address> element.
- *  \throw Beagle::IOException If the name or the rank is missing or invalid.
+ *  \brief Reads one `Address` element and adds its name and rank (addAddress()).
+ *  \param inIter The `Address` element, for example
+ *    `<Address name="island2"><Rank>1</Rank></Address>`.
+ *  \param ioSystem Evolutionary system (not used).
+ *  \throw Beagle::IOException If the `name` attribute or the `Rank` child is
+ *    missing, if the rank is not a decimal integer in [0, INT_MAX], or if
+ *    addAddress() refuses the address (the name already has another rank,
+ *    or the rank another name).
  */
 void Island::CommunicationsMPI::readAddress(Beagle::XML::ConstIterator inIter, System&)
 {
@@ -374,9 +397,11 @@ void Island::CommunicationsMPI::readAddress(Beagle::XML::ConstIterator inIter, S
 
 
 /*!
- *  \brief Read the component: its \c <Address> children replace the addresses.
- *  \param inIter XML iterator on the element.
+ *  \brief Reads the component: its `Address` children replace every address.
+ *  \param inIter XML node of the component.
  *  \param ioSystem Evolutionary system.
+ *
+ *  Addresses given before with addAddress() are dropped too.
  */
 void Island::CommunicationsMPI::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -388,7 +413,7 @@ void Island::CommunicationsMPI::readWithSystem(Beagle::XML::ConstIterator inIter
 
 
 /*!
- *  \brief Write the addresses.
+ *  \brief Writes the addresses, in name order, as read by readAddress().
  *  \param ioStreamer XML streamer.
  *  \param inIndent Whether to indent.
  */
@@ -408,8 +433,9 @@ void Island::CommunicationsMPI::writeContent(Beagle::XML::Streamer& ioStreamer, 
 
 
 /*!
- *  \brief Return the island name of a rank, or "rank <n>" if it has none.
+ *  \brief Returns the island name of a rank.
  *  \param inRank Rank.
+ *  \return The name with that rank, or "rank <n>" if none has it.
  */
 std::string Island::CommunicationsMPI::getSenderName(int inRank) const
 {
@@ -421,7 +447,8 @@ std::string Island::CommunicationsMPI::getSenderName(int inRank) const
 
 
 /*!
- *  \brief Release the buffers of the completed sends.
+ *  \brief Releases the buffers of the completed sends (MPI_Test on each pending send).
+ *  \throw Beagle::RunTimeException If MPI_Test reports an error.
  */
 void Island::CommunicationsMPI::completeSends()
 {
@@ -446,8 +473,14 @@ void Island::CommunicationsMPI::completeSends()
 
 
 /*!
- *  \brief Receive every message that has arrived and append it to mArrived
- *    (a goodbye is recorded in mGoodbyes instead).
+ *  \brief Receives every message that has arrived and appends it to mArrived.
+ *  \throw Beagle::RunTimeException If MPI_Iprobe or MPI_Recv fails, or a
+ *    message is shorter than its length prefix says (see "Message format" in
+ *    the class description).
+ *
+ *  Loops on MPI_Iprobe(MPI_ANY_SOURCE, cTag) until nothing is pending. A
+ *  goodbye (recipient cGoodbye) is recorded in mGoodbyes instead of
+ *  mArrived. Never waits.
  */
 void Island::CommunicationsMPI::receiveArrived()
 {
@@ -498,13 +531,15 @@ void Island::CommunicationsMPI::receiveArrived()
 
 
 /*!
- *  \brief Send a message to an island (MPI_Isend; never waits for the receiver).
+ *  \brief Sends a message to an island (MPI_Isend; never waits for the receiver).
  *  \param inAddress Name of the receiving island.
  *  \param inRecipient Name of the recipient on the receiving island.
  *  \param inMessage Body of the message.
- *  \throw Beagle::RunTimeException If MPI is not ready, the island has no
- *    address, the message is too long for one MPI message, the recipient is
- *    cGoodbye, or close() was called.
+ *  \param ioContext Evolutionary context (not used).
+ *  \throw Beagle::RunTimeException If MPI is not ready, the component is not
+ *    initialized, the island has no address, the message is too long for one
+ *    MPI message (INT_MAX bytes with the prefix and recipient), close() was
+ *    called, the recipient is cGoodbye, or MPI_Isend fails.
  */
 void Island::CommunicationsMPI::sendMessage(const std::string& inAddress,
                                             const std::string& inRecipient,
@@ -534,10 +569,15 @@ void Island::CommunicationsMPI::sendMessage(const std::string& inAddress,
 
 
 /*!
- *  \brief Start the send of one message (MPI_Isend) and keep its buffer.
+ *  \brief Starts the send of one message (MPI_Isend) and keeps its buffer in mSends.
  *  \param inAddress Name of the receiving island.
  *  \param inRecipient Recipient.
  *  \param inMessage Body.
+ *  \throw Beagle::RunTimeException If the island has no address or MPI_Isend fails.
+ *
+ *  Builds the buffer described in "Message format" in the class description,
+ *  after releasing the buffers of the sends completed so far. Used by
+ *  sendMessage() and by close() for the goodbyes, without their checks.
  */
 void Island::CommunicationsMPI::post(const std::string& inAddress,
                                      const std::string& inRecipient,
@@ -566,8 +606,13 @@ void Island::CommunicationsMPI::post(const std::string& inAddress,
 
 
 /*!
- *  \brief Append the messages received since the last call, in arrival order.
+ *  \brief Appends the messages received since the last call, in arrival order.
  *  \param ioQueue Queue the messages are appended to.
+ *  \throw Beagle::RunTimeException If MPI is not ready or the component not initialized.
+ *
+ *  Receives what has arrived from MPI, then hands over everything in
+ *  mArrived, including the messages kept by earlier waitForMessage() calls.
+ *  Never waits.
  */
 void Island::CommunicationsMPI::getMessageQueue(MessageQueue& ioQueue)
 {
@@ -582,17 +627,22 @@ void Island::CommunicationsMPI::getMessageQueue(MessageQueue& ioQueue)
 
 
 /*!
- *  \brief Wait for the oldest message from island \c inFrom to \c inRecipient.
+ *  \brief Waits for the oldest message from one island to one recipient.
  *  \param inFrom Name of the sending island.
  *  \param inRecipient Name of the recipient.
  *  \param outBody Body of the message.
- *  \return True if a message was received; false if \c inFrom has said
- *    goodbye (closed its transport) and none of its messages is left.
- *  \throw Beagle::RunTimeException After ec.transport.timeout seconds
- *    without the message, or if \c inFrom has no address.
+ *  \param ioContext Evolutionary context (not used).
+ *  \return True if a message was received; false if \p inFrom has said
+ *    goodbye (closed its transport) and none of its messages to
+ *    \p inRecipient is left.
+ *  \throw Beagle::RunTimeException After `ec.transport.timeout` seconds
+ *    without the message, if \p inFrom has no address, or if MPI is not
+ *    ready or the component not initialized.
  *
- *  Messages from other islands or to other recipients that arrive meanwhile
- *  are kept, in arrival order, for later calls and getMessageQueue().
+ *  Polls MPI with a sleep of 50 microseconds, doubled at each round up to 10
+ *  milliseconds, and never past the deadline. Messages from other islands
+ *  or to other recipients that arrive meanwhile are kept, in arrival order,
+ *  for later calls and getMessageQueue().
  */
 bool Island::CommunicationsMPI::waitForMessage(const std::string& inFrom,
                                                const std::string& inRecipient,

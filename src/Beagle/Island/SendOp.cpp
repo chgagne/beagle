@@ -38,10 +38,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct SendOp.
- *  \param inCommsName Name of the Communications component.
- *  \param inDefaultRecipient Recipient of the SendTo entries that name none.
- *  \param inName Name of this operator.
+ *  \brief Constructs the operator, with no destination.
+ *  \param inCommsName Name of the Communications component; can be set by the attribute `comms`.
+ *  \param inDefaultRecipient Recipient of the destinations that name none.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 Island::SendOp::SendOp(const std::string& inCommsName,
                        const std::string& inDefaultRecipient,
@@ -53,16 +53,18 @@ Island::SendOp::SendOp(const std::string& inCommsName,
 
 
 /*!
- *  \brief SendOp destructor.
+ *  \brief Destructs the operator.
  */
 Island::SendOp::~SendOp()
 { }
 
 
 /*!
- *  \brief Add address to list of addresses to send to.
- *  \param inAddress Name of address to send to.
- *  \param inRecipient Name of recipient at the receiving end (empty: the default recipient).
+ *  \brief Adds a destination at the end of the list.
+ *  \param inAddress Address (island name) to send to.
+ *  \param inRecipient Name of the recipient on the receiving island (empty: the default recipient).
+ *
+ *  The address is checked by init(), not here.
  */
 void Island::SendOp::addAddress(const std::string& inAddress, const std::string& inRecipient)
 {
@@ -71,7 +73,8 @@ void Island::SendOp::addAddress(const std::string& inAddress, const std::string&
 
 
 /*!
- *  \brief Return the recipient used for the SendTo entries that name none.
+ *  \brief Returns the recipient of the destinations that name none.
+ *  \return The default recipient given to the constructor.
  */
 std::string Island::SendOp::getDefaultRecipient() const
 {
@@ -80,10 +83,11 @@ std::string Island::SendOp::getDefaultRecipient() const
 
 
 /*!
- *  \brief Initialize SendOp: check that the Communications component exists
- *    and knows every SendTo island.
- *  \param ioSystem Evolutionary System.
- *  \throw Beagle::RunTimeException If it does not.
+ *  \brief Initializes the operator: checks that the Communications component
+ *    exists and knows every destination.
+ *  \param ioSystem Evolutionary system.
+ *  \throw Beagle::RunTimeException If the component is missing, or if
+ *    Communications::haveAddress() is false for a destination.
  */
 void Island::SendOp::init(System& ioSystem)
 {
@@ -107,8 +111,12 @@ void Island::SendOp::init(System& ioSystem)
 
 
 /*!
- *  \brief Logs a warning if address list is empty or if an address is unknown.
- *  \param ioContext Context of the evolution.
+ *  \brief Logs a warning if the destination list is empty or if a destination is unknown.
+ *  \param ioDeme Current deme (not used).
+ *  \param ioContext Evolutionary context.
+ *  \throw Beagle::RunTimeException If the System has no such Communications component.
+ *
+ *  Sends nothing; the subclasses call it first in their operate().
  */
 void Island::SendOp::operate(Deme&, Context& ioContext)
 {
@@ -136,9 +144,12 @@ void Island::SendOp::operate(Deme&, Context& ioContext)
 
 
 /*!
- *  \brief Read the operator: attribute \c comms and the \c <SendTo> children.
- *  \param inIter XML source.
+ *  \brief Reads the operator: the attribute `comms` and the `SendTo` children.
+ *  \param inIter XML node of the operator.
  *  \param ioSystem Evolutionary system.
+ *  \throw Beagle::IOException If a `SendTo` child has no `address` attribute.
+ *
+ *  The destinations read replace those held before.
  */
 void Island::SendOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -166,9 +177,14 @@ void Island::SendOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& i
 
 
 /*!
- *  \brief Send a message via the Communications component to every SendTo address.
- *  \param inMessage Message to send.
+ *  \brief Sends one message to each destination, in order.
+ *  \param inMessage Body of the message.
  *  \param ioContext Evolutionary context.
+ *  \throw Beagle::RunTimeException If the System has no such Communications
+ *    component; exceptions of Communications::sendMessage() pass through.
+ *
+ *  The recipient is the destination's, or getDefaultRecipient() if it names
+ *  none. With no destination, logs a warning and sends nothing.
  */
 void Island::SendOp::sendToAll(const std::string& inMessage, Context& ioContext)
 {
@@ -196,12 +212,12 @@ void Island::SendOp::sendToAll(const std::string& inMessage, Context& ioContext)
 
 
 /*!
- *  \brief Write a send operator into an XML stream.
+ *  \brief Writes the operator into an XML stream.
  *  \param ioStreamer XML stream in which the operator is written.
  *  \param inIndent Whether XML output should be indented.
  *
- *  Writes the \c comms attribute (read back by readWithSystem()) and the
- *  \c <SendTo> children.
+ *  Writes the attribute `comms` and the `SendTo` children (writeAddresses()),
+ *  as read by readWithSystem().
  */
 void Island::SendOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -215,7 +231,7 @@ void Island::SendOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) con
 
 
 /*!
- *  \brief Write the \c <SendTo> children.
+ *  \brief Writes one `SendTo` element per destination.
  *  \param ioStreamer XML stream in which the operator is written.
  *  \param inIndent Whether XML output should be indented.
  *

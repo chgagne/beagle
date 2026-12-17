@@ -40,12 +40,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a TermSendOp.
- *  \param inCommsName Name of the Communications component.
- *  \param inName Name of the operator.
+ *  \brief Constructs the operator, with no destination.
+ *  \param inCommsName Name of the Communications component; can be set by the attribute `comms`.
+ *  \param inName Name of the operator, used as its XML tag.
  *
- *  SendTo entries without a recipient get getDefaultRecipient(), which depends
- *  on ec.transport.sync.
+ *  `SendTo` entries without a recipient get getDefaultRecipient(), which
+ *  depends on `ec.transport.sync`.
  */
 Island::TermSendOp::TermSendOp(const std::string& inCommsName,
                                const std::string& inName) :
@@ -55,8 +55,9 @@ Island::TermSendOp::TermSendOp(const std::string& inCommsName,
 
 
 /*!
- *  \brief Return the default recipient: "Island-TransportReceiveOp" in
- *    synchronous mode, "Island-TermReceiveOp" otherwise.
+ *  \brief Returns the default recipient, which depends on the migration mode.
+ *  \return "Island-TransportReceiveOp" in synchronous mode,
+ *    "Island-TermReceiveOp" otherwise (also before registerParams()).
  */
 std::string Island::TermSendOp::getDefaultRecipient() const
 {
@@ -66,8 +67,8 @@ std::string Island::TermSendOp::getDefaultRecipient() const
 
 
 /*!
- *  \brief Register the parameters of the operator.
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Registers `ec.term.sendonsuccess`, `ec.term.sendonfailure` and `ec.transport.sync`.
+ *  \param ioSystem Evolutionary system.
  */
 void Island::TermSendOp::registerParams(System& ioSystem)
 {
@@ -99,10 +100,13 @@ void Island::TermSendOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize the operator.
+ *  \brief Initializes the operator and, in synchronous mode, checks its destinations.
  *  \param ioSystem Evolutionary system.
- *  \throw Beagle::RunTimeException In synchronous mode, if a TransportSendOp
- *    initialized before sends to an island that this operator does not send to.
+ *  \throw Beagle::RunTimeException If SendOp::init() fails, or in synchronous
+ *    mode if a TransportSendOp initialized before sends to an island that
+ *    this operator does not send to.
+ *
+ *  Also resets the flag that makes the first operate() check again.
  */
 void Island::TermSendOp::init(System& ioSystem)
 {
@@ -116,8 +120,8 @@ void Island::TermSendOp::init(System& ioSystem)
 
 
 /*!
- *  \brief In synchronous mode, check that this operator sends to every island
- *    that a TransportSendOp initialized so far sends to.
+ *  \brief Checks that this operator sends to every island that a TransportSendOp
+ *    initialized so far sends to.
  *  \param inComms Communications component of the operator.
  *  \throw Beagle::RunTimeException If an island is missing.
  */
@@ -148,11 +152,15 @@ void Island::TermSendOp::checkTransportSendTo(Communications& inComms) const
 
 
 /*!
- *  \brief If termination has been requested, send "Terminate" to the SendTo islands.
- *  \param ioDeme Actual deme of the evolution.
- *  \param ioContext Context of the evolution.
+ *  \brief If termination has been requested, sends "Terminate" to the `SendTo` islands.
+ *  \param ioDeme Current deme.
+ *  \param ioContext Evolutionary context; its continue flag, termination
+ *    success flag, generation and deme index are used.
  *  \throw Beagle::RunTimeException At the first call in synchronous mode, if a
  *    TransportSendOp sends to an island that this operator does not send to.
+ *
+ *  Calls SendOp::operate() (warnings), then sends as described in the class
+ *  description, logging the decision at the info level.
  */
 void Island::TermSendOp::operate(Deme& ioDeme, Context& ioContext)
 {

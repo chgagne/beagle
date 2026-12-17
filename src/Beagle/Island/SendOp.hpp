@@ -28,6 +28,9 @@
  *  \file   Beagle/Island/SendOp.hpp
  *  \brief  Definition of the class Island::SendOp.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *
+ *  Declares Beagle::Island::SendOp, the base class of the island operators
+ *  that send messages.
  */
 
 #ifndef Beagle_Island_SendOp_hpp
@@ -47,14 +50,41 @@ namespace Island
 
 /*!
  *  \class SendOp Beagle/Island/SendOp.hpp "Beagle/Island/SendOp.hpp"
- *  \brief Base class for operators that send messages via a
- *    Communications system-component.
+ *  \brief Base class of the operators that send messages to other islands.
  *  \ingroup Island
+ *  \ingroup Op
  *
- *  The islands to send to are read from \c <SendTo address="..." recipient="..."/>
- *  children; the recipient may be omitted, in which case getDefaultRecipient()
- *  is used when sending. Attribute \c comms names the Communications
- *  component (default "Island-Communications").
+ *  A SendOp holds a list of destinations, each an island address with an
+ *  optional recipient, and sends one message to each of them with
+ *  sendToAll(). A destination without a recipient gets
+ *  getDefaultRecipient() at the time of the send, which subclasses override
+ *  (TermSendOp's depends on `ec.transport.sync`). The class itself sends
+ *  nothing: its operate() only warns about an empty or unknown destination
+ *  list, and the subclasses Beagle::Island::TransportSendOp and
+ *  Beagle::Island::TermSendOp call it before sending. It is not in the
+ *  Factory.
+ *
+ *  \par XML
+ *  The attribute `comms`, optional, names the Communications component
+ *  (default "Island-Communications"); each `SendTo` child adds a
+ *  destination, with the attribute `address` (required) and `recipient`
+ *  (optional, written back only if given):
+ *  \code{.xml}
+ *  <Island-TransportSendOp comms="Island-Communications">
+ *    <SendTo address="island2"/>
+ *    <SendTo address="island3" recipient="Island-TransportReceiveOp"/>
+ *  </Island-TransportSendOp>
+ *  \endcode
+ *  Reading replaces the destinations; a destination appears as many times as
+ *  it is listed, and is sent as many messages.
+ *
+ *  \par Threading and life cycle
+ *  init() checks that the Communications component exists and knows every
+ *  destination (Communications::haveAddress()), so the transport must be in
+ *  the System and the other islands known before the evolver is
+ *  initialized.
+ *
+ *  \sa TransportSendOp, TermSendOp, Communications
  */
 class SendOp : public Operator
 {
@@ -84,7 +114,10 @@ public:
 	virtual void        sendToAll(const std::string& inMessage, Context& ioContext);
 	virtual void        write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
-	//! Return the name of the Communications component.
+	/*!
+	 *  \brief Returns the name of the Communications component.
+	 *  \return The name given to the constructor or read from `comms`.
+	 */
 	inline const std::string& getCommsName() const
 	{
 		return mCommsName;
@@ -92,16 +125,16 @@ public:
 
 protected:
 
-	//! Typedef of vector of pairs of addresses and recipients to send to
+	//! Destinations: pairs of island address and recipient (empty: the default recipient), in order.
 	typedef std::vector<std::pair<std::string, std::string>> AddressesType;
 
 	virtual void writeAddresses(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
-	//! Name of Communications component
+	//! Name of the Communications component (attribute `comms`).
 	std::string mCommsName;
-	//! Addresses to send to, with their recipient (empty: the default recipient)
+	//! Destinations, with their recipient (empty: the default recipient).
 	AddressesType mAddresses;
-	//! Default recipient
+	//! Default recipient given to the constructor, returned by SendOp::getDefaultRecipient().
 	std::string mDefaultRecipient;
 };
 

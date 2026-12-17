@@ -39,10 +39,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a termination check operator based on messages
- *  received from the Communications component.
- *  \param inCommsName Name of the Communications component.
- *  \param inName Name of the operator.
+ *  \brief Constructs the operator.
+ *  \param inCommsName Name of the Communications component; can be set by the attribute `comms`.
+ *  \param inName Name of the operator, used as its XML tag and as the
+ *    recipient name of its messages.
  */
 Island::TermReceiveOp::TermReceiveOp(const std::string& inCommsName, const std::string& inName) :
 	EC::TerminationOp(inName),
@@ -51,7 +51,7 @@ Island::TermReceiveOp::TermReceiveOp(const std::string& inCommsName, const std::
 
 
 /*!
- *  \brief Register the parameters of the operator.
+ *  \brief Registers the parameters of the base class and `ec.transport.sync`.
  *  \param ioSystem Evolutionary system.
  */
 void Island::TermReceiveOp::registerParams(System& ioSystem)
@@ -64,7 +64,7 @@ void Island::TermReceiveOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize the operator: put its name on the do-not-purge list.
+ *  \brief Initializes the operator: puts its name on the do-not-purge list.
  *  \param ioSystem Evolutionary system.
  *  \throw Beagle::RunTimeException If the Communications component is missing.
  */
@@ -78,10 +78,16 @@ void Island::TermReceiveOp::init(System& ioSystem)
 
 
 /*!
- *  \brief Check if another island has stopped.
- *  \param ioContext Actual evolution context.
- *  \return True if an island is known to have stopped, or (asynchronous mode)
- *    if a "Terminate" message was received.
+ *  \brief Tells whether another island has stopped.
+ *  \param inDeme Current deme (not used).
+ *  \param ioContext Evolutionary context.
+ *  \return True if an island is known to have stopped, including (asynchronous
+ *    mode) the sender of a "Terminate" taken now.
+ *  \throw Beagle::RunTimeException If the System has no such Communications component.
+ *
+ *  Takes the operator's own messages first (see "Algorithm" in the class
+ *  description), then looks at Communications::getStoppedAddresses(). Logs
+ *  the first stopped island, in alphabetical order, at the info level.
  */
 bool Island::TermReceiveOp::terminate(const Deme&, Context& ioContext)
 {
@@ -130,7 +136,7 @@ bool Island::TermReceiveOp::terminate(const Deme&, Context& ioContext)
 
 
 /*!
- *  \brief Read the operator: attribute \c comms.
+ *  \brief Reads the operator: the attribute `comms`, if present.
  *  \param inIter XML iterator from which the operator is read.
  *  \param ioSystem Evolutionary system.
  */
@@ -144,7 +150,7 @@ void Island::TermReceiveOp::readWithSystem(Beagle::XML::ConstIterator inIter, Sy
 
 
 /*!
- *  \brief Write the operator (attribute \c comms) into an XML stream.
+ *  \brief Writes the operator, with its attribute `comms`, into an XML stream.
  *  \param ioStreamer XML stream in which the operator is written.
  *  \param inIndent Whether XML output should be indented.
  */

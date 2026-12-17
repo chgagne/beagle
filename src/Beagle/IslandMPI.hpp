@@ -29,12 +29,16 @@
 
 /*!
  *  \file   Beagle/IslandMPI.hpp
- *  \brief  File to include to use the MPI island transport (library Beagle::IslandMPI).
+ *  \brief  Umbrella header of the MPI island transport (library Beagle::IslandMPI).
+ *  \author Christian Gagne
  *
- *  Built only with the CMake option BEAGLE_MPI. Includes Beagle/Island.hpp
- *  and the MPI transport (Island::CommunicationsMPI, Island::PackageMPI);
- *  it does not include mpi.h, which the program includes to call MPI_Init
- *  and MPI_Finalize.
+ *  Built only with the CMake option `BEAGLE_MPI`; link with `Beagle::IslandMPI`
+ *  (an installed package provides it with
+ *  `find_package(OpenBEAGLE COMPONENTS IslandMPI)`). Includes Beagle/Island.hpp
+ *  and the MPI transport (Beagle::Island::CommunicationsMPI,
+ *  Beagle::Island::PackageMPI). It does not include mpi.h, which the program
+ *  includes to call MPI_Init and MPI_Finalize; Beagle::Island itself never
+ *  depends on MPI.
  */
 
 #ifndef Beagle_IslandMPI_hpp

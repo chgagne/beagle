@@ -30,6 +30,7 @@
 /*!
  *  \file   Beagle/Island/LocalNetwork.cpp
  *  \brief  Source code of class Island::LocalNetwork.
+ *  \author Christian Gagne
  */
 
 #include "Beagle/Island.hpp"
@@ -41,7 +42,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct an empty network.
+ *  \brief Constructs an empty network (no island, not aborted).
  */
 Island::LocalNetwork::LocalNetwork() :
 	mAborted(false)
@@ -49,10 +50,11 @@ Island::LocalNetwork::LocalNetwork() :
 
 
 /*!
- *  \brief Abort the network.
+ *  \brief Aborts the network.
  *
  *  Threads waiting in waitFor() are released with a Beagle::RunTimeException,
- *  and so are later calls to post(), drain() and waitFor().
+ *  and so are later calls to post(), drain() and waitFor(). attach(),
+ *  detach() and checkMigration() still work.
  */
 void Island::LocalNetwork::abort()
 {
@@ -65,7 +67,7 @@ void Island::LocalNetwork::abort()
 
 
 /*!
- *  \brief Attach an island: create its mailbox, or reopen it after a detach().
+ *  \brief Attaches an island: creates its mailbox, or reopens it after a detach().
  *  \param inIsland Name of the island.
  *  \throw Beagle::RunTimeException If the name is empty or an island of that name is attached.
  */
@@ -91,9 +93,9 @@ void Island::LocalNetwork::attach(const std::string& inIsland)
 
 
 /*!
- *  \brief Record the migration mode of an island and check it against the other islands'.
+ *  \brief Records the migration mode of an island and checks it against the other islands'.
  *  \param inIsland Name of the island.
- *  \param inSync Whether the island migrates synchronously (ec.transport.sync).
+ *  \param inSync Whether the island migrates synchronously (`ec.transport.sync`).
  *  \param inInterval Migration interval of the island, in generations.
  *  \param inDemes Number of demes of the island (0 if unknown: not checked).
  *  \throw Beagle::RunTimeException If an island already recorded uses the other
@@ -102,6 +104,8 @@ void Island::LocalNetwork::attach(const std::string& inIsland)
  *  In synchronous migration an island waits for one message per neighbour at
  *  each receive step and deme, so every island must send and receive at the
  *  same generations, with as many demes; asynchronous islands can differ.
+ *  A second call for the same island replaces its record and is not
+ *  compared with it.
  */
 void Island::LocalNetwork::checkMigration(const std::string& inIsland, bool inSync, unsigned int inInterval,
                                           unsigned int inDemes)
@@ -144,12 +148,13 @@ void Island::LocalNetwork::checkMigration(const std::string& inIsland, bool inSy
 
 
 /*!
- *  \brief Detach an island (nothing if it is not attached).
+ *  \brief Detaches an island (nothing if it is not attached).
  *  \param inIsland Name of the island.
  *
- *  Its mailbox is emptied and messages posted to it afterwards are dropped.
- *  Islands waiting for a message from it get the messages it sent before,
- *  then waitFor() returns false.
+ *  Its mailbox is emptied, its migration record forgotten, and messages
+ *  posted to it afterwards are dropped. Islands waiting for a message from
+ *  it are woken: they get the messages it sent before, then waitFor()
+ *  returns false. A thread of the island itself waiting in waitFor() throws.
  */
 void Island::LocalNetwork::detach(const std::string& inIsland)
 {
@@ -166,7 +171,7 @@ void Island::LocalNetwork::detach(const std::string& inIsland)
 
 
 /*!
- *  \brief Take every message of an island's mailbox, without waiting.
+ *  \brief Takes every message of an island's mailbox, without waiting.
  *  \param inIsland Name of the island.
  *  \param ioQueue Queue the messages are appended to, in arrival order.
  *  \throw Beagle::RunTimeException If the island is not attached or the network is aborted.
@@ -183,9 +188,10 @@ void Island::LocalNetwork::drain(const std::string& inIsland, Communications::Me
 
 
 /*!
- *  \brief Return the mailbox of an attached island (call with the lock held).
+ *  \brief Returns the mailbox of an attached island (call with the lock held).
  *  \param inIsland Name of the island.
  *  \param inAction What the island tries to do (for the error message).
+ *  \return The mailbox; the reference stays valid while the network exists.
  *  \throw Beagle::RunTimeException If the network is aborted or the island not attached.
  */
 Island::LocalNetwork::Mailbox& Island::LocalNetwork::getAttachedMailbox(const std::string& inIsland,
@@ -207,7 +213,8 @@ Island::LocalNetwork::Mailbox& Island::LocalNetwork::getAttachedMailbox(const st
 
 
 /*!
- *  \brief Return true if the network was aborted.
+ *  \brief Tells whether the network was aborted.
+ *  \return True after abort().
  */
 bool Island::LocalNetwork::isAborted() const
 {
@@ -217,8 +224,9 @@ bool Island::LocalNetwork::isAborted() const
 
 
 /*!
- *  \brief Return true if an island of that name is attached now.
+ *  \brief Tells whether an island is attached now.
  *  \param inIsland Name of the island.
+ *  \return True if \p inIsland was attached and not detached since.
  */
 bool Island::LocalNetwork::isAttached(const std::string& inIsland) const
 {
@@ -229,8 +237,9 @@ bool Island::LocalNetwork::isAttached(const std::string& inIsland) const
 
 
 /*!
- *  \brief Return true if an island of that name is attached now or was before.
+ *  \brief Tells whether an island is attached now or was before.
  *  \param inIsland Name of the island.
+ *  \return True if \p inIsland has a mailbox (attached at least once).
  */
 bool Island::LocalNetwork::isKnown(const std::string& inIsland) const
 {
@@ -240,7 +249,7 @@ bool Island::LocalNetwork::isKnown(const std::string& inIsland) const
 
 
 /*!
- *  \brief Wake every thread waiting in waitFor() (call with the lock held).
+ *  \brief Wakes every thread waiting in waitFor() (call with the lock held).
  */
 void Island::LocalNetwork::notifyAll()
 {
@@ -251,14 +260,16 @@ void Island::LocalNetwork::notifyAll()
 
 
 /*!
- *  \brief Post a message to an island's mailbox (never blocks).
+ *  \brief Posts a message to an island's mailbox (never blocks).
  *  \param inFrom Name of the sending island.
  *  \param inTo Name of the receiving island.
  *  \param inRecipient Name of the recipient (an operator) on the receiving island.
  *  \param inBody Body of the message.
- *  \throw Beagle::RunTimeException If the network is aborted or no island named inTo was ever attached.
+ *  \throw Beagle::RunTimeException If the network is aborted or no island named
+ *    \p inTo was ever attached.
  *
- *  A message to an island that has detached is dropped.
+ *  A message to an island that has detached is dropped. The sender need not
+ *  be attached. The waiting thread of the receiving island, if any, is woken.
  */
 void Island::LocalNetwork::post(const std::string& inFrom,
                                 const std::string& inTo,
@@ -289,20 +300,23 @@ void Island::LocalNetwork::post(const std::string& inFrom,
 
 
 /*!
- *  \brief Take the oldest message from island \c inFrom to \c inRecipient, waiting for it if needed.
+ *  \brief Takes the oldest message from one island to one recipient, waiting for it if needed.
  *  \param inIsland Name of the receiving island (the caller).
  *  \param inFrom Name of the sending island.
  *  \param inRecipient Name of the recipient.
- *  \param inTimeout Longest wait.
+ *  \param inTimeout Longest wait, counted from the call.
  *  \param outBody Body of the message, if one was taken.
- *  \return True if a message was taken; false if \c inFrom has detached and
- *    no message from it to \c inRecipient is left.
+ *  \return True if a message was taken; false if \p inFrom has detached and
+ *    no message from it to \p inRecipient is left.
  *  \throw Beagle::RunTimeException If no message comes within the timeout, if
- *    the network is aborted (also during the wait), if \c inIsland is not
- *    attached, or if no island named \c inFrom was ever attached.
+ *    the network is aborted (also during the wait), if \p inIsland is not
+ *    attached (also if it is detached during the wait), or if no island named
+ *    \p inFrom was ever attached.
  *
  *  Messages from other islands, or to other recipients, stay in the mailbox
- *  in their arrival order.
+ *  in their arrival order. After the deadline, the mailbox is searched once
+ *  more before the timeout is reported, so a message that arrived just in
+ *  time is still taken.
  */
 bool Island::LocalNetwork::waitFor(const std::string&        inIsland,
                                    const std::string&        inFrom,

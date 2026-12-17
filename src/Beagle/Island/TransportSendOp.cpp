@@ -42,11 +42,11 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct TransportSendOp (random selection of the emigrants).
- *  \param inCommsName Name of the Communications component.
+ *  \brief Constructs the operator, with a Beagle::EC::SelectRandomOp to select the emigrants.
+ *  \param inCommsName Name of the Communications component; can be set by the attribute `comms`.
  *  \param inTransCompName Name of the TransportComponent.
- *  \param inDefaultRecipient Recipient of the SendTo entries that name none.
- *  \param inName Name of this operator.
+ *  \param inDefaultRecipient Recipient of the `SendTo` entries that name none.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 Island::TransportSendOp::TransportSendOp(const std::string& inCommsName,
                                          const std::string& inTransCompName,
@@ -59,12 +59,13 @@ Island::TransportSendOp::TransportSendOp(const std::string& inCommsName,
 
 
 /*!
- *  \brief Construct TransportSendOp with a selection operator.
- *  \param inSelectionOp Selection operator used to select individuals to send.
- *  \param inCommsName Name of the Communications component.
+ *  \brief Constructs the operator with a given selection operator.
+ *  \param inSelectionOp Selection operator of the emigrants; must not be NULL
+ *    unless the attribute `select` replaces it.
+ *  \param inCommsName Name of the Communications component; can be set by the attribute `comms`.
  *  \param inTransCompName Name of the TransportComponent.
- *  \param inDefaultRecipient Recipient of the SendTo entries that name none.
- *  \param inName Name of this operator.
+ *  \param inDefaultRecipient Recipient of the `SendTo` entries that name none.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 Island::TransportSendOp::TransportSendOp(EC::SelectionOp::Handle inSelectionOp,
                                          const std::string&      inCommsName,
@@ -78,15 +79,16 @@ Island::TransportSendOp::TransportSendOp(EC::SelectionOp::Handle inSelectionOp,
 
 
 /*!
- *  \brief TransportSendOp destructor.
+ *  \brief Destructs the operator.
  */
 Island::TransportSendOp::~TransportSendOp()
 { }
 
 
 /*!
- *  \brief Register TransportSendOp's parameters (and those of its selection operator).
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Registers `ec.transport.sendinterval`, `ec.transport.send`,
+ *    `ec.transport.sync` and the parameters of the selection operator.
+ *  \param ioSystem Evolutionary system.
  */
 void Island::TransportSendOp::registerParams(System& ioSystem)
 {
@@ -120,12 +122,14 @@ void Island::TransportSendOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize the operator and its selection operator.
- *  \param ioSystem Reference to the evolutionary system.
- *  \throw Beagle::RunTimeException If the Communications component is missing.
+ *  \brief Initializes the operator and its selection operator.
+ *  \param ioSystem Evolutionary system.
+ *  \throw Beagle::RunTimeException If the Communications component is missing
+ *    or does not know a `SendTo` island (SendOp::init()).
  *
+ *  Records the `SendTo` islands with Communications::addTransportSendTo().
  *  The selection operator's parameters are registered again here, in case it
- *  was read (attribute \c select) after registerParams() was called; the
+ *  was read (attribute `select`) after registerParams() was called; the
  *  register returns the entries already present.
  */
 void Island::TransportSendOp::init(System& ioSystem)
@@ -146,9 +150,13 @@ void Island::TransportSendOp::init(System& ioSystem)
 
 
 /*!
- *  \brief Send emigrants to every SendTo island.
- *  \param ioDeme Reference to the deme on which the operation takes place.
- *  \param ioContext Evolutionary context of the operation.
+ *  \brief Selects emigrants of the deme and sends them to every `SendTo` island, at the migration generations.
+ *  \param ioDeme Deme the emigrants are selected from; it is not modified.
+ *  \param ioContext Evolutionary context; its generation, deme index and randomizer are used.
+ *  \throw Beagle::RunTimeException If the System has no such Communications component.
+ *
+ *  See "Algorithm" in the class description. The context's selection index
+ *  is restored after the selection.
  */
 void Island::TransportSendOp::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -210,9 +218,14 @@ void Island::TransportSendOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Read the operator: attributes \c comms and \c select, and the \c <SendTo> children.
- *  \param inIter XML iterator from which the operator is read.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator: the attributes `comms` and `select`, and the `SendTo` children.
+ *  \param inIter XML node of the operator.
+ *  \param ioSystem Evolutionary system; its Factory allocates the selection operator.
+ *  \throw Beagle::RunTimeException If the operator named by `select` is not in the Factory.
+ *  \throw Beagle::IOException If a `SendTo` child has no `address` attribute.
+ *
+ *  The selection operator named by `select` is allocated, and named with the
+ *  Factory's resolved name (an alias or a legacy name gives the current one).
  */
 void Island::TransportSendOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -235,10 +248,12 @@ void Island::TransportSendOp::readWithSystem(Beagle::XML::ConstIterator inIter, 
 
 
 /*!
- *  \brief Send the individuals, as one serialized bag, to all SendTo addresses
- *    (stamped with the generation and deme in synchronous mode).
- *  \param inIndividuals Individuals to send.
- *  \param ioContext Evolutionary context of the operation.
+ *  \brief Sends individuals, as one serialized bag, to every `SendTo` island.
+ *  \param inIndividuals Individuals to send; the bag may be empty.
+ *  \param ioContext Evolutionary context; its generation and deme index make the stamp.
+ *
+ *  In synchronous mode the message is stamped with the generation and deme
+ *  (Communications::stampMessage()); in asynchronous mode it is the bag only.
  */
 void Island::TransportSendOp::send(const Individual::Bag& inIndividuals, Context& ioContext)
 {
@@ -255,11 +270,12 @@ void Island::TransportSendOp::send(const Individual::Bag& inIndividuals, Context
 
 
 /*!
- *  \brief Write the operator into an XML stream.
+ *  \brief Writes the operator into an XML stream.
  *  \param ioStreamer XML stream in which the operator is written.
  *  \param inIndent Whether XML output should be indented.
  *
- *  Writes attributes \c comms and \c select, and the \c <SendTo> children.
+ *  Writes the attributes `comms` and `select` (if there is a selection
+ *  operator) and the `SendTo` children.
  */
 void Island::TransportSendOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

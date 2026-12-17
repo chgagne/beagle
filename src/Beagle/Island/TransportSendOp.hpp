@@ -28,6 +28,9 @@
  *  \file   Beagle/Island/TransportSendOp.hpp
  *  \brief  Definition of the class Island::TransportSendOp.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *
+ *  Declares Beagle::Island::TransportSendOp, the operator that sends
+ *  emigrants to other islands.
  */
 
 #ifndef Beagle_Island_TransportSendOp_hpp
@@ -47,25 +50,69 @@ namespace Island
 
 /*!
  *  \class TransportSendOp Beagle/Island/TransportSendOp.hpp "Beagle/Island/TransportSendOp.hpp"
- *  \brief Operator that sends emigrants to other islands via the Communications component.
+ *  \brief Operator that sends emigrants of the deme to other islands.
  *  \ingroup Island
+ *  \ingroup Op
  *
- *  Every \c ec.transport.sendinterval generations (never at generation 0),
- *  selects \c ceil(ec.transport.send * deme size) individuals of the deme with
- *  the selection operator (attribute \c select, default SelectRandomOp),
- *  records their indices in the TransportComponent (so that
- *  TransportReceiveOp can put immigrants in their slots), and sends them, as
- *  one serialized Individual::Bag, to every SendTo island (default recipient
- *  "Island-TransportReceiveOp"). The emigrants stay in the deme. If the
- *  selection returns fewer individuals than requested, only those are sent.
+ *  A Beagle::Island::SendOp that, at each migration step, selects some
+ *  individuals of the deme, records their slots in the
+ *  Beagle::Island::TransportComponent and sends copies of them, as one
+ *  message, to every `SendTo` island (default recipient
+ *  "Island-TransportReceiveOp"). The emigrants stay in the deme.
  *
- *  In synchronous mode (\c ec.transport.sync), exactly one message is sent to
- *  each SendTo island at each send step, even with no individual (empty deme,
- *  or a proportion that rounds to 0), so that receivers never wait for a
- *  message that will not come. Place it after the evaluation, so that the
- *  emigrants have a valid fitness, and before TransportReceiveOp: in a
- *  synchronous ring every island must send before it waits for its
- *  predecessor's message of the same generation.
+ *  \par Algorithm
+ *  At generation \e g, for the deme of \e n individuals being processed:
+ *  -# If `ec.transport.sendinterval` is 0, or \e g is 0, or \e g is not a
+ *     multiple of the interval, does nothing.
+ *  -# Computes \f$k = \lceil p\,n \rceil\f$, with \e p =
+ *     `ec.transport.send`, and selects \e k individuals with the selection
+ *     operator (attribute `select`, Beagle::EC::SelectRandomOp by default),
+ *     with the context's selection index set to 0 for the call. Like any
+ *     selection, it can pick an individual more than once. If it returns
+ *     fewer than \e k, only those are sent, with a warning.
+ *  -# Shuffles the selected indices with the System's randomizer, appends
+ *     them to the deme's FIFO of the TransportComponent, and puts the
+ *     individuals, in that order, in a bag.
+ *  -# Sends the bag, serialized as XML (an `IndividualBag` element), to every
+ *     `SendTo` island (send()). In synchronous mode the message starts with
+ *     the stamp "<g>/<deme index>" (Communications::stampMessage()).
+ *  In synchronous mode (`ec.transport.sync`), exactly one message goes to
+ *  each `SendTo` island at each send step, even an empty bag (an empty deme,
+ *  or \e k = 0 when \e p is 0), so that the receivers never wait for a
+ *  message that will not come; in asynchronous mode an empty deme sends
+ *  nothing.
+ *
+ *  Place it after the evaluation, so that the emigrants have a valid
+ *  fitness, and before TransportReceiveOp: in a synchronous ring every
+ *  island must send before it waits for its predecessor's message of the
+ *  same generation.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.transport.sendinterval` | UInt | 1 | Generations between two sends; 0 disables sending. Must equal `ec.transport.recvinterval` in synchronous mode. |
+ *  | `ec.transport.send` | Float | 0.05 | Proportion of the deme sent, rounded up. |
+ *  Also uses `ec.transport.sync` (see Beagle::Island::Communications), and
+ *  registers the parameters of its selection operator.
+ *
+ *  \par XML
+ *  The attributes `comms` and `select` are optional; `select` names the
+ *  selection operator by its Factory name. The `SendTo` children are those
+ *  of Beagle::Island::SendOp:
+ *  \code{.xml}
+ *  <Island-TransportSendOp select="SelectTournamentOp">
+ *    <SendTo address="island2"/>
+ *  </Island-TransportSendOp>
+ *  \endcode
+ *  `comms` is always written, `select` whenever there is a selection operator.
+ *
+ *  \par Threading and life cycle
+ *  init() records the `SendTo` islands in the Communications component
+ *  (Communications::addTransportSendTo(), for TermSendOp's check), then
+ *  registers the parameters of the selection operator again, in case it
+ *  was read with `select` after registerParams() ran, and initializes it.
+ *
+ *  \sa TransportReceiveOp, TransportComponent, SendOp
  */
 class TransportSendOp : public SendOp
 {
@@ -102,15 +149,15 @@ public:
 
 protected:
 
-	//! Selection operator used to select individuals to send
+	//! Selection operator of the emigrants (attribute `select`).
 	EC::SelectionOp::Handle mSelectionOp;
-	//! Proportion of the population to send
+	//! Proportion of the deme to send (`ec.transport.send`).
 	Float::Handle mProportionToSend;
-	//! Generations between transportations
+	//! Generations between two sends (`ec.transport.sendinterval`).
 	UInt::Handle mTransportInterval;
-	//! Synchronous migration flag (ec.transport.sync)
+	//! Synchronous migration flag (`ec.transport.sync`).
 	Bool::Handle mSync;
-	//! Name of transport component
+	//! Name of the TransportComponent.
 	std::string mTransCompName;
 };
 

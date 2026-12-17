@@ -28,6 +28,9 @@
  *  \file   Beagle/Island/CommunicationsOp.hpp
  *  \brief  Definition of the class Island::CommunicationsOp.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *
+ *  Declares Beagle::Island::CommunicationsOp, the operator that fills the
+ *  transport's local message queue for the asynchronous receive.
  */
 
 #ifndef Beagle_Island_CommunicationsOp_hpp
@@ -45,12 +48,31 @@ namespace Island
 
 /*!
  *  \class CommunicationsOp Beagle/Island/CommunicationsOp.hpp "Beagle/Island/CommunicationsOp.hpp"
- *  \brief Operator that fills the queue of the Communications component
- *    (Communications::getMessages()), for the asynchronous receive.
+ *  \brief Operator that moves the messages received by the transport into its local queue.
  *  \ingroup Island
+ *  \ingroup Op
  *
- *  Attribute \c comms names the Communications component (default
- *  "Island-Communications").
+ *  Each time it runs (once per deme and generation), it calls
+ *  Communications::getMessages() on the island's transport: the messages
+ *  left in the local queue are purged, except those of the do-not-purge
+ *  recipients, and the messages the transport has received since the last
+ *  call are appended. In asynchronous migration (`ec.transport.sync` false),
+ *  TransportReceiveOp and TermReceiveOp take their messages from that queue
+ *  only, so a CommunicationsOp must run before them in the same set; without
+ *  it they find nothing and log a warning. In synchronous migration it is
+ *  not needed (TransportReceiveOp waits for its messages and TermReceiveOp
+ *  reads only the stopped islands), but harmless: Communications::receiveFrom()
+ *  searches the local queue first.
+ *
+ *  \par XML
+ *  The attribute `comms`, optional, names the Communications component
+ *  (default "Island-Communications"); it is always written:
+ *  \code{.xml}
+ *  <Island-CommunicationsOp/>
+ *  <Island-CommunicationsOp comms="Island-Communications"/>
+ *  \endcode
+ *
+ *  \sa Communications, TransportReceiveOp, TermReceiveOp
  */
 class CommunicationsOp : public Beagle::Operator
 {
@@ -73,7 +95,10 @@ public:
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
-	//! Return the name of the Communications component.
+	/*!
+	 *  \brief Returns the name of the Communications component.
+	 *  \return The name given to the constructor or read from `comms`.
+	 */
 	inline const std::string& getCommsName() const
 	{
 		return mCommsName;
@@ -81,7 +106,7 @@ public:
 
 protected:
 
-	//! Name of Communications component.
+	//! Name of the Communications component (attribute `comms`).
 	std::string mCommsName;
 };
 

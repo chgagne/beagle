@@ -30,6 +30,7 @@
 /*!
  *  \file   Beagle/Island/PackageMPI.cpp
  *  \brief  Source code of class Island::PackageMPI.
+ *  \author Christian Gagne
  */
 
 #include "Beagle/IslandMPI.hpp"
@@ -38,7 +39,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct the package of the MPI island transport.
+ *  \brief Constructs the package, named "Island-PackageMPI".
  */
 Island::PackageMPI::PackageMPI() :
 	PackageAbstract("Island-PackageMPI")
@@ -46,8 +47,11 @@ Island::PackageMPI::PackageMPI() :
 
 
 /*!
- *  \brief Put CommunicationsMPI in the Factory and add one to the System if it has no transport.
+ *  \brief Puts CommunicationsMPI in the Factory and adds one to the System if it has no transport.
  *  \param ioSystem System to configure.
+ *
+ *  A component named "Island-Communications" already in the System (of
+ *  any class) is kept.
  */
 void Island::PackageMPI::configure(System& ioSystem)
 {
@@ -65,7 +69,8 @@ void Island::PackageMPI::configure(System& ioSystem)
 
 
 /*!
- *  \brief List the packages this package depends on: Island::Package.
+ *  \brief Lists the packages this package depends on.
+ *  \return A bag holding a new Beagle::Island::Package.
  */
 PackageAbstract::Bag Island::PackageMPI::listDependencies(void)
 {

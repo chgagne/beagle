@@ -30,6 +30,7 @@
 /*!
  *  \file   Beagle/Island/CommunicationsLocal.cpp
  *  \brief  Source code of class Island::CommunicationsLocal.
+ *  \author Christian Gagne
  */
 
 #include "Beagle/Island.hpp"
@@ -43,11 +44,14 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct the transport of an island and attach the island to the network.
+ *  \brief Constructs the transport of an island and attaches the island to the network.
  *  \param inNetwork Network shared by the islands of the program.
  *  \param inIslandName Name (address) of the island.
  *  \param inName Name of the component.
- *  \throw Beagle::RunTimeException If the network is null, or the name empty or already attached.
+ *  \throw Beagle::RunTimeException If the network is NULL, or the island name
+ *    empty or already attached.
+ *
+ *  The island name becomes the component's address (getAddress()).
  */
 Island::CommunicationsLocal::CommunicationsLocal(LocalNetwork::Handle inNetwork,
                                                  const std::string&   inIslandName,
@@ -67,7 +71,9 @@ Island::CommunicationsLocal::CommunicationsLocal(LocalNetwork::Handle inNetwork,
 
 
 /*!
- *  \brief Detach the island from the network.
+ *  \brief Detaches the island from the network (LocalNetwork::detach()).
+ *
+ *  Exceptions are swallowed.
  */
 Island::CommunicationsLocal::~CommunicationsLocal()
 {
@@ -78,8 +84,9 @@ Island::CommunicationsLocal::~CommunicationsLocal()
 
 
 /*!
- *  \brief Return true if an island of that name is (or was) attached to the network.
+ *  \brief Tells whether an island is or was attached to the network.
  *  \param inAddress Island name.
+ *  \return True if \p inAddress was attached at least once (LocalNetwork::isKnown()).
  */
 bool Island::CommunicationsLocal::haveAddress(const std::string& inAddress)
 {
@@ -90,9 +97,16 @@ bool Island::CommunicationsLocal::haveAddress(const std::string& inAddress)
 
 
 /*!
- *  \brief Check the island's migration mode, interval and number of demes
+ *  \brief Checks the island's migration mode, interval and number of demes
  *    against the other islands' (LocalNetwork::checkMigration()).
  *  \param ioSystem Evolutionary system.
+ *  \throw Beagle::RunTimeException If they differ (see LocalNetwork::checkMigration()),
+ *    or if the timeout is not positive in synchronous migration (Communications::init()).
+ *
+ *  The interval is `ec.transport.recvinterval` if it is registered, else
+ *  `ec.transport.sendinterval`; if neither is, nothing is checked. The
+ *  number of demes is the size of `ec.pop.size`, or 0 (not checked) if it is
+ *  not registered.
  */
 void Island::CommunicationsLocal::init(System& ioSystem)
 {
@@ -119,8 +133,9 @@ void Island::CommunicationsLocal::init(System& ioSystem)
 
 
 /*!
- *  \brief Append the messages received since the last call.
+ *  \brief Appends the messages received since the last call (LocalNetwork::drain()).
  *  \param ioQueue Queue the messages are appended to, in arrival order.
+ *  \throw Beagle::RunTimeException If the network is aborted.
  */
 void Island::CommunicationsLocal::getMessageQueue(MessageQueue& ioQueue)
 {
@@ -131,9 +146,10 @@ void Island::CommunicationsLocal::getMessageQueue(MessageQueue& ioQueue)
 
 
 /*!
- *  \brief Read an island address: \c <Address name="island2"/>.
- *  \param inIter The \c <Address> element.
- *  \throw Beagle::IOException If the name attribute is missing.
+ *  \brief Reads one `Address` element and keeps its `name` attribute.
+ *  \param inIter The `Address` element, for example `<Address name="island2"/>`.
+ *  \param ioSystem Evolutionary system (not used).
+ *  \throw Beagle::IOException If the `name` attribute is missing or empty.
  */
 void Island::CommunicationsLocal::readAddress(Beagle::XML::ConstIterator inIter, System&)
 {
@@ -148,8 +164,8 @@ void Island::CommunicationsLocal::readAddress(Beagle::XML::ConstIterator inIter,
 
 
 /*!
- *  \brief Read the component (its \c <Address> children, if any).
- *  \param inIter XML iterator on the element.
+ *  \brief Reads the component: its `Address` children replace the names kept.
+ *  \param inIter XML node of the component.
  *  \param ioSystem Evolutionary system.
  */
 void Island::CommunicationsLocal::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
@@ -162,10 +178,15 @@ void Island::CommunicationsLocal::readWithSystem(Beagle::XML::ConstIterator inIt
 
 
 /*!
- *  \brief Post a message to an island (never blocks).
+ *  \brief Posts a message to an island's mailbox (LocalNetwork::post(); never blocks).
  *  \param inAddress Name of the receiving island.
  *  \param inRecipient Name of the recipient on the receiving island.
  *  \param inMessage Body of the message.
+ *  \param ioContext Evolutionary context (not used).
+ *  \throw Beagle::RunTimeException If the network is aborted or \p inAddress
+ *    was never attached.
+ *
+ *  A message to an island that has detached is dropped.
  */
 void Island::CommunicationsLocal::sendMessage(const std::string& inAddress,
                                               const std::string& inRecipient,
@@ -179,13 +200,19 @@ void Island::CommunicationsLocal::sendMessage(const std::string& inAddress,
 
 
 /*!
- *  \brief Wait for the oldest message from island \c inFrom to \c inRecipient.
+ *  \brief Waits for the oldest message from one island to one recipient (LocalNetwork::waitFor()).
  *  \param inFrom Name of the sending island.
  *  \param inRecipient Name of the recipient.
  *  \param outBody Body of the message.
- *  \return True if a message was received, false if \c inFrom has left the network.
- *  \throw Beagle::RunTimeException After ec.transport.timeout seconds without a
+ *  \param ioContext Evolutionary context (not used).
+ *  \return True if a message was received, false if \p inFrom has left the
+ *    network (detached) and none of its messages to \p inRecipient is left.
+ *  \throw Beagle::RunTimeException After `ec.transport.timeout` seconds without a
  *    message, or if the network is aborted.
+ *
+ *  A negative timeout counts as 0 (the mailbox is searched once); the wait
+ *  is capped at \f$10^7\f$ s (about 115 days) so that the deadline does not
+ *  overflow the clock.
  */
 bool Island::CommunicationsLocal::waitForMessage(const std::string& inFrom,
                                                  const std::string& inRecipient,
@@ -203,7 +230,7 @@ bool Island::CommunicationsLocal::waitForMessage(const std::string& inFrom,
 
 
 /*!
- *  \brief Write the addresses read (\c <Address name="..."/>).
+ *  \brief Writes the names kept, one `Address` element each (`<Address name="island2"/>`).
  *  \param ioStreamer XML streamer.
  *  \param inIndent Whether to indent.
  */
