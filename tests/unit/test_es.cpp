@@ -10,6 +10,8 @@
 #include "Beagle/SAES.hpp"
 
 #include <cmath>
+#include <sstream>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -364,5 +366,57 @@ TEST_CASE("ES and SA-ES weighted recombination give the largest weight to the fi
 		REQUIRE(lVector.size() == 1);
 		CHECK(lVector[0].mValue == doctest::Approx(lExpected));
 		CHECK(lVector[0].mStrategy == doctest::Approx(lExpected / 10.0));
+	}
+}
+
+TEST_CASE("ES and SA-ES weighted recombination rank valid fitnesses first when some parents are not evaluated")
+{
+	// [ES-SAES rev] An invalid FitnessSimple is neither less nor more than any
+	// fitness, so IsMorePointerPredicate is not a strict weak order on a pool
+	// that mixes valid and invalid fitnesses (undefined behaviour in
+	// std::stable_sort; in practice the valid parents were not ranked). Valid
+	// parents now come first, best first, then the invalid ones in pool order.
+	const std::vector<double> lW = rankWeights(5);
+	const double              lExpected = (lW[0] * 30.0) + (lW[1] * 20.0) + (lW[2] * 10.0) + (lW[3] * 99.0) + (lW[4] * 77.0);
+	const double              lValues[] = {10.0, 99.0, 30.0, 77.0, 20.0};
+	auto                      lInvalidate = [](Beagle::Individual& ioIndividual, double inValue) {
+		if((inValue == 99.0) || (inValue == 77.0)) ioIndividual.getFitness()->setInvalid();
+	};
+
+	SUBCASE("ES")
+	{
+		Beagle::System::Handle lSystem = new Beagle::System;
+		lSystem->addPackage(new Beagle::FltVec::Package(1));
+		Beagle::Context lContext;
+		lContext.setSystemHandle(lSystem);
+		Beagle::Individual::Bag lPool;
+		for(const double lValue : lValues) {
+			Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+			lIndividual->push_back(new Beagle::FltVec::FloatVector(1, lValue));
+			lIndividual->setFitness(new Beagle::EC::FitnessSimple(lValue));
+			lInvalidate(*lIndividual, lValue);
+			lPool.push_back(lIndividual);
+		}
+		Beagle::ES::RecombinationWeightedOp lOp;
+		Beagle::Individual::Handle          lChild = lOp.recombine(lPool, lContext);
+		const Beagle::FltVec::FloatVector&  lVector = Beagle::castObjectT<const Beagle::FltVec::FloatVector&>(*(*lChild)[0]);
+		REQUIRE(lVector.size() == 1);
+		CHECK(lVector[0] == doctest::Approx(lExpected));
+	}
+	SUBCASE("SA-ES")
+	{
+		Beagle::System::Handle lSystem = makeSAESSystem(1);
+		Beagle::Context        lContext;
+		lContext.setSystemHandle(lSystem);
+		Beagle::Individual::Bag lPool;
+		for(const double lValue : lValues) {
+			lPool.push_back(makePairIndividual({{lValue, lValue / 10.0}}, lValue));
+			lInvalidate(*lPool.back(), lValue);
+		}
+		Beagle::SAES::RecombinationWeightedOp lOp;
+		Beagle::Individual::Handle            lChild = lOp.recombine(lPool, lContext);
+		const Beagle::SAES::PairVector&       lVector = Beagle::castObjectT<const Beagle::SAES::PairVector&>(*(*lChild)[0]);
+		REQUIRE(lVector.size() == 1);
+		CHECK(lVector[0].mValue == doctest::Approx(lExpected));
 	}
 }
