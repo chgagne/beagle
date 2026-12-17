@@ -1,9 +1,15 @@
-// BitStr::BitString::swap exchanges two bits (it used to call itself forever).
+// BitStr::BitString::swap exchanges two bits (it used to call itself forever),
+// and the one-point crossover of several genotypes.
 
 #include "doctest.h"
 
 #include "Beagle/Core.hpp"
 #include "Beagle/BitStr.hpp"
+#include "Beagle/EC.hpp"
+
+#include <set>
+#include <string>
+#include <vector>
 
 TEST_CASE("BitString::swap exchanges two bits")
 {
@@ -26,4 +32,64 @@ TEST_CASE("BitString::swap exchanges two bits")
 	CHECK(lBits[1] == true);
 	CHECK(lBits[2] == false);
 	CHECK(lBits[3] == true);
+}
+
+namespace
+{
+
+// An individual of two genotypes of three bits each, all equal to inBit.
+Beagle::Individual::Handle twoGenotypes(bool inBit)
+{
+	Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+	for(unsigned int i = 0; i < 2; ++i) lIndividual->push_back(new Beagle::BitStr::BitString(3, inBit));
+	return lIndividual;
+}
+
+// The bits of an individual's genotypes, concatenated, as a string of 0 and 1.
+std::string concatenated(const Beagle::Individual& inIndividual)
+{
+	std::string lBits;
+	for(unsigned int i = 0; i < inIndividual.size(); ++i) {
+		const Beagle::BitStr::BitString& lGenotype =
+			Beagle::castObjectT<const Beagle::BitStr::BitString&>(*inIndividual[i]);
+		for(unsigned int j = 0; j < lGenotype.size(); ++j) lBits += lGenotype[j] ? '1' : '0';
+	}
+	return lBits;
+}
+
+} // namespace
+
+TEST_CASE("One-point crossover of several genotypes cuts their concatenation")
+{
+	// Only the genotype holding the cut was crossed, and a cut on a boundary
+	// between genotypes exchanged nothing (ledger ec-12). Parents 000|000 and
+	// 111|111 must give 1^c 0^(6-c) and 0^c 1^(6-c) for a cut c in [1, 5].
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::Package);
+	lSystem->addPackage(new Beagle::EC::Package);
+	lSystem->addPackage(new Beagle::BitStr::Package(3));
+	std::vector<std::string> lStore = {"test_bitstring", "-OBlg.console.level=0", "-OBlg.file.name="};
+	std::vector<char*>       lArgv;
+	for(std::string& lArg : lStore) lArgv.push_back(&lArg[0]);
+	lArgv.push_back(nullptr);
+	lSystem->initialize((int)lStore.size(), lArgv.data());
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+
+	Beagle::BitStr::CrossoverOnePointOp lOp;
+	std::set<unsigned int>              lCuts;
+	for(unsigned int lRun = 0; lRun < 200; ++lRun) {
+		Beagle::Individual::Handle lIndiv1 = twoGenotypes(false);
+		Beagle::Individual::Handle lIndiv2 = twoGenotypes(true);
+		REQUIRE(lOp.mate(*lIndiv1, lContext, *lIndiv2, lContext));
+		const std::string  lBits1 = concatenated(*lIndiv1);
+		const std::string  lBits2 = concatenated(*lIndiv2);
+		const unsigned int lCut = (unsigned int)lBits1.find('0');
+		REQUIRE(lCut >= 1);
+		REQUIRE(lCut <= 5);
+		CHECK(lBits1 == std::string(lCut, '1') + std::string(6 - lCut, '0'));
+		CHECK(lBits2 == std::string(lCut, '0') + std::string(6 - lCut, '1'));
+		lCuts.insert(lCut);
+	}
+	CHECK(lCuts.size() == 5);
 }

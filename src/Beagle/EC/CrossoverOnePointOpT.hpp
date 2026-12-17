@@ -55,6 +55,12 @@ namespace EC
  *  \ingroup EC
  *
  *  The genotype type T must fullfil the std::vector template interface.
+ *
+ *  With several genotypes, the cut point is drawn over the concatenation of
+ *  the genotypes (each counted up to the shorter of the two individuals'
+ *  lengths): every genotype before the one that holds the cut is exchanged
+ *  whole, and that genotype is exchanged before the cut. A cut on a boundary
+ *  between two genotypes exchanges the whole genotypes before it.
  */
 template <class T>
 class CrossoverOnePointOpT : public Beagle::EC::CrossoverOp
@@ -182,7 +188,14 @@ bool Beagle::EC::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,
 
 		Beagle_LogVerboseM(
 			ioContext1.getSystem().getLogger(),
-			"Mating the " << uint2ordinal(lMatingGenotype + 1) << " genotypes before the " << uint2ordinal(lMatingPoint + 1) << " element");
+			"Mating the individuals before the " << uint2ordinal(lMatingPoint + 1) << " element of the " << uint2ordinal(lMatingGenotype + 1) << " genotype");
+
+		// Every genotype before the cut is exchanged whole.
+		for(unsigned int i = 0; i < lMatingGenotype; ++i) {
+			Genotype::Handle lTemp = ioIndiv1[i];
+			ioIndiv1[i] = ioIndiv2[i];
+			ioIndiv2[i] = lTemp;
+		}
 
 		typename T::Handle lGenotype1 = castHandleT<T>(ioIndiv1[lMatingGenotype]);
 		typename T::Handle lGenotype2 = castHandleT<T>(ioIndiv2[lMatingGenotype]);
