@@ -152,3 +152,15 @@ TEST_CASE("StatsCalculateOp gives a zero vivarium deviation, not nan, for equal 
 	REQUIRE(lStats.size() == 1);
 	CHECK(lStats[0].mStd == 0.0);
 }
+
+TEST_CASE("The description of ec.hfc.size says that it is unused")
+{
+	// HFC moves every individual above the threshold whatever ec.hfc.size
+	// (ledger ec-11); the key stays registered so that old files still load.
+	Beagle::System::Handle                    lSystem = new Beagle::System;
+	Beagle::EC::HierarchicalFairCompetitionOp lOp;
+	lOp.registerParams(*lSystem);
+	const Beagle::Register::Description& lDescription = lSystem->getRegister().getDescription("ec.hfc.size");
+	CHECK(lDescription.mBrief.find("(unused)") != std::string::npos);
+	CHECK(lDescription.mDescription.find("Unused (deprecated)") == 0);
+}

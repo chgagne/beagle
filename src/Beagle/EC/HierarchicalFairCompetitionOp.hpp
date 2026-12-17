@@ -111,7 +111,7 @@ protected:
 	Beagle::Fitness::Bag      mFitnessThresholds;  //!< Fitness thresholds used for migration.
 	Beagle::Float::Handle     mHFCPercentile;      //!< HFC percentile used for to select fitness thresholds.
 	Beagle::UInt::Handle      mMigrationInterval;  //!< Random ring migration interval (in generation).
-	Beagle::UInt::Handle      mNumberMigrants;     //!< Number of migrants.
+	Beagle::UInt::Handle      mNumberMigrants;     //!< Number of migrants (ec.hfc.size); unused, see registerParams.
 	Beagle::UIntArray::Handle mPopSize;            //!< Population size for the evolution.
 };
 

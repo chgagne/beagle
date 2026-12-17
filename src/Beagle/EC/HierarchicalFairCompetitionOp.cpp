@@ -89,10 +89,12 @@ void HierarchicalFairCompetitionOp::registerParams(System& ioSystem)
 	}
 	{
 		std::ostringstream lOSS;
-		lOSS << "Number of individuals migrating between each deme, at a each ";
-		lOSS << "hierarchical fair competition migration.";
+		lOSS << "Unused (deprecated): HFC moves every individual whose fitness is at ";
+		lOSS << "or above the threshold of the next deme (see 'ec.hfc.percentile'), ";
+		lOSS << "whatever this value. Kept so that configuration files that set it ";
+		lOSS << "still load.";
 		Register::Description lDescription(
-			"Size of each HFC migration",
+			"Size of each HFC migration (unused)",
 			"UInt",
 			"5",
 			lOSS.str());
