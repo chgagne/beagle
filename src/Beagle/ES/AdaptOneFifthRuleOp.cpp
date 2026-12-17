@@ -161,6 +161,7 @@ void ES::AdaptOneFifthRuleOp::registerParams(System& ioSystem)
  *  \param ioContext Evolutionary context; its individual index designates the
  *    parent after the subtree has run.
  *  \return The individual the subtree produced, unchanged.
+ *  \throw Beagle::ValidationException If `es.adapt.alpha` is not in ]0,1[.
  *
  *  Counts the mutation and its success, and at the end of a period adapts the
  *  standard deviations and resets the counters, as described in the class
@@ -174,13 +175,16 @@ Individual::Handle ES::AdaptOneFifthRuleOp::breed(Individual::Bag&    inBreeding
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);
 	Beagle_NonNullPointerAssertM(inChild->getBreederOp());
+	Beagle_ValidateParameterM((mSigmaAdaptFactor->getWrappedValue() > 0.0) && (mSigmaAdaptFactor->getWrappedValue() < 1.0),
+	                          "es.adapt.alpha",
+	                          "not in ]0,1[");
 	Individual::Handle lIndiv =
 		inChild->getBreederOp()->breed(inBreedingPool, inChild->getFirstChild(), ioContext);
 
 	// Look whether the mutation is successful.
 	Fitness::Handle lFitParent = inBreedingPool[ioContext.getIndividualIndex()]->getFitness();
 	Fitness::Handle lFitChild = lIndiv->getFitness();
-	if(lFitChild != NULL) {
+	if((lFitChild != NULL) && (lFitParent != NULL)) {
 
 		// Check whether the mutation is successful or not.
 		const bool lSuccessful = (*lFitChild) > (*lFitParent);

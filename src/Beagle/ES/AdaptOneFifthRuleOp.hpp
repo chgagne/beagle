@@ -78,8 +78,9 @@ namespace ES
  *  mutation in five succeeds, the step size is too small and grows; if fewer
  *  succeed, it is too large and shrinks. Each call to breed():
  *  -# asks the child subtree for an individual;
- *  -# if the child has no fitness object (NULL handle), returns it without
- *     counting anything;
+ *  -# if the child or the parent has no fitness object (NULL handle), returns
+ *     the child without counting anything (since 4.0 for the parent, whose
+ *     handle was dereferenced unchecked);
  *  -# otherwise counts one mutation in `es.adapt.count` and, if the child's
  *     fitness is strictly better than the parent's (Beagle::Fitness::isLess() of
  *     the parent against the child), one success in `es.adapt.success`;
@@ -105,8 +106,8 @@ namespace ES
  *
  *  \par
  *  With \f$\alpha < 1\f$ (the default 0.85), \f$\sigma/\alpha\f$ enlarges the step.
- *  The code does not check that \f$\alpha\f$ lies in ]0,1[; a value above 1
- *  inverts the rule. Since 4.0.0 the counters reset at every period and sigma can
+ *  breed() throws a Beagle::ValidationException if \f$\alpha\f$ is not in ]0,1[
+ *  (since 4.0; a value above 1 inverted the rule). Since 4.0.0 the counters reset at every period and sigma can
  *  shrink after a period without success; earlier versions never reset them and
  *  adapted only after a success.
  *
@@ -116,7 +117,7 @@ namespace ES
  *  | `es.adapt.period` | UInt | 10 | Number of mutations observed before each adaptation. |
  *  | `es.adapt.success` | UInt | 0 | Successes counted in the current period (state of the rule; do not set). |
  *  | `es.adapt.count` | UInt | 0 | Mutations counted in the current period (state of the rule; do not set). |
- *  | `es.adapt.alpha` | Double | 0.85 | Adaptation factor \f$\alpha\f$, expected in ]0,1[. |
+ *  | `es.adapt.alpha` | Double | 0.85 | Adaptation factor \f$\alpha\f$, in ]0,1[. |
  *  | `fltvec.mutgauss.sigma` | DoubleArray | 0.1 | Standard deviation of the Gaussian mutation, adapted by the operator; the key is a constructor argument. |
  *  `fltvec.mutgauss.sigma` is the entry that Beagle::FltVec::MutationGaussianOp
  *  registers under the same name; whichever operator registers it first sets the

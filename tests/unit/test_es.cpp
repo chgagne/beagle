@@ -420,3 +420,31 @@ TEST_CASE("ES and SA-ES weighted recombination rank valid fitnesses first when s
 		CHECK(lVector[0].mValue == doctest::Approx(lExpected));
 	}
 }
+
+TEST_CASE("ES 1/5th rule: a parent without fitness is not compared, and es.adapt.alpha must lie in ]0,1[")
+{
+	// [ES-SAES rev] The parent's fitness handle was dereferenced unchecked.
+	// [ES-SAES] es.adapt.alpha was not validated; a value of 1 or more inverts
+	// or disables the rule.
+	Beagle::System::Handle          lSystem = new Beagle::System;
+	Beagle::ES::AdaptOneFifthRuleOp lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::Register&           lRegister = lSystem->getRegister();
+	Beagle::Object::Handle      lCountEntry = lRegister["es.adapt.count"];
+	const Beagle::UInt&         lCount = *Beagle::castHandleT<Beagle::UInt>(lCountEntry);
+	Beagle::BreederNode::Handle lChild = new Beagle::BreederNode(new ScriptedBreederOp(std::vector<double>(4, 2.0)));
+	Beagle::Individual::Bag     lPool;
+	lPool.push_back(new Beagle::Individual);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setIndividualIndex(0);
+	CHECK_NOTHROW(lOp.breed(lPool, lChild, lContext));
+	CHECK(lCount.getWrappedValue() == 0);
+
+	lPool[0]->setFitness(new Beagle::EC::FitnessSimple(1.0));
+	Beagle::Object::Handle lAlpha = lRegister["es.adapt.alpha"];
+	Beagle::castHandleT<Beagle::Double>(lAlpha)->getWrappedValue() = 1.5;
+	CHECK_THROWS_AS(lOp.breed(lPool, lChild, lContext), Beagle::ValidationException);
+	Beagle::castHandleT<Beagle::Double>(lAlpha)->getWrappedValue() = 0.0;
+	CHECK_THROWS_AS(lOp.breed(lPool, lChild, lContext), Beagle::ValidationException);
+}
