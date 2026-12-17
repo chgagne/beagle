@@ -584,3 +584,26 @@ TEST_CASE("DataSetRegression and DataSetClassification readCSV refuse a malforme
 	CHECK(lData[0].first == 2.);
 	CHECK(lData[1].first == 5.);
 }
+
+
+#ifndef BEAGLE_NDEBUG
+// [Core-1 rev] Beagle_BoundCheckAssertM expanded to two if statements: as the
+// body of an if, only the lower-bound check was guarded.
+TEST_CASE("The assertion macros are single statements (Debug)")
+{
+	const auto lGuarded = [](bool inGuard, int inIndex) {
+		if(inGuard) Beagle_BoundCheckAssertM(inIndex, 0, 2);
+	};
+	CHECK_NOTHROW(lGuarded(false, 5));
+	CHECK_THROWS_AS(lGuarded(true, 5), Beagle::AssertException);
+	int        lElse = 0;
+	const auto lWithElse = [&lElse](bool inGuard) {
+		if(inGuard)
+			Beagle_AssertM(true);
+		else
+			lElse = 1;
+	};
+	lWithElse(true);
+	CHECK(lElse == 0);
+}
+#endif
