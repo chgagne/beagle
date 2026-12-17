@@ -121,6 +121,11 @@ void IPDEvalOp::makeSets(Individual::Bag& ioIndivBag, Context::Handle ioContext)
 
 /*!
  *  \brief Play iterated prisoner's dilemma with two individuals.
+ *
+ *  Play 8 turns. Bit 0 of each strategy is its first move, bit 1 its move after the
+ *  other cooperated, bit 2 its move after the other defected (1 = cooperate). Each
+ *  turn pays T=5 (defect against a cooperator), R=3 (both cooperate), P=1 (both
+ *  defect) or S=0 (cooperate against a defector).
  *  \param inInd1 First individual to play IPD.
  *  \param inInd2 Second individual to play IPD.
  *  \param outScoreInd1 Score of first individual.
@@ -136,18 +141,18 @@ void IPDEvalOp::playIPD(const Beagle::Individual& inInd1, const Beagle::Individu
 	bool                     lMove1 = lBS1[0];
 	bool                     lMove2 = lBS2[0];
 	if(lMove1) {
-		if(lMove2) {        // All cooperate
-			outScoreInd1 = 5;
-			outScoreInd2 = 5;
-		} else {              // 1: cooperate, 2: defect
-			outScoreInd1 = 0;
+		if(lMove2) {        // All cooperate: reward R
+			outScoreInd1 = 3;
 			outScoreInd2 = 3;
+		} else {              // 1: cooperate, 2: defect: sucker S, temptation T
+			outScoreInd1 = 0;
+			outScoreInd2 = 5;
 		}
 	} else {
-		if(lMove2) {        // 1: defect, 2: cooperate
-			outScoreInd1 = 3;
+		if(lMove2) {        // 1: defect, 2: cooperate: temptation T, sucker S
+			outScoreInd1 = 5;
 			outScoreInd2 = 0;
-		} else {              // All defect
+		} else {              // All defect: punishment P
 			outScoreInd1 = 1;
 			outScoreInd2 = 1;
 		}
@@ -163,16 +168,16 @@ void IPDEvalOp::playIPD(const Beagle::Individual& inInd1, const Beagle::Individu
 		else
 			lMove2 = lBS2[2];
 		if(lMove1) {
-			if(lMove2) {        // All cooperate
-				outScoreInd1 += 5;
-				outScoreInd2 += 5;
-			} else {              // 1: cooperate, 2: defect
+			if(lMove2) {        // All cooperate: reward R
+				outScoreInd1 += 3;
 				outScoreInd2 += 3;
+			} else {              // 1: cooperate, 2: defect: sucker S, temptation T
+				outScoreInd2 += 5;
 			}
 		} else {
-			if(lMove2) {        // 1: defect, 2: cooperate
-				outScoreInd1 += 3;
-			} else {              // All defect
+			if(lMove2) {        // 1: defect, 2: cooperate: temptation T, sucker S
+				outScoreInd1 += 5;
+			} else {              // All defect: punishment P
 				outScoreInd1 += 1;
 				outScoreInd2 += 1;
 			}

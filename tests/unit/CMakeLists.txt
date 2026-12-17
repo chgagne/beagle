@@ -134,3 +134,15 @@ if(TARGET onemax)
       -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake")
   set_tests_properties(conf_malformed_mismatched_root PROPERTIES LABELS unit TIMEOUT 60)
 endif()
+
+# The ipd example's game (payoffs and strategy bits), on the example's own
+# IPDEvalOp source.
+set(_ipd "${PROJECT_SOURCE_DIR}/src/Beagle-Examples/ipd")
+add_executable(beagle_ipd_tests main.cpp test_ipd.cpp "${_ipd}/IPDEvalOp.cpp")
+target_include_directories(beagle_ipd_tests PRIVATE
+  "${PROJECT_SOURCE_DIR}/third_party/doctest" "${_ipd}")
+target_link_libraries(beagle_ipd_tests PRIVATE Beagle::Coev Beagle::BitStr)
+beagle_target_warnings(beagle_ipd_tests)
+set_target_properties(beagle_ipd_tests PROPERTIES CXX_EXTENSIONS OFF)
+add_test(NAME unit_ipd COMMAND beagle_ipd_tests)
+set_tests_properties(unit_ipd PROPERTIES LABELS unit)
