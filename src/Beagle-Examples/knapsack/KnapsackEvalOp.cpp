@@ -90,8 +90,9 @@ Fitness::Handle KnapsackEvalOp::evaluate(Individual& inIndividual, Context& /*io
  *
  *  Calls Beagle::EvaluationOp::registerParams(), then registers
  *  `ks.object.values` and `ks.object.weights` (Vector, empty by default) and
- *  `bitstr.init.numberbits` (UInt, default 0), taking the existing entries
- *  where they are already registered.
+ *  `bitstr.init.numberbits` (UInt; default 0, replaced by the length given to
+ *  Beagle::BitStr::Package when that package is added), taking the existing
+ *  entries where they are already registered.
  */
 void KnapsackEvalOp::registerParams(System& ioSystem)
 {

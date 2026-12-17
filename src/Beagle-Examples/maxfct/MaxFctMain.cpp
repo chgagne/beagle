@@ -59,7 +59,9 @@ using namespace Beagle;
  *
  *  Creates the System with Beagle::BitStr::Package for strings of 125 bits,
  *  registers MaxFctEvalOp as the `EvaluationOp` concept, initializes the
- *  Beagle::Evolver from `beagle.conf` and the command line, and evolves a new
+ *  Beagle::Evolver from the command line (and from a `beagle.conf` in the
+ *  working directory, if any: maxfct ships none, so the algorithm comes from
+ *  `-OBconf=` or is the default one), and evolves a new
  *  Beagle::Vivarium. The results are in the log and the milestone.
  */
 int main(int argc, char** argv)

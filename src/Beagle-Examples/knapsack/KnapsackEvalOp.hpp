@@ -88,8 +88,10 @@
  *  pressure comes only from the elitist replacement of NSGA2Op. NPGA2Op tests
  *  domination only among the members of each tournament. Every file runs
  *  `ec.term.maxgen` generations (50 by default) and sets `ec.hof.vivasize` to
- *  1 and `ec.hof.demesize` to 0; with a nonzero hall-of-fame size, NSGA2Op logs
- *  a warning that a hall-of-fame is not meaningful in a multiobjective run.
+ *  1 and `ec.hof.demesize` to 0. NSGA2Op and NPGA2Op log a warning, at
+ *  initialization, for each nonzero hall-of-fame size, so every file logs it
+ *  once for `ec.hof.vivasize`: a hall-of-fame is not meaningful in a
+ *  multiobjective run.
  */
 
 #ifndef KnapsackEvalOp_hpp
@@ -116,10 +118,12 @@
  *  |---|---|---|---|
  *  | `ks.object.values` | Vector | empty | Value of each object; drawn by init() if both vectors are empty. |
  *  | `ks.object.weights` | Vector | empty | Weight of each object; must have as many entries as the values. |
- *  The operator also takes `bitstr.init.numberbits` (UInt, registered here with
- *  default 0 if the bit string initialization operator has not registered it
- *  first) and sets it to the number of objects in init(), so that the
- *  initialization builds strings of the right length. The parameters of
+ *  The operator also takes `bitstr.init.numberbits` (UInt), registered here or
+ *  by the bit string initialization operator, whichever comes first; its
+ *  default is the string length given to Beagle::BitStr::Package (24 in this
+ *  program), or 0 without that package. init() sets it to the number of
+ *  objects, overriding any value from a configuration file or the command
+ *  line, so that the initialization builds strings of the right length. The parameters of
  *  Beagle::EvaluationOp (halls-of-fame sizes) are also registered.
  *
  *  \par Threading and life cycle

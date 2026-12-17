@@ -72,8 +72,10 @@
  *  Beagle::EC::FitnessSimple, to maximize.
  *
  *  \par Configuration
- *  All files use 15 parents (`ec.pop.size`), 7 offspring per parent
- *  (`ec.mulambda.ratio` or `ec.oversize.ratio`), an initial step size of 1, a
+ *  All files use 15 parents (`ec.pop.size`) and a ratio of 7: 105 offspring
+ *  with `ec.mulambda.ratio`, and 90 with `ec.oversize.ratio` in
+ *  `maxfctes-plus-non-breeder.conf`, since Beagle::EC::OversizeOp grows the
+ *  deme to 7 times its size, parents included. They also use an initial step size of 1, a
  *  minimum step size of 0.01, and stop after 50 generations (100 for
  *  recombination) or at fitness 1. They differ by the replacement and
  *  variation:
