@@ -158,3 +158,43 @@ TEST_CASE("Logger::Entry logs every object streamed into it")
 	REQUIRE(lSecond != std::string::npos);
 	CHECK(lFirst < lSecond);
 }
+
+
+// [Core-4] A console level raised from 0 after init() wrote Log elements
+// outside any XML document (no header, no Beagle and Logger elements).
+TEST_CASE("LoggerXML opens the console document when the console is turned on after init")
+{
+	const std::string lOut = captureCout([] {
+		Beagle::System::Handle lSystem = makeConsoleSystem(0);
+		setConsoleLevel(*lSystem, 2);
+		Beagle_LogBasicM(lSystem->getLogger(), "late-message");
+		lSystem->getLogger().terminate();
+	});
+	INFO(lOut);
+	const std::string::size_type lHeader = lOut.find("<?xml");
+	const std::string::size_type lLogger = lOut.find("<Logger>");
+	const std::string::size_type lMessage = lOut.find("<Log>late-message</Log>");
+	const std::string::size_type lEnd = lOut.find("</Beagle>");
+	REQUIRE(lMessage != std::string::npos);
+	REQUIRE(lHeader != std::string::npos);
+	REQUIRE(lLogger != std::string::npos);
+	REQUIRE(lEnd != std::string::npos);
+	CHECK(lHeader < lLogger);
+	CHECK(lLogger < lMessage);
+	CHECK(lMessage < lEnd);
+}
+
+
+// [Core-4] Turning the console off after init() left its document unclosed.
+TEST_CASE("LoggerXML closes the console document when the console is turned off after init")
+{
+	const std::string lOut = captureCout([] {
+		Beagle::System::Handle lSystem = makeConsoleSystem(2);
+		Beagle_LogBasicM(lSystem->getLogger(), "early-message");
+		setConsoleLevel(*lSystem, 0);
+		lSystem->getLogger().terminate();
+	});
+	INFO(lOut);
+	CHECK(lOut.find("<Log>early-message</Log>") != std::string::npos);
+	CHECK(lOut.find("</Beagle>") != std::string::npos);
+}

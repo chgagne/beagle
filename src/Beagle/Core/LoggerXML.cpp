@@ -73,7 +73,10 @@ std::string currentTimeString(const char* inFormat)
  */
 LoggerXML::LoggerXML() :
 	mStreamerConsole(std::cout),
-	mStreamerFile(mStream)
+	mStreamerFile(mStream),
+	mConsoleOpen(false),
+	mFileOpen(false),
+	mTerminated(false)
 { }
 
 
@@ -87,7 +90,10 @@ LoggerXML::LoggerXML() :
 LoggerXML::LoggerXML(const LoggerXML& inOrig) :
 	Logger(inOrig),
 	mStreamerConsole(std::cout),
-	mStreamerFile(mStream)
+	mStreamerFile(mStream),
+	mConsoleOpen(false),
+	mFileOpen(false),
+	mTerminated(false)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("LoggerXML", "LoggerXML", "LoggerXML");
@@ -123,43 +129,75 @@ void LoggerXML::operator=(const LoggerXML&)
  *  \param ioSystem System that owns the logger, passed to Logger::init().
  *  \throw Beagle::RunTimeException If the log file cannot be opened.
  *
- *  If `lg.console.level` is not 0, writes the XML declaration and opens the
- *  `Beagle` (with the `version` attribute) and `Logger` elements on std::cout.
- *  If `lg.file.name` is not empty, renames an existing file of that name to the
- *  name followed by `~`, after removing any earlier such backup, creates the file
- *  and opens the same elements in it. Logger::init() then logs the settings and
- *  the buffered messages.
+ *  If `lg.console.level` is not 0, opens the console document
+ *  (openConsoleDocument()); if `lg.file.name` is not empty, opens the log file
+ *  and its document (openFileDocument()). Logger::init() then logs the settings
+ *  and the buffered messages. A device turned on later is opened by its first
+ *  message.
  */
 void LoggerXML::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 
-	if(mConsoleLevel->getWrappedValue() != Logger::eNothing) {
-		mStreamerConsole.insertHeader();
-		mStreamerConsole.openTag("Beagle");
-		mStreamerConsole.insertAttribute("version", BEAGLE_VERSION);
-		mStreamerConsole.openTag("Logger");
-	}
-
-	if(!mFileName->getWrappedValue().empty()) {
-		// remove previous backup
-		std::string lFilenameBak = mFileName->getWrappedValue() + "~";
-		std::remove(lFilenameBak.c_str());
-		std::rename(mFileName->getWrappedValue().c_str(), lFilenameBak.c_str());
-		// open log file
-		mStream.open(mFileName->getWrappedValue().c_str());
-		if(!mStream.good())
-			throw Beagle_RunTimeExceptionM(std::string("Cannot open log file ") + mFileName->getWrappedValue());
-		mStreamerFile.insertHeader();
-		mStreamerFile.openTag("Beagle");
-		mStreamerFile.insertAttribute("version", BEAGLE_VERSION);
-		mStreamerFile.openTag("Logger");
-	}
+	mTerminated = false;
+	if((mConsoleLevel->getWrappedValue() != Logger::eNothing) && !mConsoleOpen) openConsoleDocument();
+	if(!mFileName->getWrappedValue().empty() && !mFileOpen) openFileDocument();
 
 	Logger::init(ioSystem);
 
 	Beagle_StackTraceEndM();
 }
+
+/*!
+ *  \brief Opens the console document: the XML declaration and the `Beagle` and `Logger` elements on std::cout.
+ *
+ *  The `Beagle` element has the `version` attribute. Called by init() when the
+ *  console is active, or by the first message written to the console when its
+ *  level is raised from 0 after init(). The caller serializes the call with the
+ *  console writes.
+ */
+void LoggerXML::openConsoleDocument()
+{
+	Beagle_StackTraceBeginM();
+	mStreamerConsole.insertHeader();
+	mStreamerConsole.openTag("Beagle");
+	mStreamerConsole.insertAttribute("version", BEAGLE_VERSION);
+	mStreamerConsole.openTag("Logger");
+	mConsoleOpen = true;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Creates the log file named by `lg.file.name` and opens its document.
+ *  \throw Beagle::RunTimeException If the file cannot be opened.
+ *
+ *  Renames an existing file of that name to the name followed by `~`, after
+ *  removing any earlier such backup, creates the file and writes the XML
+ *  declaration and the `Beagle` (with the `version` attribute) and `Logger`
+ *  elements. Called by init() when a file name is set, or by the first message
+ *  written to the file when the name is given after init(). The caller
+ *  serializes the call with the file writes.
+ */
+void LoggerXML::openFileDocument()
+{
+	Beagle_StackTraceBeginM();
+	// remove previous backup
+	std::string lFilenameBak = mFileName->getWrappedValue() + "~";
+	std::remove(lFilenameBak.c_str());
+	std::rename(mFileName->getWrappedValue().c_str(), lFilenameBak.c_str());
+	// open log file
+	mStream.open(mFileName->getWrappedValue().c_str());
+	if(!mStream.good())
+		throw Beagle_RunTimeExceptionM(std::string("Cannot open log file ") + mFileName->getWrappedValue());
+	mStreamerFile.insertHeader();
+	mStreamerFile.openTag("Beagle");
+	mStreamerFile.insertAttribute("version", BEAGLE_VERSION);
+	mStreamerFile.openTag("Logger");
+	mFileOpen = true;
+	Beagle_StackTraceEndM();
+}
+
 
 /*!
  *  \brief Writes a text message as a one-line `Log` element on each device whose level is at least \p inLevel.
@@ -172,9 +210,14 @@ void LoggerXML::init(System& ioSystem)
  *  \param inFile Source file, written as the `file` attribute if `lg.show.file` is set.
  *  \param inFunction Function, written as the `function` attribute if `lg.show.function` is set.
  *
+ *  \throw Beagle::RunTimeException If the log file must be opened (a file name
+ *    given after init()) and cannot be.
+ *
  *  Before init(), the message is added to the buffer instead (see Beagle::Logger).
- *  The file device is used only when `lg.file.name` is not empty. Each device is
- *  written inside its own OpenMP critical section.
+ *  The file device is used only when `lg.file.name` is not empty. A device whose
+ *  document is not open yet (turned on after init()) has it opened first, unless
+ *  terminate() has been called. Each device is written inside its own OpenMP
+ *  critical section.
  */
 void LoggerXML::logMessage(const std::string& inMessage,
                            unsigned int       inLevel,
@@ -193,6 +236,7 @@ void LoggerXML::logMessage(const std::string& inMessage,
 	if(mConsoleLevel->getWrappedValue() >= inLevel) {
 #pragma omp critical(Beagle_Logger_Log_Console)
 		{
+			if(!mConsoleOpen && !mTerminated) openConsoleDocument();
 			mStreamerConsole.openTag("Log", false);
 			if(mShowLevel->getWrappedValue()) mStreamerConsole.insertAttribute("level", uint2str(inLevel));
 			if(mShowFile->getWrappedValue()) mStreamerConsole.insertAttribute("file", inFile);
@@ -205,16 +249,28 @@ void LoggerXML::logMessage(const std::string& inMessage,
 
 	// log to file
 	if(mFileLevel->getWrappedValue() >= inLevel && !mFileName->getWrappedValue().empty()) {
+		std::string lOpenError;
 #pragma omp critical(Beagle_Logger_Log_File)
 		{
-			mStreamerFile.openTag("Log", false);
-			if(mShowLevel->getWrappedValue()) mStreamerFile.insertAttribute("level", uint2str(inLevel));
-			if(mShowFile->getWrappedValue()) mStreamerFile.insertAttribute("file", inFile);
-			if(mShowFunction->getWrappedValue()) mStreamerFile.insertAttribute("function", inFunction);
-			if(mShowTime->getWrappedValue()) mStreamerFile.insertAttribute("time", currentTimeString("%X"));
-			mStreamerFile.insertStringContent(inMessage, false);
-			mStreamerFile.closeTag();
+			// An exception must not leave the critical section: it is thrown after it.
+			if(!mFileOpen && !mTerminated) {
+				try {
+					openFileDocument();
+				} catch(Exception& inException) {
+					lOpenError = inException.getMessage();
+				}
+			}
+			if(lOpenError.empty()) {
+				mStreamerFile.openTag("Log", false);
+				if(mShowLevel->getWrappedValue()) mStreamerFile.insertAttribute("level", uint2str(inLevel));
+				if(mShowFile->getWrappedValue()) mStreamerFile.insertAttribute("file", inFile);
+				if(mShowFunction->getWrappedValue()) mStreamerFile.insertAttribute("function", inFunction);
+				if(mShowTime->getWrappedValue()) mStreamerFile.insertAttribute("time", currentTimeString("%X"));
+				mStreamerFile.insertStringContent(inMessage, false);
+				mStreamerFile.closeTag();
+			}
 		}
+		if(!lOpenError.empty()) throw Beagle_RunTimeExceptionM(lOpenError);
 	}
 
 	Beagle_StackTraceEndM();
@@ -228,8 +284,9 @@ void LoggerXML::logMessage(const std::string& inMessage,
  *  \param inFunction Function, written as the `function` attribute if `lg.show.function` is set.
  *
  *  Before init(), the object's serialize() text is added to the buffer instead,
- *  and is logged later by logMessage(). Otherwise the same filtering and
- *  attributes as logMessage().
+ *  and is logged later by logMessage(). Otherwise the same filtering,
+ *  attributes and opening of a device turned on after init() as logMessage().
+ *  \throw Beagle::RunTimeException If the log file must be opened and cannot be.
  */
 void LoggerXML::logObject(const Object& inObject, unsigned int inLevel, const std::string& inFile, const std::string& inFunction)
 {
@@ -245,6 +302,7 @@ void LoggerXML::logObject(const Object& inObject, unsigned int inLevel, const st
 	if(mConsoleLevel->getWrappedValue() >= inLevel) {
 #pragma omp critical(Beagle_Logger_Log_Console)
 		{
+			if(!mConsoleOpen && !mTerminated) openConsoleDocument();
 			mStreamerConsole.openTag("Log", true);
 			if(mShowLevel->getWrappedValue()) mStreamerConsole.insertAttribute("level", uint2str(inLevel));
 			if(mShowFile->getWrappedValue()) mStreamerConsole.insertAttribute("file", inFile);
@@ -257,16 +315,28 @@ void LoggerXML::logObject(const Object& inObject, unsigned int inLevel, const st
 
 	// Log to file
 	if(mFileLevel->getWrappedValue() >= inLevel && !mFileName->getWrappedValue().empty()) {
+		std::string lOpenError;
 #pragma omp critical(Beagle_Logger_Log_File)
 		{
-			mStreamerFile.openTag("Log", true);
-			if(mShowLevel->getWrappedValue()) mStreamerFile.insertAttribute("level", uint2str(inLevel));
-			if(mShowFile->getWrappedValue()) mStreamerFile.insertAttribute("file", inFile);
-			if(mShowFunction->getWrappedValue()) mStreamerFile.insertAttribute("function", inFunction);
-			if(mShowTime->getWrappedValue()) mStreamerFile.insertAttribute("time", currentTimeString("%X"));
-			inObject.write(mStreamerFile, true);
-			mStreamerFile.closeTag();
+			// An exception must not leave the critical section: it is thrown after it.
+			if(!mFileOpen && !mTerminated) {
+				try {
+					openFileDocument();
+				} catch(Exception& inException) {
+					lOpenError = inException.getMessage();
+				}
+			}
+			if(lOpenError.empty()) {
+				mStreamerFile.openTag("Log", true);
+				if(mShowLevel->getWrappedValue()) mStreamerFile.insertAttribute("level", uint2str(inLevel));
+				if(mShowFile->getWrappedValue()) mStreamerFile.insertAttribute("file", inFile);
+				if(mShowFunction->getWrappedValue()) mStreamerFile.insertAttribute("function", inFunction);
+				if(mShowTime->getWrappedValue()) mStreamerFile.insertAttribute("time", currentTimeString("%X"));
+				inObject.write(mStreamerFile, true);
+				mStreamerFile.closeTag();
+			}
 		}
+		if(!lOpenError.empty()) throw Beagle_RunTimeExceptionM(lOpenError);
 	}
 
 	Beagle_StackTraceEndM();
@@ -274,26 +344,28 @@ void LoggerXML::logObject(const Object& inObject, unsigned int inLevel, const st
 
 
 /*!
- *  \brief Closes the open elements of each active device's document and the log file.
+ *  \brief Closes the document of each device that has one open, and the log file.
  *
- *  Does nothing if the logger was never initialized. The devices closed are
- *  those active by the current values of `lg.console.level` and `lg.file.name`.
- *  The logger stays marked initialized; a second call (the destructor after an
- *  explicit call) finds no open element left to close.
+ *  Closes the open elements of the console document and of the file document,
+ *  then the file, whatever the current values of `lg.console.level` and
+ *  `lg.file.name`. The logger stays marked initialized, but no document is
+ *  opened after this call: a later message to a device without an open document
+ *  is written as before, outside any document. A second call (the destructor
+ *  after an explicit call) finds nothing left to close. init() opens the
+ *  documents again.
  */
 void LoggerXML::terminate()
 {
 	Beagle_StackTraceBeginM();
-
-	if(isInitialized()) {
-		if((mConsoleLevel != NULL) && (mConsoleLevel->getWrappedValue() != 0)) {
-			mStreamerConsole.closeAll();
-		}
-
-		if((mFileName != NULL) && (mFileName->getWrappedValue().empty() == false)) {
-			mStreamerFile.closeAll();
-			mStream.close();
-		}
+	if(mConsoleOpen) {
+		mStreamerConsole.closeAll();
+		mConsoleOpen = false;
 	}
+	if(mFileOpen) {
+		mStreamerFile.closeAll();
+		mStream.close();
+		mFileOpen = false;
+	}
+	if(isInitialized()) mTerminated = true;
 	Beagle_StackTraceEndM();
 }

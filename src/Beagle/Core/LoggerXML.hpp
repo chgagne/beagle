@@ -88,10 +88,10 @@ namespace Beagle
  *  \par The log file
  *  init() renames an existing file of the same name to the name followed by `~`
  *  (removing an earlier backup first), then creates the file; a file that cannot
- *  be opened stops the initialization with an exception. The devices are set up
- *  by init() from the values of `lg.console.level` and `lg.file.name` at that
- *  time: turning a device on later in the run (a console level raised from 0, a
- *  file name given) writes `Log` elements outside any document, or nothing.
+ *  be opened stops the initialization with an exception. A device turned on
+ *  later in the run (a console level raised from 0, a file name given) gets its
+ *  document, and the file is created, at its first message; turned off, its
+ *  document stays open and is closed by terminate().
  *
  *  \par Threading and life cycle
  *  Beagle::System::initComponents() calls init() first among the components.
@@ -135,9 +135,15 @@ public:
 
 protected:
 
-	std::ofstream         mStream;           //!< Log file, opened by init().
+	std::ofstream         mStream;           //!< Log file, opened by init() or by the first message to the file.
 	Beagle::XML::Streamer mStreamerConsole;  //!< XML streamer on std::cout.
 	Beagle::XML::Streamer mStreamerFile;     //!< XML streamer on the log file, \c mStream.
+	bool                  mConsoleOpen;      //!< True while the console document is open.
+	bool                  mFileOpen;         //!< True while the log file and its document are open.
+	bool                  mTerminated;       //!< True after terminate(): no document is opened until the next init().
+
+	void openConsoleDocument();
+	void openFileDocument();
 
 	friend class AllocatorT<LoggerXML, Logger::Alloc>;  // Necessary to instanciate allocators
 	LoggerXML(const LoggerXML&);                       // Disable copy constructor
