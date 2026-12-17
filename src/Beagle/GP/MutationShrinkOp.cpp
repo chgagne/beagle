@@ -82,8 +82,8 @@ void GP::MutationShrinkOp::registerParams(Beagle::System& ioSystem)
 /*!
  *  \brief Replaces a random branch of a GP individual by one of its children.
  *  \param ioIndividual Individual to mutate; must be a Beagle::GP::Individual.
- *  \param ioContext Evolutionary context; must be a Beagle::GP::Context. Its call
- *    stack is left on the path to the removed branch in the old tree.
+ *  \param ioContext Evolutionary context; must be a Beagle::GP::Context. Its
+ *    genotype is restored at the end, and its call stack is left empty.
  *  \return True if the individual was mutated, false if the chosen tree has fewer
  *    than two nodes.
  *
@@ -163,6 +163,7 @@ bool GP::MutationShrinkOp::mutate(Beagle::Individual& ioIndividual, Beagle::Cont
 			std::string(" argument, that is the ") +
 			uint2ordinal(lChosenArgIndex + 1) + std::string(" node"));
 
+	lContext.emptyCallStack();
 	lContext.setGenotypeHandle(lOldTreeHandle);
 	lContext.setGenotypeIndex(lOldTreeIndex);
 

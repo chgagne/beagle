@@ -805,3 +805,74 @@ TEST_CASE("GP-3/GP-4: GP log messages give 1-based ordinals")
 		CHECK(lLog.find("Mutating 5th individual") != std::string::npos);
 	}
 }
+
+namespace
+{
+
+// Mutates fresh copies of a tree inRuns times; after each call, the context must
+// hold the genotype it held before (a sentinel tree, index 7) and an empty call stack.
+void checkMutationRestoresContext(Beagle::EC::MutationOp& ioMutationOp, Beagle::GP::PrimitiveSet::Handle inSet,
+                                  const std::vector<Beagle::GP::Node>& inNodes, unsigned int inRuns,
+                                  std::function<void(Beagle::Register&)> inSet2 = nullptr)
+{
+	Beagle::System::Handle lSystem = makeGPSystem(inSet);
+	initSystem(*lSystem, {&ioMutationOp}, inSet2);
+	Beagle::GP::Tree::Handle lSentinel = makeTree(0, {});
+	for(unsigned int i = 0; i < inRuns; ++i) {
+		Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+		lIndividual->push_back(makeTree(0, inNodes));
+		Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+		lContext->setGenotypeHandle(lSentinel);
+		lContext->setGenotypeIndex(7);
+		lContext->emptyCallStack();
+		ioMutationOp.mutate(*lIndividual, *lContext);
+		CHECK(lContext->getGenotypeIndex() == 7);
+		CHECK(lContext->getGenotypeHandle() == lSentinel);
+		CHECK(lContext->getCallStackSize() == 0);
+	}
+}
+
+} // namespace
+
+TEST_CASE("GP-3: the GP mutations restore the context's genotype and leave the call stack empty")
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+	// AND(OR(A, B), NOT(A)): depth 3.
+	const std::vector<Beagle::GP::Node> lNodes = {
+		Beagle::GP::Node(lSet->getPrimitiveByName("AND"), 6), Beagle::GP::Node(lSet->getPrimitiveByName("OR"), 3),
+		Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1), Beagle::GP::Node(lSet->getPrimitiveByName("B"), 1),
+		Beagle::GP::Node(lSet->getPrimitiveByName("NOT"), 2), Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1)};
+	SUBCASE("MutationStandardOp, including the early return on a node deeper than gp.tree.maxdepth")
+	{
+		Beagle::GP::MutationStandardOp lOp;
+		checkMutationRestoresContext(lOp, lSet, lNodes, 20, [](Beagle::Register& ioRegister) {
+			entry<Beagle::UInt>(ioRegister, "gp.tree.maxdepth").getWrappedValue() = 1;
+		});
+	}
+	SUBCASE("MutationShrinkOp")
+	{
+		Beagle::GP::MutationShrinkOp lOp;
+		checkMutationRestoresContext(lOp, lSet, lNodes, 20);
+	}
+	SUBCASE("MutationSwapOp, including a node with no replacement")
+	{
+		Beagle::GP::MutationSwapOp lOp;
+		checkMutationRestoresContext(lOp, lSet, lNodes, 20);
+		// XOR has 2 arguments but is not in the set: no primitive of the set replaces NOT(A) below.
+		Beagle::GP::PrimitiveSet::Handle lNoNot = new Beagle::GP::PrimitiveSet;
+		lNoNot->insert(new Beagle::GP::And);
+		lNoNot->insert(new Beagle::GP::TokenT<Beagle::Bool>("A", Beagle::Bool(true)));
+		Beagle::GP::MutationSwapOp lOp2;
+		checkMutationRestoresContext(lOp2, lNoNot, {Beagle::GP::Node(new Beagle::GP::Not, 2), Beagle::GP::Node(lNoNot->getPrimitiveByName("A"), 1)}, 20);
+	}
+	SUBCASE("MutationSwapSubtreeOp")
+	{
+		Beagle::GP::MutationSwapSubtreeOp lOp;
+		checkMutationRestoresContext(lOp, lSet, lNodes, 20);
+	}
+	SUBCASE("MutationInsertOp")
+	{
+		Beagle::GP::MutationInsertOp lOp;
+		checkMutationRestoresContext(lOp, lSet, lNodes, 20);
+	}
+}

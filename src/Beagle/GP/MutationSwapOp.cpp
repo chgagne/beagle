@@ -105,8 +105,8 @@ void GP::MutationSwapOp::registerParams(Beagle::System& ioSystem)
  *  \brief Replaces the primitive of a random node of a GP individual.
  *  \param ioIndividual Individual to mutate; must be a Beagle::GP::Individual.
  *  \param ioContext Evolutionary context; must be a Beagle::GP::Context. Its
- *    genotype is set to the chosen tree during the call; it is restored when the
- *    mutation succeeds, but not when no primitive can replace the node.
+ *    genotype is set to the chosen tree during the call and restored at the end,
+ *    also when no primitive can replace the node.
  *  \return True if the node's primitive was replaced, false if the individual has
  *    no node or the primitive set has no primitive with the node's number of
  *    arguments.
@@ -176,6 +176,8 @@ bool GP::MutationSwapOp::mutate(Beagle::Individual& ioIndividual, Beagle::Contex
 			ioContext.getSystem().getLogger(),
 			std::string("Swap mutation failed because no primitive could be found that had ") +
 				uint2str(lNbArgsPrimit) + std::string(" arguments"));
+		lContext.setGenotypeHandle(lOldTreeHandle);
+		lContext.setGenotypeIndex(lOldTreeIndex);
 		return false;
 	} else {
 		Beagle_LogDebugM(
