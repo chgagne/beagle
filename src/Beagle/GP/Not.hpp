@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/Not.hpp
- *  \brief  Definition of the templated class GP::Not.
+ *  \file   Beagle/GP/Not.hpp
+ *  \brief  Definition of the class GP::Not.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::Not, the Boolean NOT primitive.
  */
 
 #ifndef Beagle_GP_Not_hpp
@@ -60,11 +62,17 @@ namespace GP
 {
 
 /*!
- *  \class Not beagle/GP/Not.hpp "beagle/GP/Not.hpp"
- *  \brief GP boolean NOT primitive class.
+ *  \class Not Beagle/GP/Not.hpp "Beagle/GP/Not.hpp"
+ *  \brief Logical negation of a Bool value: \f$\lnot a\f$.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup BoolPrimit
+ *
+ *  A primitive of one argument, named `NOT` by default. It evaluates its child
+ *  into the result and negates it. With RTTI, the argument and the value are
+ *  Beagle::Bool. Used by the multiplexer and spambase examples.
+ *
+ *  \sa Beagle::GP::Nand, Beagle::GP::BitwiseNot
  */
 class Not : public Primitive
 {

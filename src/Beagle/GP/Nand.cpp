@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/Nand.cpp
- *  \brief  Source code of class GP::Nand.
+ *  \file   Beagle/GP/Nand.cpp
+ *  \brief  Implementation of the class GP::Nand.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -41,8 +41,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new boolean NAND primitive.
- *  \param inName Name of the addition primitive.
+ *  \brief Constructs a Boolean NAND primitive of two arguments.
+ *  \param inName Name of the primitive.
  */
 GP::Nand::Nand(std::string inName) :
 	Beagle::GP::Primitive(2, inName)
@@ -52,11 +52,9 @@ GP::Nand::Nand(std::string inName) :
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief  Return the tag of the type of data needed as input for the primitive Nand.
- *  \param  inN Index of the argument to get the type tag.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type needed.
- *  \throw  AssertException If the index inN given is greater than 1.
+ *  \brief Returns the type of an argument (strongly typed GP).
+ *  \param inN Index of the argument, 0 or 1 (checked in Debug builds only).
+ *  \return The type_info of Beagle::Bool.
  */
 const std::type_info* GP::Nand::getArgType([[maybe_unused]] unsigned int inN, GP::Context& /*ioContext*/) const
 {
@@ -68,9 +66,8 @@ const std::type_info* GP::Nand::getArgType([[maybe_unused]] unsigned int inN, GP
 
 
 /*!
- *  \brief  Return the tag of the type of data return by primitive Nand.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type returned.
+ *  \brief Returns the type of the value (strongly typed GP).
+ *  \return The type_info of Beagle::Bool.
  */
 const std::type_info* GP::Nand::getReturnType(GP::Context& /*ioContext*/) const
 {
@@ -83,9 +80,9 @@ const std::type_info* GP::Nand::getReturnType(GP::Context& /*ioContext*/) const
 
 
 /*!
- *  \brief Execute the characteristic operation of logical NAND between two bools.
- *  \param outResult Result of the logical NAND.
- *  \param ioContext Evolutionary context.
+ *  \brief Computes the logical NAND of the two children, both evaluated.
+ *  \param outResult Receives the result; it must be a Beagle::Bool.
+ *  \param ioContext Context of the interpretation, set to this node.
  */
 void GP::Nand::execute(GP::Datum& outResult, GP::Context& ioContext)
 {

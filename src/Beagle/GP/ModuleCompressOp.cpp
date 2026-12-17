@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/ModuleCompressOp.cpp
- *  \brief  Implementation of ModuleCompressOp.
+ *  \file   Beagle/GP/ModuleCompressOp.cpp
+ *  \brief  Implementation of the class GP::ModuleCompressOp.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
  *  \author Christian Gagne <cgagne@gmail.com>
  */
@@ -37,8 +37,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct an compress operator for evolutionary module acquisition.
- *  \param inName Name of the operator.
+ *  \brief Constructs the compression operator of evolutionary module acquisition.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 GP::ModuleCompressOp::ModuleCompressOp(std::string inName) :
 	Operator(inName)
@@ -46,8 +46,13 @@ GP::ModuleCompressOp::ModuleCompressOp(std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of GP compress operator for evolutionary module acquisition.
- *  \param ioSystem Evolutionary system.
+ *  \brief Registers the parameters of the compression.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::Operator::registerParams(), then registers `gp.ema.modulename`
+ *  (String, default MODULE), `gp.ema.maxmodules` (UInt, 25), `gp.ema.maxargs` (UInt,
+ *  4) and `gp.ema.compresspb` (Float, 0.2), or takes the existing entries; see the
+ *  class description.
  */
 void GP::ModuleCompressOp::registerParams(Beagle::System& ioSystem)
 {
@@ -98,9 +103,18 @@ void GP::ModuleCompressOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Clean-up the module vector component from unused modules.
- *  \param ioVivarium Vivarium which is tested for module usage.
- *  \param ioContext Evolutionary context.
+ *  \brief Empties the slots of the modules that no individual calls.
+ *  \param ioVivarium Vivarium whose individuals are searched for module calls.
+ *  \param ioContext Evolutionary context; gives the module vector.
+ *  \throw Beagle::RunTimeException If the system has no `GP-ModuleVector`
+ *    component.
+ *
+ *  Marks as used every module named by a node of a tree whose primitive is named
+ *  `gp.ema.modulename`, in the individuals of every deme, of every deme's hall of
+ *  fame and of the vivarium's hall of fame; NULL demes, individuals and trees are
+ *  skipped. The slots of the other modules are set to NULL. The vector keeps its
+ *  size, so the indices of the modules in use do not change; operate() refills the
+ *  empty slots first.
  */
 void GP::ModuleCompressOp::cleanup(Vivarium& ioVivarium, GP::Context& ioContext)
 {
@@ -178,11 +192,26 @@ void GP::ModuleCompressOp::cleanup(Vivarium& ioVivarium, GP::Context& ioContext)
 
 
 /*!
- *  \brief Compress tree into the given module.
- *  \param inModuleIndex Index of the module to create from compression.
- *  \param ioTree Tree to compress.
- *  \param ioContext Evolutionary context.
- *  \return Whether or not the tree has been compressed by modularization.
+ *  \brief Makes a module of a random subtree of a tree.
+ *  \param inModuleIndex Slot of the module vector that receives the new module;
+ *    it must exist.
+ *  \param ioTree Tree to compress; the chosen subtree is replaced by a module call.
+ *  \param ioContext Evolutionary context; gives the system's randomizer, factory and
+ *    module vector, and the tree's primitive set.
+ *  \return True if a module was made, false if the tree has no candidate subtree
+ *    (a node with children and no module call below it); the slot is then left
+ *    as it was.
+ *  \throw Beagle::RunTimeException If the system has no `GP-ModuleVector`
+ *    component, or if the tree's primitive set has no primitive named
+ *    `gp.ema.modulename` or no argument primitive with the module primitive's
+ *    argument name.
+ *
+ *  Draws the subtree and its argument points as the class description explains,
+ *  stores the module tree in slot \p inModuleIndex (with the tree's primitive set
+ *  index and the number of arguments drawn), and replaces the subtree in \p ioTree
+ *  by an invoker made by Beagle::GP::Module::generateInvoker(), followed by the
+ *  argument subtrees. The two trees are allocated with the factory's `Genotype`
+ *  concept.
  */
 bool GP::ModuleCompressOp::compress(unsigned int inModuleIndex,
                                     GP::Tree&    ioTree,
@@ -352,11 +381,17 @@ bool GP::ModuleCompressOp::compress(unsigned int inModuleIndex,
 
 
 /*!
- *  \brief Recursive function used to list possible candidates in actual tree for module creation.
- *  \param outCandidates List of candidates in actual tree.
- *  \param inNodeIndex Node index in the GP tree for which the method is called.
- *  \param inTree Tree to get the candidates for compression.
- *  \return True is there was existing modules in subtree, false if not.
+ *  \brief Lists, in a subtree, the nodes that can become a module.
+ *  \param outCandidates Receives the indices of the candidates, appended in
+ *    postfix order (children before their parent); it is not cleared.
+ *  \param inNodeIndex Index of the root of the subtree to search.
+ *  \param inTree Tree searched.
+ *  \return True if the subtree holds a module call (a node whose primitive is named
+ *    `gp.ema.modulename`), its root included.
+ *
+ *  Recurses on the children of \p inNodeIndex, found by skipping subtrees (see
+ *  Beagle::GP::Tree). A node is a candidate if it has at least one child and its
+ *  subtree holds no module call.
  */
 bool GP::ModuleCompressOp::listCompressionCandidates(
 	std::vector<unsigned int>& outCandidates,
@@ -379,9 +414,20 @@ bool GP::ModuleCompressOp::listCompressionCandidates(
 
 
 /*!
- *  \brief Apply compression operator to the deme.
- *  \param ioDeme Deme to apply compression on.
- *  \param ioContext Evolutionary context.
+ *  \brief Compresses individuals of a deme into new modules.
+ *  \param ioDeme Deme whose individuals may be compressed.
+ *  \param ioContext Evolutionary context; must be a Beagle::GP::Context. Its
+ *    individual and genotype are set to each compressed individual and tree, and
+ *    restored at the end.
+ *  \throw Beagle::RunTimeException If the system has no `GP-ModuleVector`
+ *    component.
+ *
+ *  Follows the steps of the class description: cleanup() on the first deme,
+ *  then, in a random order of the individuals, one compression with probability
+ *  `gp.ema.compresspb` while a module slot is free. A slot reserved for an
+ *  individual that is skipped (no node, a chosen tree of fewer than two nodes) or
+ *  that compress() cannot compress is given back for the next individual. The
+ *  module vector is logged at the debug level at the end.
  */
 void GP::ModuleCompressOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext)
 {

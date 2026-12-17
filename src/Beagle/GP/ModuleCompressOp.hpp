@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/ModuleCompressOp.hpp
- *  \brief  Definition of ModuleCompressOp.
+ *  \file   Beagle/GP/ModuleCompressOp.hpp
+ *  \brief  Definition of the class GP::ModuleCompressOp.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
  *  \author Christian Gagne <cgagne@gmail.com>
+ *
+ *  Declares Beagle::GP::ModuleCompressOp, the compression operator of
+ *  evolutionary module acquisition, which turns subtrees into modules.
  */
 
 #ifndef Beagle_GP_ModuleCompressOp_hpp
@@ -58,9 +61,111 @@ namespace GP
 
 
 /*!
- *  \brief Compress operator for evolutionary module acquisition.
+ *  \class ModuleCompressOp Beagle/GP/ModuleCompressOp.hpp "Beagle/GP/ModuleCompressOp.hpp"
+ *  \brief Compression of evolutionary module acquisition: replaces a subtree by a
+ *    call to a new module made from it.
  *  \ingroup GPF
  *  \ingroup EMA
+ *
+ *  Evolutionary module acquisition (EMA, Angeline and Pollack, 1993) lets the
+ *  evolution freeze parts of programs into modules, kept apart from the
+ *  individuals and shared by all of them. The modules are GP trees stored in the
+ *  system component Beagle::GP::ModuleVectorComponent (`GP-ModuleVector`), and a
+ *  tree calls module \e k through a Beagle::GP::Module node (the `MODULE`
+ *  primitive, `<MODULE id="k">` in XML) whose children are the values of the
+ *  module's arguments; inside a module, the `ARG` primitive (Beagle::GP::Argument)
+ *  stands for those values. ModuleCompressOp creates modules;
+ *  Beagle::GP::ModuleExpandOp undoes them. The `MODULE` primitive in a primitive
+ *  set also lets initialization and mutation insert calls to existing modules.
+ *
+ *  The operator works on a deme in the main-loop set, usually before the
+ *  crossover and mutations; the symbreg-ema and parity-ema configurations place
+ *  it right after Beagle::GP::ModuleExpandOp. A compression is meant to leave the
+ *  program's value unchanged: the module holds the frozen part, each argument
+ *  appears once in it, and the call evaluates the argument subtrees on demand, so
+ *  the operator does not invalidate the fitness. Since crossover and mutation
+ *  never edit the module trees, a compressed part is protected from them until it
+ *  is expanded again.
+ *
+ *  \par Algorithm
+ *  At each call of operate(), on deme \e d:
+ *  -# if `gp.ema.compresspb` is 0, nothing happens;
+ *  -# on the first deme only (\e d = 0), cleanup() empties the slots of the
+ *     modules that no tree of the vivarium calls (demes, their halls of fame and
+ *     the vivarium's hall of fame);
+ *  -# the empty slots of the module vector are listed; if there is none and the
+ *     vector holds `gp.ema.maxmodules` slots, the operator stops;
+ *  -# the individuals of the deme are visited in a random order (one shuffle);
+ *     each one is compressed with probability `gp.ema.compresspb`, while a slot
+ *     is available: the lowest empty slot is taken, or a new slot is appended if
+ *     the vector holds fewer than `gp.ema.maxmodules` slots;
+ *  -# a node is drawn uniformly among all the nodes of the individual, which
+ *     picks a tree with a probability proportional to its size; a tree of fewer
+ *     than two nodes is skipped and the slot given back;
+ *  -# compress() creates the module in the slot, or gives it back if the tree
+ *     has no subtree that can become a module.
+ *
+ *  \par
+ *  compress() draws its own subtree in the chosen tree: the node drawn in step 5
+ *  only chooses the tree. The candidates are the nodes with at least one child
+ *  whose subtree holds no module call, so modules never call other modules. Within
+ *  the chosen subtree, the operator draws a number of arguments \e a uniformly in
+ *  [1, `gp.ema.maxargs`], then up to \e a argument points one by one, uniformly
+ *  among the nodes of the subtree (its root excluded) that are neither inside an
+ *  argument already drawn nor an ancestor of one. The module is the subtree with
+ *  each argument's subtree replaced by `ARG` nodes numbered 0, 1, ... in prefix
+ *  order; in the tree, the subtree is replaced by a `MODULE` node whose children
+ *  are the argument subtrees, in the same order. For example, with the tree of
+ *  Beagle::GP::Tree, the subtree at MUL (node 2) and one argument at node 3:
+ *  \verbatim
+    tree before            module 4 (nbArgs 1)      tree after
+       ADD                     MUL                      ADD
+      /   \                   /   \                    /   \
+     X    MUL               ARG0  0.57                X   MODULE 4
+         /   \                                              |
+        X    0.57                                           X
+    \endverbatim
+ *  The new module takes the primitive set index of the tree and the number of
+ *  arguments actually drawn (fewer than \e a when the subtree has too few nodes).
+ *  The subtree sizes of the module and of the tree are recomputed with
+ *  Beagle::GP::Tree::fixSubTreeSize().
+ *
+ *  \par
+ *  The probability applies to each individual, and at most one module is made per
+ *  individual and per call. Compression does not check `gp.tree.maxdepth`: a
+ *  compressed tree is never deeper than the original one.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `gp.ema.modulename` | String | MODULE | Name of the module primitive in the primitive sets. |
+ *  | `gp.ema.maxmodules` | UInt | 25 | Maximum number of slots in the module vector. |
+ *  | `gp.ema.maxargs` | UInt | 4 | Maximum number of arguments of a new module; should be > 0 (not validated: with 0, a Debug build asserts and a Release build draws a huge count and takes arguments until no node is left to choose). |
+ *  | `gp.ema.compresspb` | Float | 0.2 | Probability that an individual of the deme is compressed. |
+ *  `gp.ema.modulename` is shared with Beagle::GP::ModuleExpandOp. The register
+ *  description of `gp.ema.compresspb` speaks of "Expansion": it describes
+ *  compression.
+ *
+ *  \par XML
+ *  The element has the operator's name and no attribute:
+ *  \code{.xml}
+ *  <GP-ModuleExpandOp/>
+ *  <GP-ModuleCompressOp/>
+ *  \endcode
+ *  The primitive set must hold the module primitive (`MODULE`) and the argument
+ *  primitive it names (`ARG`), and the system needs a `GP-ModuleVector` component,
+ *  which Beagle::GP::PackageBase adds.
+ *
+ *  \par Threading and life cycle
+ *  registerParams() runs once per System, when the evolver is initialized; the
+ *  parameters are read from the register at each operate(). The operator changes
+ *  the module vector, shared by every deme and every individual, without a lock,
+ *  and draws from the system's randomizer; it does not run inside a parallel
+ *  region. The module vector is written in milestones, so a restart resumes with
+ *  the same modules.
+ *
+ *  \sa Beagle::GP::ModuleExpandOp, Beagle::GP::ModuleVectorComponent,
+ *      Beagle::GP::Module, Beagle::GP::Argument
  */
 class ModuleCompressOp : public Operator
 {
@@ -92,10 +197,10 @@ protected:
 	                               unsigned int               inNodeIndex,
 	                               const GP::Tree&            inTree) const;
 
-	String::Handle mModulePrimitName;     //!< Name of modules primitives.
-	UInt::Handle   mMaxModulesVectorSize; //!< Maximum number of modules.
-	UInt::Handle   mMaxModulesArgs;       //!< Maximum number of arguments to modules.
-	Float::Handle  mCompressProba;        //!< Probability of compressing a given module in tree.
+	String::Handle mModulePrimitName;     //!< Name of the module primitive (`gp.ema.modulename`).
+	UInt::Handle   mMaxModulesVectorSize; //!< Maximum number of slots in the module vector (`gp.ema.maxmodules`).
+	UInt::Handle   mMaxModulesArgs;       //!< Maximum number of arguments of a new module (`gp.ema.maxargs`).
+	Float::Handle  mCompressProba;        //!< Probability that an individual is compressed (`gp.ema.compresspb`).
 };
 
 }

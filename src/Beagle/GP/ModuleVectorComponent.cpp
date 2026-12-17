@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/ModuleVectorComponent.cpp
- *  \brief  Implementation of class ModuleVectorComponent.
+ *  \file   Beagle/GP/ModuleVectorComponent.cpp
+ *  \brief  Implementation of the class GP::ModuleVectorComponent.
  *  \author Matthew Walker
  *  \author Christian Gagne
  */
@@ -38,7 +38,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct module vector GP system component for evolutionary module acquisition.
+ *  \brief Constructs an empty module vector, the component named `GP-ModuleVector`.
  */
 GP::ModuleVectorComponent::ModuleVectorComponent() :
 	Component("GP-ModuleVector")
@@ -46,9 +46,11 @@ GP::ModuleVectorComponent::ModuleVectorComponent() :
 
 
 /*!
- *  \brief Read module vector from XML subtree with a context.
- *  \param inIter XML iterator to read modules from.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the module vector from a `GP-ModuleVector` element.
+ *  \param inIter XML element to read.
+ *  \param ioSystem System whose factory, primitive super set and context concept
+ *    are used.
+ *  \throw Beagle::IOException If the element is not `GP-ModuleVector`.
  *
  *  The module trees hold primitives (ARG, MODULE) that the primitive set of a
  *  configuration adds, and a milestone writes the system components in name order,
@@ -56,6 +58,12 @@ GP::ModuleVectorComponent::ModuleVectorComponent() :
  *  <GP-PrimitiveSuperSet> sibling follows, it is read first, so that the trees resolve
  *  against the primitive sets of the file; System::read reads it again in its turn,
  *  which gives the same sets.
+ *
+ *  The previous content is discarded. Each `Genotype` child gives one slot: NULL if
+ *  the element has no child node, otherwise a tree allocated with the `Genotype`
+ *  concept and read with Beagle::GP::Tree::readWithContext() in a new context of
+ *  the `Context` concept, whose genotype index is the slot index (the default of
+ *  a missing `primitSetId`). Other children are ignored.
  */
 void GP::ModuleVectorComponent::readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem)
 {
@@ -98,9 +106,12 @@ void GP::ModuleVectorComponent::readWithSystem(Beagle::XML::ConstIterator inIter
 
 
 /*!
- *  \brief Write modules into XML streamer.
- *  \param ioStreamer XML streamer to write modules into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the module vector as a `GP-ModuleVector` element.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  Writes each slot in order: a module tree with Beagle::GP::Tree::write(), a free
+ *  slot as an empty `Genotype` element. See the class description for an example.
  */
 void GP::ModuleVectorComponent::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

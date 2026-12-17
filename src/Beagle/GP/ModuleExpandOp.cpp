@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/ModuleExpandOp.cpp
- *  \brief  Implementation of ModuleExpandOp.
+ *  \file   Beagle/GP/ModuleExpandOp.cpp
+ *  \brief  Implementation of the class GP::ModuleExpandOp.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
  *  \author Christian Gagne <cgagne@gmail.com>
  */
@@ -37,8 +37,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct an expand operator for evolutionary module acquisition.
- *  \param inName Name of the operator.
+ *  \brief Constructs the expansion operator of evolutionary module acquisition.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 GP::ModuleExpandOp::ModuleExpandOp(std::string inName) :
 	Operator(inName)
@@ -46,8 +46,12 @@ GP::ModuleExpandOp::ModuleExpandOp(std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of the GP expand operator for evolutionary module acquisition.
- *  \param ioSystem Evolutionary system.
+ *  \brief Registers the parameters of the expansion.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::Operator::registerParams(), then registers `gp.ema.modulename`
+ *  (String, default MODULE) and `gp.ema.expandpb` (Float, 0.2), or takes the
+ *  existing entries.
  */
 void GP::ModuleExpandOp::registerParams(Beagle::System& ioSystem)
 {
@@ -79,10 +83,22 @@ void GP::ModuleExpandOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Expand given module of a GP tree.
- *  \param inNodeToExpand Index of node to expand in GP tree.
- *  \param ioTree Tree from which module will be expanded.
- *  \param ioContext Evolutionary context.
+ *  \brief Replaces one module call of a tree by the body of the module.
+ *  \param inNodeToExpand Index of the call in \p ioTree; its primitive must be a
+ *    Beagle::GP::Module.
+ *  \param ioTree Tree changed in place.
+ *  \param ioContext Evolutionary context; its genotype must be \p ioTree. Its call
+ *    stack is set to the path to the call (Beagle::GP::Tree::setContextToNode())
+ *    and left so.
+ *  \throw Beagle::RunTimeException If the system has no `GP-ModuleVector`
+ *    component.
+ *
+ *  Copies the module's nodes, each `ARG` node (a node whose primitive has the
+ *  module's argument name) replaced by the subtree of the matching child of the
+ *  call, found with Beagle::GP::Primitive::getChildrenNodeIndex(); see the class
+ *  description. An argument used several times in the module gets as many copies.
+ *  The module must be in its slot: the operator does not check it, which holds as
+ *  long as cleanup() empties only the slots that no tree calls.
  */
 void GP::ModuleExpandOp::expand(unsigned int inNodeToExpand,
                                 GP::Tree&    ioTree,
@@ -152,9 +168,15 @@ void GP::ModuleExpandOp::expand(unsigned int inNodeToExpand,
 
 
 /*!
- *  \brief Expand modules in trees of actual population.
- *  \param ioDeme Deme to apply operation.
- *  \param ioContext Evolutionary context.
+ *  \brief Expands module calls in the trees of a deme.
+ *  \param ioDeme Deme whose trees are scanned.
+ *  \param ioContext Evolutionary context; must be a Beagle::GP::Context. Its
+ *    individual and genotype are set for each expansion and restored at the end.
+ *
+ *  Draws once per module call, in the order of the individuals, trees and nodes,
+ *  and expands the call with probability `gp.ema.expandpb` (see the class
+ *  description). Does nothing when that probability is 0. The module vector is
+ *  logged at the debug level at the end.
  */
 void GP::ModuleExpandOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext)
 {

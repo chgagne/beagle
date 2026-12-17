@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/MutationShrinkOp.cpp
- *  \brief  Source code of class GP::MutationShrinkOp.
+ *  \file   Beagle/GP/MutationShrinkOp.cpp
+ *  \brief  Implementation of the class GP::MutationShrinkOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -40,9 +40,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a GP shrink mutation operator.
- *  \param inMutationPbName Mutation shrink probability.
- *  \param inName Name of the operator.
+ *  \brief Constructs a shrink mutation operator.
+ *  \param inMutationPbName Register key of the mutation probability; it can also be
+ *    set by the XML attribute `mutationpb`.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 GP::MutationShrinkOp::MutationShrinkOp(std::string inMutationPbName,
                                        std::string inName) :
@@ -51,8 +52,12 @@ GP::MutationShrinkOp::MutationShrinkOp(std::string inMutationPbName,
 
 
 /*!
- *  \brief Register the parameters of the GP shrink mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the mutation probability.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers the mutation probability (Double, default 0.05), or takes the
+ *  existing entry, then calls Beagle::EC::MutationOp::registerParams(), which finds
+ *  it already there.
  */
 void GP::MutationShrinkOp::registerParams(Beagle::System& ioSystem)
 {
@@ -75,10 +80,15 @@ void GP::MutationShrinkOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Shrink mutate a GP individual.
- *  \param ioIndividual GP individual to shrink mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Replaces a random branch of a GP individual by one of its children.
+ *  \param ioIndividual Individual to mutate; must be a Beagle::GP::Individual.
+ *  \param ioContext Evolutionary context; must be a Beagle::GP::Context. Its call
+ *    stack is left on the path to the removed branch in the old tree.
+ *  \return True if the individual was mutated, false if the chosen tree has fewer
+ *    than two nodes.
+ *
+ *  See the class description. The subtree sizes of the ancestors are corrected
+ *  with the call stack set by Beagle::GP::Tree::setContextToNode() on the old tree.
  */
 bool GP::MutationShrinkOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {
