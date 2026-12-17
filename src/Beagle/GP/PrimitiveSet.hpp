@@ -106,8 +106,8 @@ namespace GP
  *  (Beagle::GP::Primitive::isSelectionWeightStable()), the roulette is kept and
  *  reordered by decreasing weight to shorten the draws; otherwise it is rebuilt at
  *  every request, since the weights of generic arguments and invokers depend on the
- *  tree being built. The roulettes are not updated by insert(): the primitives
- *  must all be inserted before the first draw (readWithContext() clears them).
+ *  tree being built. insert() and readWithContext() clear the roulettes, so the
+ *  next draw rebuilds them over the new primitives.
  *  selectWithType() keeps no roulette: it builds one at each call, over the
  *  primitives whose return type matches.
  *

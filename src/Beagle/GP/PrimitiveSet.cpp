@@ -116,7 +116,8 @@ void GP::PrimitiveSet::setNumberOfThreads(unsigned int inCount)
  *  \throw Beagle::AssertException If \p inPrimitive is NULL (Debug builds only).
  *  \throw Beagle::RunTimeException If a primitive of the same name is already in the set.
  *
- *  Call before the first select(): the roulettes already built are not updated.
+ *  The roulettes already built are cleared; the next select() rebuilds them. Do not
+ *  call it while other threads draw from the set.
  */
 void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive, double inBias)
 {
@@ -134,6 +135,8 @@ void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive, double inBias)
 	(*this).push_back(inPrimitive);
 	mNames[inPrimitive->getName()] = inPrimitive;
 	mSelectionBiases.push_back(inBias);
+	// The cached roulettes do not hold the new primitive: rebuild them at the next selection.
+	mRoulettes.clear();
 	Beagle_StackTraceEndM();
 }
 

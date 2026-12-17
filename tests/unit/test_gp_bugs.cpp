@@ -899,3 +899,20 @@ TEST_CASE("GP-1/GP-4: GP::Tree::deparse writes tokens by name and handles ABS an
 	CHECK_NOTHROW(lExpression = lTree->deparse());
 	CHECK(lExpression == "(X+ABS(ARG1))");
 }
+
+TEST_CASE("GP-4: GP::PrimitiveSet::insert makes the next selection see the new primitive")
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
+	lSet->insert(new Beagle::GP::TokenT<Beagle::Bool>("A", Beagle::Bool(true)));
+	Beagle::System::Handle lSystem = makeGPSystem(lSet);
+	initSystem(*lSystem, {});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	Beagle::GP::Context::Handle    lContext = makeContext(lSystem, lIndividual);
+	REQUIRE(lSet->select(Beagle::GP::Primitive::eTerminal, *lContext)->getName() == "A");
+	lSet->insert(new Beagle::GP::TokenT<Beagle::Bool>("B", Beagle::Bool(false)), 1000.0);
+	bool lSawB = false;
+	for(unsigned int i = 0; i < 50; ++i) {
+		if(lSet->select(Beagle::GP::Primitive::eTerminal, *lContext)->getName() == "B") lSawB = true;
+	}
+	CHECK(lSawB);
+}
