@@ -685,3 +685,22 @@ TEST_CASE("GP-2: GP::InitializationOp validates its depth, tree and argument ran
 		  }) == "The parameter gp.tree.maxargs is invalid (below gp.tree.minargs for tree 1).");
 	CHECK(gpInitMessage(nullptr, new Beagle::GP::PrimitiveSuperSet).find("no primitive sets in the primitive super set") != std::string::npos);
 }
+
+TEST_CASE("GP-2: GP::Module::giveReference without a module to call returns a generator")
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
+	lSet->insert(new Beagle::GP::TokenT<Beagle::Double>("X", Beagle::Double(1.0)));
+	Beagle::GP::Module::Handle lModule = new Beagle::GP::Module;
+	lSet->insert(lModule);
+	Beagle::System::Handle lSystem = makeGPSystem(lSet);
+	initSystem(*lSystem, {});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	Beagle::GP::Tree::Handle       lTree = makeTree(0, {});
+	lIndividual->push_back(lTree);
+	Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+	lContext->setGenotypeHandle(lTree);
+	lContext->setGenotypeIndex(0);
+	Beagle::GP::Primitive::Handle lReference = lModule->giveReference(1, *lContext);
+	REQUIRE(lReference.getPointer() != nullptr);
+	CHECK(Beagle::castHandleT<Beagle::GP::Module>(lReference)->getIndex() == Beagle::GP::Invoker::eGenerator);
+}
