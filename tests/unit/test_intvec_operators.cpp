@@ -1,0 +1,182 @@
+// IntVec variation operators checked against their reference algorithm or
+// their documented contract (Phase 10 rulings 3f, 3g, 3h, 4i).
+
+#include "doctest.h"
+
+#include "Beagle/Core.hpp"
+#include "Beagle/EC.hpp"
+#include "Beagle/IntVec.hpp"
+
+#include <algorithm>
+#include <random>
+#include <string>
+#include <vector>
+
+namespace
+{
+
+// The register entry of key inTag, as a T.
+template <class T>
+T& entry(Beagle::Register& ioRegister, const std::string& inTag)
+{
+	Beagle::Object::Handle lEntry = ioRegister[inTag];
+	REQUIRE(lEntry.getPointer() != nullptr);
+	return *Beagle::castHandleT<T>(lEntry);
+}
+
+// Silence the logger and seed the randomizer with 1.
+void quietSeeded(Beagle::System& ioSystem)
+{
+	Beagle::Register& lRegister = ioSystem.getRegister();
+	entry<Beagle::String>(lRegister, "lg.file.name").setWrappedValue("");
+	entry<Beagle::UInt>(lRegister, "lg.console.level").setWrappedValue(0);
+	// ec.rand.seed is a ULong, or a ULongArray in an OpenMP build.
+	Beagle::Object::Handle lSeed = lRegister["ec.rand.seed"];
+	if(Beagle::ULong* lULong = dynamic_cast<Beagle::ULong*>(lSeed.getPointer()))
+		lULong->setWrappedValue(1);
+	else
+		entry<Beagle::ULongArray>(lRegister, "ec.rand.seed") = Beagle::ULongArray(1, 1);
+}
+
+// Goldberg and Lingle's PMX, written from the definition: child 1 takes
+// parent 2's section [a, b]; each other position keeps parent 1's value,
+// following the mapping parent 2 -> parent 1 over the section while the value
+// is in parent 2's section.
+std::vector<int> referencePMX(const std::vector<int>& inP1, const std::vector<int>& inP2, unsigned int a, unsigned int b)
+{
+	std::vector<int> lChild(inP1);
+	for(unsigned int j = a; j <= b; ++j) lChild[j] = inP2[j];
+	for(unsigned int k = 0; k < inP1.size(); ++k) {
+		if((k >= a) && (k <= b)) continue;
+		int lValue = inP1[k];
+		for(;;) {
+			auto lIt = std::find(inP2.begin() + a, inP2.begin() + b + 1, lValue);
+			if(lIt == inP2.begin() + b + 1) break;
+			lValue = inP1[lIt - inP2.begin()];
+		}
+		lChild[k] = lValue;
+	}
+	return lChild;
+}
+
+struct IntVecSystem
+{
+	Beagle::System::Handle mSystem;
+	Beagle::Context        mContext;
+
+	explicit IntVecSystem(unsigned int inSize) :
+		mSystem(new Beagle::System)
+	{
+		mSystem->addPackage(new Beagle::IntVec::Package(inSize));
+		mSystem->registerComponentParams();
+	}
+
+	void init()
+	{
+		quietSeeded(*mSystem);
+		mSystem->initComponents();
+		mContext.setSystemHandle(mSystem);
+	}
+
+	Beagle::Register& getRegister()
+	{
+		return mSystem->getRegister();
+	}
+};
+
+Beagle::Individual makeIndividual(const std::vector<int>& inValues)
+{
+	Beagle::Individual                    lIndividual;
+	Beagle::IntVec::IntegerVector::Handle lVector = new Beagle::IntVec::IntegerVector(inValues.size());
+	std::copy(inValues.begin(), inValues.end(), lVector->begin());
+	lIndividual.push_back(lVector);
+	return lIndividual;
+}
+
+const std::vector<int>& values(const Beagle::Individual& inIndividual)
+{
+	return Beagle::castObjectT<const Beagle::IntVec::IntegerVector&>(*inIndividual[0]);
+}
+
+// Whether some cut points a <= b give both children by the reference PMX.
+bool matchesSomePMX(const std::vector<int>& inP1, const std::vector<int>& inP2, const std::vector<int>& inC1, const std::vector<int>& inC2)
+{
+	for(unsigned int a = 0; a < inP1.size(); ++a) {
+		for(unsigned int b = a; b < inP1.size(); ++b) {
+			if((referencePMX(inP1, inP2, a, b) == inC1) && (referencePMX(inP2, inP1, a, b) == inC2)) return true;
+		}
+	}
+	return false;
+}
+
+std::string str(const std::vector<int>& inValues)
+{
+	std::string lResult = "[";
+	for(unsigned int i = 0; i < inValues.size(); ++i) lResult += (i ? ", " : "") + std::to_string(inValues[i]);
+	return lResult + "]";
+}
+
+bool isPermutation(std::vector<int> inValues)
+{
+	std::sort(inValues.begin(), inValues.end());
+	for(unsigned int i = 0; i < inValues.size(); ++i)
+		if(inValues[i] != (int)i) return false;
+	return true;
+}
+
+// Mate copies of inP1 and inP2 once; check the children against the reference.
+void checkPMX(Beagle::IntVec::CrossoverPMXOp& ioOp, Beagle::Context& ioContext, const std::vector<int>& inP1, const std::vector<int>& inP2)
+{
+	Beagle::Individual lIndiv1 = makeIndividual(inP1);
+	Beagle::Individual lIndiv2 = makeIndividual(inP2);
+	Beagle::Context    lContext2;
+	lContext2.setSystemHandle(ioContext.getSystemHandle());
+	CHECK(ioOp.mate(lIndiv1, ioContext, lIndiv2, lContext2));
+	CAPTURE(str(inP1));
+	CAPTURE(str(inP2));
+	CAPTURE(str(values(lIndiv1)));
+	CAPTURE(str(values(lIndiv2)));
+	CHECK(isPermutation(values(lIndiv1)));
+	CHECK(isPermutation(values(lIndiv2)));
+	CHECK(matchesSomePMX(inP1, inP2, values(lIndiv1), values(lIndiv2)));
+}
+
+} // namespace
+
+TEST_CASE("IntVec::CrossoverPMXOp is Goldberg and Lingle's PMX")
+{
+	IntVecSystem lSystem(8);
+	lSystem.init();
+	Beagle::IntVec::CrossoverPMXOp lOp;
+
+	SUBCASE("the counterexamples of the review")
+	{
+		// The former operator returned both parents unchanged when the section
+		// covered both positions; PMX always exchanges them.
+		for(unsigned int lRound = 0; lRound < 20; ++lRound) {
+			CAPTURE(lRound);
+			checkPMX(lOp, lSystem.mContext, {1, 0}, {0, 1});
+		}
+		// With the section [0, 2] the former operator gave [2, 0, 1, 3, 4]
+		// instead of [1, 2, 0, 3, 4].
+		CHECK(referencePMX({0, 1, 2, 3, 4}, {1, 2, 0, 4, 3}, 0, 2) == std::vector<int>({1, 2, 0, 3, 4}));
+		CHECK(referencePMX({1, 2, 0, 4, 3}, {0, 1, 2, 3, 4}, 0, 2) == std::vector<int>({0, 1, 2, 4, 3}));
+		for(unsigned int lRound = 0; lRound < 50; ++lRound) {
+			CAPTURE(lRound);
+			checkPMX(lOp, lSystem.mContext, {0, 1, 2, 3, 4}, {1, 2, 0, 4, 3});
+		}
+	}
+
+	SUBCASE("random permutations")
+	{
+		std::mt19937     lEngine(12345);
+		std::vector<int> lP1(8), lP2(8);
+		for(unsigned int i = 0; i < 8; ++i) lP1[i] = lP2[i] = i;
+		for(unsigned int lRound = 0; lRound < 500; ++lRound) {
+			CAPTURE(lRound);
+			std::shuffle(lP1.begin(), lP1.end(), lEngine);
+			std::shuffle(lP2.begin(), lP2.end(), lEngine);
+			checkPMX(lOp, lSystem.mContext, lP1, lP2);
+		}
+	}
+}
