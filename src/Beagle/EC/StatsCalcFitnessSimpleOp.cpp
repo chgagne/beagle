@@ -44,6 +44,32 @@ using namespace Beagle;
 using namespace Beagle::EC;
 
 
+namespace
+{
+
+/*!
+ *  \brief Checks that every individual of a deme has a simple fitness.
+ *  \param inDeme Deme whose fitnesses are checked.
+ *  \throw Beagle::RunTimeException If a fitness is NULL or not a
+ *    Beagle::EC::FitnessSimple.
+ */
+void checkSimpleFitnesses(const Deme& inDeme)
+{
+	for(unsigned int i = 0; i < inDeme.size(); ++i) {
+		const Fitness::Handle& lFitness = inDeme[i]->getFitness();
+		if((lFitness == NULL) || (dynamic_cast<const FitnessSimple*>(lFitness.getPointer()) == NULL)) {
+			throw Beagle_RunTimeExceptionM(std::string("StatsCalcFitnessSimpleOp needs fitnesses of type ") +
+			                               "FitnessSimple or a subclass, but the " + uint2ordinal(i + 1) +
+			                               " individual has " +
+			                               ((lFitness == NULL) ? std::string("no fitness") : ("a fitness of type " + lFitness->getType())) +
+			                               ".");
+		}
+	}
+}
+
+} // namespace
+
+
 /*!
  *  \brief Constructs the statistics operator for simple fitnesses.
  *  \param inName Name of the operator, used as its XML tag and in the factory.
@@ -62,6 +88,8 @@ StatsCalcFitnessSimpleOp::StatsCalcFitnessSimpleOp(std::string inName) :
  *    non-NULL Beagle::EC::FitnessSimple.
  *  \param ioContext Context of the evolution; its deme index, generation and deme
  *    evaluation counts are read.
+ *  \throw Beagle::RunTimeException If a fitness is NULL or not a
+ *    Beagle::EC::FitnessSimple.
  *
  *  See the class description for the formulas and the edge cases.
  */
@@ -87,6 +115,7 @@ void StatsCalcFitnessSimpleOp::calculateStatsDeme(Stats&   outStats,
 		return;
 	}
 
+	checkSimpleFitnesses(ioDeme);
 	const FitnessSimple::Handle lFirstIndivFitness =
 		castHandleT<FitnessSimple>(ioDeme[0]->getFitness());
 

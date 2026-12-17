@@ -73,8 +73,8 @@ namespace EC
  *  deme gives a measure of zeros. The raw value is used whatever the direction of
  *  the fitness: with Beagle::EC::FitnessSimpleMin, `max` is the worst value. Every
  *  individual must have a non-NULL fitness of class Beagle::EC::FitnessSimple or a
- *  subclass; this is not checked, and its validity is not tested, so the operator
- *  runs after an evaluation operator.
+ *  subclass (checked: a Beagle::RunTimeException is thrown otherwise); its
+ *  validity is not tested, so the operator runs after an evaluation operator.
  *
  *  \par XML
  *  \code{.xml}

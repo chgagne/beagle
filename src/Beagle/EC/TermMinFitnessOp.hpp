@@ -67,8 +67,9 @@ namespace EC
  *  The comparison is on the raw value, whatever the fitness class: the operator is
  *  meant for a fitness whose value is minimized (Beagle::EC::FitnessSimpleMin);
  *  use Beagle::EC::TermMaxFitnessOp for the other direction. The fitness of each
- *  individual must be a Beagle::EC::FitnessSimple or a subclass, and must not be NULL: the
- *  operator is placed after an evaluation operator. Neither condition is checked.
+ *  individual must be a Beagle::EC::FitnessSimple or a subclass (checked: a
+ *  Beagle::RunTimeException is thrown otherwise); an individual with no fitness
+ *  is skipped. The operator is placed after an evaluation operator.
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |

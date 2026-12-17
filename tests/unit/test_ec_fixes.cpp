@@ -421,3 +421,46 @@ TEST_CASE("HistoryFlushOp gives new history IDs to every deme when it flushes on
 	Beagle::Context::Handle lFirst = makeContext(lSystem, lVivarium, 0);
 	CHECK_NOTHROW(lHistory->trace(*lFirst, std::vector<Beagle::HistoryID>(), (*(*lVivarium)[0])[0], "TestOp", "test"));
 }
+
+// ==== termcast
+
+TEST_CASE("TermMaxFitnessOp and TermMinFitnessOp need a simple fitness")
+{
+	// The fitness was cast without a check in Release builds: a multi-objective
+	// fitness was read as a simple one.
+	Beagle::System::Handle       lSystem = makeQuietSystem();
+	Beagle::EC::TermMaxFitnessOp lMax;
+	Beagle::EC::TermMinFitnessOp lMin;
+	lMax.registerParams(*lSystem);
+	lMin.registerParams(*lSystem);
+	Beagle::Deme::Handle       lDeme = new Beagle::Deme;
+	Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+	lIndividual->setFitness(new Beagle::EMO::FitnessMultiObj(2, 1.0));
+	lDeme->push_back(lIndividual);
+	Beagle::Context::Handle lContext = makeContext(lSystem, lDeme);
+	CHECK(messageOf([&]() { lMax.terminate(*lDeme, *lContext); }).find("FitnessSimple") != std::string::npos);
+	CHECK(messageOf([&]() { lMin.terminate(*lDeme, *lContext); }).find("FitnessSimple") != std::string::npos);
+
+	// An individual with no fitness has not reached the target.
+	(*lDeme)[0] = new Beagle::Individual;
+	CHECK_FALSE(lMax.terminate(*lDeme, *lContext));
+	CHECK_FALSE(lMin.terminate(*lDeme, *lContext));
+}
+
+TEST_CASE("StatsCalcFitnessSimpleOp needs a simple fitness")
+{
+	Beagle::Deme lDeme;
+	for(unsigned int i = 0; i < 3; ++i) {
+		Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+		lIndividual->setFitness(new Beagle::EMO::FitnessMultiObj(2, 1.0));
+		lDeme.push_back(lIndividual);
+	}
+	Beagle::Context                      lContext;
+	Beagle::Stats                        lStats;
+	Beagle::EC::StatsCalcFitnessSimpleOp lOp;
+	CHECK(messageOf([&]() { lOp.calculateStatsDeme(lStats, lDeme, lContext); }).find("FitnessSimple") != std::string::npos);
+	lDeme.resize(1);
+	CHECK(messageOf([&]() { lOp.calculateStatsDeme(lStats, lDeme, lContext); }).find("FitnessSimple") != std::string::npos);
+	lDeme[0] = new Beagle::Individual;
+	CHECK(messageOf([&]() { lOp.calculateStatsDeme(lStats, lDeme, lContext); }).find("FitnessSimple") != std::string::npos);
+}

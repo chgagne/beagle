@@ -105,17 +105,24 @@ void TermMinFitnessOp::readWithSystem(Beagle::XML::ConstIterator inIter, System&
 /*!
  *  \brief Tests whether an individual of the deme has reached the target.
  *  \param inDeme Deme whose individuals are tested; their fitness must be a
- *    non-NULL Beagle::EC::FitnessSimple.
+ *    Beagle::EC::FitnessSimple (an individual with no fitness is skipped).
  *  \param ioContext Evolution context; marked successful when the target is
  *    reached.
  *  \return True if a valid fitness value of the deme is at most the target.
+ *  \throw Beagle::RunTimeException If a fitness is not a Beagle::EC::FitnessSimple.
  */
 bool TermMinFitnessOp::terminate(const Deme& inDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	for(unsigned int i = 0; i < inDeme.size(); ++i) {
-		FitnessSimple::Handle lFitness =
-			castHandleT<FitnessSimple>(inDeme[i]->getFitness());
+		const Fitness::Handle& lAnyFitness = inDeme[i]->getFitness();
+		if(lAnyFitness == NULL) continue;
+		const FitnessSimple* lFitness = dynamic_cast<const FitnessSimple*>(lAnyFitness.getPointer());
+		if(lFitness == NULL) {
+			throw Beagle_RunTimeExceptionM(std::string("TermMinFitnessOp needs fitnesses of type FitnessSimple ") +
+			                               "or a subclass, but the " + uint2ordinal(i + 1) +
+			                               " individual has a fitness of type " + lAnyFitness->getType() + ".");
+		}
 		if(lFitness->isValid() && lFitness->getValue() <= mMinFitness->getWrappedValue()) {
 			Beagle_LogInfoM(
 				ioContext.getSystem().getLogger(),
