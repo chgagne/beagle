@@ -207,8 +207,8 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 		Beagle_LogTraceM(
 			ioContext.getSystem().getLogger(),
 			std::string("Note that the reproduction probability parameter named '") + mReproProbaName +
-				std::string("' is ignored when no breeder is set in the evolver, as it seems ") +
-				" actually the case.");
+				std::string("' is not used by this operator, which is applied to the whole deme; ") +
+				"it is used only when the operator is in a breeder tree.");
 	}
 
 	// Select individuals

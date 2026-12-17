@@ -105,7 +105,7 @@ void MuPlusLambdaOp::operate(Deme& ioDeme, Context& ioContext)
 	if(ioDeme.size() == 0) {
 		Beagle_LogBasicM(
 			ioContext.getSystem().getLogger(),
-			"WARNING: actual deme size is 0, do nothing and return from MuPlusLambadaOp operator.");
+			"WARNING: actual deme size is 0, do nothing and return from MuPlusLambdaOp operator.");
 		return;
 	}
 
