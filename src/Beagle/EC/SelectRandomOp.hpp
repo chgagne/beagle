@@ -66,8 +66,8 @@ namespace EC
  *  distribution as Beagle::EC::SelectTournamentOp with a tournament of one
  *  participant, without the register parameter.
  *
- *  A pool of 0 or 1 individual gives index 0 without drawing a random number; the
- *  pool should not be empty.
+ *  A pool of 1 individual gives index 0 without drawing a random number; an
+ *  empty pool throws a Beagle::RunTimeException.
  *
  *  \par Register parameters
  *  Uses only the reproduction probability of Beagle::EC::SelectionOp

@@ -464,3 +464,30 @@ TEST_CASE("StatsCalcFitnessSimpleOp needs a simple fitness")
 	lDeme[0] = new Beagle::Individual;
 	CHECK(messageOf([&]() { lOp.calculateStatsDeme(lStats, lDeme, lContext); }).find("FitnessSimple") != std::string::npos);
 }
+
+// ==== selectempty
+
+TEST_CASE("Selection operators stop with a message on an empty pool")
+{
+	// SelectBestOp, SelectWorstOp and SelectFirstOp divided by the pool size
+	// (SIGFPE), and their selectOneIndividual(), like SelectRandomOp's,
+	// returned index 0 of an empty pool.
+	Beagle::System::Handle lSystem = makeQuietSystem();
+	Beagle::Context        lContext;
+	lContext.setSystemHandle(lSystem);
+	Beagle::Individual::Bag   lPool;
+	std::vector<unsigned int> lSelections;
+
+	Beagle::EC::SelectBestOp   lBest;
+	Beagle::EC::SelectWorstOp  lWorst;
+	Beagle::EC::SelectFirstOp  lFirst;
+	Beagle::EC::SelectRandomOp lRandom;
+	for(Beagle::EC::SelectionOp* lOp : std::vector<Beagle::EC::SelectionOp*>{&lBest, &lWorst, &lFirst, &lRandom}) {
+		INFO(lOp->getName());
+		CHECK_THROWS_AS(lOp->selectOneIndividual(lPool, lContext), Beagle::RunTimeException);
+		CHECK_THROWS_AS(lOp->selectManyIndividuals(2, lPool, lContext, lSelections), Beagle::RunTimeException);
+		// Selecting nobody from an empty pool is not an error.
+		CHECK_NOTHROW(lOp->selectManyIndividuals(0, lPool, lContext, lSelections));
+		CHECK(lSelections.empty());
+	}
+}

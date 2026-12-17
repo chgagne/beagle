@@ -82,7 +82,8 @@ namespace EC
  *    the same number of times, which applies no selection pressure; a warning is
  *    logged at the basic level.
  *
- *  The pool must not be empty. Before Open BEAGLE 4.0, selectManyIndividuals()
+ *  An empty pool throws a Beagle::RunTimeException (unless no individual is
+ *  asked for). Before Open BEAGLE 4.0, selectManyIndividuals()
  *  returned the best individuals (the comparison was inverted);
  *  selecting one at a time was already right.
  *

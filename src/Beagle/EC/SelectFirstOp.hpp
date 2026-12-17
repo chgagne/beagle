@@ -72,7 +72,8 @@ namespace EC
  *  As a standard operator, operate() selects every individual once and leaves the
  *  deme unchanged; under OpenMP, though, each thread selects its share of the
  *  deme from the whole deme, so the first individuals are selected once per
- *  thread. The pool must not be empty.
+ *  thread. An empty pool throws a Beagle::RunTimeException (unless no
+ *  individual is asked for).
  *
  *  \par Register parameters
  *  Uses only the reproduction probability of Beagle::EC::SelectionOp
