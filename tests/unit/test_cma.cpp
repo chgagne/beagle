@@ -333,3 +333,135 @@ TEST_CASE("PackageCMAES with no vector size sets the population size of n = 1, n
 	CHECK((*Beagle::castHandleT<Beagle::UIntArray>(lPopSize))[0] == 2);
 }
 
+namespace
+{
+
+// Exposes the protected steps of the replacement strategy.
+class ExposedCMAOp : public Beagle::CMA::MuWCommaLambdaCMAFltVecOp
+{
+public:
+	using Beagle::CMA::MuWCommaLambdaCMAFltVecOp::generateChildren;
+	using Beagle::CMA::MuWCommaLambdaCMAFltVecOp::generateSelectionWeights;
+};
+
+// A breeder operator of probability 1 that is never asked to breed.
+class IdleBreederOp : public Beagle::BreederOp
+{
+public:
+	IdleBreederOp() :
+		Beagle::BreederOp("IdleBreederOp")
+	{ }
+	Beagle::Individual::Handle breed(Beagle::Individual::Bag&, Beagle::BreederNode::Handle, Beagle::Context&) override
+	{
+		return NULL;
+	}
+	double getBreedingProba(Beagle::BreederNode::Handle) override
+	{
+		return 1.0;
+	}
+	void operate(Beagle::Deme&, Beagle::Context&) override
+	{ }
+};
+
+// A deme of individuals of fitness and value inValues[i] (vectors of size inN).
+Beagle::Deme::Handle makeValueDeme(const std::vector<double>& inValues, unsigned int inN)
+{
+	Beagle::Deme::Handle lDeme = new Beagle::Deme;
+	for(const double lValue : inValues) {
+		Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+		lIndividual->push_back(new Beagle::FltVec::FloatVector(inN, lValue));
+		lIndividual->setFitness(new Beagle::EC::FitnessSimple(lValue));
+		lDeme->push_back(lIndividual);
+	}
+	return lDeme;
+}
+
+} // namespace
+
+TEST_CASE("CMA-ES starting mean uses the mu best of a deme of any size, with weights for that count")
+{
+	// [CMA-1] generateChildren() weighted the individuals of the deme by rank
+	// with the mu weights: a deme larger than mu (an initializer with another
+	// population size) read past the weights, a smaller one (other than 1) got
+	// weights that do not sum to 1.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::CMA::PackageCMAES(2));
+	ExposedCMAOp lOp;
+	lSystem->registerComponentParams();
+	lOp.registerParams(*lSystem);
+	lOp.setRootNode(new Beagle::BreederNode(new IdleBreederOp));
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+
+	auto lMean = [&](const std::vector<double>& inValues, unsigned int inMu) {
+		Beagle::Deme::Handle lDeme = makeValueDeme(inValues, 2);
+		lContext.setDemeHandle(lDeme);
+		Beagle::Vector lWeights;
+		lOp.generateSelectionWeights(inMu, lWeights);
+		Beagle::CMA::CMAValues lValues;
+		lValues.initialize(2, 0.5);
+		lOp.generateChildren(*lDeme, lContext, 0, 2, lValues, lWeights);
+		return lValues.mXmean.eigen()[0];
+	};
+	Beagle::Vector lW2;
+	lOp.generateSelectionWeights(2, lW2);
+	Beagle::Vector lW3;
+	lOp.generateSelectionWeights(3, lW3);
+	// Seven individuals, mu = 2: the two best, 7 and 6.
+	CHECK(lMean({1, 2, 3, 4, 5, 6, 7}, 2) == doctest::Approx((lW2.eigen()[0] * 7.0) + (lW2.eigen()[1] * 6.0)));
+	// Three individuals, mu = 5: the three, weighted as three parents.
+	CHECK(lMean({1, 2, 3}, 5) == doctest::Approx((lW3.eigen()[0] * 3.0) + (lW3.eigen()[1] * 2.0) + (lW3.eigen()[2] * 1.0)));
+	// Mu individuals and a single one: as before.
+	CHECK(lMean({1, 2}, 2) == doctest::Approx((lW2.eigen()[0] * 2.0) + (lW2.eigen()[1] * 1.0)));
+	CHECK(lMean({4}, 5) == 4.0);
+}
+
+namespace
+{
+
+// Runs operate() on a deme of one individual, with ec.pop.size = inPopSize,
+// cma.mulambdaratio = inRatio and ec.elite.keepsize = 0, at deme index inDeme.
+void operateWith(Beagle::UIntArray inPopSize, float inRatio, unsigned int inDeme)
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	RecordingCMAOp         lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::Register& lRegister = lSystem->getRegister();
+	if(!lRegister.isRegistered("ec.pop.size")) {
+		lRegister.insertEntry("ec.pop.size", new Beagle::UIntArray(inPopSize),
+		                      Beagle::Register::Description("Population size", "UIntArray", "1", ""));
+	}
+	Beagle::Object::Handle lPopSize = lRegister["ec.pop.size"];
+	*Beagle::castHandleT<Beagle::UIntArray>(lPopSize) = inPopSize;
+	Beagle::Object::Handle lRatio = lRegister["cma.mulambdaratio"];
+	Beagle::castHandleT<Beagle::Float>(lRatio)->getWrappedValue() = inRatio;
+	Beagle::Object::Handle lKeepSize = lRegister["ec.elite.keepsize"];
+	Beagle::castHandleT<Beagle::UInt>(lKeepSize)->getWrappedValue() = 0;
+	lRegister.insertEntry("fltvec.init.vectorsize", new Beagle::UInt(2),
+	                      Beagle::Register::Description("Vector size", "UInt", "2", ""));
+	lOp.setRootNode(new Beagle::BreederNode);
+	Beagle::Deme::Handle       lDeme = new Beagle::Deme;
+	Beagle::Individual::Handle lStart = new Beagle::Individual;
+	lStart->push_back(new Beagle::FltVec::FloatVector(2, 0.0));
+	lDeme->push_back(lStart);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setDemeHandle(lDeme);
+	lContext.setDemeIndex(inDeme);
+	lOp.operate(*lDeme, lContext);
+	CHECK(lDeme->size() == inPopSize[inDeme]);
+}
+
+} // namespace
+
+TEST_CASE("CMA-ES operate accepts lambda = mu and refuses fewer children than mu or a missing deme size")
+{
+	// [CMA-1] With cma.mulambdaratio = 1 and ec.elite.keepsize = 0 the deme
+	// holds mu children, which a Debug assert rejected (deme > mu); fewer
+	// children than mu resized the deme with null individuals. The deme index
+	// was not checked against ec.pop.size.
+	CHECK_NOTHROW(operateWith(Beagle::UIntArray(1, 4), 1.0f, 0));
+	CHECK_THROWS_AS(operateWith(Beagle::UIntArray(1, 4), 0.5f, 0), Beagle::ValidationException);
+	CHECK_THROWS_AS(operateWith(Beagle::UIntArray(1, 4), 2.0f, 1), Beagle::ValidationException);
+}
+

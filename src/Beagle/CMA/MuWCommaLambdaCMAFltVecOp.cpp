@@ -62,14 +62,18 @@ CMA::MuWCommaLambdaCMAFltVecOp::MuWCommaLambdaCMAFltVecOp(std::string inLMRatioN
  *  \param inNbChildren Number \f$\lambda\f$ of children to breed.
  *  \param inN Dimension \e n of the float vectors.
  *  \param ioCMAValues State of the deme; its `mXmean` is set to the mean.
- *  \param inSelectionWeights Recombination weights \f$w_i\f$, by rank; they must
- *    cover the deme when it holds more than one individual.
+ *  \param inSelectionWeights Recombination weights \f$w_i\f$ of the \f$\mu\f$
+ *    parents, by rank.
  *  \throw Beagle::ValidationException If the ratio \f$\lambda / \mu\f$ is below
  *    1 or `ec.elite.keepsize` exceeds the deme size.
  *
  *  Sorts the deme, best first, and builds the mean individual from the
  *  `Individual` and `Genotype` concepts: the deme's only individual if it holds
- *  one, otherwise \f$\sum_i w_i x_i\f$. Keeps the elite (each kept individual
+ *  one, otherwise \f$\sum_i w_i x_i\f$ over its \f$\mu\f$ best individuals.
+ *  A deme of \e k individuals, \f$1 < k < \mu\f$ (for example the first deme
+ *  made by another initializer), is weighted with the weights of \e k parents
+ *  (since 4.0; the \f$\mu\f$ weights did not sum to 1 over it, and a deme larger
+ *  than \f$\mu\f$ read past them). Keeps the elite (each kept individual
  *  gets a new history ID, traced as "elitism", when the system has a History
  *  component), then calls breed() on a breeder branch drawn from the roulette of
  *  breeding probabilities for each child, with a pool holding only the mean
@@ -118,11 +122,18 @@ void CMA::MuWCommaLambdaCMAFltVecOp::generateChildren(Deme&         ioDeme,
 		FltVec::FloatVector::Handle lInd = castHandleT<FltVec::FloatVector>((*ioDeme[0])[0]);
 		(*lMeanFloatVec) = *lInd;
 	} else {
-		for(unsigned int i = 0; i < ioDeme.size(); ++i) {
+		// The mu best (all of them if the deme is smaller, for example when another
+		// initializer made the first deme), with the weights of that many parents.
+		const unsigned int lNbParents = minOf<unsigned int>(ioDeme.size(), inSelectionWeights.eigen().size());
+		Vector             lOwnWeights;
+		if(lNbParents != (unsigned int)inSelectionWeights.eigen().size()) generateSelectionWeights(lNbParents, lOwnWeights);
+		const Eigen::VectorXd& lWeights =
+			(lNbParents != (unsigned int)inSelectionWeights.eigen().size()) ? lOwnWeights.eigen() : inSelectionWeights.eigen();
+		for(unsigned int i = 0; i < lNbParents; ++i) {
 			Beagle_AssertM(ioDeme[i]->size() == 1);
 			FltVec::FloatVector::Handle lVecI = castHandleT<FltVec::FloatVector>((*ioDeme[i])[0]);
 			Beagle_AssertM(lVecI->size() == inN);
-			for(unsigned int j = 0; j < inN; ++j) (*lMeanFloatVec)[j] += (inSelectionWeights.eigen()[i] * (*lVecI)[j]);
+			for(unsigned int j = 0; j < inN; ++j) (*lMeanFloatVec)[j] += (lWeights[i] * (*lVecI)[j]);
 		}
 	}
 	ioCMAValues.mXmean.eigen().resize(inN);
@@ -224,10 +235,9 @@ CMA::CMAValues& CMA::MuWCommaLambdaCMAFltVecOp::getCMAValues(unsigned int inInde
 {
 	Beagle_StackTraceBeginM();
 	// Get the appropriate CMA values from the CMA holder component.
-	Component::Handle lHolderComponent = ioContext.getSystem().getComponent("CMAHolder");
-	if(lHolderComponent == NULL)
-		throw Beagle_RunTimeExceptionM("No CMA holder component found in the system!");
-	CMA::CMAHolder::Handle lCMAHolder = castHandleT<CMA::CMAHolder>(lHolderComponent);
+	// getComponent() throws if the system has no component of that name.
+	Component::Handle      lHolderComponent = ioContext.getSystem().getComponent("CMAHolder");
+	CMA::CMAHolder::Handle lCMAHolder = dynamic_cast<CMA::CMAHolder*>(lHolderComponent.getPointer());
 	if(lCMAHolder == NULL)
 		throw Beagle_RunTimeExceptionM("Component named 'CMAHolder' found is not of the good type!");
 	CMA::CMAHolder::iterator lIterVal = lCMAHolder->find(ioContext.getDemeIndex());
@@ -305,9 +315,10 @@ void CMA::MuWCommaLambdaCMAFltVecOp::registerParams(System& ioSystem)
  *    elite and the children).
  *  \param ioContext Evolutionary context.
  *  \throw Beagle::ValidationException If `ec.pop.size` or
- *    `fltvec.init.vectorsize` is not registered.
- *  \throw Beagle::AssertException In Debug builds, if the deme does not hold
- *    more than \f$\mu\f$ individuals before the selection.
+ *    `fltvec.init.vectorsize` is not registered, if `ec.pop.size` has no value
+ *    for the deme, or if the deme holds fewer than \f$\mu\f$ individuals
+ *    before the selection (since 4.0 in every build; \f$\lambda = \mu\f$ is
+ *    accepted, which a Debug assertion rejected before).
  *
  *  Follows the steps of the class description.
  */
@@ -325,6 +336,7 @@ void CMA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
 		throw ValidationException(lOSS.str());
 	}
 
+	Beagle_ValidateParameterM(ioContext.getDemeIndex() < lPopSize->size(), "ec.pop.size", "no size for the deme");
 	const unsigned int lDemeSize = (*lPopSize)[ioContext.getDemeIndex()];
 	UInt::Handle       lFloatVectorSize;
 	if(ioContext.getSystem().getRegister().isRegistered("fltvec.init.vectorsize")) {
@@ -365,7 +377,9 @@ void CMA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
 	}
 
 	// Keep mu best children
-	Beagle_AssertM(ioDeme.size() > lDemeSize);
+	Beagle_ValidateParameterM(ioDeme.size() >= lDemeSize,
+	                          mLMRatioName,
+	                          "the children and the elite are fewer than mu = ec.pop.size");
 	std::sort(ioDeme.begin(), ioDeme.end(), IsMorePointerPredicate());
 	ioDeme.resize(lDemeSize);
 
