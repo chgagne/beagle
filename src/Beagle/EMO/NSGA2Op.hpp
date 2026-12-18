@@ -165,9 +165,9 @@ namespace EMO
  *  \par Threading and life cycle
  *  registerParams() and init() run once per System, before the evolution; init()
  *  logs a warning if `ec.hof.vivasize` or `ec.hof.demesize` is greater than 0,
- *  although with Beagle::EMO::ParetoFrontHOF as the `HallOfFame` concept (the EMO
- *  package's default) such a hall-of-fame holds the Pareto front. operate() runs
- *  once per deme and generation, on one thread: the breeding, sorting and
+ *  unless the `HallOfFame` concept is Beagle::EMO::ParetoFrontHOF (the EMO
+ *  package's default), which holds the Pareto front (before 4.0.0 it warned
+ *  then too). operate() runs once per deme and generation, on one thread: the breeding, sorting and
  *  crowding loops of this class have no OpenMP parallel region. The operator
  *  keeps no state between generations, so a restart from a milestone continues
  *  the run.

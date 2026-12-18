@@ -211,12 +211,22 @@ void EMO::NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
  *  \brief Warns about a hall-of-fame.
  *  \param ioSystem Evolutionary system.
  *
- *  Logs a warning (at the info level) for each of `ec.hof.vivasize` and
- *  `ec.hof.demesize` that is registered and greater than 0.
+ *  Unless the `HallOfFame` concept of the factory is a
+ *  Beagle::EMO::ParetoFrontHOF (the EMO package's default, which holds the
+ *  Pareto front), logs a warning (at the info level) for each of
+ *  `ec.hof.vivasize` and `ec.hof.demesize` that is registered and greater
+ *  than 0.
  */
 void EMO::NPGA2Op::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
+
+	// A Pareto-front hall-of-fame is meaningful in a multiobjective EA.
+	Allocator::Handle lHOFAlloc = ioSystem.getFactory().getConceptAllocator("HallOfFame");
+	if(lHOFAlloc != NULL) {
+		Object::Handle lHOF = lHOFAlloc->allocate();
+		if(dynamic_cast<ParetoFrontHOF*>(lHOF.getPointer()) != NULL) return;
+	}
 
 	if(ioSystem.getRegister().isRegistered("ec.hof.vivasize")) {
 		UInt::Handle lVivaHOFSize =
