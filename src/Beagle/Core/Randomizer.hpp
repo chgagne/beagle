@@ -88,7 +88,7 @@ class System;
  *  |---|---|---|
  *  | getInteger() | \f$w\f$, in \f$[0, 2^{32}-1]\f$ | 1 |
  *  | getInteger(n), operator()(n+1) | integer in \f$[0, n]\f$, uniform | 1 or more (rejection) |
- *  | getInteger(lo, hi), rollInteger(lo, hi) | integer in \f$[lo, hi]\f$, uniform if \f$hi - lo < 2^{32}\f$ | 1 or more |
+ *  | getInteger(lo, hi), rollInteger(lo, hi) | integer in \f$[lo, hi]\f$, uniform | 1 or more (2 per try if \f$hi - lo \ge 2^{32}\f$) |
  *  | getBoolean() | 0 or 1 | 1 |
  *  | getFloat() | \f$w / (2^{32}-1)\f$, in \f$[0, 1]\f$ | 1 |
  *  | getFloat(x), getFloat(lo, hi) | in \f$[0, x]\f$, \f$[lo, hi]\f$ | 1 |
@@ -98,8 +98,8 @@ class System;
  *  Bounded integers use rejection: with the mask \f$2^k - 1\f$, the smallest such
  *  number not below \f$n\f$, a word is masked and redrawn while it exceeds
  *  \f$n\f$, so that every value of \f$[0, n]\f$ is equally likely (fewer than two
- *  draws on average). This works for \f$n < 2^{32}\f$ only, since a word has 32
- *  bits; see rollInteger() for larger ranges. Normal numbers use the Box-Muller
+ *  draws on average). For \f$n \ge 2^{32}\f$, each try joins two words (the
+ *  first one gives the high 32 bits). Normal numbers use the Box-Muller
  *  method, keeping one of the two values it produces:
  *  \f$m + s \sqrt{-2 \ln(1 - u_1)} \cos(2 \pi u_2)\f$, with \f$u_1 \in (0, 1)\f$ and
  *  \f$u_2 \in [0, 1)\f$ drawn from two words.
@@ -191,8 +191,8 @@ public:
 
 	/*!
 	 *  \brief Draws an integer uniformly in [0, \p inValue - 1]; the interface std::random_shuffle expected.
-	 *  \param inValue Number of possible values; must be at least 1 (0 gives a
-	 *    32-bit word, as getInteger()).
+	 *  \param inValue Number of possible values; must be at least 1 (0 wraps
+	 *    around and gives a value uniform in [0, ULONG_MAX]).
 	 *  \return The integer drawn.
 	 */
 	unsigned long operator()(unsigned long inValue)
@@ -217,8 +217,7 @@ public:
 	}
 	/*!
 	 *  \brief Draws an integer uniformly in [0, \p inValue].
-	 *  \param inValue Largest value; the result is uniform only if it is below 2^32
-	 *    (see rollInteger()).
+	 *  \param inValue Largest value.
 	 *  \return The integer drawn.
 	 */
 	unsigned long getInteger(unsigned long inValue)
@@ -228,8 +227,7 @@ public:
 	/*!
 	 *  \brief Draws an integer uniformly in [\p inLow, \p inHigh].
 	 *  \param inLow Smallest value.
-	 *  \param inHigh Largest value; must not be below \p inLow (not checked), and
-	 *    \p inHigh - \p inLow must be below 2^32 for a uniform result.
+	 *  \param inHigh Largest value; must not be below \p inLow (not checked).
 	 *  \return The integer drawn.
 	 */
 	long getInteger(long inLow, long inHigh)
@@ -306,18 +304,16 @@ public:
 	}
 
 	/*!
-	 *  \brief Draws an integer in [\p inLower, \p inUpper], uniformly when the range is narrower than 2^32.
+	 *  \brief Draws an integer uniformly in [\p inLower, \p inUpper].
 	 *  \param inLower Smallest value.
 	 *  \param inUpper Largest value; must not be below \p inLower, checked in
 	 *    Debug builds.
 	 *  \return The integer drawn.
 	 *
-	 *  The draw is uniform only when \p inUpper - \p inLower is below 2^32. For
-	 *  a wider span \f$d\f$, every word is accepted and the result is \p inLower
-	 *  plus one 32-bit word masked by the mask of \f$d\f$ (see the protected
-	 *  randInt(const unsigned long&)): it stays below \p inLower + 2^32 and is in
-	 *  general not uniform. With the default bounds the mask is all ones and the
-	 *  result is a plain word, uniform in [0, 2^32 - 1], not in [0, ULONG_MAX].
+	 *  A span \p inUpper - \p inLower below 2^32 uses one word per try, as
+	 *  MTRand did; a wider span uses two words per try (see the protected
+	 *  randInt(const unsigned long&)). With the default bounds the result is
+	 *  uniform in [0, ULONG_MAX].
 	 */
 	inline unsigned long rollInteger(unsigned long inLower = 0, unsigned long inUpper = ULONG_MAX)
 	{
@@ -429,10 +425,11 @@ protected:
 	 *  \return The integer drawn.
 	 *
 	 *  Draws until a word masked to the bits used by \c n is at most \c n. The mask
-	 *  is \c n with the 31 bits below each of its set bits also set (shifts by 1,
-	 *  2, 4, 8 and 16, as in MTRand), which is \f$2^k - 1\f$ for \c n < 2^32. For
-	 *  \c n >= 2^32 every draw is accepted, and the result is the 32-bit word masked
-	 *  (so values above 2^32-1 never occur).
+	 *  is \c n with every bit below its highest set bit also set (shifts by 1, 2,
+	 *  4, 8 and 16, as in MTRand, and 32), that is \f$2^k - 1\f$. For \c n < 2^32
+	 *  a try draws one word, as in MTRand. For \c n >= 2^32 (which MTRand did
+	 *  not support: it masked one 32-bit word and never exceeded 2^32 - 1) a try
+	 *  joins two words, the first one giving the high 32 bits.
 	 */
 	unsigned long randInt(const unsigned long& n)
 	{
@@ -442,10 +439,18 @@ protected:
 		used |= used >> 4;
 		used |= used >> 8;
 		used |= used >> 16;
+		used |= (used >> 16) >> 16;  // two shifts: a 32-bit unsigned long has nothing to shift
 		unsigned long i;
-		do
-			i = randInt() & used;  // toss unused bits to shorten search
-		while(i > n);
+		if(n <= 0xFFFFFFFFUL) {
+			do
+				i = randInt() & used;  // toss unused bits to shorten search
+			while(i > n);
+		} else {
+			do {
+				const unsigned long lHigh = randInt();
+				i = (((lHigh << 16) << 16) | randInt()) & used;
+			} while(i > n);
+		}
 		return i;
 	}
 
