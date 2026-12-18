@@ -10,6 +10,7 @@
 
 #include <omp.h>
 
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -147,3 +148,77 @@ TEST_CASE("SelectBestOp applied to a deme under OpenMP selects every individual 
 		lValues.insert(Beagle::castHandleT<Beagle::EC::FitnessSimple>((*lDeme)[i]->getFitness())->getValue());
 	CHECK(lValues == std::multiset<double>{0., 1., 2., 3., 4., 5., 6., 7.});
 }
+
+namespace
+{
+
+// A system with the EC package and four OpenMP threads, initialized, that logs nothing.
+Beagle::System::Handle makeFourThreadSystem()
+{
+	std::vector<std::string> lArgs = {"test_openmp", "-OBlg.console.level=0", "-OBlg.file.name="};
+#if defined(BEAGLE_USE_OMP_R)
+	lArgs.push_back("-OBec.omp.threads=4");
+#else
+	omp_set_num_threads(4);
+#endif
+	std::vector<char*> lArgv;
+	for(std::string& lArg : lArgs) lArgv.push_back(&lArg[0]);
+	lArgv.push_back(nullptr);
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::EC::Package);
+	lSystem->initialize(int(lArgs.size()), &lArgv[0]);
+	return lSystem;
+}
+
+// A context on the only deme of a new vivarium, at generation 1.
+Beagle::Context::Handle makeDemeContext(Beagle::System::Handle inSystem, Beagle::Deme::Handle inDeme)
+{
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	lVivarium->push_back(inDeme);
+	Beagle::Context::Handle lContext = new Beagle::Context;
+	lContext->setSystemHandle(inSystem);
+	lContext->setVivariumHandle(lVivarium);
+	lContext->setDemeHandle(inDeme);
+	lContext->setDemeIndex(0);
+	lContext->setGeneration(1);
+	return lContext;
+}
+
+// A crossover that changes nothing and counts the pairs mated by each thread.
+class ThreadCountingCrossoverOp : public Beagle::EC::CrossoverOp
+{
+public:
+	ThreadCountingCrossoverOp() :
+		Beagle::EC::CrossoverOp("test.cx.prob", "ThreadCountingCrossoverOp")
+	{ }
+	bool mate(Beagle::Individual&, Beagle::Context&, Beagle::Individual&, Beagle::Context&) override
+	{
+#pragma omp critical(Beagle_TestOpenMP)
+		++mPairsPerThread[omp_get_thread_num()];
+		return false;
+	}
+	std::map<int, unsigned int> mPairsPerThread;
+};
+
+}
+
+#if defined(BEAGLE_USE_OMP_R)
+TEST_CASE("CrossoverOp under OpenMP STATIC shares the pairs among all the threads (ruling B4)")
+{
+	// The static chunk was the number of mates divided by the thread count, but
+	// the loop runs over pairs, half as many: with 4 threads only threads 0 and 1
+	// mated. The chunk is now the number of pairs divided by the thread count.
+	const int                 lSavedThreads = omp_get_max_threads();
+	Beagle::System::Handle    lSystem = makeFourThreadSystem();
+	ThreadCountingCrossoverOp lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::Object::Handle lProba = lSystem->getRegister()["test.cx.prob"];
+	Beagle::castHandleT<Beagle::Double>(lProba)->getWrappedValue() = 1.0;
+	Beagle::Deme::Handle lDeme = new Beagle::Deme;
+	for(unsigned int i = 0; i < 40; ++i) lDeme->push_back(new Beagle::Individual);
+	Beagle::Context::Handle lContext = makeDemeContext(lSystem, lDeme);
+	lOp.operate(*lDeme, *lContext);
+	omp_set_num_threads(lSavedThreads);
+	CHECK(lOp.mPairsPerThread == std::map<int, unsigned int>{{0, 5}, {1, 5}, {2, 5}, {3, 5}});
+}
+#endif

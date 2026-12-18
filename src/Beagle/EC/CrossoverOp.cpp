@@ -229,7 +229,9 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 #if defined(BEAGLE_USE_OMP_NR)
 #pragma omp parallel for shared(lSize, lMateVector, lHistory, lContexts, lContexts2) private(j) schedule(dynamic)
 #elif defined(BEAGLE_USE_OMP_R)
-	const int lChunkSize = std::max((int)(lSize / lOpenMP->getMaxNumThreads()), 1);
+	// The loop runs over the lSize / 2 pairs: the chunk divides the pairs, not the
+	// mates, among the threads.
+	const int lChunkSize = std::max((int)((lSize / 2) / lOpenMP->getMaxNumThreads()), 1);
 #pragma omp parallel for shared(lSize, lMateVector, lHistory, lContexts, lContexts2) private(j) schedule(static, lChunkSize)
 #endif
 #else
