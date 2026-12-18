@@ -35,6 +35,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <exception>
 #include <sstream>
 #include <vector>
 
@@ -105,6 +106,12 @@ void EMO::StatsCalcFitnessMultiObjOp::calculateStatsDeme(Stats&   outStats,
 			int                 lSize = ioDeme.size();
 			std::vector<double> lThreadSums(omp_get_max_threads(), 0.0);
 			std::vector<double> lThreadPow2Sums(omp_get_max_threads(), 0.0);
+			// An exception (an invalid fitness, or a failed assertion in a Debug build)
+			// must not leave the parallel region: each individual catches it, and the
+			// exception of the lowest index is rethrown after the region (as in
+			// Beagle::EvaluationOp).
+			std::exception_ptr lException;
+			int                lExceptionIndex = lSize;
 #pragma omp parallel
 			{
 				double lSumThread = 0.0;
@@ -113,12 +120,22 @@ void EMO::StatsCalcFitnessMultiObjOp::calculateStatsDeme(Stats&   outStats,
 				double lMinThread = lMin;
 #pragma omp for schedule(static)
 				for(int i = 1; i < lSize; ++i) {
-					Beagle_AssertM(lNbObjectives == ioDeme[i]->getFitness()->getNumberOfObjectives());
-					const double lIndivObjJ = ioDeme[i]->getFitness()->getObjective(j);
-					lSumThread += lIndivObjJ;
-					lPow2SumThread += pow2Of<double>(lIndivObjJ);
-					lMaxThread = maxOf<double>(lMaxThread, lIndivObjJ);
-					lMinThread = minOf<double>(lMinThread, lIndivObjJ);
+					try {
+						Beagle_AssertM(lNbObjectives == ioDeme[i]->getFitness()->getNumberOfObjectives());
+						const double lIndivObjJ = ioDeme[i]->getFitness()->getObjective(j);
+						lSumThread += lIndivObjJ;
+						lPow2SumThread += pow2Of<double>(lIndivObjJ);
+						lMaxThread = maxOf<double>(lMaxThread, lIndivObjJ);
+						lMinThread = minOf<double>(lMinThread, lIndivObjJ);
+					} catch(...) {
+#pragma omp critical(Beagle_StatsCalcFitnessMultiObjOp_Exception)
+						{
+							if(i < lExceptionIndex) {
+								lException = std::current_exception();
+								lExceptionIndex = i;
+							}
+						}
+					}
 				}
 				lThreadSums[omp_get_thread_num()] = lSumThread;
 				lThreadPow2Sums[omp_get_thread_num()] = lPow2SumThread;
@@ -127,6 +144,7 @@ void EMO::StatsCalcFitnessMultiObjOp::calculateStatsDeme(Stats&   outStats,
 #pragma omp critical(Beagle_StatsCalcFitnessMultiObjOp_Min)
 				lMin = minOf<double>(lMin, lMinThread);
 			}
+			if(lException) std::rethrow_exception(lException);
 			for(unsigned int t = 0; t < lThreadSums.size(); ++t) {
 				lSum += lThreadSums[t];
 				lPow2Sum += lThreadPow2Sums[t];

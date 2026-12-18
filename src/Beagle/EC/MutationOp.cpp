@@ -35,6 +35,8 @@
 
 #include "Beagle/EC.hpp"
 
+#include <exception>
+
 #ifdef BEAGLE_HAVE_OPENMP
 #include <omp.h>
 #endif //BEAGLE_HAVE_OPENMP
@@ -183,6 +185,14 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 	Context::Bag           lContexts(lOpenMP->getMaxNumThreads());
 	for(unsigned int i = 0; i < lOpenMP->getMaxNumThreads(); ++i)
 		lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	// An exception must not leave an OpenMP parallel region: each individual catches
+	// it, the loop runs to its end, and the exception of the lowest individual index
+	// is rethrown after the loop (as in Beagle::EvaluationOp), so that the error
+	// reported does not depend on the thread schedule.
+	std::exception_ptr lException;
+	int                lExceptionIndex = lSize;
+#endif
 #ifdef BEAGLE_USE_OMP_NR
 #pragma omp parallel for schedule(dynamic)
 #elif defined(BEAGLE_USE_OMP_R)
@@ -191,44 +201,65 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 #endif
 #endif
 	for(int i = 0; i < lSize; ++i) {
-		if(ioContext.getSystem().getRandomizer().rollUniform() <= mMutationProba->getWrappedValue()) {
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+		try {
+#endif
+			if(ioContext.getSystem().getRandomizer().rollUniform() <= mMutationProba->getWrappedValue()) {
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-			lContexts[lOpenMP->getThreadNum()]->setIndividualIndex(i);
-			lContexts[lOpenMP->getThreadNum()]->setIndividualHandle(ioDeme[i]);
+				lContexts[lOpenMP->getThreadNum()]->setIndividualIndex(i);
+				lContexts[lOpenMP->getThreadNum()]->setIndividualHandle(ioDeme[i]);
 #else
 			ioContext.setIndividualIndex(i);
 			ioContext.setIndividualHandle(ioDeme[i]);
 #endif
 
-			Beagle_LogVerboseM(
-				ioContext.getSystem().getLogger(),
-				std::string("Mutating the ") + uint2ordinal(i + 1) + " individual");
+				Beagle_LogVerboseM(
+					ioContext.getSystem().getLogger(),
+					std::string("Mutating the ") + uint2ordinal(i + 1) + " individual");
 
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-			if(mutate(*ioDeme[i], *lContexts[lOpenMP->getThreadNum()])) {
+				if(mutate(*ioDeme[i], *lContexts[lOpenMP->getThreadNum()])) {
 #else
 			if(mutate(*ioDeme[i], ioContext)) {
 #endif
-				if(ioDeme[i]->getFitness() != NULL) {
-					ioDeme[i]->getFitness()->setInvalid();
-				}
-				if(lHistory != NULL) {
+					if(ioDeme[i]->getFitness() != NULL) {
+						ioDeme[i]->getFitness()->setInvalid();
+					}
+					if(lHistory != NULL) {
 #pragma omp critical(Beagle_History)
-					{
-						std::vector<HistoryID> lParent;
-						HistoryID::Handle      lHID = castHandleT<HistoryID>(ioDeme[i]->getMember("HistoryID"));
-						if(lHID != NULL) lParent.push_back(*lHID);
-						lHistory->incrementHistoryVar(*ioDeme[i]);
+						{
+							std::vector<HistoryID> lParent;
+							HistoryID::Handle      lHID = castHandleT<HistoryID>(ioDeme[i]->getMember("HistoryID"));
+							if(lHID != NULL) lParent.push_back(*lHID);
+							lHistory->incrementHistoryVar(*ioDeme[i]);
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-						lHistory->trace(*lContexts[lOpenMP->getThreadNum()], lParent, ioDeme[i], getName(), "mutation");
+							lHistory->trace(*lContexts[lOpenMP->getThreadNum()], lParent, ioDeme[i], getName(), "mutation");
 #else
 						lHistory->trace(ioContext, lParent, ioDeme[i], getName(), "mutation");
 #endif
+						}
 					}
 				}
 			}
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+		} catch(...) {
+#pragma omp critical(Beagle_MutationOp_Exception)
+			{
+				if(i < lExceptionIndex) {
+					lException = std::current_exception();
+					lExceptionIndex = i;
+				}
+			}
 		}
+#endif
 	}
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	if(lException) {
+		ioContext.setIndividualIndex(lOldIndividualIndex);
+		ioContext.setIndividualHandle(lOldIndividualHandle);
+		std::rethrow_exception(lException);
+	}
+#endif
 
 	ioContext.setIndividualIndex(lOldIndividualIndex);
 	ioContext.setIndividualHandle(lOldIndividualHandle);

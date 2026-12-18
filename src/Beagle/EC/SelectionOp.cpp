@@ -35,6 +35,7 @@
 
 #include "Beagle/EC.hpp"
 
+#include <exception>
 #include <vector>
 
 #ifdef BEAGLE_HAVE_OPENMP
@@ -232,20 +233,37 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 		unsigned int lNbIndividualFrac = ioDeme.size() % lNumThreads;
 		//	lIndices.resize(ioDeme.size(), 0);
 
+		// An exception must not leave an OpenMP parallel region: each thread catches
+		// it, and the exception of the lowest thread number is rethrown after the
+		// region (as in Beagle::EvaluationOp), so that the error reported does not
+		// depend on the thread schedule.
+		std::exception_ptr lException;
+		int                lExceptionThread = lNumThreads;
 #pragma omp parallel shared(lIndices, lContexts, lNumThreads)
 		{
-			std::vector<unsigned int> lIndicesVector(lSize, 0);
-			unsigned int              lNbIndividual = lNbIndividualInt;
-			if(lOpenMP->getThreadNum() < lNbIndividualFrac)
-				++lNbIndividual;
-			selectManyIndividuals(lNbIndividual, ioDeme, *lContexts[lOpenMP->getThreadNum()], lIndicesVector);
+			try {
+				std::vector<unsigned int> lIndicesVector(lSize, 0);
+				unsigned int              lNbIndividual = lNbIndividualInt;
+				if(lOpenMP->getThreadNum() < lNbIndividualFrac)
+					++lNbIndividual;
+				selectManyIndividuals(lNbIndividual, ioDeme, *lContexts[lOpenMP->getThreadNum()], lIndicesVector);
 
 #pragma omp critical(Beagle_SelectionOp_Reduce_Indices)
-			{
-				for(int i = 0; i < lSize; ++i)
-					lIndices[i] += lIndicesVector[i];
+				{
+					for(int i = 0; i < lSize; ++i)
+						lIndices[i] += lIndicesVector[i];
+				}
+			} catch(...) {
+#pragma omp critical(Beagle_SelectionOp_Exception)
+				{
+					if((int)lOpenMP->getThreadNum() < lExceptionThread) {
+						lException = std::current_exception();
+						lExceptionThread = lOpenMP->getThreadNum();
+					}
+				}
 			}
 		}
+		if(lException) std::rethrow_exception(lException);
 	}
 
 #else

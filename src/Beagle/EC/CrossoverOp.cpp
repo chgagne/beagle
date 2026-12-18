@@ -37,6 +37,7 @@
 
 #include <vector>
 #include <algorithm>
+#include <exception>
 
 #ifdef BEAGLE_HAVE_OPENMP
 #include <omp.h>
@@ -226,6 +227,14 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 		lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
 		lContexts2[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
 	}
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	// An exception must not leave an OpenMP parallel region: each pair catches it,
+	// the loop runs to its end, and the exception of the lowest pair is rethrown
+	// after the loop (as in Beagle::EvaluationOp), so that the error reported does
+	// not depend on the thread schedule.
+	std::exception_ptr lException;
+	int                lExceptionIndex = lSize;
+#endif
 #if defined(BEAGLE_USE_OMP_NR)
 #pragma omp parallel for shared(lSize, lMateVector, lHistory, lContexts, lContexts2) private(j) schedule(dynamic)
 #elif defined(BEAGLE_USE_OMP_R)
@@ -240,14 +249,17 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 	Context::Handle lContext2 = castHandleT<Context>(lContextAlloc->clone(ioContext));
 #endif
 	for(j = 0; j < lSize; j += 2) {
-		unsigned int lFirstMate = lMateVector[j];
-		unsigned int lSecondMate = lMateVector[j + 1];
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+		try {
+#endif
+			unsigned int lFirstMate = lMateVector[j];
+			unsigned int lSecondMate = lMateVector[j + 1];
 
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-		lContexts[lOpenMP->getThreadNum()]->setIndividualIndex(lFirstMate);
-		lContexts[lOpenMP->getThreadNum()]->setIndividualHandle(ioDeme[lFirstMate]);
-		lContexts2[lOpenMP->getThreadNum()]->setIndividualIndex(lSecondMate);
-		lContexts2[lOpenMP->getThreadNum()]->setIndividualHandle(ioDeme[lSecondMate]);
+			lContexts[lOpenMP->getThreadNum()]->setIndividualIndex(lFirstMate);
+			lContexts[lOpenMP->getThreadNum()]->setIndividualHandle(ioDeme[lFirstMate]);
+			lContexts2[lOpenMP->getThreadNum()]->setIndividualIndex(lSecondMate);
+			lContexts2[lOpenMP->getThreadNum()]->setIndividualHandle(ioDeme[lSecondMate]);
 #else
 		ioContext.setIndividualIndex(lFirstMate);
 		ioContext.setIndividualHandle(ioDeme[lFirstMate]);
@@ -255,53 +267,71 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 		lContext2->setIndividualHandle(ioDeme[lSecondMate]);
 #endif
 
-		Beagle_LogVerboseM(
-			ioContext.getSystem().getLogger(),
-			std::string("Mating the ") + uint2ordinal(lFirstMate + 1) +
-				std::string(" individual with the ") + uint2ordinal(lSecondMate + 1) + " individual");
+			Beagle_LogVerboseM(
+				ioContext.getSystem().getLogger(),
+				std::string("Mating the ") + uint2ordinal(lFirstMate + 1) +
+					std::string(" individual with the ") + uint2ordinal(lSecondMate + 1) + " individual");
 
-		std::vector<HistoryID> lParents;
-		if(lHistory != NULL) {
-#pragma omp critical(Beagle_History)
-			{
-				HistoryID::Handle lHID1 = castHandleT<HistoryID>(ioDeme[lFirstMate]->getMember("HistoryID"));
-				if(lHID1 != NULL) lParents.push_back(*lHID1);
-				HistoryID::Handle lHID2 = castHandleT<HistoryID>(ioDeme[lSecondMate]->getMember("HistoryID"));
-				if(lHID2 != NULL) lParents.push_back(*lHID2);
-			}
-		}
-
-#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-		bool lMated = mate(*ioDeme[lFirstMate], *(lContexts[lOpenMP->getThreadNum()]), *ioDeme[lSecondMate], *(lContexts2[lOpenMP->getThreadNum()]));
-#else
-		bool lMated = mate(*ioDeme[lFirstMate], ioContext, *ioDeme[lSecondMate], *lContext2);
-#endif
-		if(lMated) {
-			if(ioDeme[lFirstMate]->getFitness() != NULL) {
-				ioDeme[lFirstMate]->getFitness()->setInvalid();
-			}
-			if(ioDeme[lSecondMate]->getFitness() != NULL) {
-				ioDeme[lSecondMate]->getFitness()->setInvalid();
-			}
+			std::vector<HistoryID> lParents;
 			if(lHistory != NULL) {
 #pragma omp critical(Beagle_History)
 				{
-					lHistory->incrementHistoryVar(*ioDeme[lFirstMate]);
+					HistoryID::Handle lHID1 = castHandleT<HistoryID>(ioDeme[lFirstMate]->getMember("HistoryID"));
+					if(lHID1 != NULL) lParents.push_back(*lHID1);
+					HistoryID::Handle lHID2 = castHandleT<HistoryID>(ioDeme[lSecondMate]->getMember("HistoryID"));
+					if(lHID2 != NULL) lParents.push_back(*lHID2);
+				}
+			}
+
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+			bool lMated = mate(*ioDeme[lFirstMate], *(lContexts[lOpenMP->getThreadNum()]), *ioDeme[lSecondMate], *(lContexts2[lOpenMP->getThreadNum()]));
+#else
+		bool lMated = mate(*ioDeme[lFirstMate], ioContext, *ioDeme[lSecondMate], *lContext2);
+#endif
+			if(lMated) {
+				if(ioDeme[lFirstMate]->getFitness() != NULL) {
+					ioDeme[lFirstMate]->getFitness()->setInvalid();
+				}
+				if(ioDeme[lSecondMate]->getFitness() != NULL) {
+					ioDeme[lSecondMate]->getFitness()->setInvalid();
+				}
+				if(lHistory != NULL) {
+#pragma omp critical(Beagle_History)
+					{
+						lHistory->incrementHistoryVar(*ioDeme[lFirstMate]);
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-					lHistory->trace(*lContexts[lOpenMP->getThreadNum()], lParents, ioDeme[lFirstMate], getName(), "crossover");
+						lHistory->trace(*lContexts[lOpenMP->getThreadNum()], lParents, ioDeme[lFirstMate], getName(), "crossover");
 #else
 					lHistory->trace(ioContext, lParents, ioDeme[lFirstMate], getName(), "crossover");
 #endif
-					lHistory->incrementHistoryVar(*ioDeme[lSecondMate]);
+						lHistory->incrementHistoryVar(*ioDeme[lSecondMate]);
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-					lHistory->trace(*lContexts[lOpenMP->getThreadNum()], lParents, ioDeme[lSecondMate], getName(), "crossover");
+						lHistory->trace(*lContexts[lOpenMP->getThreadNum()], lParents, ioDeme[lSecondMate], getName(), "crossover");
 #else
 					lHistory->trace(ioContext, lParents, ioDeme[lSecondMate], getName(), "crossover");
 #endif
+					}
+				}
+			}
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+		} catch(...) {
+#pragma omp critical(Beagle_CrossoverOp_Exception)
+			{
+				if(j < lExceptionIndex) {
+					lException = std::current_exception();
+					lExceptionIndex = j;
 				}
 			}
 		}
+#endif
 	}
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	if(lException) {
+		ioContext.setIndividualIndex(lOldIndividualIndex);
+		ioContext.setIndividualHandle(lOldIndividualHandle);
+		std::rethrow_exception(lException);
+	}
+#endif
 
 	ioContext.setIndividualIndex(lOldIndividualIndex);
 	ioContext.setIndividualHandle(lOldIndividualHandle);
