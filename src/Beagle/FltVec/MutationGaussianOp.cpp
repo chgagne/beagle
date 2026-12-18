@@ -215,6 +215,7 @@ bool FltVec::MutationGaussianOp::mutate(Beagle::Individual& ioIndividual, Contex
 			ioContext.getSystem().getLogger(),
 			string("Gaussian mutation the ") + uint2ordinal(i + 1) + " float vector");
 		Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);
+		bool lGenotypeMutated = false;
 		for(unsigned int j = 0; j < lVector->size(); j++) {
 			const double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
 			if(lRolledPb <= mMutateFloatPb->getWrappedValue()) {
@@ -236,6 +237,7 @@ bool FltVec::MutationGaussianOp::mutate(Beagle::Individual& ioIndividual, Contex
 					if((*lVector)[j] < lMinVal) (*lVector)[j] += lIncVal;
 				}
 				lMutated = true;
+				lGenotypeMutated = true;
 				Beagle_LogDebugM(
 					ioContext.getSystem().getLogger(),
 					string("Gaussian mutating by adding ") + dbl2str(lMValue) +
@@ -243,7 +245,7 @@ bool FltVec::MutationGaussianOp::mutate(Beagle::Individual& ioIndividual, Contex
 						string(" of the float vector"));
 			}
 		}
-		if(lMutated) {
+		if(lGenotypeMutated) {
 			Beagle_LogVerboseM(
 				ioContext.getSystem().getLogger(),
 				"The float vector has been mutated");

@@ -169,6 +169,7 @@ bool FltVec::MutationGaussianQROp::mutate(Beagle::Individual& ioIndividual, Cont
 		}
 		Beagle_AssertM(lVector->size() == (unsigned int)lQRValues.size());
 
+		bool lGenotypeMutated = false;
 		for(unsigned int j = 0; j < lVector->size(); j++) {
 			const double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
 			if(lRolledPb <= mMutateFloatPb->getWrappedValue()) {
@@ -190,12 +191,13 @@ bool FltVec::MutationGaussianQROp::mutate(Beagle::Individual& ioIndividual, Cont
 					if((*lVector)[j] < lMinVal) (*lVector)[j] += lIncVal;
 				}
 				lMutated = true;
+				lGenotypeMutated = true;
 				Beagle_LogDebugM(
 					ioContext.getSystem().getLogger(),
 					"Gaussian mutating by adding " << lMValue << " to the value at the index " << j << " of the float vector");
 			}
 		}
-		if(lMutated) {
+		if(lGenotypeMutated) {
 			Beagle_LogVerboseM(
 				ioContext.getSystem().getLogger(),
 				"The float vector has been mutated");
