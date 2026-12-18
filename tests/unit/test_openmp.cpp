@@ -7,12 +7,14 @@
 
 #include "Beagle/EC.hpp"
 #include "Beagle/BitStr.hpp"
+#include "Beagle/EMO.hpp"
 
 #include <omp.h>
 
 #include <map>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace
@@ -222,3 +224,77 @@ TEST_CASE("CrossoverOp under OpenMP STATIC shares the pairs among all the thread
 	CHECK(lOp.mPairsPerThread == std::map<int, unsigned int>{{0, 5}, {1, 5}, {2, 5}, {3, 5}});
 }
 #endif
+
+namespace
+{
+
+// A deme whose fitness sums depend on the order of the additions: four
+// quarters, one per thread under a static schedule, of large positive, small,
+// large negative and small values.
+Beagle::Deme::Handle makeCancellingDeme()
+{
+	const unsigned int   lSize = 20000;
+	Beagle::Deme::Handle lDeme = new Beagle::Deme;
+	for(unsigned int i = 0; i < lSize; ++i) {
+		double lValue = 0.0;
+		switch(i / (lSize / 4)) {
+			case 0: lValue = 4.0e15 + i; break;
+			case 1: lValue = 0.1 + 1.0e-3 * i; break;
+			case 2: lValue = -4.0e15 - i; break;
+			default: lValue = 1.0 / (i + 1); break;
+		}
+		Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+		lIndividual->setFitness(new Beagle::EC::FitnessSimple(lValue));
+		lDeme->push_back(lIndividual);
+	}
+	return lDeme;
+}
+
+}
+
+TEST_CASE("StatsCalcFitnessSimpleOp gives the same statistics in every 4-thread run (ruling B5)")
+{
+	// The OpenMP reduction added the threads' partial sums in the order they
+	// finished, so the last digits of the average and deviation varied between
+	// identical runs. The partial sums are now added in thread order.
+	const int                            lSavedThreads = omp_get_max_threads();
+	Beagle::System::Handle               lSystem = makeFourThreadSystem();
+	Beagle::Deme::Handle                 lDeme = makeCancellingDeme();
+	Beagle::Context::Handle              lContext = makeDemeContext(lSystem, lDeme);
+	Beagle::EC::StatsCalcFitnessSimpleOp lOp;
+	std::set<std::pair<double, double>>  lResults;
+	for(unsigned int i = 0; i < 300; ++i) {
+		Beagle::Stats lStats;
+		lOp.calculateStatsDeme(lStats, *lDeme, *lContext);
+		lResults.insert(std::make_pair(lStats[0].mAvg, lStats[0].mStd));
+	}
+	omp_set_num_threads(lSavedThreads);
+	CHECK(lResults.size() == 1);
+}
+
+TEST_CASE("EMO::StatsCalcFitnessMultiObjOp gives the same statistics in every 4-thread run (ruling B5)")
+{
+	const int              lSavedThreads = omp_get_max_threads();
+	Beagle::System::Handle lSystem = makeFourThreadSystem();
+	Beagle::Deme::Handle   lSimpleDeme = makeCancellingDeme();
+	Beagle::Deme::Handle   lDeme = new Beagle::Deme;
+	for(unsigned int i = 0; i < lSimpleDeme->size(); ++i) {
+		const double                         lValue = Beagle::castHandleT<Beagle::EC::FitnessSimple>((*lSimpleDeme)[i]->getFitness())->getValue();
+		Beagle::EMO::FitnessMultiObj::Handle lFitness = new Beagle::EMO::FitnessMultiObj(2);
+		(*lFitness)[0] = lValue;
+		(*lFitness)[1] = -lValue;
+		Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+		lIndividual->setFitness(lFitness);
+		lDeme->push_back(lIndividual);
+	}
+	Beagle::Context::Handle                 lContext = makeDemeContext(lSystem, lDeme);
+	Beagle::EMO::StatsCalcFitnessMultiObjOp lOp;
+	std::set<std::vector<double>>           lResults;
+	for(unsigned int i = 0; i < 300; ++i) {
+		Beagle::Stats lStats;
+		lOp.calculateStatsDeme(lStats, *lDeme, *lContext);
+		lResults.insert({lStats[0].mAvg, lStats[0].mStd, lStats[1].mAvg, lStats[1].mStd});
+	}
+	omp_set_num_threads(lSavedThreads);
+	CHECK(lResults.size() == 1);
+}
