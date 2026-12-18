@@ -189,41 +189,41 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 		try {
 #endif
-		if((ioDeme[i]->getFitness() == NULL) ||
-		   (ioDeme[i]->getFitness()->isValid() == false)) {
+			if((ioDeme[i]->getFitness() == NULL) ||
+			   (ioDeme[i]->getFitness()->isValid() == false)) {
 
-			Beagle_LogVerboseM(
-				ioContext.getSystem().getLogger(),
-				std::string("Evaluating the fitness of the ") + uint2ordinal(i + 1) +
-					" individual");
+				Beagle_LogVerboseM(
+					ioContext.getSystem().getLogger(),
+					std::string("Evaluating the fitness of the ") + uint2ordinal(i + 1) +
+						" individual");
 
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-			lContexts[lOpenMP->getThreadNum()]->setIndividualIndex(i);
-			lContexts[lOpenMP->getThreadNum()]->setIndividualHandle(ioDeme[i]);
-			ioDeme[i]->setFitness(evaluate(*ioDeme[i], *lContexts[lOpenMP->getThreadNum()]));
+				lContexts[lOpenMP->getThreadNum()]->setIndividualIndex(i);
+				lContexts[lOpenMP->getThreadNum()]->setIndividualHandle(ioDeme[i]);
+				ioDeme[i]->setFitness(evaluate(*ioDeme[i], *lContexts[lOpenMP->getThreadNum()]));
 #else
 			ioContext.setIndividualIndex(i);
 			ioContext.setIndividualHandle(ioDeme[i]);
 			ioDeme[i]->setFitness(evaluate(*ioDeme[i], ioContext));
 #endif
-			ioDeme[i]->getFitness()->setValid();
-			if(lHistory != NULL) {
+				ioDeme[i]->getFitness()->setValid();
+				if(lHistory != NULL) {
 #pragma omp critical(Beagle_History)
-				{
-					lHistory->allocateID(*ioDeme[i]);
+					{
+						lHistory->allocateID(*ioDeme[i]);
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-					lHistory->trace(*lContexts[lOpenMP->getThreadNum()], std::vector<HistoryID>(), ioDeme[i], getName(), "evaluation");
+						lHistory->trace(*lContexts[lOpenMP->getThreadNum()], std::vector<HistoryID>(), ioDeme[i], getName(), "evaluation");
 #else
 					lHistory->trace(ioContext, std::vector<HistoryID>(), ioDeme[i], getName(), "evaluation");
 #endif
+					}
 				}
+
+
+				++lNbrEvaluations;
+
+				Beagle_LogVerboseM(ioContext.getSystem().getLogger(), *ioDeme[i]->getFitness());
 			}
-
-
-			++lNbrEvaluations;
-
-			Beagle_LogVerboseM(ioContext.getSystem().getLogger(), *ioDeme[i]->getFitness());
-		}
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 		} catch(...) {
 #pragma omp critical(Beagle_EvaluationOp_Exception)
