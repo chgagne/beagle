@@ -705,7 +705,7 @@ void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 		Beagle_AddToLogBufferM(
 			ioSystem.getLogger(),
 			Beagle::Logger::eBasic,
-			"WARNING: milestone does not contain any valid evolver");
+			std::string("WARNING: milestone '") + inFileName + "' has no Evolver element: the evolver is not restored");
 	} else {
 		// read all evolver instances
 		readWithSystem(lPosEvol, ioSystem);
@@ -730,7 +730,7 @@ void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 		Beagle_AddToLogBufferM(
 			ioSystem.getLogger(),
 			Beagle::Logger::eBasic,
-			"WARNING: milestone does not contain any valid system");
+			std::string("WARNING: milestone '") + inFileName + "' has no System element: the system is not restored");
 	} else {
 		// read all system instances
 		ioSystem.read(lPosSys);
@@ -786,7 +786,7 @@ void Evolver::readFromFile(const std::string& inFileName, System& ioSystem)
 	Beagle::XML::ConstFinder   lFinder(lDocument.getFirstDataTag());
 	Beagle::XML::ConstIterator lPos = lFinder.find("/Beagle/Evolver");
 	if(!lPos) {
-		Beagle_AddToLogBufferM(ioSystem.getLogger(), Beagle::Logger::eBasic, "WARNING: file does not contain any valid evolver");
+		Beagle_AddToLogBufferM(ioSystem.getLogger(), Beagle::Logger::eBasic, std::string("File '") + inFileName + "' has no Evolver element: it holds no evolver configuration");
 	} else {
 		// read all evolver instances
 		readWithSystem(lPos, ioSystem);

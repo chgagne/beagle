@@ -608,7 +608,7 @@ void Register::readFromFile(const std::string& inFileName, System& ioSystem)
 		Beagle_AddToLogBufferM(
 			ioSystem.getLogger(),
 			Beagle::Logger::eBasic,
-			"WARNING: file does not contain any valid system");
+			std::string("File '") + inFileName + "' has no Register element: it sets no register parameter");
 	} else {
 		// read all system instances
 		readWithSystem(lPos, ioSystem);

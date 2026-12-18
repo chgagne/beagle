@@ -547,13 +547,13 @@ reach, f(x), and the content is x. Loaded after the algorithm:
 the evaluation uses these three points instead of the 20 random ones, and the
 milestone of the run holds them in its `DataSetRegression` element. The log
 notes that `data.conf` has no
-`Evolver` and no `Register` element ("WARNING: file does not contain any valid
-evolver", "... valid system"); the rest of the configuration comes from the
+`Evolver` and no `Register` element ("File 'data.conf' has no Evolver
+element", "... has no Register element"); the rest of the configuration comes from the
 first file.
 
 **Other primitives.** In `main`, insert other primitives of the library in the
-set (for example `GP::TokenT<Double>("Pi", Double(M_PI))`, the commented-out
-line) or primitives of your own, rebuild and run.
+set (for example `GP::TokenT<Double>("Pi", Double(M_PI))`) or primitives of
+your own, rebuild and run.
 
 ## Next
 

@@ -701,7 +701,7 @@ void System::readFromFile(const std::string& inFileName)
 		Beagle_AddToLogBufferM(
 			getLogger(),
 			Beagle::Logger::eBasic,
-			"WARNING: file does not contain any valid system");
+			std::string("File '") + inFileName + "' has no System element: it holds no system configuration");
 	} else {
 		// read all system instances
 		read(lPos);
