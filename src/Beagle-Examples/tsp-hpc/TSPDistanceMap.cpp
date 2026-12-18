@@ -22,14 +22,14 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   TSPDistanceMap.cpp
  *  \brief  Implementation of the class TSPDistanceMap.
- *  \author Christian Gagne <cgagne@gmail.com>
+ *  \author Christian Gagne
  *  $Revision: 1.1 $
  *  $Date: 2007/08/09 21:43:11 $
  */

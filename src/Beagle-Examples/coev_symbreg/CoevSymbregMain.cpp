@@ -22,15 +22,15 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   coev_symbreg/CoevSymbregMain.cpp
  *  \brief  Main routine of the co-evolutionary symbolic regression example.
- *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
- *  \author Christian Gagne <cgagne@gmail.com>
+ *  \author Jiachuan Wang
+ *  \author Christian Gagne
  */
 
 #include "Beagle/Coev.hpp"

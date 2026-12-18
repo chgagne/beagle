@@ -22,14 +22,14 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   ant/Progn.hpp
  *  \brief  Definition of the class Progn.
- *  \author Christian Gagne <cgagne@gmail.com>
+ *  \author Christian Gagne
  *
  *  Declares Progn, the `P2` and `P3` primitives of the artificial ant example.
  */

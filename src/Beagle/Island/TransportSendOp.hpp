@@ -22,14 +22,14 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   Beagle/Island/TransportSendOp.hpp
  *  \brief  Definition of the class Island::TransportSendOp.
- *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *  \author Matthew Walker
  *
  *  Declares Beagle::Island::TransportSendOp, the operator that sends
  *  emigrants to other islands.

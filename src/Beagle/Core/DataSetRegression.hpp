@@ -22,14 +22,14 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   Beagle/Core/DataSetRegression.hpp
  *  \brief  Definition of the class DataSetRegression.
- *  \author Christian Gagne <cgagne@gmail.com>
+ *  \author Christian Gagne
  *
  *  Declares Beagle::DataSetRegression, a System component holding the samples
  *  (inputs and target) of a regression problem.

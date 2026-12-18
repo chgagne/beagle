@@ -22,15 +22,15 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   Beagle/GP/MaxNodesExecutionException.hpp
  *  \brief  Definition of class GP::MaxNodesExecutionException.
- *  \author Christian Gagne <cgagne@gmail.com>
- *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *  \author Christian Gagne
+ *  \author Matthew Walker
  *
  *  Declares Beagle::GP::MaxNodesExecutionException, thrown when a GP program
  *  exceeds its number of executed nodes.

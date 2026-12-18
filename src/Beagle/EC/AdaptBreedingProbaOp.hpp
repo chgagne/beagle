@@ -22,14 +22,14 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   Beagle/EC/AdaptBreedingProbaOp.hpp
  *  \brief  Definition of class AdaptBreedingProbaOp.
- *  \author Christian Gagne <cgagne@gmail.com>
+ *  \author Christian Gagne
  *
  *  Declares Beagle::EC::AdaptBreedingProbaOp, a breeder operator that chooses
  *  between its child variation operators with probabilities it adapts during the
