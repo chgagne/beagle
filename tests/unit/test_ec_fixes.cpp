@@ -304,6 +304,25 @@ TEST_CASE("DecimateOp needs an ec.pop.size entry for the deme in every build")
 
 // ==== hfc
 
+TEST_CASE("HierarchicalFairCompetitionOp needs an ec.pop.size entry for the deme in every build")
+{
+	// More demes than ec.pop.size entries: the deme index was used in ec.pop.size
+	// and in the threshold table without a check. An empty ec.pop.size was a
+	// Debug-only assertion, and the threshold table was resized to 2^32 - 1.
+	Beagle::System::Handle                    lSystem = makeQuietSystem();
+	Beagle::EC::HierarchicalFairCompetitionOp lOp;
+	lOp.registerParams(*lSystem);
+	*entry<Beagle::UIntArray>(*lSystem, "ec.pop.size") = Beagle::UIntArray(2, 4);
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	for(unsigned int i = 0; i < 3; ++i) lVivarium->push_back(makeDeme({1.0, 2.0, 3.0, 4.0}));
+	Beagle::Context::Handle lContext = makeContext(lSystem, lVivarium, 2);
+	CHECK(messageOf([&]() { lOp.operate(*(*lVivarium)[2], *lContext); }).find("The parameter ec.pop.size is invalid") == 0);
+
+	*entry<Beagle::UIntArray>(*lSystem, "ec.pop.size") = Beagle::UIntArray();
+	Beagle::Context::Handle lContext0 = makeContext(lSystem, lVivarium, 0);
+	CHECK(messageOf([&]() { lOp.operate(*(*lVivarium)[0], *lContext0); }).find("The parameter ec.pop.size is invalid") == 0);
+}
+
 TEST_CASE("HierarchicalFairCompetitionOp refuses a percentile outside [0, 1)")
 {
 	// A negative percentile made the threshold index larger than the deme and

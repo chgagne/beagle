@@ -132,7 +132,8 @@ void HierarchicalFairCompetitionOp::registerParams(System& ioSystem)
  *    ladder, and the vivarium gives the next deme.
  *
  *  \throw Beagle::ValidationException If `ec.hfc.percentile` is not in [0, 1)
- *    when a threshold is computed (every deme but the first).
+ *    when a threshold is computed (every deme but the first), if `ec.pop.size`
+ *    is empty, or, when HFC applies, if it has no entry for the deme.
  *
  *  Follows the algorithm of the class description. The threshold table is
  *  emptied at generation 0 and resized to the number of demes minus one. The
@@ -144,7 +145,7 @@ void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
 	Beagle_StackTraceBeginM();
 
 	// Verify fitness threshold values.
-	Beagle_AssertM(mPopSize->size() != 0);
+	Beagle_ValidateParameterM(mPopSize->size() != 0, "ec.pop.size", "it has no deme size");
 	if(ioContext.getGeneration() == 0) mFitnessThresholds.clear();
 	if(mFitnessThresholds.size() != (mPopSize->size() - 1)) {
 		mFitnessThresholds.resize(mPopSize->size() - 1);
@@ -155,6 +156,10 @@ void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
 	if(mPopSize->size() < 2) return;
 	if(mMigrationInterval->getWrappedValue() == 0) return;
 	if((ioContext.getGeneration() % mMigrationInterval->getWrappedValue()) != 0) return;
+	// The deme index selects the deme's size and threshold.
+	Beagle_ValidateParameterM(ioContext.getDemeIndex() < mPopSize->size(),
+	                          "ec.pop.size",
+	                          std::string("it has no size for the ") + uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 
 	// Log some information.
 	Beagle_LogTraceM(
