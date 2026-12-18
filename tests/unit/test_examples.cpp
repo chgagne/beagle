@@ -14,6 +14,8 @@
 #include "AntEvalOp.hpp"
 #include "AntSimulator.hpp"
 #include "KnapsackEvalOp.hpp"
+#include "SpambaseEvalOp.hpp"
+#include "SymbRegEvalOp.hpp"
 #include "TSPDistanceMap.hpp"
 #include "TSPEvalOp.hpp"
 
@@ -141,4 +143,31 @@ TEST_CASE("TSPEvalOp refuses a TSPDistanceMap component of another type")
 	lSystem->registerComponentParams();
 	lOp.registerParams(*lSystem);
 	CHECK_THROWS_WITH_AS(lOp.init(*lSystem), doctest::Contains("TSPDistanceMap"), Beagle::RunTimeException);
+}
+
+
+// Phase 10 PR D round 2: SpambaseEvalOp and SymbRegEvalOp cast their data set
+// component with castHandleT(), unchecked in Release builds, and then tested
+// the handle against NULL, which getComponent() never returns: a component of
+// another type under the expected name was used as a data set.
+TEST_CASE("SymbRegEvalOp and SpambaseEvalOp refuse a data set component of another type")
+{
+	{
+		Beagle::System::Handle lSystem = new Beagle::System;
+		lSystem->addComponent(new Beagle::DataSetClassification("DataSetRegression"));
+		SymbRegEvalOp lOp;
+		lOp.registerParams(*lSystem);
+		CHECK_THROWS_WITH_AS(lOp.init(*lSystem), doctest::Contains("not a Beagle::DataSetRegression"),
+		                     Beagle::RunTimeException);
+	}
+	{
+		Beagle::System::Handle lSystem = new Beagle::System;
+		lSystem->addComponent(new Beagle::DataSetRegression("DataSet"));
+		Beagle::GP::Context::Handle lContext = new Beagle::GP::Context;
+		lContext->setSystemHandle(lSystem);
+		Beagle::GP::Individual lIndividual;
+		SpambaseEvalOp         lOp;
+		CHECK_THROWS_WITH_AS(lOp.evaluate(lIndividual, *lContext), doctest::Contains("not a Beagle::DataSetClassification"),
+		                     Beagle::RunTimeException);
+	}
 }
