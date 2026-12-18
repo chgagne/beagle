@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16...3.31)
 
-project(OpenBEAGLE VERSION 4.0.0 LANGUAGES CXX)
+project(OpenBEAGLE VERSION 4.0.1 LANGUAGES CXX)
 
 if(WIN32 AND NOT CYGWIN)
   message(FATAL_ERROR "Open BEAGLE 4 does not support native Windows builds. On Windows, build it in WSL (Windows Subsystem for Linux).")
@@ -52,7 +52,7 @@ set(BEAGLE_PACKAGE OpenBEAGLE)
 # version plus this suffix. The package version file stays numeric
 # (PROJECT_VERSION). "-dev" on devel; the
 # commits tagged for a release set the default ("-rc1", then empty).
-set(BEAGLE_VERSION_SUFFIX "" CACHE STRING
+set(BEAGLE_VERSION_SUFFIX "-dev" CACHE STRING
   "Text appended to the version number (-dev on devel, empty for a release)")
 set(BEAGLE_VERSION_STRING "${PROJECT_VERSION}${BEAGLE_VERSION_SUFFIX}")
 

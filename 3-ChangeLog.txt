@@ -1,5 +1,9 @@
 Open BEAGLE Change Log
 
+4.0.1 (unreleased)
+
+- Nothing yet.
+
 4.0.0 (2026-12-18)
 
 - Build system rewritten as modern CMake
