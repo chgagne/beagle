@@ -30,15 +30,18 @@ if(BEAGLE_BUILD_TESTS)
   # run to 6 (check_omp_seeding.cmake, restart mode, which needs no OpenMP).
   # With seeds 6 and 9 the ant of the last evaluation stands on the piece it
   # ate last, which AntSimulator::write covers with the ant: the read used to
-  # stop on the count of eaten pieces.
-  foreach(_seed 6 9)
-    add_test(NAME example_ant_restart_seed${_seed}
-      COMMAND ${CMAKE_COMMAND} -DMODE=restart "-DPROGRAM=$<TARGET_FILE:ant>"
-              -DPREFIX=example_ant_restart_seed${_seed} "-DPROGRAM_ARGS=-OBec.rand.seed=${_seed}"
-              -P "${PROJECT_SOURCE_DIR}/tests/check_omp_seeding.cmake"
-      WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/ant")
-    set_tests_properties(example_ant_restart_seed${_seed} PROPERTIES TIMEOUT 120 LABELS example)
-  endforeach()
+  # stop on the count of eaten pieces. Not with OMP DYNAMIC, whose work order
+  # changes from run to run, as the other restart tests.
+  if(("${_beagle_omp_mode}" STREQUAL "NONE") OR ("${_beagle_omp_mode}" STREQUAL "STATIC"))
+    foreach(_seed 6 9)
+      add_test(NAME example_ant_restart_seed${_seed}
+        COMMAND ${CMAKE_COMMAND} -DMODE=restart "-DPROGRAM=$<TARGET_FILE:ant>"
+                -DPREFIX=example_ant_restart_seed${_seed} "-DPROGRAM_ARGS=-OBec.rand.seed=${_seed}"
+                -P "${PROJECT_SOURCE_DIR}/tests/check_omp_seeding.cmake"
+        WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/ant")
+      set_tests_properties(example_ant_restart_seed${_seed} PROPERTIES TIMEOUT 120 LABELS example)
+    endforeach()
+  endif()
   # A trail file that does not exist stops with a message naming it (it used
   # to end with a segmentation fault).
   add_test(NAME example_ant_no_trail
