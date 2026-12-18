@@ -36,6 +36,7 @@
 #include "Beagle/LinGP.hpp"
 #include "Beagle/STGP.hpp"
 
+#include <fstream>
 #include <functional>
 #include <sstream>
 #include <string>
@@ -1050,6 +1051,18 @@ TEST_CASE("STGP-1: STGP::CrossoverConstrainedOp::mate asserts that the parents a
 	}
 	INFO(lFile << ":" << lLine);
 	CHECK(lFile.find("CrossoverConstrainedOp.cpp") != std::string::npos);
-	CHECK(lLine < 240);
+	// The line of the distinct-parents assertion, looked up in the source file
+	// the exception names, so that the test does not pin a line number.
+	unsigned int  lExpected = 0;
+	std::ifstream lSource(lFile.c_str());
+	std::string   lText;
+	for(unsigned int lNumber = 1; std::getline(lSource, lText); ++lNumber) {
+		if(lText.find("Beagle_AssertM(&ioIndiv1 != &ioIndiv2)") != std::string::npos) {
+			lExpected = lNumber;
+			break;
+		}
+	}
+	REQUIRE(lExpected != 0);
+	CHECK(lLine == lExpected);
 }
 #endif // BEAGLE_NDEBUG
