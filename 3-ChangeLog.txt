@@ -990,6 +990,32 @@ Open BEAGLE Change Log
   * New tests: example_symbreg_hfc_restart, example_lingp_symbreg*,
     example_ant_no_trail, example_spambase_empty_data, unit_examples.
 
+- Licence: every source is LGPL 3
+  The README and 2-License.txt gave LGPL 3, but only Core carried the LGPL 3
+  header: the other libraries said LGPL 2.1 or any later version, most
+  examples GPL 2 or any later version, and the tests had no header. Every
+  source of the libraries, examples and tests now carries the LGPL 3 header.
+  Third-party code keeps its licence (third_party/, src/gzstream.h), and so
+  does the unbuilt DAGS code, whose copyright years are back to 2003-2004.
+
+- Smaller changes before 4.0.0-rc1
+  * ec.pop.size is checked before the operators are initialized: no deme,
+    or a deme of size 0, stops with "The parameter ec.pop.size is invalid"
+    (it stopped on ec.elite.keepsize, or crashed after generation 0).
+  * With ec.term.maxgen = 0 and no other termination operator, the run
+    logs a warning that it will not end by itself.
+  * A configuration file without a System, Register or Evolver element
+    logs a notice naming the file and the element, without "WARNING" ("file
+    does not contain any valid system" read as an error for files that hold
+    only an evolver).
+  * Register::setEntryDefaultValue(key, text) sets a default as text, read
+    by the type the key is registered with (onemax_api no longer needs an
+    #if on the OpenMP mode for ec.rand.seed).
+  * The README describes the framework plainly.
+  * OpenMP DYNAMIC builds pass their tests: a unit test assumed that every
+    thread evaluates an individual, and the ant restart tests compared runs
+    whose work order changes from run to run.
+
 - Issue #6 fixed
   The 2009-2017 CMakeLists.txt reset CMAKE_REQUIRED_FLAGS after the PACC
   checks, dropping the flags set earlier. The build was rewritten (see

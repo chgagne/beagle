@@ -91,7 +91,7 @@ program with an error.
 
 When a file has no `Evolver` element, the operator sets stay as they were (the
 default algorithm of the packages, or the `Evolver` of an earlier file), and
-the log says "WARNING: file does not contain any valid evolver".
+the log says "File '...' has no Evolver element".
 
 ### The `System` element
 

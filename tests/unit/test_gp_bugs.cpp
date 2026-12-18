@@ -1,3 +1,31 @@
+/*
+ *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
+ *  Copyright (C) 2026 by Christian Gagne
+ *
+ *  This library is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Lesser General Public License as
+ *  published by the Free Software Foundation, version 3 of the License.
+ *
+ *  This library is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU Lesser General Public License and GNU General Public License for
+ *  more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public
+ *  License and GNU General Public License along with this library.
+ *  If not, see <http://www.gnu.org/licenses/>.
+ *
+ *  Contact:
+ *  Christian Gagne
+ *  Laboratoire de vision et systemes numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
+ *  https://christiangagne.net
+ *  christian.gagne@gel.ulaval.ca
+ *
+ */
+
 // Regression tests for bugs found in the GP, STGP and LinGP modules during the
 // Phase 10 review (ledger IDs in each test name).
 
@@ -8,6 +36,7 @@
 #include "Beagle/LinGP.hpp"
 #include "Beagle/STGP.hpp"
 
+#include <fstream>
 #include <functional>
 #include <sstream>
 #include <string>
@@ -1022,6 +1051,18 @@ TEST_CASE("STGP-1: STGP::CrossoverConstrainedOp::mate asserts that the parents a
 	}
 	INFO(lFile << ":" << lLine);
 	CHECK(lFile.find("CrossoverConstrainedOp.cpp") != std::string::npos);
-	CHECK(lLine < 240);
+	// The line of the distinct-parents assertion, looked up in the source file
+	// the exception names, so that the test does not pin a line number.
+	unsigned int  lExpected = 0;
+	std::ifstream lSource(lFile.c_str());
+	std::string   lText;
+	for(unsigned int lNumber = 1; std::getline(lSource, lText); ++lNumber) {
+		if(lText.find("Beagle_AssertM(&ioIndiv1 != &ioIndiv2)") != std::string::npos) {
+			lExpected = lNumber;
+			break;
+		}
+	}
+	REQUIRE(lExpected != 0);
+	CHECK(lLine == lExpected);
 }
 #endif // BEAGLE_NDEBUG

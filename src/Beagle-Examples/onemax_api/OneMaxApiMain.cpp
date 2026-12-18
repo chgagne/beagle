@@ -1,26 +1,28 @@
 /*
- *  Open BEAGLE
- *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
+ *  Copyright (C) 2026 by Christian Gagne
  *
- *  This library is free software; you can redistribute it and/or
- *  modify it under the terms of the GNU Lesser General Public
- *  License as published by the Free Software Foundation; either
- *  version 2.1 of the License, or (at your option) any later version.
+ *  This library is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Lesser General Public License as
+ *  published by the Free Software Foundation, version 3 of the License.
  *
  *  This library is distributed in the hope that it will be useful,
  *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *  Lesser General Public License for more details.
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU Lesser General Public License and GNU General Public License for
+ *  more details.
  *
  *  You should have received a copy of the GNU Lesser General Public
- *  License along with this library; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ *  License and GNU General Public License along with this library.
+ *  If not, see <http://www.gnu.org/licenses/>.
  *
  *  Contact:
- *  Laboratoire de Vision et Systemes Numeriques
+ *  Christian Gagne
+ *  Laboratoire de vision et systemes numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1K 7P4
- *  http://vision.gel.ulaval.ca
+ *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
+ *  https://christiangagne.net
+ *  christian.gagne@gel.ulaval.ca
  *
  */
 
@@ -81,7 +83,8 @@ using namespace Beagle;
  *  and must be called before the registration (it throws otherwise); the command line,
  *  parsed after it, can still change the value. The object given must have the type the
  *  operator registers (shown by `-OBhelp`): UIntArray for `ec.pop.size`, Double for an
- *  operator probability.
+ *  operator probability. A default given as text only, as for `ec.rand.seed`, is read
+ *  by the type the key is registered with.
  */
 static void setParameters(System& ioSystem)
 {
@@ -94,11 +97,8 @@ static void setParameters(System& ioSystem)
 	// Seed of the random number generator, so that every run gives the same result.
 	// A sequential build has one seed (ULong); an OpenMP build (BEAGLE_OMP_MODE STATIC or
 	// DYNAMIC) has a list of seeds (ULongArray), from which each thread derives its own.
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-	lRegister.setEntryDefaultValue("ec.rand.seed", new ULongArray(1, 1), "1");
-#else
-	lRegister.setEntryDefaultValue("ec.rand.seed", new ULong(1), "1");
-#endif
+	// Given as text, the default is read by the type the key is registered with.
+	lRegister.setEntryDefaultValue("ec.rand.seed", "1");
 	// Breeding: each new individual comes from crossover, mutation or reproduction (a copy),
 	// chosen with these relative probabilities.
 	lRegister.setEntryDefaultValue("bitstr.cx1p.prob", new Double(0.3), "0.3");

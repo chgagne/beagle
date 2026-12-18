@@ -21,7 +21,7 @@
  *  Laboratoire de vision et systemes numeriques
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
- *  http://vision.gel.ulaval.ca/~cgagne
+ *  https://christiangagne.net
  *  christian.gagne@gel.ulaval.ca
  *
  */
@@ -701,7 +701,7 @@ void System::readFromFile(const std::string& inFileName)
 		Beagle_AddToLogBufferM(
 			getLogger(),
 			Beagle::Logger::eBasic,
-			"WARNING: file does not contain any valid system");
+			std::string("File '") + inFileName + "' has no System element: it holds no system configuration");
 	} else {
 		// read all system instances
 		read(lPos);

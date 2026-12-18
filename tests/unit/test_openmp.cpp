@@ -1,3 +1,31 @@
+/*
+ *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
+ *  Copyright (C) 2026 by Christian Gagne
+ *
+ *  This library is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Lesser General Public License as
+ *  published by the Free Software Foundation, version 3 of the License.
+ *
+ *  This library is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU Lesser General Public License and GNU General Public License for
+ *  more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public
+ *  License and GNU General Public License along with this library.
+ *  If not, see <http://www.gnu.org/licenses/>.
+ *
+ *  Contact:
+ *  Christian Gagne
+ *  Laboratoire de vision et systemes numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
+ *  https://christiangagne.net
+ *  christian.gagne@gel.ulaval.ca
+ *
+ */
+
 // OpenMP builds only (issue #23). Each System owns its OpenMP component, and
 // the parallel operators look it up at every call: a second System created
 // after the first one is destroyed must use its own component, not a handle
@@ -11,10 +39,12 @@
 
 #include <omp.h>
 
+#include <chrono>
 #include <map>
 #include <set>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -33,6 +63,27 @@ Observations* gObservations = NULL;
 
 class CountingEvalOp : public Beagle::EvaluationOp
 {
+	// Hold the calling thread until every thread of the team has evaluated an
+	// individual, or for at most 5 seconds. With BEAGLE_OMP_MODE=DYNAMIC the
+	// evaluation loop uses schedule(dynamic), and OpenMP does not promise each
+	// thread an iteration: this evaluation is so short that one thread sometimes
+	// took all 60 individuals before the others reached the loop (about 1 run in
+	// 30 with 4 threads), and the per-thread checks below failed. A thread held
+	// here takes no further iteration, so the others must take the rest. The
+	// bound only matters if the team never fills, which the checks then report.
+	static void waitForTeam()
+	{
+		const std::size_t                           lTeamSize = std::size_t(omp_get_num_threads());
+		const std::chrono::steady_clock::time_point lDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+		for(;;) {
+			std::size_t lSeen = 0;
+#pragma omp critical(Beagle_TestOpenMP)
+			lSeen = gObservations->mThreads.size();
+			if((lSeen >= lTeamSize) || (std::chrono::steady_clock::now() > lDeadline)) return;
+			std::this_thread::yield();
+		}
+	}
+
 public:
 	typedef Beagle::AllocatorT<CountingEvalOp, Beagle::EvaluationOp::Alloc> Alloc;
 	CountingEvalOp() :
@@ -51,6 +102,7 @@ public:
 			gObservations->mTeamSize = omp_get_num_threads();
 			++gObservations->mEvaluations;
 		}
+		waitForTeam();
 		return new Beagle::EC::FitnessSimple(float(lCount));
 	}
 };
@@ -97,6 +149,8 @@ TEST_CASE("Two Systems in sequence each use their own OpenMP component")
 	CHECK(lA.mEvaluations >= 60);
 	CHECK(lB.mEvaluations >= 60);
 	CHECK(lA.mTeamSize == 2);
+	// Every thread evaluates at least one individual, in DYNAMIC mode too,
+	// because CountingEvalOp::waitForTeam() holds each thread until all have.
 	CHECK(lA.mThreads.size() == 2);
 	CHECK(lB.mTeamSize == 3);
 	CHECK(lB.mThreads.size() == 3);

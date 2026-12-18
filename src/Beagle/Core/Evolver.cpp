@@ -21,7 +21,7 @@
  *  Laboratoire de vision et systemes numeriques
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
- *  http://vision.gel.ulaval.ca/~cgagne
+ *  https://christiangagne.net
  *  christian.gagne@gel.ulaval.ca
  *
  */
@@ -394,12 +394,26 @@ void Evolver::initialize(System::Handle ioSystem, const std::string& inFilename)
  *  \brief Initializes the operators of both sets that are not initialized yet.
  *  \param ioSystem System passed to each operator's init().
  *
- *  Calls init() on each bootstrap operator, then each main-loop operator, whose
- *  initialized flag is not set, and sets the flag.
+ *  Checks first that `ec.pop.size` gives at least one deme and no deme of size
+ *  0, before any operator reads it. Then calls init() on each bootstrap
+ *  operator, then each main-loop operator, whose initialized flag is not set,
+ *  and sets the flag.
+ *  \throw Beagle::ValidationException If `ec.pop.size` is empty or holds a 0.
  */
 void Evolver::initOperators(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
+
+	// A deme of size 0 (or no deme) cannot evolve; operators that read
+	// ec.pop.size would report a misleading parameter or fail later.
+	if(mPopSize != NULL) {
+		Beagle_ValidateParameterM(mPopSize->empty() == false, "ec.pop.size", "it gives no deme");
+		for(unsigned int i = 0; i < mPopSize->size(); ++i) {
+			Beagle_ValidateParameterM((*mPopSize)[i] > 0,
+			                          "ec.pop.size",
+			                          std::string("the size of the ") + uint2ordinal(i + 1) + " deme is 0");
+		}
+	}
 
 	// initializing the bootstrap operator set
 	Beagle_LogDetailedM(
@@ -705,7 +719,7 @@ void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 		Beagle_AddToLogBufferM(
 			ioSystem.getLogger(),
 			Beagle::Logger::eBasic,
-			"WARNING: milestone does not contain any valid evolver");
+			std::string("WARNING: milestone '") + inFileName + "' has no Evolver element: the evolver is not restored");
 	} else {
 		// read all evolver instances
 		readWithSystem(lPosEvol, ioSystem);
@@ -730,7 +744,7 @@ void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 		Beagle_AddToLogBufferM(
 			ioSystem.getLogger(),
 			Beagle::Logger::eBasic,
-			"WARNING: milestone does not contain any valid system");
+			std::string("WARNING: milestone '") + inFileName + "' has no System element: the system is not restored");
 	} else {
 		// read all system instances
 		ioSystem.read(lPosSys);
@@ -786,7 +800,7 @@ void Evolver::readFromFile(const std::string& inFileName, System& ioSystem)
 	Beagle::XML::ConstFinder   lFinder(lDocument.getFirstDataTag());
 	Beagle::XML::ConstIterator lPos = lFinder.find("/Beagle/Evolver");
 	if(!lPos) {
-		Beagle_AddToLogBufferM(ioSystem.getLogger(), Beagle::Logger::eBasic, "WARNING: file does not contain any valid evolver");
+		Beagle_AddToLogBufferM(ioSystem.getLogger(), Beagle::Logger::eBasic, std::string("File '") + inFileName + "' has no Evolver element: it holds no evolver configuration");
 	} else {
 		// read all evolver instances
 		readWithSystem(lPos, ioSystem);

@@ -30,15 +30,18 @@ if(BEAGLE_BUILD_TESTS)
   # run to 6 (check_omp_seeding.cmake, restart mode, which needs no OpenMP).
   # With seeds 6 and 9 the ant of the last evaluation stands on the piece it
   # ate last, which AntSimulator::write covers with the ant: the read used to
-  # stop on the count of eaten pieces.
-  foreach(_seed 6 9)
-    add_test(NAME example_ant_restart_seed${_seed}
-      COMMAND ${CMAKE_COMMAND} -DMODE=restart "-DPROGRAM=$<TARGET_FILE:ant>"
-              -DPREFIX=example_ant_restart_seed${_seed} "-DPROGRAM_ARGS=-OBec.rand.seed=${_seed}"
-              -P "${PROJECT_SOURCE_DIR}/tests/check_omp_seeding.cmake"
-      WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/ant")
-    set_tests_properties(example_ant_restart_seed${_seed} PROPERTIES TIMEOUT 120 LABELS example)
-  endforeach()
+  # stop on the count of eaten pieces. Not with OMP DYNAMIC, whose work order
+  # changes from run to run, as the other restart tests.
+  if(("${_beagle_omp_mode}" STREQUAL "NONE") OR ("${_beagle_omp_mode}" STREQUAL "STATIC"))
+    foreach(_seed 6 9)
+      add_test(NAME example_ant_restart_seed${_seed}
+        COMMAND ${CMAKE_COMMAND} -DMODE=restart "-DPROGRAM=$<TARGET_FILE:ant>"
+                -DPREFIX=example_ant_restart_seed${_seed} "-DPROGRAM_ARGS=-OBec.rand.seed=${_seed}"
+                -P "${PROJECT_SOURCE_DIR}/tests/check_omp_seeding.cmake"
+        WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/ant")
+      set_tests_properties(example_ant_restart_seed${_seed} PROPERTIES TIMEOUT 120 LABELS example)
+    endforeach()
+  endif()
   # A trail file that does not exist stops with a message naming it (it used
   # to end with a segmentation fault).
   add_test(NAME example_ant_no_trail
@@ -280,6 +283,22 @@ beagle_add_example(multiplexer LIBS Beagle::GP DATA ${_data})
 # onemax
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/onemax/*.conf" "${_src}/onemax/ReadMe.txt")
 beagle_add_example(onemax LIBS Beagle::BitStr DATA ${_data})
+if(BEAGLE_BUILD_TESTS)
+  # A deme size of 0 (one deme, or the second of two: demes are separated by '/'
+  # on the command line) stops at initialization with a message on ec.pop.size;
+  # it used to stop on ec.elite.keepsize, or crash after generation 0.
+  foreach(_case "zero:0" "second:20/0")
+    string(REPLACE ":" ";" _parts "${_case}")
+    list(GET _parts 0 _name)
+    list(GET _parts 1 _value)
+    add_test(NAME example_onemax_popsize_${_name}
+      COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:onemax>" "-DARGUMENT=-OBec.pop.size=${_value}"
+              "-DREGEX=parameter.ec\\.pop\\.size.is.invalid" -DALLOW_ABORT=ON
+              -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake"
+      WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/onemax")
+    set_tests_properties(example_onemax_popsize_${_name} PROPERTIES TIMEOUT 60 LABELS example)
+  endforeach()
+endif()
 
 # onemax_api: onemax set up through API calls (Register values, operator sets
 # built in code), no configuration file; it reuses the evaluation operator of

@@ -21,7 +21,7 @@
  *  Laboratoire de vision et systemes numeriques
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
- *  http://vision.gel.ulaval.ca/~cgagne
+ *  https://christiangagne.net
  *  christian.gagne@gel.ulaval.ca
  *
  */
@@ -69,7 +69,9 @@ namespace EC
  *    milestone beyond the limit stops at once).
  *
  *  With \e G = 0 the criterion is disabled and never stops the run; another
- *  termination operator must then do it. The run is not marked successful.
+ *  termination operator must then do it, and the first call to terminate()
+ *  logs a warning when the evolver's operator sets hold none. The run is not
+ *  marked successful.
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |
@@ -110,6 +112,7 @@ public:
 protected:
 
 	Beagle::UInt::Handle mMaxGeneration;     //!< Maximum number of generation of the evolution.
+	bool                 mZeroChecked;       //!< True once terminate() has looked for another termination operator with `ec.term.maxgen` 0.
 };
 
 }

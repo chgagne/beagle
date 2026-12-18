@@ -1,3 +1,31 @@
+/*
+ *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
+ *  Copyright (C) 2026 by Christian Gagne
+ *
+ *  This library is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Lesser General Public License as
+ *  published by the Free Software Foundation, version 3 of the License.
+ *
+ *  This library is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU Lesser General Public License and GNU General Public License for
+ *  more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public
+ *  License and GNU General Public License along with this library.
+ *  If not, see <http://www.gnu.org/licenses/>.
+ *
+ *  Contact:
+ *  Christian Gagne
+ *  Laboratoire de vision et systemes numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
+ *  https://christiangagne.net
+ *  christian.gagne@gel.ulaval.ca
+ *
+ */
+
 // Co-evolution on std threads (Open BEAGLE 4.0, Phase 7): Coev::Exchange holds
 // the state the populations share (pending evaluation sets, termination
 // rendezvous), the sets reach evaluateSets sorted by ID, and two exchanges in

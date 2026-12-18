@@ -21,7 +21,7 @@
  *  Laboratoire de vision et systemes numeriques
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
- *  http://vision.gel.ulaval.ca/~cgagne
+ *  https://christiangagne.net
  *  christian.gagne@gel.ulaval.ca
  *
  */
@@ -356,10 +356,14 @@ char* Register::eraseArg(int inN, int& ioArgc, char**& ioArgv) const
  *  \param inDescription Description to record when the key is new.
  *  \return The registered value object. Callers keep this handle, not \p inEntry:
  *    when the key was already registered, \p inEntry is not used.
+ *  \throw Beagle::IOException If setEntryDefaultValue() gave the key a default
+ *    as text that \p inEntry cannot read.
  *
- *  When the key is new: if setEntryDefaultValue() gave it a default, that value
- *  object and its text replace \p inEntry and the description's default;
- *  otherwise \p inEntry is registered. When the key exists, nothing changes and
+ *  When the key is new: if setEntryDefaultValue() gave it a default object,
+ *  that object and its text replace \p inEntry and the description's default;
+ *  if it gave a default as text, \p inEntry reads that text and is registered,
+ *  with the text as the description's default; otherwise \p inEntry is
+ *  registered. When the key exists, nothing changes and
  *  \p inDescription is ignored. Registering a legacy key logs a warning naming its
  *  current keys (warnLegacyKey()).
  */
@@ -376,6 +380,18 @@ Object::Handle Register::insertEntry(const std::string& inTag, Object::Handle in
 		DefaultValuesMap::const_iterator lIterDefVal = mDefaultValues.find(inTag);
 		if(lIterDefVal == mDefaultValues.end()) {
 			mParameters[inTag] = inEntry;
+		} else if(lIterDefVal->second.first == NULL) {
+			// Default given as text: read by the registering operator's object.
+			Beagle::XML::Node lNode(lIterDefVal->second.second, Beagle::XML::eString);
+			try {
+				inEntry->read(Beagle::XML::ConstIterator(&lNode));
+			} catch(Beagle::IOException& inException) {
+				inException.setMessage(std::string("Default value of register entry '") + inTag +
+				                       "' (setEntryDefaultValue): " + inException.getMessage());
+				throw;
+			}
+			mParameters[inTag] = inEntry;
+			mDescriptions[inTag].mDefaultValue = lIterDefVal->second.second;
 		} else {
 			mParameters[inTag] = lIterDefVal->second.first;
 			mDescriptions[inTag].mDefaultValue = lIterDefVal->second.second;
@@ -608,7 +624,7 @@ void Register::readFromFile(const std::string& inFileName, System& ioSystem)
 		Beagle_AddToLogBufferM(
 			ioSystem.getLogger(),
 			Beagle::Logger::eBasic,
-			"WARNING: file does not contain any valid system");
+			std::string("File '") + inFileName + "' has no Register element: it sets no register parameter");
 	} else {
 		// read all system instances
 		readWithSystem(lPos, ioSystem);
@@ -708,6 +724,29 @@ void Register::setEntryDefaultValue(const std::string& inTag,
 	warnLegacyKey(inTag, "setEntryDefaultValue");
 	mDefaultValues[inTag] = std::make_pair(inValue, inValueStr);
 
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Changes the default value of a key before it is registered, as text.
+ *  \param inTag Key, used as written.
+ *  \param inValueStr The default as text, in the format of the key's type (as
+ *    on the command line), for example "7" or "100/50".
+ *  \throw Beagle::RunTimeException If the key is already registered: call this
+ *    method before the evolver is initialized.
+ *
+ *  Unlike the other overload, the caller need not know the key's type: when the
+ *  key is first registered, insertEntry() reads the text into the value object
+ *  of the registering operator (strictly, as for a configuration file) and
+ *  registers that object. If the text cannot be read, insertEntry() throws a
+ *  Beagle::IOException that names the key. A legacy key logs a warning as with
+ *  the other overload.
+ */
+void Register::setEntryDefaultValue(const std::string& inTag, const std::string& inValueStr)
+{
+	Beagle_StackTraceBeginM();
+	setEntryDefaultValue(inTag, Object::Handle(), inValueStr);
 	Beagle_StackTraceEndM();
 }
 

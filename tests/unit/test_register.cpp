@@ -1,3 +1,31 @@
+/*
+ *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
+ *  Copyright (C) 2026 by Christian Gagne
+ *
+ *  This library is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Lesser General Public License as
+ *  published by the Free Software Foundation, version 3 of the License.
+ *
+ *  This library is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU Lesser General Public License and GNU General Public License for
+ *  more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public
+ *  License and GNU General Public License along with this library.
+ *  If not, see <http://www.gnu.org/licenses/>.
+ *
+ *  Contact:
+ *  Christian Gagne
+ *  Laboratoire de vision et systemes numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
+ *  https://christiangagne.net
+ *  christian.gagne@gel.ulaval.ca
+ *
+ */
+
 // Register: the pre-2015 parameter keys (as registered by 4.0.0-alpha2) keep
 // working in 4.0, either as deprecated aliases of the current keys or, for
 // parameters that no longer exist, with an explicit "removed in 4.0" message.
@@ -637,4 +665,30 @@ TEST_CASE("A legacy key in a C++ insertEntry logs a warning and is not translate
 	                             "Use 'cma.sigma' in C++ code.") == 1);
 	CHECK(lRegister.isRegistered("ga.cmaes.sigma") == true);
 	CHECK(lRegister.isRegistered("cma.sigma") == false);
+}
+
+TEST_CASE("Register::setEntryDefaultValue with a text is read by the type the key is registered with")
+{
+	// [PR #38 point 5] A default given as text is read, when the key is
+	// registered, by the value object of the registering operator: the caller
+	// need not know that ec.rand.seed is a ULong without OpenMP and a ULongArray
+	// with it.
+	Beagle::Register lRegister;
+	lRegister.setEntryDefaultValue("t.scalar", "7");
+	lRegister.setEntryDefaultValue("t.array", "7");
+	lRegister.setEntryDefaultValue("t.bad", "abc");
+	Beagle::Register::Description lDescription("brief", "type", "5", "text");
+	Beagle::Object::Handle        lScalar = lRegister.insertEntry("t.scalar", new Beagle::ULong(5), lDescription);
+	Beagle::Object::Handle        lArray = lRegister.insertEntry("t.array", new Beagle::ULongArray(1, 5), lDescription);
+	REQUIRE((dynamic_cast<Beagle::ULong*>(lScalar.getPointer()) != nullptr) == true);
+	CHECK(Beagle::castHandleT<Beagle::ULong>(lScalar)->getWrappedValue() == 7);
+	REQUIRE((dynamic_cast<Beagle::ULongArray*>(lArray.getPointer()) != nullptr) == true);
+	CHECK(Beagle::castHandleT<Beagle::ULongArray>(lArray)->size() == 1);
+	CHECK((*Beagle::castHandleT<Beagle::ULongArray>(lArray))[0] == 7);
+	CHECK(lRegister.getDescription("t.scalar").mDefaultValue == "7");
+	// A text the registered type cannot read names the key.
+	CHECK_THROWS_WITH_AS(lRegister.insertEntry("t.bad", new Beagle::UInt(5), lDescription),
+	                     doctest::Contains("t.bad"), Beagle::IOException);
+	// As with an object, the default must be set before the key is registered.
+	CHECK_THROWS_AS(lRegister.setEntryDefaultValue("t.scalar", "8"), Beagle::RunTimeException);
 }
