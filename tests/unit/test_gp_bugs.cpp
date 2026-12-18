@@ -686,6 +686,18 @@ TEST_CASE("GP-2: GP::InitializationOp validates its depth, tree and argument ran
 	CHECK(gpInitMessage(nullptr, new Beagle::GP::PrimitiveSuperSet).find("no primitive sets in the primitive super set") != std::string::npos);
 }
 
+TEST_CASE("R2-gp: GP::InitializationOp rejects an empty gp.tree.maxargs or gp.tree.minargs")
+{
+	// The last element applies to the trees past the array; an empty array had none
+	// (back() on an empty vector: undefined behaviour).
+	CHECK(gpInitMessage([](Beagle::Register& ioRegister) {
+			  entry<Beagle::UIntArray>(ioRegister, "gp.tree.maxargs").clear();
+		  }) == "The parameter gp.tree.maxargs is invalid (empty).");
+	CHECK(gpInitMessage([](Beagle::Register& ioRegister) {
+			  entry<Beagle::UIntArray>(ioRegister, "gp.tree.minargs").clear();
+		  }) == "The parameter gp.tree.minargs is invalid (empty).");
+}
+
 TEST_CASE("GP-2: GP::Module::giveReference without a module to call returns a generator")
 {
 	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
