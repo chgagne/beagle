@@ -283,6 +283,22 @@ beagle_add_example(multiplexer LIBS Beagle::GP DATA ${_data})
 # onemax
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/onemax/*.conf" "${_src}/onemax/ReadMe.txt")
 beagle_add_example(onemax LIBS Beagle::BitStr DATA ${_data})
+if(BEAGLE_BUILD_TESTS)
+  # A deme size of 0 (one deme, or the second of two: demes are separated by '/'
+  # on the command line) stops at initialization with a message on ec.pop.size;
+  # it used to stop on ec.elite.keepsize, or crash after generation 0.
+  foreach(_case "zero:0" "second:20/0")
+    string(REPLACE ":" ";" _parts "${_case}")
+    list(GET _parts 0 _name)
+    list(GET _parts 1 _value)
+    add_test(NAME example_onemax_popsize_${_name}
+      COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:onemax>" "-DARGUMENT=-OBec.pop.size=${_value}"
+              "-DREGEX=parameter.ec\\.pop\\.size.is.invalid" -DALLOW_ABORT=ON
+              -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake"
+      WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/onemax")
+    set_tests_properties(example_onemax_popsize_${_name} PROPERTIES TIMEOUT 60 LABELS example)
+  endforeach()
+endif()
 
 # onemax_api: onemax set up through API calls (Register values, operator sets
 # built in code), no configuration file; it reuses the evaluation operator of
