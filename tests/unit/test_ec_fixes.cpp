@@ -6,11 +6,14 @@
 #include "Beagle/Core.hpp"
 #include "Beagle/EC.hpp"
 #include "Beagle/EMO.hpp"
+#include "Beagle/BitStr.hpp"
 
+#include <algorithm>
 #include <iostream>
 #include <set>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace
@@ -641,4 +644,61 @@ TEST_CASE("OneCommaLambdaAdaptedOp refuses an adaptation factor outside (0, 1)")
 	}
 	entry<Beagle::Float>(*lSystem, "ec.1cladp.adaptfactor")->getWrappedValue() = 0.9f;
 	CHECK(messageOf([&]() { lOp.init(*lSystem); }) == "");
+}
+
+// ==== cx2p
+
+TEST_CASE("CrossoverTwoPointsOpT draws its segment over all the genotypes (ruling B7)")
+{
+	// With several genotypes, both cuts fell in one genotype chosen by length, so
+	// a segment never spanned two genotypes and, unlike the one-point crossover,
+	// the genotypes between the cuts were never exchanged. The cuts are now drawn
+	// on the concatenation of the genotypes, as with one genotype: each segment
+	// [c1, c2) with 1 <= c1 < c2 <= N is possible.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::BitStr::Package(2));
+	std::vector<std::string> lStore = {"test_ec_fixes", "-OBlg.console.level=0", "-OBlg.file.name=", "-OBec.rand.seed=3"};
+	std::vector<char*>       lArgv;
+	for(std::string& lArg : lStore) lArgv.push_back(&lArg[0]);
+	lArgv.push_back(nullptr);
+	lSystem->initialize((int)lStore.size(), lArgv.data());
+	Beagle::EC::CrossoverTwoPointsOpT<Beagle::BitStr::BitString> lOp("test.cx2p.prob", "TestCx2p");
+	lOp.registerParams(*lSystem);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+
+	const unsigned int                              lNbGenotypes = 3, lLength = 2, lTotal = lNbGenotypes * lLength;
+	std::set<std::pair<unsigned int, unsigned int>> lSegments;
+	for(unsigned int lTrial = 0; lTrial < 300; ++lTrial) {
+		Beagle::Individual lIndiv1, lIndiv2;
+		for(unsigned int g = 0; g < lNbGenotypes; ++g) {
+			lIndiv1.push_back(new Beagle::BitStr::BitString(lLength, false));
+			lIndiv2.push_back(new Beagle::BitStr::BitString(lLength, true));
+		}
+		REQUIRE(lOp.mate(lIndiv1, lContext, lIndiv2, lContext));
+		// Positions of the concatenation that the first individual received.
+		std::vector<bool> lBits1, lBits2;
+		for(unsigned int g = 0; g < lNbGenotypes; ++g) {
+			const Beagle::BitStr::BitString& lGenotype1 = Beagle::castObjectT<const Beagle::BitStr::BitString&>(*lIndiv1[g]);
+			const Beagle::BitStr::BitString& lGenotype2 = Beagle::castObjectT<const Beagle::BitStr::BitString&>(*lIndiv2[g]);
+			for(unsigned int i = 0; i < lLength; ++i) {
+				lBits1.push_back(lGenotype1[i]);
+				lBits2.push_back(lGenotype2[i]);
+			}
+		}
+		unsigned int lFirst = lTotal, lEnd = 0;
+		for(unsigned int i = 0; i < lTotal; ++i) {
+			CHECK(lBits1[i] != lBits2[i]);
+			if(lBits1[i]) {
+				lFirst = std::min(lFirst, i);
+				lEnd = i + 1;
+			}
+		}
+		REQUIRE(lFirst < lEnd);
+		for(unsigned int i = lFirst; i < lEnd; ++i) CHECK(lBits1[i]);
+		CHECK(lFirst >= 1);
+		lSegments.insert(std::make_pair(lFirst, lEnd));
+	}
+	// Every segment of the N = 6 positions: N (N - 1) / 2 = 15 (3 before).
+	CHECK(lSegments.size() == lTotal * (lTotal - 1) / 2);
 }
