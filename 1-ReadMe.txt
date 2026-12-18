@@ -2,10 +2,12 @@
 
 Open BEAGLE
 
-Copyright (C) 1999-2015
-by Christian Gagne <cgagne@gmail.com>
-and Marc Parizeau <parizeau@gel.ulaval.ca>
+Copyright (C) 1999-2026
+by Christian Gagne and Marc Parizeau
 with the contributions of many collaborators
+
+Questions, reports and announcements: https://github.com/chgagne/beagle
+(Discussions, Issues, Releases)
 
 +=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
 
