@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question about using Open BEAGLE
+    url: https://github.com/chgagne/beagle/discussions/categories/q-a
+    about: Ask and search questions in the Q&A discussions; issues are for bugs and build problems.
+  - name: Documentation
+    url: https://christiangagne.net/beagle/
+    about: Building, user guide, tutorials, module pages and the reference manual.
