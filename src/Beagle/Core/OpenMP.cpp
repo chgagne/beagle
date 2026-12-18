@@ -70,8 +70,9 @@ void Beagle::OpenMP::init(Beagle::System& /*ioSystem*/)
  *  \brief Reads the component from its XML element (STATIC mode); does nothing in DYNAMIC mode.
  *  \param inIter XML element `<OpenMP>`.
  *  \param ioSystem System of the component (unused).
- *  \throw Beagle::IOException In STATIC mode, if the element is not `<OpenMP>` or
- *    has no \c threads attribute.
+ *  \throw Beagle::IOException In STATIC mode, if the element is not `<OpenMP>`, or
+ *    if its \c threads attribute is missing or not a non-negative integer (read
+ *    strictly since 4.0: "-1" gave 4294967295 and "4x" gave 4).
  *
  *  In STATIC mode, the \c threads attribute overwrites the value of
  *  `ec.omp.threads`, so that a run restarted from a milestone uses the
@@ -90,7 +91,11 @@ void Beagle::OpenMP::readWithSystem([[maybe_unused]] Beagle::XML::ConstIterator 
 	if(lNumThreads.empty())
 		throw Beagle_IOExceptionNodeM(*inIter, "expected number of threads!");
 
-	mNumThreads->getWrappedValue() = Beagle::str2uint(lNumThreads);
+	unsigned int lCount = 0;
+	if(!Beagle::detail::parseWrappedValue(lNumThreads, lCount)) {
+		throw Beagle_IOExceptionNodeM(*inIter, std::string("invalid number of threads '") + lNumThreads + "' (a non-negative integer is expected)!");
+	}
+	mNumThreads->getWrappedValue() = lCount;
 #endif
 	Beagle_StackTraceEndM();
 }

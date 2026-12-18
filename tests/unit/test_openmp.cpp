@@ -11,6 +11,7 @@
 #include <omp.h>
 
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -147,3 +148,24 @@ TEST_CASE("SelectBestOp applied to a deme under OpenMP selects every individual 
 		lValues.insert(Beagle::castHandleT<Beagle::EC::FitnessSimple>((*lDeme)[i]->getFitness())->getValue());
 	CHECK(lValues == std::multiset<double>{0., 1., 2., 3., 4., 5., 6., 7.});
 }
+
+#if defined(BEAGLE_USE_OMP_R)
+// Phase 10 PR D round 2: the threads attribute of a milestone's <OpenMP>
+// element was read with str2uint(): "-1" became 4294967295 and "4x" became 4.
+TEST_CASE("OpenMP::readWithSystem refuses a malformed thread count")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::OpenMP::Handle lOpenMP = Beagle::castHandleT<Beagle::OpenMP>(lSystem->getComponent("OpenMP"));
+	lOpenMP->registerParams(*lSystem);
+	const auto readThreads = [&](const std::string& inXML) {
+		std::istringstream    lStream(inXML);
+		Beagle::XML::Document lDocument(lStream);
+		lOpenMP->readWithSystem(lDocument.getFirstDataTag(), *lSystem);
+	};
+	readThreads("<OpenMP threads=\"3\"/>");
+	CHECK(lOpenMP->getMaxNumThreads() == 3);
+	CHECK_THROWS_AS(readThreads("<OpenMP threads=\"-1\"/>"), Beagle::IOException);
+	CHECK_THROWS_AS(readThreads("<OpenMP threads=\"4x\"/>"), Beagle::IOException);
+	CHECK(lOpenMP->getMaxNumThreads() == 3);
+}
+#endif
