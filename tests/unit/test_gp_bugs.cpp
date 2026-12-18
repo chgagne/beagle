@@ -474,6 +474,48 @@ TEST_CASE("R2-1: GP::Individual, GP::Context and GP::Tree bounds assertions reje
 	Beagle::GP::Tree lTree;
 	CHECK_THROWS_AS(lTree.swap(0, 0), Beagle::AssertException);
 }
+
+namespace
+{
+
+// A leaf that evaluates a child of the node on top of the call stack, as
+// GP::Argument does for the invoker's node.
+class ChildCaller : public Beagle::GP::Primitive
+{
+public:
+	ChildCaller() :
+		Beagle::GP::Primitive(0, "CALLER")
+	{ }
+	void call(unsigned int inN, Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)
+	{
+		getArgument(inN, outResult, ioContext);
+	}
+	virtual void execute(Beagle::GP::Datum&, Beagle::GP::Context&) { }
+};
+
+} // namespace
+
+TEST_CASE("R2-gp: GP::Primitive::getArgument bounds the index by the arity of the node on the call stack (Debug)")
+{
+	// The bound used the caller's arity: 0-1 wrapped to the largest value for a leaf
+	// such as GP::Argument, so any index was accepted and a sibling was executed.
+	Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+	Beagle::System::Handle           lSystem = makeGPSystem(lSet);
+	initSystem(*lSystem, {});
+	// AND(NOT(A), B): NOT, at index 1, has one child.
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lSet->getPrimitiveByName("AND"), 4), Beagle::GP::Node(lSet->getPrimitiveByName("NOT"), 2), Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1), Beagle::GP::Node(lSet->getPrimitiveByName("B"), 1)}));
+	Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+	lContext->setGenotypeHandle((*lIndividual)[0]);
+	lContext->setGenotypeIndex(0);
+	lContext->pushCallStack(0);
+	lContext->pushCallStack(1);
+	ChildCaller  lCaller;
+	Beagle::Bool lResult(false);
+	lCaller.call(0, lResult, *lContext);
+	CHECK(lResult.getWrappedValue() == true);
+	CHECK_THROWS_AS(lCaller.call(1, lResult, *lContext), Beagle::AssertException);
+}
 #endif // BEAGLE_NDEBUG
 
 namespace
