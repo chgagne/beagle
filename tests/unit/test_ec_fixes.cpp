@@ -282,6 +282,26 @@ TEST_CASE("DecimateOp refuses a negative ratio other than -1")
 	CHECK(lDeme->size() == 4);
 }
 
+TEST_CASE("DecimateOp needs an ec.pop.size entry for the deme in every build")
+{
+	// The deme index was checked against ec.pop.size by a Debug-only assertion;
+	// a Release build read past the array.
+	Beagle::System::Handle lSystem = makeQuietSystem();
+	Beagle::EC::DecimateOp lOp;
+	lOp.registerParams(*lSystem);
+	*entry<Beagle::UIntArray>(*lSystem, "ec.pop.size") = Beagle::UIntArray(1, 2);
+	for(float lRatio : {-1.0f, 0.5f}) {
+		INFO(lRatio);
+		entry<Beagle::Float>(*lSystem, "ec.decimation.ratio")->getWrappedValue() = lRatio;
+		Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+		lVivarium->push_back(makeDeme({1.0, 2.0, 3.0, 4.0}));
+		lVivarium->push_back(makeDeme({1.0, 2.0, 3.0, 4.0}));
+		Beagle::Context::Handle lContext = makeContext(lSystem, lVivarium, 1);
+		CHECK(messageOf([&]() { lOp.operate(*(*lVivarium)[1], *lContext); }).find("The parameter ec.pop.size is invalid") == 0);
+		CHECK((*lVivarium)[1]->size() == 4);
+	}
+}
+
 // ==== hfc
 
 TEST_CASE("HierarchicalFairCompetitionOp refuses a percentile outside [0, 1)")

@@ -103,7 +103,7 @@ void DecimateOp::registerParams(System& ioSystem)
  *  \param ioContext Evolutionary context; its deme index selects the entry of
  *    `ec.pop.size`.
  *  \throw Beagle::ValidationException If the ratio is greater than 1, or
- *    negative and not -1.
+ *    negative and not -1, or if `ec.pop.size` has no entry for the deme.
  *
  *  Computes the number of individuals to keep and keeps them, as in the class
  *  description. Leaves the deme unchanged, with a warning, if that number is
@@ -125,13 +125,14 @@ void DecimateOp::operate(Deme& ioDeme, Context& ioContext)
 			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 
 	// Calculate the number of individuals to keep from the deme
+	Beagle_ValidateParameterM(ioContext.getDemeIndex() < mPopSize->size(),
+	                          "ec.pop.size",
+	                          std::string("it has no size for the ") + uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 	unsigned int lMu = 0;
 	if(mDecimationRatio->getWrappedValue() == -1.0) {
-		Beagle_AssertM(ioContext.getDemeIndex() < mPopSize->size());
 		lMu = (*mPopSize)[ioContext.getDemeIndex()];
 	} else {
 		lMu = (unsigned int)std::ceil(mDecimationRatio->getWrappedValue() * float(ioDeme.size()));
-		Beagle_AssertM(ioContext.getDemeIndex() < mPopSize->size());
 		int lDiffSize = (*mPopSize)[ioContext.getDemeIndex()] - lMu;
 		if((lDiffSize >= -1) && (lDiffSize <= 1)) lMu = (*mPopSize)[ioContext.getDemeIndex()];
 	}
