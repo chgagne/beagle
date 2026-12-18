@@ -38,6 +38,7 @@
 #define Beagle_GP_EphemeralT_hpp
 
 #include <string>
+#include <vector>
 
 #include "Beagle/Core/XML.hpp"
 
@@ -106,7 +107,8 @@ namespace GP
  *  gives a new instance, whose value readWithContext() then replaces by the one
  *  read; the randomizer is restored around that draw, so reading does not move
  *  the random stream. An element without `value` makes the node a generator
- *  again, which cannot be executed.
+ *  again, which cannot be executed. deparse() writes the same value text
+ *  (Beagle::GP::Tree::deparse()), or the name for a generator.
  *
  *  \par Threading
  *  A constant is only read during execution, so several threads can execute
@@ -153,6 +155,7 @@ public:
 	virtual const std::type_info* getReturnType(GP::Context& ioContext) const;
 #endif // BEAGLE_HAVE_RTTI
 
+	virtual std::string           deparse(std::vector<std::string>& lSubTrees) const;
 	virtual void                  getValue(Object& outValue);
 	virtual bool                  haveValue() const;
 	virtual GP::Primitive::Handle giveReference(unsigned int inNumberArguments, GP::Context& ioContext);
@@ -361,6 +364,30 @@ void Beagle::GP::EphemeralT<T>::writeContent(Beagle::XML::Streamer& ioStreamer, 
 		mValue->write(lStreamer2, false);
 		ioStreamer.insertAttribute("value", lOSS.str());
 	}
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Writes the node as the constant's value, or the name for a generator.
+ *  \param lSubTrees Expressions of the children; empty, unused (a constant has
+ *    no argument).
+ *  \return The text that T::write() produces (`0.25` for a Beagle::Double),
+ *    as in the attribute `value` of the XML; the primitive's name for a
+ *    generator, which has no value.
+ *
+ *  Used by Beagle::GP::Tree::deparse(). Until 4.0 the default
+ *  Beagle::GP::Primitive::deparse() wrote `E()` for every constant.
+ */
+template <class T>
+std::string Beagle::GP::EphemeralT<T>::deparse(std::vector<std::string>& /*lSubTrees*/) const
+{
+	Beagle_StackTraceBeginM();
+	if(mValue == NULL) return getName();
+	std::ostringstream    lOSS;
+	Beagle::XML::Streamer lStreamer(lOSS);
+	mValue->write(lStreamer, false);
+	return lOSS.str();
 	Beagle_StackTraceEndM();
 }
 

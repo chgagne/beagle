@@ -912,6 +912,16 @@ TEST_CASE("GP-1/GP-4: GP::Tree::deparse writes tokens by name and handles ABS an
 	CHECK(lExpression == "(X+ABS(ARG1))");
 }
 
+TEST_CASE("R2-gp: GP::EphemeralT::deparse writes the constant's value")
+{
+	// It used the default Primitive::deparse, which wrote E() for every constant.
+	Beagle::GP::EphemeralDouble lGenerator;
+	Beagle::GP::Tree::Handle    lTree = makeTree(0, {Beagle::GP::Node(new Beagle::GP::AddT<Beagle::Double>, 3), Beagle::GP::Node(new Beagle::GP::EphemeralDouble(new Beagle::Double(0.25)), 1), Beagle::GP::Node(new Beagle::GP::EphemeralDouble(new Beagle::Double(-1.5)), 1)});
+	CHECK(lTree->deparse() == "(0.25+-1.5)");
+	std::vector<std::string> lNoArgs;
+	CHECK(lGenerator.deparse(lNoArgs) == "E");
+}
+
 TEST_CASE("GP-4: GP::PrimitiveSet::insert makes the next selection see the new primitive")
 {
 	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
