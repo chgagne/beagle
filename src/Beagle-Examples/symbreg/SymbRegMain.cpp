@@ -37,7 +37,6 @@
 #include "SymbRegEvalOp.hpp"
 
 #define _USE_MATH_DEFINES
-#include <cmath>
 #include <cstdlib>
 #include <iostream>
 #include <stdexcept>
@@ -81,7 +80,6 @@ int main(int argc, char* argv[])
 		lSet->insert(new GP::Log);
 		lSet->insert(new GP::TokenT<Double>("X"));
 		lSet->insert(new GP::EphemeralDouble);
-		// lSet->insert(new GP::TokenT<Double>("Pi", Double(M_PI)));
 
 		// Build a system with the GP package and the constrained GP package, whose
 		// operators the ADF and module configurations need
