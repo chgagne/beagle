@@ -1,6 +1,6 @@
 Open BEAGLE Change Log
 
-4.0.0 (unreleased)
+4.0.0 (2026-12-18)
 
 - Build system rewritten as modern CMake
   Requires CMake 3.16 or later and a C++17 compiler. The build installs an
