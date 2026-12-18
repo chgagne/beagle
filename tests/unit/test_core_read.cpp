@@ -587,3 +587,18 @@ TEST_CASE("HistoryTrace::read skips comments between entries")
 	CHECK_NOTHROW(lTrace.read(lDocument.getFirstDataTag()));
 	CHECK(lTrace.size() == 1);
 }
+
+
+// Phase 10 PR D round 2: a <Deme> with two <Population> children read both,
+// and the last one won silently; a vivarium already refused two.
+TEST_CASE("Deme::readWithContext refuses a deme with two <Population> elements")
+{
+	Beagle::System::Handle  lSystem = makeBitStrSystem();
+	Beagle::Context::Handle lContext = makeContext(lSystem);
+	std::istringstream      lStream(
+		"<Vivarium><Population><Deme><Population/><Population/></Deme></Population></Vivarium>");
+	Beagle::XML::Document lDocument(lStream);
+	Beagle::Vivarium      lVivarium;
+	const std::string     lMessage = ioErrorOf([&]() { lVivarium.readWithContext(lDocument.getFirstDataTag(), *lContext); });
+	CHECK(lMessage.find("one <Population>") != std::string::npos);
+}
