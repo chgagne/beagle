@@ -22,16 +22,16 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   Beagle/STGP/MutationSwapSubtreeConstrainedOp.cpp
  *  \brief  Source code of class STGP::MutationSwapSubtreeConstrainedOp.
- *  \author Christian Gagne <cgagne@gmail.com>
- *  \author Jianjun Hu <hujianju@msu.edu>
- *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
+ *  \author Christian Gagne
+ *  \author Jianjun Hu
+ *  \author Marc Parizeau
  */
 
 #include "Beagle/STGP.hpp"

@@ -22,14 +22,14 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   Beagle/Core/DataSetClassification.hpp
  *  \brief  Definition of the class DataSetClassification.
- *  \author Christian Gagne <cgagne@gmail.com>
+ *  \author Christian Gagne
  *
  *  Declares Beagle::DataSetClassification, a system component holding labelled
  *  samples for classification problems.

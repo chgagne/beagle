@@ -22,14 +22,14 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   Beagle/Island/SendOp.hpp
  *  \brief  Definition of the class Island::SendOp.
- *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *  \author Matthew Walker
  *
  *  Declares Beagle::Island::SendOp, the base class of the island operators
  *  that send messages.

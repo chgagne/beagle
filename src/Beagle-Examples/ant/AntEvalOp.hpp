@@ -22,14 +22,14 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   ant/AntEvalOp.hpp
  *  \brief  Definition of the class AntEvalOp.
- *  \author Christian Gagne <cgagne@gmail.com>
+ *  \author Christian Gagne
  *
  *  Declares AntEvalOp, the evaluation operator of the artificial ant example,
  *  and defines the Ant group that documents the example as a whole.

@@ -22,14 +22,14 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   beagle/Distrib/Island/src/CommunicationsTCPIPReceiver.cpp
  *  \brief  Source code of class CommunicationsTCPIPReceiver.
- *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *  \author Matthew Walker
  *  $Revision: 1.4 $
  *  $Date: 2007/08/08 19:26:33 $
  */

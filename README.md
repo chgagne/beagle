@@ -74,11 +74,15 @@ The paper [Genericity in Evolutionary Computation Software Tools: Principles and
 
 The former wiki, written for versions 3.x and 4.0.0-alpha, is kept on the branch [`wiki`](https://github.com/chgagne/beagle/tree/wiki), and the 3.0.0 user manual is attached to the [3.0.0 release](https://github.com/chgagne/beagle/releases/tag/v3.0.0).
 
-## Mailing lists
+## Questions, reports and announcements
 
-The [Open BEAGLE Users List](https://groups.google.com/forum/#!forum/openbeagle-users) is for release announcements, questions about the framework and discussion of its development. Before asking a question, search its archives for an earlier answer.
+Everything happens on GitHub:
 
-The [Open BEAGLE Developers List](https://groups.google.com/forum/#!forum/openbeagle-developers) is for contributors and is more technical than the users list.
+* [Discussions](https://github.com/chgagne/beagle/discussions): questions (Q&A), ideas, and release announcements. Search them before asking.
+* [Issues](https://github.com/chgagne/beagle/issues): bugs and build problems, with the version, the platform and the commands that show the problem.
+* [Releases](https://github.com/chgagne/beagle/releases): to hear about new versions, watch the repository with *Custom > Releases* (and *Discussions* to follow the questions).
+
+The former Google Groups (openbeagle-users, openbeagle-developers) are closed; their archives stay readable on Google Groups.
 
 ## Other libraries
 

@@ -22,14 +22,14 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   ant/AntSimulator.cpp
  *  \brief  Implementation of class AntSimulator.
- *  \author Christian Gagne <cgagne@gmail.com>
+ *  \author Christian Gagne
  */
 
 #include "AntSimulator.hpp"

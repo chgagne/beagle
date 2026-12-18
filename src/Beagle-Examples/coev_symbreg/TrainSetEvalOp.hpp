@@ -22,15 +22,15 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   coev_symbreg/TrainSetEvalOp.hpp
  *  \brief  Definition of the class TrainSetEvalOp.
- *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
- *  \author Christian Gagne <cgagne@gmail.com>
+ *  \author Jiachuan Wang
+ *  \author Christian Gagne
  *
  *  Declares TrainSetEvalOp, the evaluation operator of the training set population of coev_symbreg.
  */

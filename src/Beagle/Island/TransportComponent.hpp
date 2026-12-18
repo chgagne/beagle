@@ -22,14 +22,14 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   Beagle/Island/TransportComponent.hpp
  *  \brief  Definition of the class Island::TransportComponent.
- *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *  \author Matthew Walker
  *
  *  Declares Beagle::Island::TransportComponent, which keeps the slots of the
  *  individuals sent by each deme.

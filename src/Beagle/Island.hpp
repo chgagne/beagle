@@ -22,14 +22,14 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   Beagle/Island.hpp
  *  \brief  Umbrella header of the Island library (island model, in-process transport).
- *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *  \author Matthew Walker
  *
  *  Includes the Core and EC headers, the transport-independent island-model
  *  classes and the in-process transport (link with `Beagle::Island`). It also
