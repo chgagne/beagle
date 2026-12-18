@@ -185,6 +185,8 @@ void FltVec::MutationGaussianOp::registerParams(System& ioSystem)
  *  \param ioIndividual Individual to mutate; all its genotypes must be float vectors.
  *  \param ioContext Evolutionary context; the system's randomizer and logger are used.
  *  \return True if at least one value was mutated.
+ *  \throw Beagle::ValidationException If a bound, increment, mean or deviation
+ *    array is empty, or if a deviation used is negative.
  *
  *  See the class description for the algorithm. Each value costs one uniform
  *  draw, and each mutated value one Gaussian draw. The per-vector log message
@@ -194,6 +196,11 @@ void FltVec::MutationGaussianOp::registerParams(System& ioSystem)
 bool FltVec::MutationGaussianOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
+	Beagle_ValidateParameterM(!mMaxValue->empty(), "fltvec.float.maxvalue", "empty");
+	Beagle_ValidateParameterM(!mMinValue->empty(), "fltvec.float.minvalue", "empty");
+	Beagle_ValidateParameterM(!mIncValue->empty(), "fltvec.float.inc", "empty");
+	Beagle_ValidateParameterM(!mMutateGaussMu->empty(), mMutateGaussMuName, "empty");
+	Beagle_ValidateParameterM(!mMutateGaussSigma->empty(), mMutateGaussSigmaName, "empty");
 	bool lMutated = false;
 	Beagle_LogVerboseM(
 		ioContext.getSystem().getLogger(),
@@ -208,8 +215,9 @@ bool FltVec::MutationGaussianOp::mutate(Beagle::Individual& ioIndividual, Contex
 			ioContext.getSystem().getLogger(),
 			string("Gaussian mutation the ") + uint2ordinal(i + 1) + " float vector");
 		Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);
+		bool lGenotypeMutated = false;
 		for(unsigned int j = 0; j < lVector->size(); j++) {
-			const float lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
+			const double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
 			if(lRolledPb <= mMutateFloatPb->getWrappedValue()) {
 				const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
 				const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
@@ -218,7 +226,7 @@ bool FltVec::MutationGaussianOp::mutate(Beagle::Individual& ioIndividual, Contex
 					j < mMutateGaussMu->size() ? (*mMutateGaussMu)[j] : mMutateGaussMu->back();
 				const double lSigma =
 					j < mMutateGaussSigma->size() ? (*mMutateGaussSigma)[j] : mMutateGaussSigma->back();
-				Beagle_AssertM(lSigma >= 0.0);
+				Beagle_ValidateParameterM(lSigma >= 0.0, mMutateGaussSigmaName, "<0");
 				const double lMValue = ioContext.getSystem().getRandomizer().rollGaussian(lMu, lSigma);
 				(*lVector)[j] += lMValue;
 				if((*lVector)[j] > lMaxVal) (*lVector)[j] = lMaxVal;
@@ -229,6 +237,7 @@ bool FltVec::MutationGaussianOp::mutate(Beagle::Individual& ioIndividual, Contex
 					if((*lVector)[j] < lMinVal) (*lVector)[j] += lIncVal;
 				}
 				lMutated = true;
+				lGenotypeMutated = true;
 				Beagle_LogDebugM(
 					ioContext.getSystem().getLogger(),
 					string("Gaussian mutating by adding ") + dbl2str(lMValue) +
@@ -236,7 +245,7 @@ bool FltVec::MutationGaussianOp::mutate(Beagle::Individual& ioIndividual, Contex
 						string(" of the float vector"));
 			}
 		}
-		if(lMutated) {
+		if(lGenotypeMutated) {
 			Beagle_LogVerboseM(
 				ioContext.getSystem().getLogger(),
 				"The float vector has been mutated");

@@ -83,8 +83,8 @@ namespace SAES
  *  the deme (\f$\mu\f$ = `ec.pop.size`, \f$r\f$ = `ec.mulambda.ratio`): each
  *  child is a uniformly chosen parent mutated by Beagle::SAES::MutationOp, then
  *  evaluated. The \f$\mu\f$ best of the children and of the
- *  `ec.elite.keepsize` best parents (1 by default, so the plain comma strategy
- *  needs 0) replace the parents. The step sizes travel in the genotypes, so
+ *  `ec.elite.keepsize` best parents (0 by default since 4.0.0, set by
+ *  Beagle::SAES::Package: a plain comma strategy) replace the parents. The step sizes travel in the genotypes, so
  *  this selection is what adapts them. The defaults (`ec.pop.size` 100,
  *  `ec.mulambda.ratio` 7) give a (100,700)-ES. The program must set the
  *  `EvaluationOp` concept.

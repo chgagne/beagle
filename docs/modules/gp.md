@@ -186,7 +186,7 @@ the normalized value is used for selection. Evaluation operators derive from
 | `gp.cx.distrpb` | Float | 0.9 | Crossover distribution prob. | `GP-CrossoverOp` |
 | `gp.cx.indpb` | Double | 0.8 | Individual crossover probability | `GP-CrossoverOp` |
 | `gp.ema.compresspb` | Float | 0.2 | Probability of an individual being compressed | `GP-ModuleCompressOp` |
-| `gp.ema.expandpb` | Float | 0.2 | Probability of an individual being expanded | `GP-ModuleExpandOp` |
+| `gp.ema.expandpb` | Float | 0.2 | Probability of a module call being expanded | `GP-ModuleExpandOp` |
 | `gp.ema.maxargs` | UInt | 4 | Max. number of module arguments | `GP-ModuleCompressOp` |
 | `gp.ema.maxmodules` | UInt | 25 | Maximum allowed modules | `GP-ModuleCompressOp` |
 | `gp.ema.modulename` | String | MODULE | Module primitive name for EMA | `GP-ModuleCompressOp`, `GP-ModuleExpandOp` |

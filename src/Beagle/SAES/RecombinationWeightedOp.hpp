@@ -62,7 +62,8 @@ namespace SAES
  *  \f[ \left(\frac{\sum_{i \in P_{j,k}} w_i\, x^{(i)}_{j,k}}{\sum_{i \in P_{j,k}} w_i},\quad
  *         \frac{\sum_{i \in P_{j,k}} w_i\, \sigma^{(i)}_{j,k}}{\sum_{i \in P_{j,k}} w_i}\right), \f]
  *  with \f$P_{j,k}\f$ the parents that have that pair. The weights, the sort
- *  (stable, with Beagle::IsMorePointerPredicate), the need for valid fitnesses
+ *  (stable, valid fitnesses first with Beagle::IsMorePointerPredicate), the
+ *  handling of invalid fitnesses
  *  and the handling of vectors of different lengths are described in
  *  Beagle::ES::RecombinationWeightedOp. As in Beagle::SAES::RecombinationOp,
  *  the strategy sums start at 0 since 4.0.0 (they started at 1), and the sort

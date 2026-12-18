@@ -17,6 +17,7 @@ add_executable(beagle_unit_tests
   test_default_algorithm.cpp
   test_migration.cpp
   test_ec_operators.cpp
+  test_ec_fixes.cpp
   test_bitstring.cpp
   test_gp_argument.cpp
   test_gp_usage_stats.cpp
@@ -39,7 +40,10 @@ add_executable(beagle_unit_tests
   test_es.cpp
   test_precision.cpp
   test_core_eval_hof.cpp
-  test_wrapper_read.cpp)
+  test_wrapper_read.cpp
+  test_core_run.cpp
+  test_core_data.cpp
+  test_lingp.cpp)
 if(BEAGLE_HAVE_OPENMP)
   target_sources(beagle_unit_tests PRIVATE test_openmp.cpp)
 endif()
@@ -122,6 +126,14 @@ if(TARGET onemax)
     set_tests_properties(cmdline_malformed_${cmdline_index} PROPERTIES LABELS unit TIMEOUT 60)
   endforeach()
 
+  # The usage printed after a malformed option lists -OBconf, the option that
+  # loads a configuration file.
+  add_test(NAME cmdline_usage_lists_conf
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:onemax>" "-DARGUMENT=-OBno.such.keyword=1"
+      "-DREGEX=-OBconf=String"
+      -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake")
+  set_tests_properties(cmdline_usage_lists_conf PROPERTIES LABELS unit TIMEOUT 60)
+
   # A configuration file that is not well-formed XML (truncated, or a root tag
   # closed by another name) stops the program with a message that names the file
   # and the line. The data files are in tests/data/malformed-conf. (A well-formed
@@ -153,3 +165,21 @@ beagle_target_warnings(beagle_ipd_tests)
 set_target_properties(beagle_ipd_tests PROPERTIES CXX_EXTENSIONS OFF)
 add_test(NAME unit_ipd COMMAND beagle_ipd_tests)
 set_tests_properties(unit_ipd PROPERTIES LABELS unit)
+
+# Classes of the ant, knapsack, tsp, spambase and symbreg examples, on the
+# examples' own sources.
+set(_examples "${PROJECT_SOURCE_DIR}/src/Beagle-Examples")
+add_executable(beagle_example_tests main.cpp test_examples.cpp
+  "${_examples}/ant/AntSimulator.cpp" "${_examples}/ant/AntEvalOp.cpp"
+  "${_examples}/knapsack/KnapsackEvalOp.cpp"
+  "${_examples}/tsp/TSPDistanceMap.cpp" "${_examples}/tsp/TSPEvalOp.cpp"
+  "${_examples}/spambase/SpambaseEvalOp.cpp" "${_examples}/symbreg/SymbRegEvalOp.cpp")
+target_include_directories(beagle_example_tests PRIVATE
+  "${PROJECT_SOURCE_DIR}/third_party/doctest"
+  "${_examples}/ant" "${_examples}/knapsack" "${_examples}/tsp"
+  "${_examples}/spambase" "${_examples}/symbreg")
+target_link_libraries(beagle_example_tests PRIVATE Beagle::GP Beagle::BitStr Beagle::EMO Beagle::IntVec)
+beagle_target_warnings(beagle_example_tests)
+set_target_properties(beagle_example_tests PROPERTIES CXX_EXTENSIONS OFF)
+add_test(NAME unit_examples COMMAND beagle_example_tests)
+set_tests_properties(unit_examples PROPERTIES LABELS unit)

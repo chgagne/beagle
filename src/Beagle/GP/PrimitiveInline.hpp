@@ -71,9 +71,10 @@ inline unsigned int Beagle::GP::Primitive::getArgumentIndex(unsigned int        
  *  \param inN Index of the child, from 0.
  *  \param outResult Receives the value of the child; an object of the type the child
  *    returns.
- *  \param ioContext Context set to the current node.
- *  \throw Beagle::AssertException If \p inN is not below the arity (Debug builds
- *    only).
+ *  \param ioContext Context set to the current node (top of the call stack), whose
+ *    child is executed; for Beagle::GP::Argument, the invoker's node.
+ *  \throw Beagle::AssertException If \p inN is not below the arity of the node on
+ *    top of the call stack (Debug builds only).
  *  \throw Beagle::GP::MaxNodesExecutionException If the count of executed nodes of the
  *    context exceeds its limit.
  *  \throw Beagle::GP::MaxTimeExecutionException If the time limit of the context is set
@@ -90,8 +91,10 @@ inline void Beagle::GP::Primitive::getArgument(unsigned int         inN,
 {
 	Beagle_StackTraceBeginM();
 	using namespace Beagle;
-	Beagle_UpperBoundCheckAssertM(inN, mNumberArguments - 1);
-	GP::Tree&    lActualTree = ioContext.getGenotype();
+	GP::Tree& lActualTree = ioContext.getGenotype();
+	// The node whose child is taken is the one on top of the call stack: this
+	// primitive's node, or for Beagle::GP::Argument the invoker's node.
+	Beagle_AssertM(inN < lActualTree[ioContext.getCallStackTop()].mPrimitive->getNumberArguments());
 	unsigned int lNodeIndex = getArgumentIndex(inN, ioContext);
 	ioContext.incrementNodesExecuted();
 	ioContext.checkExecutionTime();

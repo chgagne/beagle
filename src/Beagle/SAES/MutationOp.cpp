@@ -128,6 +128,8 @@ void SAES::MutationOp::registerParams(System& ioSystem)
  *    Beagle::SAES::PairVector.
  *  \param ioContext Evolutionary context; its randomizer is used.
  *  \return Always true.
+ *  \throw Beagle::ValidationException If a bound or minimum strategy array is
+ *    empty.
  *
  *  Applies the rule of the class description to each genotype, with \e n the
  *  number of pairs of that genotype.
@@ -135,6 +137,9 @@ void SAES::MutationOp::registerParams(System& ioSystem)
 bool SAES::MutationOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
+	Beagle_ValidateParameterM(!mMaxValue->empty(), "saes.value.max", "empty");
+	Beagle_ValidateParameterM(!mMinValue->empty(), "saes.value.min", "empty");
+	Beagle_ValidateParameterM(!mMinStrategy->empty(), mMinStrategyName, "empty");
 
 	Beagle_LogVerboseM(
 		ioContext.getSystem().getLogger(),

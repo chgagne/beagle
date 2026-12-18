@@ -175,6 +175,10 @@ endif()
 #   example_maxfctfloat_cmaes_restart  CMA-ES state (B, D, paths, mean, sigma)
 #   example_maxfctes_restart           SA-ES (value, strategy) pairs
 #   example_symbreg_restart            GP with ephemeral constants and the regression data set
+#   example_symbreg_hfc_restart        GP with hierarchical fair competition on five demes:
+#                                      the admission thresholds in the HFC operator's
+#                                      element (ruling B3; without them the first
+#                                      generation after the restart had no emigration)
 #   example_symbreg_ema_restart        GP with evolutionary module acquisition: the module
 #                                      trees, written before the primitive super set
 #                                      (generations 2 to 4: with 4 OpenMP threads, seed 1
@@ -182,14 +186,18 @@ endif()
 #                                      restart from that final milestone goes on)
 #   example_spambase_restart           STGP with the classification data set, whose CSV file
 #                                      ends with blank lines kept as entries without values
+#   example_lingp_symbreg_restart      Linear GP: the instruction super set in the milestone's
+#                                      System and the programs read back by instruction name
 if(BEAGLE_HAVE_LIBZ AND NOT "${_beagle_omp_mode}" STREQUAL "DYNAMIC")
   foreach(_restart
       "example_maxfctfloat_es_restart|maxfctfloat|maxfctfloat-1+1-es.conf|3|30|60"
       "example_maxfctfloat_cmaes_restart|maxfctfloat|maxfctfloat-cmaes.conf|1|10|20"
       "example_maxfctes_restart|maxfctes|maxfctes-plus.conf|1|10|20"
       "example_symbreg_restart|symbreg|symbreg-generational.conf|1|10|20"
+      "example_symbreg_hfc_restart|symbreg|symbreg-hfc.conf|1|2|4"
       "example_symbreg_ema_restart|symbreg|symbreg-ema.conf|1|2|4"
-      "example_spambase_restart|spambase|spambase-generational.conf|1|3|6")
+      "example_spambase_restart|spambase|spambase-generational.conf|1|3|6"
+      "example_lingp_symbreg_restart|lingp_symbreg|lingp_symbreg-generational.conf|1|10|20")
     string(REPLACE "|" ";" _restart "${_restart}")
     list(GET _restart 0 _name)
     list(GET _restart 1 _example)

@@ -119,7 +119,11 @@ namespace EC
  *  readWithSystem() runs when the evolver's configuration is read, before
  *  registerParams(), so that the key named by `repropb` is the one registered.
  *  Under OpenMP (`BEAGLE_OMP_MODE` STATIC or DYNAMIC), operate() splits the \e N
- *  selections between the threads: each thread makes \f$\lfloor N/T \rfloor\f$
+ *  selections between the threads, unless the operator is deterministic
+ *  (isDeterministic(): Beagle::EC::SelectBestOp, Beagle::EC::SelectWorstOp,
+ *  Beagle::EC::SelectFirstOp), in which case it makes them in the calling
+ *  thread, as without OpenMP; each thread would otherwise select the same
+ *  individuals. In the parallel case, each thread makes \f$\lfloor N/T \rfloor\f$
  *  selections, plus one for the first \f$N \bmod T\f$ threads, with \e T the
  *  number of threads, each in its own copy of the context and with its own
  *  randomizer; the counts are summed in a critical section. selectManyIndividuals()
@@ -181,6 +185,20 @@ public:
 	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
+
+	/*!
+	 *  \brief Tells whether the selections depend on the pool only, not on random draws.
+	 *  \return False here; true for Beagle::EC::SelectBestOp, Beagle::EC::SelectWorstOp
+	 *    and Beagle::EC::SelectFirstOp.
+	 *
+	 *  Under OpenMP, operate() splits the selections between the threads only when
+	 *  this returns false: a deterministic operator would make the same
+	 *  selections in every thread (see the class description).
+	 */
+	virtual bool isDeterministic() const
+	{
+		return false;
+	}
 
 	Beagle::Double::Handle mReproductionProba;    //!< Reproduction probability.
 	std::string            mReproProbaName;       //!< Reproduction probability name.

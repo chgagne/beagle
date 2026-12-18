@@ -1,7 +1,7 @@
 +=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
 
-Function maximization with real-valued GA (MaxFctFloat):
-A simple real-valued GA example with Open BEAGLE
+Function maximization with real-valued vectors (MaxFctFloat):
+CMA-ES, (1+1)-ES and real-valued GA examples with Open BEAGLE
 
 Copyright (C) 2001-2006
 by Christian Gagne <cgagne@gmail.com>
@@ -29,9 +29,20 @@ Representation
 ==============
 
   Vector of five floating-point numbers representing the function's five arguments
-  \f$x_i\f$, limited in the interval \f$[-200,200]\f$.
+  $x_i$, limited in the interval $[-200,200]$.
+
+Algorithms
+==========
+
+  The CMA-ES package is added last, so the default algorithm (no configuration
+  file, or one without an <Evolver>) is CMA-ES. The configuration files
+  maxfctfloat-cmaes*.conf run CMA-ES, maxfctfloat-1+1-es*.conf a (1+1)-ES with
+  the one-fifth success rule, and maxfctfloat-generational.conf,
+  -steadystate.conf, -sbx.conf and -qr.conf a real-valued GA. The GA
+  configurations take their population size (100) from beagle.conf; run
+  without it, they get the CMA-ES default population size.
 
 Fitness
 =======
 
-  Value of $f(x_1,x_2,x_3,x_4,x_5)$.
+  Value of $f(x_0,x_1,x_2,x_3,x_4)$.

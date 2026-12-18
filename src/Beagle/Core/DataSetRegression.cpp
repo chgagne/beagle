@@ -52,40 +52,52 @@ DataSetRegression::DataSetRegression(const std::string& inName) :
 /*!
  *  \brief Replaces the content of the data set by the samples of a CSV stream.
  *  \param ioIS Input stream of comma-separated values, read to its end.
+ *  \throw Beagle::IOException If a value is not a number (text, `2x`, or an
+ *    empty field as in `1,,2` or a trailing comma); the message gives the value
+ *    and the line number. The samples of the lines before it are kept.
  *
- *  Each non-empty line is one sample: the values separated by commas, the
+ *  Each non-blank line is one sample: the values separated by commas, the
  *  **last** value being the target and all the values before it the inputs, in
  *  order. A line `0.1,0.2,0.3` gives the inputs (0.1, 0.2) and the target 0.3; a
  *  line with a single value gives a sample without inputs. Lines may have any
- *  length and different lines may have different numbers of values.
- *
- *  The parsing is minimal: a comma must follow its value immediately (a blank
- *  before the comma ends the line's inputs), there is no header line, no
- *  quoting and no error report. A value that does not start with a number ends
- *  the line and gives the target 0, and a value followed by other characters
- *  (`2x`) ends the line with that number as target; in both cases the inputs
- *  read before it are kept.
+ *  length and different lines may have different numbers of values. Blanks
+ *  around a value are allowed, and blank lines are skipped; there is no header
+ *  line and no quoting. Each value is read strictly, as a Beagle::Double.
  */
 void DataSetRegression::readCSV(std::istream& ioIS)
 {
+	Beagle_StackTraceBeginM();
 	clear();
 	// Lines of any length are read.
-	std::string lStr;
+	std::string  lStr;
+	unsigned int lLine = 0;
 	while(std::getline(ioIS, lStr)) {
-		if(lStr.empty()) continue;
+		++lLine;
+		// Skip blank lines (empty or white space only, a CRLF line end included).
+		if(lStr.find_first_not_of(" \t\r") == std::string::npos) continue;
+		// Each comma-separated field is one number, with blanks around it.
+		std::vector<double>    lFields;
+		std::string::size_type lBegin = 0;
+		while(true) {
+			const std::string::size_type lComma = lStr.find(',', lBegin);
+			const std::string            lField = lStr.substr(lBegin, (lComma == std::string::npos) ? std::string::npos : (lComma - lBegin));
+			double                       lValue = 0.0;
+			if(!detail::parseWrappedValue(lField, lValue)) {
+				std::ostringstream lOSS;
+				lOSS << "DataSetRegression::readCSV() invalid value '" << lField << "' at line " << lLine << ": '" << lStr << "'";
+				throw Beagle_IOExceptionMessageM(lOSS.str());
+			}
+			lFields.push_back(lValue);
+			if(lComma == std::string::npos) break;
+			lBegin = lComma + 1;
+		}
 		resize(size() + 1);
 		Eigen::VectorXd& lValues = back().second.eigen();
-		lValues.resize(0);
-		std::istringstream lISS(lStr);
-		double             lDbl = 0.0;
-		for(lISS >> lDbl; (lISS.peek() == ',') && lISS.good(); lISS >> lDbl) {
-			const Eigen::Index lSize = lValues.size();
-			lValues.conservativeResize(lSize + 1);
-			lValues[lSize] = lDbl;
-			lISS.get();
-		}
-		back().first = lDbl;
+		lValues.resize(lFields.size() - 1);
+		for(std::size_t i = 0; (i + 1) < lFields.size(); ++i) lValues[i] = lFields[i];
+		back().first = lFields.back();
 	}
+	Beagle_StackTraceEndM();
 }
 
 

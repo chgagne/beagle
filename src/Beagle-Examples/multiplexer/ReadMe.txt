@@ -38,7 +38,7 @@ Function set
 Fitness cases
 =============
 
-  All the $2^8 = 2048$ test cases possible are used for fitness evaluation.
+  All the $2^{11} = 2048$ test cases possible are used for fitness evaluation.
 
 Fitness
 =======
@@ -48,7 +48,9 @@ Fitness
 Stopping criteria
 =================
 
-  When the evolution reaches the maximum number of generations.
+  When the evolution reaches the maximum number of generations (50 in
+  beagle.conf), or an individual answers all the 2048 fitness cases correctly
+  (fitness 1, 'ec.term.maxfitness').
 
 Reference
 =========

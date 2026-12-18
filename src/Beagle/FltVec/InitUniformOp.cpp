@@ -139,7 +139,8 @@ void FltVec::InitUniformOp::registerParams(System& ioSystem)
  *    replaced by one vector of `fltvec.init.vectorsize` values.
  *  \param ioContext Evolutionary context; the system's factory, randomizer and
  *    logger are used.
- *  \throw Beagle::RunTimeException In Debug builds, if `fltvec.init.vectorsize` is 0.
+ *  \throw Beagle::ValidationException If `fltvec.init.vectorsize` is 0 or a
+ *    bound, increment array is empty.
  *
  *  The vector is allocated through the factory's `Genotype` concept. Each value is
  *  drawn uniformly between its position's initialization bounds, then rounded to
@@ -148,14 +149,10 @@ void FltVec::InitUniformOp::registerParams(System& ioSystem)
 void FltVec::InitUniformOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-#ifndef BEAGLE_NDEBUG
-	if(mFloatVectorSize->getWrappedValue() == 0) {
-		string lMessage = "FltVec::InitUniformOp::initIndividual: ";
-		lMessage += "float vector size parameter is zero; ";
-		lMessage += "could not initialize the individuals!";
-		throw Beagle_RunTimeExceptionM(lMessage);
-	}
-#endif // BEAGLE_NDEBUG
+	Beagle_ValidateParameterM(mFloatVectorSize->getWrappedValue() > 0, "fltvec.init.vectorsize", "0");
+	Beagle_ValidateParameterM(!mMaxInitValue->empty(), "fltvec.initunif.maxvalue", "empty");
+	Beagle_ValidateParameterM(!mMinInitValue->empty(), "fltvec.initunif.minvalue", "empty");
+	Beagle_ValidateParameterM(!mIncValue->empty(), "fltvec.float.inc", "empty");
 	const Factory&                     lFactory = ioContext.getSystem().getFactory();
 	FltVec::FloatVector::Alloc::Handle lFloatVectorAlloc =
 		castHandleT<FltVec::FloatVector::Alloc>(lFactory.getConceptAllocator("Genotype"));

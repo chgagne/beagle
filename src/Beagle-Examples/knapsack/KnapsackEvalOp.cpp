@@ -38,6 +38,7 @@
 #include "Beagle/EMO.hpp"
 #include "KnapsackEvalOp.hpp"
 #include <cmath>
+#include <sstream>
 
 //! Number of objects drawn by KnapsackEvalOp::init() when no instance is given.
 #define BEAGLE_KNAPSACK_NBOBJECTS 24
@@ -59,18 +60,27 @@ KnapsackEvalOp::KnapsackEvalOp() :
 /*!
  *  \brief Computes the two objectives of an individual.
  *  \param inIndividual Individual to evaluate; it must hold exactly one
- *    Beagle::BitStr::BitString (checked in Debug builds only), no longer than
- *    the object vectors (not checked).
+ *    Beagle::BitStr::BitString, no longer than the object vectors.
  *  \param ioContext Evolutionary context; not used.
  *  \return New Beagle::EMO::FitnessMultiObj: the total value of the objects
  *    whose bit is set, then the total weight minus the weight of those objects.
+ *  \throw Beagle::RunTimeException If the individual does not hold exactly one
+ *    genotype, or if its bit string is longer than the object vectors (since
+ *    4.0; read out of bounds before).
  */
 Fitness::Handle KnapsackEvalOp::evaluate(Individual& inIndividual, Context& /*ioContext*/)
 {
-	Beagle_AssertM(inIndividual.size() == 1);
+	if(inIndividual.size() != 1)
+		throw Beagle_RunTimeExceptionM("A knapsack individual must hold exactly one bit string!");
 	BitStr::BitString::Handle lBitString = castHandleT<BitStr::BitString>(inIndividual[0]);
-	float                     lValue = 0.0;
-	float                     lWeight = 0.0;
+	if(lBitString->size() > (unsigned int)mObjectValues->eigen().size()) {
+		std::ostringstream lOSS;
+		lOSS << "A knapsack bit string of " << lBitString->size() << " bits is longer than the number of objects (";
+		lOSS << mObjectValues->eigen().size() << ")!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+	float lValue = 0.0;
+	float lWeight = 0.0;
 	for(unsigned int i = 0; i < lBitString->size(); ++i) {
 		if((*lBitString)[i]) {
 			lValue += mObjectValues->eigen()[i];

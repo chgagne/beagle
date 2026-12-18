@@ -274,12 +274,11 @@ void Vivarium::readPopulation(Beagle::XML::ConstIterator inIter, Context& ioCont
  *  \param inIter Iterator on the `<Vivarium>` element.
  *  \param ioContext Evolutionary context, passed to the member and deme readers.
  *  \throw Beagle::IOException If \p inIter is not a `<Vivarium>` element, if its
- *    `type` attribute is given and differs from getType(), or if a member or
- *    deme cannot be read.
+ *    `type` attribute is given and differs from getType(), if it has more than
+ *    one `<Population>` child, or if a member or deme cannot be read.
  *
- *  Calls readMembers() on the children, then readPopulation() on each
- *  `<Population>` child; with several, each replaces the demes read before, so
- *  the last one is kept. Beagle::Evolver::readVivarium() calls it when the
+ *  Calls readMembers() on the children, then readPopulation() on the
+ *  `<Population>` child, if there is one (without it, the demes are kept). Beagle::Evolver::readVivarium() calls it when the
  *  evolution restarts from a milestone. See the class description for the
  *  format.
  */
@@ -299,12 +298,15 @@ void Vivarium::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioCon
 	}
 	// Read members
 	readMembers(inIter->getFirstChild(), ioContext);
-	// Read population
+	// Read population; a vivarium has one.
+	Beagle::XML::ConstIterator lPopulation;
 	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Population")) {
-			readPopulation(lChild, ioContext);
+			if(lPopulation) throw Beagle_IOExceptionNodeM(*lChild, "a vivarium holds one <Population> element only!");
+			lPopulation = lChild;
 		}
 	}
+	if(lPopulation) readPopulation(lPopulation, ioContext);
 	Beagle_StackTraceEndM();
 }
 

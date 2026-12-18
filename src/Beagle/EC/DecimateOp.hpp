@@ -89,10 +89,10 @@ namespace EC
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |
  *  |---|---|---|---|
- *  | `ec.decimation.ratio` | Float | -1 | Fraction of the deme to keep, at most 1 (checked); -1 means "down to `ec.pop.size`". |
- *  | `ec.pop.size` | UIntArray | 100 | Size of each deme, used as the target \e P. |
- *  The ratio's key is the constructor argument `inDecimationRatioName`. Other
- *  negative ratios than -1 are not rejected and give no meaningful size.
+ *  | `ec.decimation.ratio` | Float | -1 | Fraction of the deme to keep, from 0 to 1 (checked); -1 means "down to `ec.pop.size`". |
+ *  | `ec.pop.size` | UIntArray | 100 | Size of each deme, used as the target \e P; must have an entry for the deme (checked). |
+ *  The ratio's key is the constructor argument `inDecimationRatioName`. A
+ *  negative ratio other than -1 stops with a Beagle::ValidationException.
  *
  *  \par XML
  *  The element has the operator's name and no attribute: `<DecimateOp/>`.

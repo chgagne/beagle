@@ -44,3 +44,19 @@ TEST_CASE("Argument in ePreCompute mode pushes its cache without throwing")
 
 	lArg.popExecutionContext();
 }
+
+TEST_CASE("GP-1: an argument allocated by the factory (GP-Argument) is a usable Double generator")
+{
+	Beagle::System::Handle                lSystem = new Beagle::System;
+	Beagle::GP::PrimitiveSuperSet::Handle lSuperSet = new Beagle::GP::PrimitiveSuperSet;
+	lSystem->addPackage(new Beagle::GP::PackageBase(lSuperSet));
+	Beagle::GP::Argument::Handle lArg =
+		Beagle::castHandleT<Beagle::GP::Argument>(lSystem->getFactory().getAllocator("GP-Argument")->allocate());
+	REQUIRE(lArg.getPointer() != nullptr);
+	CHECK(lArg->getName() == "ARG");
+	Beagle::GP::Context::Handle lContext = new Beagle::GP::Context;
+	lContext->setSystemHandle(lSystem);
+	CHECK(lArg->getReturnType(*lContext) == &typeid(Beagle::Double));
+	Beagle::GP::Argument::Handle lInstance = lArg->generateArgument(1);
+	CHECK(lInstance->getReturnType(*lContext) == &typeid(Beagle::Double));
+}

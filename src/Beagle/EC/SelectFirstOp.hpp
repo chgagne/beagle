@@ -70,9 +70,9 @@ namespace EC
  *    \e n individuals are selected once each.
  *
  *  As a standard operator, operate() selects every individual once and leaves the
- *  deme unchanged; under OpenMP, though, each thread selects its share of the
- *  deme from the whole deme, so the first individuals are selected once per
- *  thread. The pool must not be empty.
+ *  deme unchanged, also under OpenMP, where the selections are not split
+ *  between threads (isDeterministic()). An empty pool throws a Beagle::RunTimeException (unless no
+ *  individual is asked for).
  *
  *  \par Register parameters
  *  Uses only the reproduction probability of Beagle::EC::SelectionOp
@@ -108,6 +108,18 @@ public:
 	                                           Beagle::Individual::Bag&   ioPool,
 	                                           Beagle::Context&           ioContext,
 	                                           std::vector<unsigned int>& outSelections);
+
+protected:
+
+	/*!
+	 *  \brief Tells that the selections depend on the pool only.
+	 *  \return True, so that operate() does not split the selections between
+	 *    OpenMP threads (see Beagle::EC::SelectionOp).
+	 */
+	virtual bool isDeterministic() const
+	{
+		return true;
+	}
 };
 
 }

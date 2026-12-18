@@ -99,25 +99,23 @@ void FltVec::InitUniformQROp::init(System& ioSystem)
  *    replaced by one vector of `fltvec.init.vectorsize` values.
  *  \param ioContext Evolutionary context; the system's factory, `QuasiRandom`
  *    component and logger are used.
- *  \throw Beagle::RunTimeException In Debug builds, if `fltvec.init.vectorsize` is 0.
+ *  \throw Beagle::ValidationException If `fltvec.init.vectorsize` is 0 or a
+ *    bound, increment array is empty.
+ *  \throw Beagle::RunTimeException If the dimensionality of the `QuasiRandom`
+ *    component differs from the vector size.
  *
  *  The next point of the quasi-random sequence is scaled to the initialization
  *  bounds and rounded to the increment grid; see the class description.
  *  The quasi-random point is taken in the OpenMP critical section
- *  `Beagle_QuasiRandom`. In Debug builds, an assertion checks that its dimension
- *  equals the vector size.
+ *  `Beagle_QuasiRandom`; its dimension must equal the vector size.
  */
 void FltVec::InitUniformQROp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-#ifndef BEAGLE_NDEBUG
-	if(mFloatVectorSize->getWrappedValue() == 0) {
-		string lMessage = "FltVec::InitUniformQROp::initIndividual: ";
-		lMessage += "float vector size parameter is zero; ";
-		lMessage += "could not initialize the individuals!";
-		throw Beagle_RunTimeExceptionM(lMessage);
-	}
-#endif // BEAGLE_NDEBUG
+	Beagle_ValidateParameterM(mFloatVectorSize->getWrappedValue() > 0, "fltvec.init.vectorsize", "0");
+	Beagle_ValidateParameterM(!mMaxInitValue->empty(), "fltvec.initunif.maxvalue", "empty");
+	Beagle_ValidateParameterM(!mMinInitValue->empty(), "fltvec.initunif.minvalue", "empty");
+	Beagle_ValidateParameterM(!mIncValue->empty(), "fltvec.float.inc", "empty");
 	const Factory&                     lFactory = ioContext.getSystem().getFactory();
 	FltVec::FloatVector::Alloc::Handle lFloatVectorAlloc =
 		castHandleT<FltVec::FloatVector::Alloc>(lFactory.getConceptAllocator("Genotype"));
@@ -131,7 +129,13 @@ void FltVec::InitUniformQROp::initIndividual(Beagle::Individual& outIndividual, 
 		castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
 #pragma omp critical(Beagle_QuasiRandom)
 	lQRComponent->getUniformVector(lQRValues);
-	Beagle_AssertM(mFloatVectorSize->getWrappedValue() == (unsigned int)lQRValues.size());
+	if(mFloatVectorSize->getWrappedValue() != (unsigned int)lQRValues.size()) {
+		std::ostringstream lOSS;
+		lOSS << "'" << getName() << "' initializes float vectors of " << mFloatVectorSize->getWrappedValue();
+		lOSS << " values, but the QuasiRandom component has dimensionality " << lQRValues.size();
+		lOSS << " (set up by another operator with another 'fltvec.init.vectorsize')!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
 	for(unsigned int j = 0; j < lFloatVector->size(); ++j) {
 		const double lMaxVal = j < mMaxInitValue->size() ? (*mMaxInitValue)[j] : mMaxInitValue->back();
 		const double lMinVal = j < mMinInitValue->size() ? (*mMinInitValue)[j] : mMinInitValue->back();

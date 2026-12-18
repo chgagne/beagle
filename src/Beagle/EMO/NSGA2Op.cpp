@@ -235,7 +235,7 @@ void EMO::NSGA2Op::applyAsStandardOperator(Deme& ioDeme, Context& ioContext)
 	NSGA2Op::Distances lDistances;
 	Beagle_LogVerboseM(
 		ioContext.getSystem().getLogger(),
-		"Computing crowding distance on the " << uint2ordinal(lParetoFronts.size()) << " Pareto front, which is made of " << uint2ordinal(lParetoFronts.back().size()) << " individuals");
+		"Computing crowding distance on the " << uint2ordinal(lParetoFronts.size()) << " Pareto front, which is made of " << lParetoFronts.back().size() << " individuals");
 	evalCrowdingDistance(lDistances, lLastFrontIndiv);
 	for(unsigned int m = 0; lIndexDeme < lDesiredPopSize; ++m) {
 		ioDeme[lIndexDeme++] = lLastFrontIndiv[lDistances[m].second];
@@ -368,15 +368,24 @@ void EMO::NSGA2Op::operate(Deme& ioDeme, Context& ioContext)
  *  \brief Initializes the breeder tree and warns about a hall-of-fame.
  *  \param ioSystem Evolutionary system.
  *
- *  Calls Beagle::ReplacementStrategyOp::init(), then logs a warning (at the info
- *  level) for each of `ec.hof.vivasize` and `ec.hof.demesize` that is registered
- *  and greater than 0.
+ *  Calls Beagle::ReplacementStrategyOp::init(), then, unless the `HallOfFame`
+ *  concept of the factory is a Beagle::EMO::ParetoFrontHOF (the EMO package's
+ *  default, which holds the Pareto front), logs a warning (at the info level)
+ *  for each of `ec.hof.vivasize` and `ec.hof.demesize` that is registered and
+ *  greater than 0.
  */
 void EMO::NSGA2Op::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 
 	ReplacementStrategyOp::init(ioSystem);
+
+	// A Pareto-front hall-of-fame is meaningful in a multiobjective EA.
+	Allocator::Handle lHOFAlloc = ioSystem.getFactory().getConceptAllocator("HallOfFame");
+	if(lHOFAlloc != NULL) {
+		Object::Handle lHOF = lHOFAlloc->allocate();
+		if(dynamic_cast<ParetoFrontHOF*>(lHOF.getPointer()) != NULL) return;
+	}
 
 	if(ioSystem.getRegister().isRegistered("ec.hof.vivasize")) {
 		UInt::Handle lVivaHOFSize =

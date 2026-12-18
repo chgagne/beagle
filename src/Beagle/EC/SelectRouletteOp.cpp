@@ -39,6 +39,42 @@ using namespace Beagle;
 using namespace Beagle::EC;
 
 
+namespace
+{
+
+/*!
+ *  \brief Returns the roulette weight of an individual: its simple fitness value.
+ *  \param inIndividual Individual of the pool.
+ *  \param inIndex Index of the individual in the pool, for the message.
+ *  \return The value of the individual's Beagle::EC::FitnessSimple.
+ *  \throw Beagle::RunTimeException If the individual has no fitness, if its
+ *    fitness is not a Beagle::EC::FitnessSimple or a subclass, or if the value is
+ *    negative.
+ */
+double rouletteWeight(const Individual& inIndividual, unsigned int inIndex)
+{
+	const Fitness::Handle& lFitness = inIndividual.getFitness();
+	const FitnessSimple*   lSimple = dynamic_cast<const FitnessSimple*>(lFitness.getPointer());
+	if(lSimple == NULL) {
+		throw Beagle_RunTimeExceptionM(std::string("SelectRouletteOp needs fitnesses of type FitnessSimple ") +
+		                               "or a subclass, but the " + uint2ordinal(inIndex + 1) +
+		                               " individual of the pool has " +
+		                               ((lFitness == NULL) ? std::string("no fitness") : ("a fitness of type " + lFitness->getType())) +
+		                               ".");
+	}
+	const double lValue = lSimple->getValue();
+	if(lValue < 0.0) {
+		std::ostringstream lOSS;
+		lOSS << "SelectRouletteOp needs non-negative fitness values, but the " << uint2ordinal(inIndex + 1);
+		lOSS << " individual of the pool has the fitness " << lValue << ".";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+	return lValue;
+}
+
+} // namespace
+
+
 /*!
  *  \brief Constructs a roulette selection operator.
  *  \param inReproProbaName Register key of the reproduction probability, passed to
@@ -58,7 +94,8 @@ SelectRouletteOp::SelectRouletteOp(std::string inReproProbaName, std::string inN
  *    used.
  *  \param outSelections Selection table written: resized to the pool size, entry
  *    \e j is the number of times individual \e j was selected.
- *  \throw Beagle::RunTimeException If \p inN is not 0 and the pool is empty.
+ *  \throw Beagle::RunTimeException If \p inN is not 0 and the pool is empty, or
+ *    if a fitness is missing, not a Beagle::EC::FitnessSimple, or negative.
  *
  *  Builds and optimizes the wheel once, then draws \p inN times; see the class
  *  description.
@@ -82,8 +119,7 @@ void SelectRouletteOp::selectManyIndividuals(unsigned int               inN,
 	RouletteT<unsigned int> lRoulette;
 	for(unsigned int i = 0; i < ioPool.size(); ++i) {
 		Beagle_NonNullPointerAssertM(ioPool[i]);
-		FitnessSimple::Handle lFitness = castHandleT<FitnessSimple>(ioPool[i]->getFitness());
-		lRoulette.insert(i, lFitness->getValue());
+		lRoulette.insert(i, rouletteWeight(*ioPool[i], i));
 	}
 	lRoulette.optimize();
 	for(unsigned int i = 0; i < inN; ++i) {
@@ -99,7 +135,8 @@ void SelectRouletteOp::selectManyIndividuals(unsigned int               inN,
  *    must be non-negative and maximized (see the class description).
  *  \param ioContext Evolutionary context; its system's randomizer is used.
  *  \return Index of the selected individual in \p ioPool.
- *  \throw Beagle::RunTimeException If the pool is empty.
+ *  \throw Beagle::RunTimeException If the pool is empty, or if a fitness is
+ *    missing, not a Beagle::EC::FitnessSimple, or negative.
  */
 unsigned int SelectRouletteOp::selectOneIndividual(Individual::Bag& ioPool, Context& ioContext)
 {
@@ -110,8 +147,7 @@ unsigned int SelectRouletteOp::selectOneIndividual(Individual::Bag& ioPool, Cont
 	RouletteT<unsigned int> lRoulette;
 	for(unsigned int i = 0; i < ioPool.size(); ++i) {
 		Beagle_NonNullPointerAssertM(ioPool[i]);
-		FitnessSimple::Handle lFitness = castHandleT<FitnessSimple>(ioPool[i]->getFitness());
-		lRoulette.insert(i, lFitness->getValue());
+		lRoulette.insert(i, rouletteWeight(*ioPool[i], i));
 	}
 	return lRoulette.select(ioContext.getSystem().getRandomizer());
 	Beagle_StackTraceEndM();

@@ -119,15 +119,17 @@ void AntEvalOp::setNumberOfThreads(unsigned int inCount)
 /*!
  *  \brief Takes the System's simulator and loads the trail into it if needed.
  *  \param ioSystem System holding the "AntSimulator" component.
- *  \throw Beagle::RunTimeException If the System has no "AntSimulator" component.
+ *  \throw Beagle::RunTimeException If the System has no "AntSimulator"
+ *    component, if that component is not an AntSimulator, or if the trail file
+ *    cannot be opened or holds no element.
  *
  *  Calls Beagle::GP::EvaluationOp::init(), makes the System component slot 0,
  *  and, if that simulator holds no trail yet, reads the first element of the
  *  file named by `ant.trail.filename` into it with AntSimulator::read(). A
  *  malformed file throws (std::runtime_error from the XML parser,
- *  Beagle::IOException from read()); a missing or empty file is not detected
- *  here, and read() is then given an empty iterator, which ends the program with
- *  a segmentation fault. A simulator that already holds a
+ *  Beagle::IOException from read()); a missing or empty file throws a
+ *  Beagle::RunTimeException (since 4.0; it ended the program with a
+ *  segmentation fault). A simulator that already holds a
  *  trail, read from a configuration file or a milestone, is kept as is. The
  *  number of per-thread slots is then restored, with fresh copies of slot 0.
  */
@@ -136,17 +138,28 @@ void AntEvalOp::init(System& ioSystem)
 	GP::EvaluationOp::init(ioSystem);
 	const unsigned int lCount = mSimulator.size();
 	mSimulator.resize(1);
-	mSimulator[0] = castHandleT<AntSimulator>(ioSystem.getComponent("AntSimulator"));
+	// getComponent() throws if the System has no "AntSimulator" component.
+	Component::Handle lComponent = ioSystem.getComponent("AntSimulator");
+	mSimulator[0] = dynamic_cast<AntSimulator*>(lComponent.getPointer());
 	if(mSimulator[0] == NULL) {
-		throw Beagle_RunTimeExceptionM("Ant simulator should be added to system as component!");
+		throw Beagle_RunTimeExceptionM("The component 'AntSimulator' of the system is not an AntSimulator!");
 	}
-	if(mSimulator[0]->getNumberColumns() != 0) {
+	if(mSimulator[0]->getNumberRows() != 0) {
 		setNumberOfThreads(lCount);
 		return;
 	}
-	std::ifstream         lIFS(mTrailFileName->getWrappedValue().c_str());
-	Beagle::XML::Document lDocument(lIFS, mTrailFileName->getWrappedValue());
-	mSimulator[0]->read(lDocument.getFirstDataTag());
+	std::ifstream lIFS(mTrailFileName->getWrappedValue().c_str());
+	if(!lIFS) {
+		throw Beagle_RunTimeExceptionM(std::string("Could not open the ant trail file '") +
+		                               mTrailFileName->getWrappedValue() + "' (parameter 'ant.trail.filename')!");
+	}
+	Beagle::XML::Document      lDocument(lIFS, mTrailFileName->getWrappedValue());
+	Beagle::XML::ConstIterator lTrail = lDocument.getFirstDataTag();
+	if(!lTrail) {
+		throw Beagle_RunTimeExceptionM(std::string("The ant trail file '") + mTrailFileName->getWrappedValue() +
+		                               "' holds no <AntSimulator> element!");
+	}
+	mSimulator[0]->read(lTrail);
 	lIFS.close();
 	setNumberOfThreads(lCount);
 }

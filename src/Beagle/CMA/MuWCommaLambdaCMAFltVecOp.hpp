@@ -127,13 +127,13 @@ namespace CMA
  *  first one happens at generation 1.
  *
  *  \par Departures from the reference
- *  - **Elitism.** Beagle::EC::MuCommaLambdaOp registers `ec.elite.keepsize`
- *    with a default of 1, and this operator honours it: the best parents
+ *  - **Elitism.** None by default: since 4.0.0 this operator registers
+ *    `ec.elite.keepsize` with a default of 0 (pure comma selection, as in the
+ *    reference). A configuration can still set it: the best parents then
  *    compete with the children for the \f$\mu\f$ places, and one that survives
- *    is weighted in \f$m'\f$ and in the covariance update like a child. With
- *    the default, and in the shipped configurations, the selection is therefore
- *    not a pure comma selection. Set `ec.elite.keepsize` to 0 for the reference
- *    behaviour.
+ *    is weighted in \f$m'\f$ and in the covariance update like a child. Before
+ *    4.0.0 the default was the 1 of Beagle::EC::MuCommaLambdaOp, so the shipped
+ *    configurations kept the best parent.
  *  - **Bounds.** The mutation clamps the children to [`fltvec.float.minvalue`,
  *    `fltvec.float.maxvalue`], and the update uses the clamped vectors.
  *  - **Population size.** \f$\lambda\f$ follows from \f$\mu\f$ and the ratio,
@@ -158,7 +158,15 @@ namespace CMA
  *  | `cma.sigma` | Double | 0.5 | Initial step size \f$\sigma_0\f$, applied when the state is reset. |
  *  | `fltvec.float.maxvalue` | DoubleArray | DBL_MAX | Upper bounds of the vector elements, used by the CMA mutation (not by this operator). |
  *  | `fltvec.float.minvalue` | DoubleArray | -DBL_MAX | Lower bounds, likewise. |
- *  Beagle::EC::MuCommaLambdaOp registers `ec.elite.keepsize` (UInt, 1) and the
+ *  | `ec.elite.keepsize` | UInt | 0 | Number of best parents that compete with the children; at most the deme size. |
+ *  The default of `ec.elite.keepsize` is the one of the first operator that
+ *  registers the key: 0 when this operator comes first, 1 when a
+ *  Beagle::EC::GenerationalOp, Beagle::EC::SteadyStateOp or
+ *  Beagle::EC::MuCommaLambdaOp registered it before (for example from a
+ *  `beagle.conf` read before the configuration file), and 0 for such an
+ *  operator registered after this one in the same system. A value set in a
+ *  configuration file or on the command line applies in every case.
+ *  Beagle::EC::MuCommaLambdaOp registers the
  *  ratio \f$\lambda / \mu\f$ under the name given to the constructor,
  *  `cma.mulambdaratio` by default (Float, 7.0; 2.0 when Beagle::CMA::PackageCMAES
  *  is used); the ratio must be at least 1, and the elitism size at most the

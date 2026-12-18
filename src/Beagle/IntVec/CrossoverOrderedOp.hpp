@@ -83,10 +83,11 @@ namespace IntVec
  *  This is the order crossover (OX) as described by Goldberg (1989), "Genetic
  *  algorithms in search, optimization and machine learning".
  *
- *  \pre The first \e n positions of each genotype hold a permutation of 0 to
- *    \e n - 1, and \e n is at least 1. The values index arrays of size \e n, so
- *    other vectors give wrong results or out-of-bounds accesses. Positions past
- *    \e n are left unchanged.
+ *  The first \e n positions of each genotype must hold a permutation of 0 to
+ *  \e n - 1, since the values index arrays of size \e n: mate() checks it and
+ *  throws a Beagle::RunTimeException otherwise (since 4.0; other vectors gave
+ *  wrong results or out-of-bounds accesses). Positions past \e n are left
+ *  unchanged, and a pair with \e n = 0 is skipped.
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |

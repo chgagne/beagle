@@ -10,7 +10,11 @@
 
 #include <cfloat>
 #include <cmath>
+#include <iostream>
+#include <sstream>
 #include <string>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace
@@ -233,4 +237,70 @@ TEST_CASE("StatsCalcFitnessMultiObjOp gives a zero deviation, not nan, for equal
 	REQUIRE(lStats.size() == 2);
 	CHECK(lStats[0].mStd == 0.0);
 	CHECK(lStats[1].mStd == 0.0);
+}
+
+TEST_CASE("FitnessMultiObjMin::Bag holds FitnessMultiObjMin handles")
+{
+	// [EMO-1] The Bag typedef used FitnessMultiObj as its element type, so its
+	// elements came back as FitnessMultiObj handles.
+	using Bag = Beagle::EMO::FitnessMultiObjMin::Bag;
+	CHECK(std::is_same<std::decay_t<decltype(std::declval<Bag&>()[0])>, Beagle::EMO::FitnessMultiObjMin::Handle>::value);
+	Bag lBag;
+	lBag.push_back(new Beagle::EMO::FitnessMultiObjMin(2, 1.0));
+	CHECK(lBag[0]->size() == 2);
+}
+
+namespace
+{
+
+// Console output of NSGA2Op::init() and NPGA2Op::init() in a system with the
+// EMO package, ec.hof.vivasize = 1 and the HallOfFame concept inHOFConcept.
+std::string hofInitLog(const std::string& inHOFConcept)
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::EMO::PackageMultiObj);
+	lSystem->getFactory().setConcept("HallOfFame", inHOFConcept);
+	Beagle::EMO::NSGA2Op lNSGA2;
+	Beagle::EMO::NPGA2Op lNPGA2;
+	lSystem->registerComponentParams();
+	lNSGA2.registerParams(*lSystem);
+	lNPGA2.registerParams(*lSystem);
+	Beagle::Register& lRegister = lSystem->getRegister();
+	lRegister.insertEntry("ec.hof.vivasize", new Beagle::UInt(1), Beagle::Register::Description());
+	Beagle::Object::Handle lFile = lRegister["lg.file.name"];
+	Beagle::castHandleT<Beagle::String>(lFile)->setWrappedValue("");
+	Beagle::Object::Handle lLevel = lRegister["lg.console.level"];
+	Beagle::castHandleT<Beagle::UInt>(lLevel)->setWrappedValue(Beagle::Logger::eInfo);
+	std::ostringstream lCapture;
+	std::streambuf*    lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	try {
+		lSystem->initComponents();
+		lNSGA2.init(*lSystem);
+		lNPGA2.init(*lSystem);
+		lSystem->getLogger().terminate();
+	} catch(...) {
+		std::cout.rdbuf(lOldBuf);
+		throw;
+	}
+	std::cout.rdbuf(lOldBuf);
+	return lCapture.str();
+}
+
+// Number of occurrences of inWord in inText.
+unsigned int countOf(const std::string& inText, const std::string& inWord)
+{
+	unsigned int lCount = 0;
+	for(std::string::size_type lPos = inText.find(inWord); lPos != std::string::npos; lPos = inText.find(inWord, lPos + 1)) ++lCount;
+	return lCount;
+}
+
+} // namespace
+
+TEST_CASE("NSGA2Op and NPGA2Op warn about a hall-of-fame only when it is not a Pareto front")
+{
+	// [Ruling B9] Both operators warned that a hall-of-fame is not meaningful in
+	// a multiobjective EA even with ParetoFrontHOF, the EMO package's default,
+	// which holds the Pareto front; the warning filled the knapsack logs.
+	CHECK(countOf(hofInitLog("ParetoFrontHOF"), "hall-of-fame size") == 0);
+	CHECK(countOf(hofInitLog("HallOfFame"), "hall-of-fame size") == 2);
 }

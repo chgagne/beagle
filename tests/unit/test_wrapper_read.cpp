@@ -79,10 +79,11 @@ TEST_CASE("Bool reads 0, 1, false and true")
 	CHECK_THROWS_AS(readValue<Beagle::Bool>("true1"), Beagle::IOException);
 }
 
-TEST_CASE("String and Char reading is unchanged")
+TEST_CASE("String reads the whole text and Char its first character")
 {
-	// A string reads its first word (see test_cmdline.cpp).
-	CHECK(readValue<Beagle::String>("two words").getWrappedValue() == "two");
+	// A string reads the whole text without the blanks at both ends (see
+	// test_cmdline.cpp); before PR D of Phase 10 it read its first word.
+	CHECK(readValue<Beagle::String>("two words").getWrappedValue() == "two words");
 	CHECK(readValue<Beagle::Char>("x").getWrappedValue() == 'x');
 }
 
@@ -124,4 +125,48 @@ TEST_CASE("A malformed register value names its key")
 	}
 	CHECK(lMessage.find("'test.count'") != std::string::npos);
 	CHECK(lMessage.find("'abc'") != std::string::npos);
+}
+
+namespace
+{
+
+// Writes a wrapper and returns its text.
+template <class W>
+std::string writeValue(const W& inValue)
+{
+	std::ostringstream    lOSS;
+	Beagle::XML::Streamer lStreamer(lOSS);
+	inValue.write(lStreamer, false);
+	return lOSS.str();
+}
+
+} // namespace
+
+TEST_CASE("UChar is written and read as a number from 0 to 255")
+{
+	// Ruling B2 of Phase 10 PR D: a UChar was written as the raw character of
+	// its code (0 a NUL, 32 a blank that read back as 0, 200 invalid UTF-8).
+	CHECK(writeValue(Beagle::UChar(0)) == "0");
+	CHECK(writeValue(Beagle::UChar(32)) == "32");
+	CHECK(writeValue(Beagle::UChar(65)) == "65");
+	CHECK(writeValue(Beagle::UChar(255)) == "255");
+	for(unsigned int lCode = 0; lCode < 256; ++lCode) {
+		CAPTURE(lCode);
+		const Beagle::UChar lValue(static_cast<unsigned char>(lCode));
+		CHECK(readValue<Beagle::UChar>(writeValue(lValue)).getWrappedValue() == lCode);
+	}
+	CHECK(readValue<Beagle::UChar>(" 7 ").getWrappedValue() == 7);
+	CHECK_THROWS_AS(readValue<Beagle::UChar>("256"), Beagle::IOException);
+	CHECK_THROWS_AS(readValue<Beagle::UChar>("-1"), Beagle::IOException);
+	CHECK_THROWS_AS(readValue<Beagle::UChar>("12x"), Beagle::IOException);
+	CHECK_THROWS_AS(readValue<Beagle::UChar>("ab"), Beagle::IOException);
+	CHECK(messageOf<Beagle::UChar>("300").find("UChar") != std::string::npos);
+}
+
+TEST_CASE("UChar still reads a single non-digit character, as written before 4.0")
+{
+	CHECK(readValue<Beagle::UChar>("A").getWrappedValue() == 65);
+	CHECK(readValue<Beagle::UChar>(" z ").getWrappedValue() == 122);
+	// A single digit is a number now: "7" reads 7, not 55.
+	CHECK(readValue<Beagle::UChar>("7").getWrappedValue() == 7);
 }

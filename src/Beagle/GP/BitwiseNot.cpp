@@ -54,14 +54,14 @@ GP::BitwiseNot::BitwiseNot(std::string inName) :
 
 /*!
  *  \brief Returns the type of an argument (strongly typed GP).
- *  \param inN Index of the argument, 0 (checked in Debug builds only, against 2 rather than the arity 1).
+ *  \param inN Index of the argument, 0 (checked in Debug builds only).
  *  \param ioContext Unused.
  *  \return The type_info of Beagle::Int.
  */
 const std::type_info* GP::BitwiseNot::getArgType([[maybe_unused]] unsigned int inN, GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inN < 2);
+	Beagle_AssertM(inN < 1);
 	return &typeid(Int);
 	Beagle_StackTraceEndM();
 }

@@ -103,8 +103,10 @@ namespace EC
  *  DYNAMIC) the pairs are then mated in parallel, each thread with its own two
  *  contexts and, through Beagle::System::getRandomizer(), its own random stream,
  *  and the History is updated inside a critical section. With STATIC the pairs
- *  go to the threads in fixed chunks, so the result is reproducible for a given
- *  seed and thread count.
+ *  go to the threads in fixed chunks of max(P / T, 1) pairs, \e P the number of
+ *  pairs and \e T the number of threads, handed out in turn, so that every
+ *  thread mates and the result is reproducible for a given seed and thread
+ *  count.
  *
  *  \sa Beagle::EC::MutationOp, Beagle::EC::SelectionOp, Beagle::BreederOp
  */

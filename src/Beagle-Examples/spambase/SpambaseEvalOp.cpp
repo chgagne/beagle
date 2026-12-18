@@ -60,18 +60,25 @@ SpambaseEvalOp::SpambaseEvalOp() :
  *  \return A new Beagle::EC::FitnessSimple holding the classification rate on the
  *    sample, between 0 and 1.
  *  \throw Beagle::RunTimeException If the system has no component named
- *    `DataSet`, or (from setValue()) if a sample has more features than there are
- *    IN tokens.
+ *    `DataSet` (thrown by Beagle::System::getComponent()) or that component is
+ *    not a Beagle::DataSetClassification, if the data set is empty, or (from
+ *    setValue()) if a sample has more features than there are IN tokens.
  *
  *  The steps are given in the class description.
  */
 Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 {
 	// Get reference to data set
+	// getComponent() throws if there is none; castHandleT() would not check the
+	// type in a Release build.
 	DataSetClassification::Handle lDataSet =
-		castHandleT<DataSetClassification>(ioContext.getSystem().getComponent("DataSet"));
+		dynamic_cast<DataSetClassification*>(ioContext.getSystem().getComponent("DataSet").getPointer());
 	if(lDataSet == NULL) {
-		throw Beagle_RunTimeExceptionM("Data set is not present in the system, could not proceed further!");
+		throw Beagle_RunTimeExceptionM("The component named 'DataSet' is not a Beagle::DataSetClassification!");
+	}
+
+	if(lDataSet->empty()) {
+		throw Beagle_RunTimeExceptionM("The spambase data set is empty: no e-mail to evaluate the individuals on!");
 	}
 
 	// Generate indices used as data subset for fitness evaluation

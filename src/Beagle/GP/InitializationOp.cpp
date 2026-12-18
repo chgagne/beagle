@@ -150,10 +150,13 @@ void GP::InitializationOp::registerParams(Beagle::System& ioSystem)
  *  \param ioContext Evolutionary context; it must be a Beagle::GP::Context. Its
  *    genotype handle and index are restored at the end; its call stack is left
  *    empty.
- *  \throw Beagle::ValidationException If `gp.init.mindepth` is 0, or (Debug
- *    builds only) greater than `gp.init.maxdepth`.
- *  \throw Beagle::RunTimeException If the system has no primitive super set, or
- *    (Debug builds only) registerParams() has not run or the super set is empty.
+ *  \throw Beagle::ValidationException If `gp.init.mindepth` is 0 or greater than
+ *    `gp.init.maxdepth`, if `gp.init.mintree` is greater than `gp.init.maxtree`, or
+ *    if `gp.tree.maxargs` or `gp.tree.minargs` is empty, or if the number of
+ *    arguments of a tree has a minimum (`gp.tree.minargs`) greater than its
+ *    maximum (`gp.tree.maxargs`).
+ *  \throw Beagle::RunTimeException If the system has no primitive super set, if
+ *    the super set is empty, or (Debug builds only) if registerParams() has not run.
  *
  *  See the class description for the steps. The fitness is not touched here;
  *  Beagle::EC::InitializationOp invalidates it.
@@ -165,13 +168,14 @@ void GP::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
 #ifndef BEAGLE_NDEBUG
 	if(mMinTreeDepth == NULL || mMaxTreeDepth == NULL)
 		throw Beagle_RunTimeExceptionM(std::string("GP::InitializationOp has not been initialized.").append(" Consider the GP::InitializationOp::registerParams() method."));
-	if(*mMinTreeDepth > *mMaxTreeDepth) {
-		std::string lMessage = "GP::InitializationOp::initIndividual: Minimum tree depth is superior ";
-		lMessage += "to the maximum tree depth. Could not initialize the individuals!";
-		throw Beagle::ValidationException(lMessage);
-	}
 #endif // BEAGLE_NDEBUG
 	Beagle_ValidateParameterM(mMinTreeDepth->getWrappedValue() > 0, "gp.init.mindepth", ">0");
+	Beagle_ValidateParameterM(mMaxTreeDepth->getWrappedValue() >= mMinTreeDepth->getWrappedValue(),
+	                          "gp.init.maxdepth", "below gp.init.mindepth");
+	Beagle_ValidateParameterM(mMaxNumberTrees->getWrappedValue() >= mMinNumberTrees->getWrappedValue(),
+	                          "gp.init.maxtree", "below gp.init.mintree");
+	Beagle_ValidateParameterM(!mMaxTreeArgs->empty(), "gp.tree.maxargs", "empty");
+	Beagle_ValidateParameterM(!mMinTreeArgs->empty(), "gp.tree.minargs", "empty");
 
 	GP::Individual& lIndividual = castObjectT<GP::Individual&>(outIndividual);
 	GP::Context&    lContext = castObjectT<GP::Context&>(ioContext);
@@ -183,17 +187,14 @@ void GP::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
 	}
 	const unsigned int lPrimitiveSuperSetSize = lSuperSet->size();
 	const Factory&     lFactory = ioContext.getSystem().getFactory();
-#ifndef BEAGLE_NDEBUG
 	if(lPrimitiveSuperSetSize == 0)
-		throw Beagle_RunTimeExceptionM(std::string("GP::InitializationOp::initIndividual(): There ").append(" are no PrimitiveSets in the PrimitiveSuperSet.  There needs to be at least one").append(" PrimitiveSet. See the examples that are included with Beagle to learn how").append(" to create a PrimitiveSet, add Primitives to it, and then construct a System based").append(" on the PrimitiveSet."));
-#endif // BEAGLE_NDEBUG
+		throw Beagle_RunTimeExceptionM(std::string("GP::InitializationOp::initIndividual(): there are no primitive sets in the primitive super set; there needs to be at least one.").append(" See the examples that are included with Beagle to learn how").append(" to create a PrimitiveSet, add Primitives to it, and then construct a System based").append(" on the PrimitiveSet."));
 
 	// Choose randomly the number of individuals in tree
 	const unsigned int lMaxDepth = mMaxTreeDepth->getWrappedValue();
 	const unsigned int lMinDepth = mMinTreeDepth->getWrappedValue();
 	const unsigned int lMaxNbTrees = mMaxNumberTrees->getWrappedValue();
 	const unsigned int lMinNbTrees = mMinNumberTrees->getWrappedValue();
-	Beagle_AssertM(lMaxNbTrees >= lMinNbTrees);
 	const unsigned int lNbTrees =
 		ioContext.getSystem().getRandomizer().rollInteger(lMinNbTrees, lMaxNbTrees);
 	Genotype::Alloc::Handle lGenotypeAlloc =
@@ -213,7 +214,8 @@ void GP::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
 			(i < mMaxTreeArgs->size()) ? (*mMaxTreeArgs)[i] : mMaxTreeArgs->back();
 		const unsigned int lMinArgs =
 			(i < mMinTreeArgs->size()) ? (*mMinTreeArgs)[i] : mMinTreeArgs->back();
-		Beagle_AssertM(lMaxArgs >= lMinArgs);
+		Beagle_ValidateParameterM(lMaxArgs >= lMinArgs, "gp.tree.maxargs",
+		                          std::string("below gp.tree.minargs for tree ") + uint2str(i + 1));
 		const unsigned int lNbArgs =
 			ioContext.getSystem().getRandomizer().rollInteger(lMinArgs, lMaxArgs);
 		lIndividual[i]->setNumberArguments(lNbArgs);

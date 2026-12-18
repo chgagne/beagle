@@ -124,8 +124,9 @@ void Island::TransportSendOp::registerParams(System& ioSystem)
 /*!
  *  \brief Initializes the operator and its selection operator.
  *  \param ioSystem Evolutionary system.
- *  \throw Beagle::RunTimeException If the Communications component is missing
- *    or does not know a `SendTo` island (SendOp::init()).
+ *  \throw Beagle::RunTimeException If the operator has no selection operator,
+ *    or if the Communications component is missing or does not know a `SendTo`
+ *    island (SendOp::init()).
  *
  *  Records the `SendTo` islands with Communications::addTransportSendTo().
  *  The selection operator's parameters are registered again here, in case it
@@ -135,16 +136,20 @@ void Island::TransportSendOp::registerParams(System& ioSystem)
 void Island::TransportSendOp::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
+	if(mSelectionOp == NULL) {
+		std::ostringstream lOSS;
+		lOSS << "'" << getName() << "' has no selection operator for the emigrants: give one to the ";
+		lOSS << "constructor or name one in the attribute 'select'!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
 	SendOp::init(ioSystem);
 	// For TermSendOp's check (synchronous migration).
 	Communications::Handle lComms = Communications::find(ioSystem, mCommsName, getName());
 	for(AddressesType::const_iterator lItr = mAddresses.begin(); lItr != mAddresses.end(); ++lItr) {
 		lComms->addTransportSendTo(lItr->first);
 	}
-	if(mSelectionOp != NULL) {
-		mSelectionOp->registerParams(ioSystem);
-		mSelectionOp->init(ioSystem);
-	}
+	mSelectionOp->registerParams(ioSystem);
+	mSelectionOp->init(ioSystem);
 	Beagle_StackTraceEndM();
 }
 

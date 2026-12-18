@@ -83,20 +83,12 @@ void IntVec::InitIndicesOp::registerParams(System& ioSystem)
  *  \param outIndividual Individual to initialize; its genotypes are removed first.
  *  \param ioContext Evolutionary context; its system's factory, randomizer and
  *    logger are used.
- *  \throw Beagle::RunTimeException If `intvec.init.vectorsize` is 0 (Debug
- *    builds only).
+ *  \throw Beagle::ValidationException If `intvec.init.vectorsize` is 0.
  */
 void IntVec::InitIndicesOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-#ifndef BEAGLE_NDEBUG
-	if(mIntVectorSize->getWrappedValue() == 0) {
-		string lMessage = "IntVec::InitIndicesOp::initIndividual: ";
-		lMessage += "integer vector size parameter is zero; ";
-		lMessage += "could not initialize the individuals!";
-		throw Beagle_RunTimeExceptionM(lMessage);
-	}
-#endif // BEAGLE_NDEBUG
+	Beagle_ValidateParameterM(mIntVectorSize->getWrappedValue() > 0, "intvec.init.vectorsize", "0");
 	const Factory&                       lFactory = ioContext.getSystem().getFactory();
 	IntVec::IntegerVector::Alloc::Handle lIntegerVectorAlloc =
 		castHandleT<IntVec::IntegerVector::Alloc>(lFactory.getConceptAllocator("Genotype"));

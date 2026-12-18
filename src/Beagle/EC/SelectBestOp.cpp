@@ -84,10 +84,11 @@ SelectBestOp::SelectBestOp(std::string inReproProbaName, std::string inName) :
 /*!
  *  \brief Selects the \p inN best individuals of a pool.
  *  \param inN Number of selections to make.
- *  \param ioPool Pool of individuals; it is not modified and must not be empty.
+ *  \param ioPool Pool of individuals; it is not modified.
  *  \param ioContext Evolutionary context; its logger is used.
  *  \param outSelections Selection table written: resized to the pool size, entry
  *    \e j is the number of times individual \e j was selected.
+ *  \throw Beagle::RunTimeException If the pool is empty and \p inN is not 0.
  *
  *  See the class description for the order and for \p inN larger than the pool.
  */
@@ -97,6 +98,11 @@ void SelectBestOp::selectManyIndividuals(unsigned int               inN,
                                          std::vector<unsigned int>& outSelections)
 {
 	Beagle_StackTraceBeginM();
+	if(ioPool.empty()) {
+		outSelections.clear();
+		if(inN == 0) return;
+		throw Beagle_RunTimeExceptionM("Pool for selection is empty!");
+	}
 
 	// Check that we're not selecting all the individuals
 	if((inN % ioPool.size()) == 0) {
@@ -155,13 +161,15 @@ void SelectBestOp::selectManyIndividuals(unsigned int               inN,
 
 /*!
  *  \brief Returns the best individual of a pool.
- *  \param ioPool Pool of individuals; it is not modified and must not be empty.
+ *  \param ioPool Pool of individuals; it is not modified.
  *  \param ioContext Evolutionary context; not used.
  *  \return Index of the best individual of \p ioPool, the first one on a tie.
+ *  \throw Beagle::RunTimeException If the pool is empty.
  */
 unsigned int SelectBestOp::selectOneIndividual(Individual::Bag& ioPool, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
+	if(ioPool.empty()) throw Beagle_RunTimeExceptionM("Pool for selection is empty!");
 	unsigned int lBestIndex = 0;
 	for(unsigned int i = 1; i < ioPool.size(); ++i) {
 		if(ioPool[lBestIndex]->isLess(*ioPool[i])) {

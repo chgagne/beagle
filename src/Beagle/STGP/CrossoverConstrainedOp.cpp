@@ -218,7 +218,8 @@ unsigned int STGP::CrossoverConstrainedOp::buildRouletteWithType(
  *    (checked in Debug builds); modified in place.
  *  \param ioContext1 Context of the first parent, a Beagle::GP::Context whose
  *    individual is \p ioIndiv1; its randomizer draws the first point.
- *  \param ioIndiv2 Second parent, a Beagle::GP::Individual; modified in place.
+ *  \param ioIndiv2 Second parent, a Beagle::GP::Individual other than \p ioIndiv1
+ *    (checked in Debug builds); modified in place.
  *  \param ioContext2 Context of the second parent, whose individual is
  *    \p ioIndiv2; its randomizer draws the second point.
  *  \return True if an attempt produced two valid trees, which are kept; false if
@@ -235,6 +236,7 @@ bool STGP::CrossoverConstrainedOp::mate(Beagle::Individual& ioIndiv1, Beagle::Co
 {
 	Beagle_StackTraceBeginM();
 	// Initial parameters checks
+	Beagle_AssertM(&ioIndiv1 != &ioIndiv2);
 	Beagle_AssertM(ioIndiv1.size() > 0);
 	//Beagle_AssertM(ioIndiv1.size() == ioIndiv2.size());
 	Beagle_ValidateParameterM(mNumberAttempts->getWrappedValue() > 0, "gp.try", ">0");

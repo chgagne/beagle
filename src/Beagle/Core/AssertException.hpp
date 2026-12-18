@@ -55,14 +55,15 @@
  *  \ingroup Except
  *
  *  When BEAGLE_NDEBUG is defined (every build type but Debug), the macro expands to
- *  nothing and \p COND is not evaluated: it must have no side effect. The macro
- *  expands to an \c if statement without braces: used as the body of an \c if
- *  that has an \c else, it must be put in braces, or the \c else binds to the
- *  macro's \c if.
+ *  nothing and \p COND is not evaluated: it must have no side effect. In Debug
+ *  builds the macro is a single statement (a `do { } while(false)` block), so it
+ *  can be the body of an \c if or a loop like a function call.
  */
 #ifndef BEAGLE_NDEBUG
 #define Beagle_AssertM(COND) \
-	if(!(COND)) throw Beagle::AssertException("Assertion failed.", __FILE__, __LINE__)
+	do { \
+		if(!(COND)) throw Beagle::AssertException("Assertion failed.", __FILE__, __LINE__); \
+	} while(false)
 #else // BEAGLE_NDEBUG
 #define Beagle_AssertM(COND)
 #endif // BEAGLE_NDEBUG
@@ -79,7 +80,9 @@
  */
 #ifndef BEAGLE_NDEBUG
 #define Beagle_NonNullPointerAssertM(PTR) \
-	if(!(PTR)) throw Beagle::AssertException("Pointer asserted is NULL.", __FILE__, __LINE__)
+	do { \
+		if(!(PTR)) throw Beagle::AssertException("Pointer asserted is NULL.", __FILE__, __LINE__); \
+	} while(false)
 #else  // BEAGLE_NDEBUG
 #define Beagle_NonNullPointerAssertM(PTR)
 #endif // BEAGLE_NDEBUG
@@ -100,25 +103,26 @@
  *  arguments' own types: with an unsigned index, an upper bound computed as
  *  `size() - 1` wraps around for an empty container, so callers cast to a signed
  *  type (as Beagle::Container::operator[] does with Beagle_UpperBoundCheckAssertM).
- *  The macro expands to two \c if statements: used as the body of an \c if or a
- *  loop, it must be put in braces, or only the lower-bound check is guarded.
+ *  The macro is a single statement, as Beagle_AssertM.
  */
 #ifndef BEAGLE_NDEBUG
 #define Beagle_BoundCheckAssertM(INDEX, LOWBOUND, UPBOUND) \
-	if((INDEX) < (LOWBOUND)) { \
-		std::ostringstream lOSS; \
-		lOSS << "Out of bound assertion: Index (" << INDEX << ") is less than the lower bound accepted (" << LOWBOUND << ")."; \
-		throw Beagle::AssertException( \
-			lOSS.str(), \
-			__FILE__, __LINE__); \
-	} \
-	if((INDEX) > (UPBOUND)) { \
-		std::ostringstream lOSS; \
-		lOSS << "Out of bound assertion: Index (" << INDEX << ") is more than the upper bound accepted (" << UPBOUND << ")."; \
-		throw Beagle::AssertException( \
-			lOSS.str(), \
-			__FILE__, __LINE__); \
-	}
+	do { \
+		if((INDEX) < (LOWBOUND)) { \
+			std::ostringstream lOSS; \
+			lOSS << "Out of bound assertion: Index (" << INDEX << ") is less than the lower bound accepted (" << LOWBOUND << ")."; \
+			throw Beagle::AssertException( \
+				lOSS.str(), \
+				__FILE__, __LINE__); \
+		} \
+		if((INDEX) > (UPBOUND)) { \
+			std::ostringstream lOSS; \
+			lOSS << "Out of bound assertion: Index (" << INDEX << ") is more than the upper bound accepted (" << UPBOUND << ")."; \
+			throw Beagle::AssertException( \
+				lOSS.str(), \
+				__FILE__, __LINE__); \
+		} \
+	} while(false)
 #else  // BEAGLE_NDEBUG
 #define Beagle_BoundCheckAssertM(INDEX, LOWBOUND, UPBOUND)
 #endif // BEAGLE_NDEBUG
@@ -137,13 +141,15 @@
  */
 #ifndef BEAGLE_NDEBUG
 #define Beagle_UpperBoundCheckAssertM(INDEX, UPBOUND) \
-	if((INDEX) > (UPBOUND)) { \
-		std::ostringstream lOSS; \
-		lOSS << "Out of bound assertion: Index (" << INDEX << ") is more than the upper bound accepted (" << UPBOUND << ")."; \
-		throw Beagle::AssertException( \
-			lOSS.str(), \
-			__FILE__, __LINE__); \
-	}
+	do { \
+		if((INDEX) > (UPBOUND)) { \
+			std::ostringstream lOSS; \
+			lOSS << "Out of bound assertion: Index (" << INDEX << ") is more than the upper bound accepted (" << UPBOUND << ")."; \
+			throw Beagle::AssertException( \
+				lOSS.str(), \
+				__FILE__, __LINE__); \
+		} \
+	} while(false)
 #else  // BEAGLE_NDEBUG
 #define Beagle_UpperBoundCheckAssertM(INDEX, UPBOUND)
 #endif // BEAGLE_NDEBUG

@@ -88,8 +88,9 @@ namespace BitStr
  *  The keys must cover the string exactly (the sum of the \e m_j is the
  *  length), each \e m must be in [1, 63] (the group is read into an
  *  `unsigned long long`) and each \e a must be smaller than its \e b. These
- *  conditions are checked only in Debug builds; in other builds a string
- *  shorter than the keys is read past its end. The maxfct example decodes five
+ *  conditions throw a Beagle::RunTimeException (in every build since 4.0;
+ *  before, only Debug builds checked them, and Release builds read a string
+ *  shorter than the keys past its end). The maxfct example decodes five
  *  numbers of 25 bits on [-200, 200] with decodeGray().
  *
  *  \par Comparisons
@@ -107,10 +108,10 @@ namespace BitStr
  *  On reading, `type` is optional (if present it must be `BitStr-BitString`)
  *  and `size` is ignored: the length is the number of digits read. Whitespace
  *  between the digits is skipped, any other character than 0 or 1 is an error,
- *  and an empty element gives an empty string. The `type` attribute is compared
- *  as written: the legacy name `GA-BitString` lets Beagle::Individual allocate a
- *  bit string through the factory, but readWithContext() then rejects it as a
- *  type mismatch.
+ *  and an empty element gives an empty string. The `type` attribute, if
+ *  present, must be `BitStr-BitString` or the name written up to 4.0.0-alpha2,
+ *  `GA-BitString` (a legacy alias in the factory as well); writing always uses
+ *  `BitStr-BitString`.
  *
  *  \sa Beagle::BitStr::Package, Beagle::BitStr::InitUniformOp,
  *      Beagle::BitStr::MutationFlipBitOp

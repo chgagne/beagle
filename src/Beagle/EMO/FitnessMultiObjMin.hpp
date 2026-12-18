@@ -86,8 +86,8 @@ public:
 	typedef AllocatorT<FitnessMultiObjMin, FitnessMultiObj::Alloc> Alloc;
 	//! FitnessMultiObjMin handle type.
 	typedef PointerT<FitnessMultiObjMin, FitnessMultiObj::Handle> Handle;
-	//! Bag type; it holds FitnessMultiObj handles, as the base class's Bag does.
-	typedef ContainerT<FitnessMultiObj, FitnessMultiObj::Bag> Bag;
+	//! FitnessMultiObjMin bag type.
+	typedef ContainerT<FitnessMultiObjMin, FitnessMultiObj::Bag> Bag;
 
 	explicit FitnessMultiObjMin(unsigned int inSize = 0, double inValue = 0.f);
 	explicit FitnessMultiObjMin(const std::vector<double>& inFitness);

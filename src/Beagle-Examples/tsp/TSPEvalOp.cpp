@@ -38,8 +38,6 @@
 
 #include <cmath>
 
-#define BEAGLE_TSP_PROBLEMSIZE 25  //!< Number of towns; not used (TSPMain.cpp sets the number of towns).
-
 
 using namespace Beagle;
 
@@ -113,9 +111,11 @@ void TSPEvalOp::init(Beagle::System& ioSystem)
 	Beagle_StackTraceBeginM();
 	Beagle::EvaluationOp::init(ioSystem);
 	// Get reference to TSP distance map component
-	mDistanceMap = castHandleT<TSPDistanceMap>(ioSystem.getComponent("TSPDistanceMap"));
+	// getComponent() throws if the system has no component of that name.
+	Beagle::Component::Handle lComponent = ioSystem.getComponent("TSPDistanceMap");
+	mDistanceMap = dynamic_cast<TSPDistanceMap*>(lComponent.getPointer());
 	if(mDistanceMap == NULL) {
-		throw Beagle_RunTimeExceptionM("A TSP distance map component should be present in the system!");
+		throw Beagle_RunTimeExceptionM("The component 'TSPDistanceMap' of the system is not a TSPDistanceMap!");
 	}
 	// Overwrite value of the "intvec.init.vectorsize" parameter to fit distance map
 	mIntVectorSize->getWrappedValue() = mDistanceMap->getNumberOfTowns() - 1;

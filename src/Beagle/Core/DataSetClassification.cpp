@@ -34,6 +34,8 @@
 
 #include "Beagle/Core.hpp"
 
+#include <cmath>
+#include <limits>
 #include <stdexcept>
 
 using namespace Beagle;
@@ -51,39 +53,64 @@ DataSetClassification::DataSetClassification(const std::string& inName) :
 /*!
  *  \brief Replaces the data set with the samples of a CSV text.
  *  \param ioIS Stream read to its end.
+ *  \throw Beagle::IOException If a value is not a number (text, `2x`, or an
+ *    empty field as in `1,,2` or a trailing comma), or if the class label is not
+ *    an integer in the range of `int`; the message gives the value and the line
+ *    number. The samples of the lines before it are kept.
  *
- *  Each non-empty line is one sample: numbers separated by commas, the last one
- *  being the class label (converted to int by truncation) and the others the
- *  features. Blanks after a comma are skipped; there is no header line and no
- *  quoting. For example `0.5,0,3.25,1` gives the features (0.5, 0, 3.25) and the
- *  label 1. Lines may be of any length.
- *
- *  Errors are not reported. Reading a line stops at the first number that is not
- *  followed by a comma: a value that does not parse (text, a blank before the
- *  comma) ends the line there, and the last number read, or 0 if the parse
- *  failed, becomes the label. A line with a single number gives a sample with no
- *  feature, and so does a line of blanks only (label 0).
+ *  Each non-blank line is one sample: numbers separated by commas, the last one
+ *  being the class label and the others the features. The label must have an
+ *  integer value (`1` or `1.0`; since 4.0, `1.7` is refused instead of being
+ *  truncated to 1). Blanks around a value are allowed and blank lines are skipped;
+ *  there is no header line and no quoting. For example `0.5,0,3.25,1` gives the
+ *  features (0.5, 0, 3.25) and the label 1. Lines may be of any length, and a
+ *  line with a single number gives a sample with no feature. Each value is read
+ *  strictly, as a Beagle::Double.
  */
 void DataSetClassification::readCSV(std::istream& ioIS)
 {
+	Beagle_StackTraceBeginM();
 	clear();
 	// Lines of any length are read.
-	std::string lStr;
+	std::string  lStr;
+	unsigned int lLine = 0;
 	while(std::getline(ioIS, lStr)) {
-		if(lStr.empty()) continue;
+		++lLine;
+		// Skip blank lines (empty or white space only, a CRLF line end included).
+		if(lStr.find_first_not_of(" \t\r") == std::string::npos) continue;
+		// Each comma-separated field is one number, with blanks around it.
+		std::vector<double>    lFields;
+		std::string            lLastField;
+		std::string::size_type lBegin = 0;
+		while(true) {
+			const std::string::size_type lComma = lStr.find(',', lBegin);
+			const std::string            lField = lStr.substr(lBegin, (lComma == std::string::npos) ? std::string::npos : (lComma - lBegin));
+			lLastField = lField;
+			double lValue = 0.0;
+			if(!detail::parseWrappedValue(lField, lValue)) {
+				std::ostringstream lOSS;
+				lOSS << "DataSetClassification::readCSV() invalid value '" << lField << "' at line " << lLine << ": '" << lStr << "'";
+				throw Beagle_IOExceptionMessageM(lOSS.str());
+			}
+			lFields.push_back(lValue);
+			if(lComma == std::string::npos) break;
+			lBegin = lComma + 1;
+		}
+		const double lLabel = lFields.back();
+		if((lLabel != std::floor(lLabel)) || (lLabel < double(std::numeric_limits<int>::min())) ||
+		   (lLabel > double(std::numeric_limits<int>::max()))) {
+			std::ostringstream lOSS;
+			lOSS << "DataSetClassification::readCSV() invalid class label '" << lLastField << "' at line " << lLine
+			     << " (an integer is expected): '" << lStr << "'";
+			throw Beagle_IOExceptionMessageM(lOSS.str());
+		}
 		resize(size() + 1);
 		Eigen::VectorXd& lValues = back().second.eigen();
-		lValues.resize(0);
-		std::istringstream lISS(lStr);
-		double             lDbl = 0.0;
-		for(lISS >> lDbl; (lISS.peek() == ',') && lISS.good(); lISS >> lDbl) {
-			const Eigen::Index lSize = lValues.size();
-			lValues.conservativeResize(lSize + 1);
-			lValues[lSize] = lDbl;
-			lISS.get();
-		}
-		back().first = (int)lDbl;
+		lValues.resize(lFields.size() - 1);
+		for(std::size_t i = 0; (i + 1) < lFields.size(); ++i) lValues[i] = lFields[i];
+		back().first = static_cast<int>(lLabel);
 	}
+	Beagle_StackTraceEndM();
 }
 
 
@@ -93,11 +120,12 @@ void DataSetClassification::readCSV(std::istream& ioIS)
  *  \param ioSystem System that holds the component (unused).
  *  \throw Beagle::IOException If the element is not named after the component, if
  *    the `size` attribute differs from the number of `Data` elements, if a `Data`
- *    element has no `id` attribute, or if its content is not text.
+ *    element has no `id` attribute or one that is not an integer in the range of
+ *    `int`, or if its content is not text.
  *
  *  See the class description for the format. Children other than `Data` elements
- *  are ignored. The `id` is read leniently (Beagle::str2int(): a non-numeric id
- *  gives 0).
+ *  are ignored. The `id` (the class label) is read strictly since 4.0
+ *  (Beagle::detail::parseWrappedValue(); before, `x` gave 0 and `1.7` gave 1).
  */
 void DataSetClassification::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -131,7 +159,9 @@ void DataSetClassification::readWithSystem(Beagle::XML::ConstIterator inIter, Sy
 			if(lIdAttr.empty()) {
 				throw Beagle_IOExceptionNodeM(*lChild, "id attribute should be provided!");
 			}
-			(*this)[lCount].first = str2int(lIdAttr);
+			if(!detail::parseWrappedValue(lIdAttr, (*this)[lCount].first)) {
+				throw Beagle_IOExceptionNodeM(*lChild, std::string("invalid class label id '") + lIdAttr + "' (an integer is expected)!");
+			}
 			Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild();
 			if(!lChild2) {
 				// writeContent writes an entry without values as an empty tag:

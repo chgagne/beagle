@@ -60,10 +60,12 @@ IfThenElseOp::IfThenElseOp(std::string inConditionTag,
  *  \brief Applies the positive or the negative operator set to the deme.
  *  \param ioDeme Current deme, passed to each operator of the chosen set.
  *  \param ioContext Evolutionary context, passed to each operator of the chosen set.
- *  \throw Beagle::RunTimeException If the condition key is not registered.
+ *  \throw Beagle::RunTimeException If the condition key is not registered, or
+ *    if the condition value cannot be read as a value of its type.
  *
  *  Serializes the register entry of the condition key and compares the text with
- *  the condition value (see the class description). If they are equal, calls
+ *  the condition value read as a value of the same type and serialized too
+ *  (normalizeConditionValue(), see the class description). If they are equal, calls
  *  operate() on each operator of the positive set in order; otherwise on each
  *  operator of the negative set. The trace-level log message shows the key and
  *  the condition value, not the tested value.
@@ -79,11 +81,12 @@ void IfThenElseOp::operate(Deme& ioDeme, Context& ioContext)
 	}
 	Object::Handle lTestedObject = ioContext.getSystem().getRegister().getEntry(mConditionTag);
 	std::string    lTestedValue = lTestedObject->serialize();
+	std::string    lConditionValue = normalizeConditionValue(ioContext.getSystem());
 
 	Beagle_LogTraceM(
 		ioContext.getSystem().getLogger(),
-		std::string("if-then-else parameter is '") + mConditionTag + "=" + mConditionValue);
-	if(lTestedValue == mConditionValue) {
+		std::string("if-then-else parameter is '") + mConditionTag + "=" + mConditionValue + "'");
+	if(lTestedValue == lConditionValue) {
 		Beagle_LogDetailedM(
 			ioContext.getSystem().getLogger(),
 			"Applying positive operator set");
@@ -105,6 +108,46 @@ void IfThenElseOp::operate(Deme& ioDeme, Context& ioContext)
 		}
 	}
 
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Returns the condition value as the register entry of the condition writes it.
+ *  \param ioSystem System whose register holds the condition parameter and whose
+ *    factory allocates a value of its type.
+ *  \return The condition value read into a new object of the parameter's type
+ *    (the type named in the parameter's description), then serialized; the
+ *    condition value unchanged if the description or the type is unknown.
+ *  \throw Beagle::RunTimeException If the parameter's type cannot read the
+ *    condition value.
+ *
+ *  A Double condition value `0.1` thus becomes `0.10000000000000001`, the text
+ *  of a Double parameter set to 0.1, so that the two compare equal.
+ */
+std::string IfThenElseOp::normalizeConditionValue(System& ioSystem) const
+{
+	Beagle_StackTraceBeginM();
+	std::string lType;
+	try {
+		lType = ioSystem.getRegister().getDescription(mConditionTag).mType;
+	} catch(Beagle::RunTimeException&) {
+		return mConditionValue;
+	}
+	Allocator::Handle lAllocator = ioSystem.getFactory().getAllocator(lType);
+	if(lAllocator == NULL) return mConditionValue;
+	Object::Handle lCondition = lAllocator->allocate();
+	try {
+		Beagle::XML::Node lNode(mConditionValue, Beagle::XML::eString);
+		lCondition->read(Beagle::XML::ConstIterator(&lNode));
+	} catch(Beagle::Exception& inException) {
+		std::ostringstream lOSS;
+		lOSS << "Condition value '" << mConditionValue << "' of operator '" << getName();
+		lOSS << "' cannot be read as a value of parameter '" << mConditionTag << "' (type " << lType;
+		lOSS << "): " << inException.getMessage();
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+	return lCondition->serialize();
 	Beagle_StackTraceEndM();
 }
 

@@ -84,9 +84,11 @@ namespace IntVec
  *  position was matched. This is the UPMX of Cicirello and Smith (2000),
  *  "Modeling GA performance for control parameter optimization".
  *
- *  \pre The two genotypes have the same size \e n (checked by an assertion in
- *    Debug builds only) and are permutations of 0 to \e n - 1. The values index
- *    the position tables, so other vectors give out-of-bounds accesses.
+ *  The two genotypes must have the same size \e n and be permutations of 0 to
+ *  \e n - 1, since the values index the position tables: mate() checks both
+ *  and throws a Beagle::RunTimeException otherwise (since 4.0; the size was
+ *  checked in Debug builds only, and other vectors gave out-of-bounds
+ *  accesses).
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |

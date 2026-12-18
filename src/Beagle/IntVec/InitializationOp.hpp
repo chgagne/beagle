@@ -75,11 +75,11 @@ namespace IntVec
     range      [0,9]  [0,9]  [0,1]  [0,1]  [0,1]
     \endverbatim
  *  The range and the drawn value are computed in 64 bits, so the default bounds
- *  (`INT_MIN`, `INT_MAX`) draw from the whole `int` range. Two checks run in
- *  Debug builds only: a vector size of 0 throws a Beagle::RunTimeException (a
- *  Release build creates empty vectors), and \f$\mathit{max}_j \ge
- *  \mathit{min}_j\f$ is asserted (when it does not hold, a Release build draws
- *  values outside the bounds).
+ *  (`INT_MIN`, `INT_MAX`) draw from the whole `int` range. A vector size of 0,
+ *  an empty bound array, or \f$\mathit{max}_j < \mathit{min}_j\f$ throws a
+ *  Beagle::ValidationException (since 4.0 in every build; these were checked in
+ *  Debug builds only, and a Release build created empty vectors or drew values
+ *  outside the bounds).
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |

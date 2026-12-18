@@ -129,6 +129,7 @@ void Beagle::FltVec::CrossoverSBXOp::registerParams(Beagle::System& ioSystem)
  *  \param ioIndiv2 Second individual; its genotypes must be float vectors.
  *  \param ioContext2 Evolutionary context of the second individual (unused).
  *  \return False if either individual has no genotype, true otherwise.
+ *  \throw Beagle::ValidationException If a bound array is empty.
  *
  *  See the class description for the algorithm. Positions past the shorter
  *  vector of a pair, and genotypes past the shorter count, are left unchanged.
@@ -141,6 +142,8 @@ bool Beagle::FltVec::CrossoverSBXOp::mate(Beagle::Individual& ioIndiv1,
 	Beagle_StackTraceBeginM();
 	unsigned int lNbGenotypes = minOf<unsigned int>(ioIndiv1.size(), ioIndiv2.size());
 	if(lNbGenotypes == 0) return false;
+	Beagle_ValidateParameterM(!mMaxValue->empty(), "fltvec.float.maxvalue", "empty");
+	Beagle_ValidateParameterM(!mMinValue->empty(), "fltvec.float.minvalue", "empty");
 
 	Beagle_LogDebugM(
 		ioContext1.getSystem().getLogger(),

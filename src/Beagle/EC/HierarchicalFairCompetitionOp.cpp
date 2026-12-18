@@ -131,6 +131,10 @@ void HierarchicalFairCompetitionOp::registerParams(System& ioSystem)
  *  \param ioContext Evolutionary context; its deme index places the deme on the
  *    ladder, and the vivarium gives the next deme.
  *
+ *  \throw Beagle::ValidationException If `ec.hfc.percentile` is not in [0, 1)
+ *    when a threshold is computed (every deme but the first), if `ec.pop.size`
+ *    is empty, or, when HFC applies, if it has no entry for the deme.
+ *
  *  Follows the algorithm of the class description. The threshold table is
  *  emptied at generation 0 and resized to the number of demes minus one. The
  *  deme's order is not kept: ranking uses heaps, and immigrants and newcomers
@@ -141,7 +145,7 @@ void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
 	Beagle_StackTraceBeginM();
 
 	// Verify fitness threshold values.
-	Beagle_AssertM(mPopSize->size() != 0);
+	Beagle_ValidateParameterM(mPopSize->size() != 0, "ec.pop.size", "it has no deme size");
 	if(ioContext.getGeneration() == 0) mFitnessThresholds.clear();
 	if(mFitnessThresholds.size() != (mPopSize->size() - 1)) {
 		mFitnessThresholds.resize(mPopSize->size() - 1);
@@ -152,18 +156,24 @@ void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
 	if(mPopSize->size() < 2) return;
 	if(mMigrationInterval->getWrappedValue() == 0) return;
 	if((ioContext.getGeneration() % mMigrationInterval->getWrappedValue()) != 0) return;
+	// The deme index selects the deme's size and threshold.
+	Beagle_ValidateParameterM(ioContext.getDemeIndex() < mPopSize->size(),
+	                          "ec.pop.size",
+	                          std::string("it has no size for the ") + uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 
 	// Log some information.
 	Beagle_LogTraceM(
 		ioContext.getSystem().getLogger(),
-		"Applying HFC migration to the " << uint2ordinal(ioContext.getDemeIndex()) << " deme");
+		"Applying HFC migration to the " << uint2ordinal(ioContext.getDemeIndex() + 1) << " deme");
 
 	// If the deme is changed.
 	bool lChanged = false;
 
 	// Update fitness threshold.
 	if(ioContext.getDemeIndex() != 0) {
-		Beagle_AssertM(mHFCPercentile->getWrappedValue() < 1.0);
+		Beagle_ValidateParameterM((mHFCPercentile->getWrappedValue() >= 0.0) && (mHFCPercentile->getWrappedValue() < 1.0),
+		                          "ec.hfc.percentile",
+		                          "The HFC percentile must be at least 0.0 and less than 1.0.");
 		const unsigned int lThresholdIndex =
 			(unsigned int)std::ceil((1.0 - mHFCPercentile->getWrappedValue()) * float(ioDeme.size() - 1));
 		std::make_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
@@ -266,6 +276,111 @@ void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
+ *  \brief Reads the breeder tree and the fitness thresholds from the operator's element.
+ *  \param inIter XML iterator on the operator's element.
+ *  \param ioSystem Evolutionary system; its factory allocates the breeder
+ *    operators and the threshold fitnesses.
+ *  \throw Beagle::IOException If the element is not named after the operator, if
+ *    a breeder element cannot be read, or if a threshold's `Fitness` element has
+ *    a missing or unknown `type` or cannot be read.
+ *
+ *  Every child element but `FitnessThresholds` is a breeder tree, read as by
+ *  Beagle::ReplacementStrategyOp::readWithSystem(). The `FitnessThresholds`
+ *  element (format in the class description) replaces the thresholds held;
+ *  without it the thresholds are emptied, as at the start of a run.
+ */
+void HierarchicalFairCompetitionOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
+		std::ostringstream lOSS;
+		lOSS << "tag <" << getName() << "> expected!" << std::flush;
+		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
+	}
+
+	setRootNode(NULL);
+	mFitnessThresholds.clear();
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if(lChild->getType() != Beagle::XML::eData) continue;
+		if(lChild->getValue() == "FitnessThresholds") {
+			mFitnessThresholds.clear();
+			for(Beagle::XML::ConstIterator lFitIter = lChild->getFirstChild(); lFitIter; ++lFitIter) {
+				if(lFitIter->getType() != Beagle::XML::eData) continue;
+				if(lFitIter->getValue() == "NullHandle") {
+					mFitnessThresholds.push_back(NULL);
+					continue;
+				}
+				if(lFitIter->getValue() != "Fitness") {
+					throw Beagle_IOExceptionNodeM(*lFitIter, "tag <Fitness> or <NullHandle> expected!");
+				}
+				const std::string&     lFitnessType = lFitIter->getAttribute("type");
+				Fitness::Alloc::Handle lFitnessAlloc =
+					castHandleT<Fitness::Alloc>(ioSystem.getFactory().getAllocator(lFitnessType));
+				if(lFitnessAlloc == NULL) {
+					std::ostringstream lOSS;
+					lOSS << "threshold fitness type '" << lFitnessType << "' is not valid!";
+					throw Beagle_IOExceptionNodeM(*lFitIter, lOSS.str());
+				}
+				Fitness::Handle lFitness = castHandleT<Fitness>(lFitnessAlloc->allocate());
+				lFitness->read(lFitIter);
+				mFitnessThresholds.push_back(lFitness);
+			}
+			continue;
+		}
+		// The node allocates and checks its operator as it reads the element.
+		BreederNode::Handle lNode = new BreederNode;
+		lNode->readWithSystem(lChild, ioSystem);
+		if(getRootNode() == NULL) {
+			setRootNode(lNode);
+		} else {
+			BreederNode::Handle lBreederChild;
+			for(lBreederChild = getRootNode(); lBreederChild->getNextSibling() != NULL;
+			    lBreederChild = lBreederChild->getNextSibling());
+			lBreederChild->setNextSibling(lNode);
+		}
+	}
+
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Writes the operator's element: the breeder tree, then the fitness thresholds.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  Writes the breeder trees as Beagle::ReplacementStrategyOp::write() does, then,
+ *  when the threshold table is not empty, the `FitnessThresholds` element read by
+ *  readWithSystem() (format in the class description).
+ */
+void HierarchicalFairCompetitionOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
+{
+	Beagle_StackTraceBeginM();
+
+	ioStreamer.openTag(getName(), inIndent);
+	for(BreederNode::Handle lNode = getRootNode(); lNode != NULL; lNode = lNode->getNextSibling()) {
+		lNode->write(ioStreamer, inIndent);
+	}
+	if(mFitnessThresholds.empty() == false) {
+		ioStreamer.openTag("FitnessThresholds", inIndent);
+		for(unsigned int i = 0; i < mFitnessThresholds.size(); ++i) {
+			if(mFitnessThresholds[i] == NULL) {
+				ioStreamer.openTag("NullHandle", inIndent);
+				ioStreamer.closeTag();
+			} else {
+				mFitnessThresholds[i]->write(ioStreamer, inIndent);
+			}
+		}
+		ioStreamer.closeTag();
+	}
+	ioStreamer.closeTag();
+
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Breeds new individuals with the breeder tree.
  *  \param inN Number of individuals to breed.
  *  \param ioDeme Deme used as the breeding pool; it is not modified.
@@ -283,7 +398,7 @@ HierarchicalFairCompetitionOp::generateIndividuals(unsigned int inN,
 	Beagle_NonNullPointerAssertM(getRootNode());
 	Beagle_LogTraceM(
 		ioContext.getSystem().getLogger(),
-		"Processing using HFC replacement strategy the" << uint2ordinal(ioContext.getDemeIndex() + 1) << " deme");
+		"Processing using HFC replacement strategy the " << uint2ordinal(ioContext.getDemeIndex() + 1) << " deme");
 	Beagle_LogTraceM(ioContext.getSystem().getLogger(), (*this));
 
 	RouletteT<unsigned int> lRoulette;

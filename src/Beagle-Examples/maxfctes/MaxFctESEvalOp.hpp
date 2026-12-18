@@ -81,7 +81,7 @@
  *  variation:
  *  | File | Main loop |
  *  |---|---|
- *  | `beagle.conf`, `maxfctes-comma.conf` | (\f$\mu\f$,\f$\lambda\f$) with Beagle::EC::MuCommaLambdaOp: each offspring is a mutated copy of a parent drawn at random, evaluated as it is bred (MaxFctESEvalOp as a breeder). MuCommaLambdaOp keeps one elite parent by default (`ec.elite.keepsize`). |
+ *  | `beagle.conf`, `maxfctes-comma.conf` | (\f$\mu\f$,\f$\lambda\f$) with Beagle::EC::MuCommaLambdaOp: each offspring is a mutated copy of a parent drawn at random, evaluated as it is bred (MaxFctESEvalOp as a breeder). Beagle::SAES::Package sets the default of `ec.elite.keepsize` to 0, so no parent survives (a plain comma strategy; 1 before 4.0.0). |
  *  | `maxfctes-plus.conf` | The same with Beagle::EC::MuPlusLambdaOp, (\f$\mu\f$+\f$\lambda\f$). |
  *  | `maxfctes-comma-non-breeder.conf` | (\f$\mu\f$,\f$\lambda\f$) in three steps: a first MuCommaLambdaOp breeds the offspring without evaluating them, MaxFctESEvalOp evaluates them as a standard operator, and a second, empty MuCommaLambdaOp cuts the deme back to `ec.pop.size`. |
  *  | `maxfctes-plus-non-breeder.conf` | (\f$\mu\f$+\f$\lambda\f$) in three steps: Beagle::EC::OversizeOp enlarges the deme to `ec.oversize.ratio` times its size with mutated individuals, MaxFctESEvalOp evaluates them, and an empty MuPlusLambdaOp keeps the `ec.pop.size` best. |

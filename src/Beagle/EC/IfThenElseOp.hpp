@@ -62,12 +62,16 @@ namespace EC
  *  operators from a parameter, for example from the command line.
  *
  *  \par Algorithm
- *  The comparison is textual: the register entry is serialized
- *  (Beagle::Object::serialize(), the text written in a configuration file) and
- *  compared with the condition value as strings. A Bool therefore compares as
- *  `0` or `1`, and a floating-point value as printed with `max_digits10`
- *  significant digits, 17 for a Double and 9 for a Float (a Double 0.1 prints as
- *  `0.10000000000000001`), so a condition on a Float or Double rarely holds. The key must be registered when operate() runs, otherwise a
+ *  The comparison is made on values of the parameter's type: the condition
+ *  value is read into a new object of the type named in the parameter's
+ *  register description, and both that object and the register entry are
+ *  serialized (Beagle::Object::serialize(), the text written in a
+ *  configuration file) and compared as strings. A Double condition `0.1` thus
+ *  matches a Double parameter set to 0.1, although both print as
+ *  `0.10000000000000001`. If the parameter has no description, or its type is
+ *  not in the factory, the condition value is compared as written. A condition
+ *  value that the type cannot read throws a Beagle::RunTimeException. The key
+ *  must be registered when operate() runs, otherwise a
  *  Beagle::RunTimeException is thrown; the test is made at each call, so a
  *  parameter changed during the run switches the branch from the next call.
  *
@@ -143,7 +147,7 @@ public:
 
 	/*!
 	 *  \brief Returns the value for which the positive set is applied.
-	 *  \return Condition value, compared as text with the serialized parameter.
+	 *  \return Condition value, compared with the parameter as a value of its type.
 	 */
 	inline std::string getConditionValue() const
 	{
@@ -237,7 +241,7 @@ public:
 
 	/*!
 	 *  \brief Sets the value for which the positive set is applied.
-	 *  \param inValue Condition value, compared as text with the serialized parameter.
+	 *  \param inValue Condition value, compared with the parameter as a value of its type.
 	 */
 	inline void setConditionValue(std::string inValue)
 	{
@@ -248,10 +252,12 @@ public:
 
 private:
 
+	std::string normalizeConditionValue(Beagle::System& ioSystem) const;
+
 	Beagle::Operator::Bag mPositiveOpSet;   //!< Operator set to execute when the condition is true.
 	Beagle::Operator::Bag mNegativeOpSet;   //!< Operator set to execute when the condition is false.
 	std::string           mConditionTag;    //!< Register key of the tested parameter.
-	std::string           mConditionValue;  //!< Serialized value for which the positive set is applied.
+	std::string           mConditionValue;  //!< Value for which the positive set is applied.
 };
 
 }

@@ -107,13 +107,7 @@ template <class T, class BaseType>
 Beagle::Object* Beagle::AllocatorT<T, BaseType>::allocate() const
 {
 	Beagle_StackTraceBeginM();
-#ifndef BEAGLE_NDEBUG
-	T* lT = new T;
-	if(!lT) throw Beagle_InternalExceptionM("Out of memory!");
-	return lT;
-#else // BEAGLE_NDEBUG
 	return new T;
-#endif // BEAGLE_NDEBUG
 	Beagle_StackTraceEndM();
 }
 
@@ -130,15 +124,8 @@ template <class T, class BaseType>
 Beagle::Object* Beagle::AllocatorT<T, BaseType>::clone(const Beagle::Object& inOriginal) const
 {
 	Beagle_StackTraceBeginM();
-#ifndef BEAGLE_NDEBUG
-	const T& lOrigT = castObjectT<const T&>(inOriginal);
-	T*       lCopy = new T(lOrigT);
-	if(!lCopy) throw Beagle_InternalExceptionM("Out of memory!");
-	return lCopy;
-#else // BEAGLE_NDEBUG
 	const T& lOrigT = castObjectT<const T&>(inOriginal);
 	return new T(lOrigT);
-#endif // BEAGLE_NDEBUG
 	Beagle_StackTraceEndM();
 }
 

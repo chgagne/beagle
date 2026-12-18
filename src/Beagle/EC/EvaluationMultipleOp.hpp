@@ -252,6 +252,7 @@ protected:
 		std::vector<unsigned int> mIndices;  //!< Positions in the group, in increasing order.
 	};
 
+	void                      checkGroupSizes() const;
 	virtual unsigned int      enlargeGroup(Beagle::Individual::Bag& ioIndividuals, Beagle::Context::Bag& ioContexts);
 	virtual Case::Bag::Handle pruneIgnorableCases(unsigned int inNumToIgnore);
 	virtual void              setupCases(unsigned int inSize, Beagle::Context& ioContext);

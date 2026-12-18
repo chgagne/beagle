@@ -162,32 +162,16 @@ void BreederNode::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSy
 
 	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if(lChild->getType() == Beagle::XML::eData) {
-			std::string       lOpName = lChild->getValue();
-			Allocator::Handle lOpAlloc = ioSystem.getFactory().getAllocator(lOpName);
-			if(lOpAlloc == NULL) {
-				std::ostringstream lOSS;
-				lOSS << "Operator named '" << lOpName << "' is unknown to the object factory!";
-				throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
-			}
-
-			// Checked here: castHandleT does not check the type in a Release build.
-			Object::Handle lObject = lOpAlloc->allocate();
-			if(dynamic_cast<BreederOp*>(lObject.getPointer()) == NULL) {
-				std::ostringstream lOSS;
-				lOSS << "Operator '" << lOpName << "' is not a breeder operator!";
-				throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
-			}
-			PointerT<BreederOp, Operator::Handle> lOp = castHandleT<BreederOp>(lObject);
-			lOp->setName(ioSystem.getFactory().resolveTypeName(lOpName));
+			// The child node allocates and checks its operator as it reads the element.
+			BreederNode::Handle lNode = new BreederNode;
+			lNode->readWithSystem(lChild, ioSystem);
 			if(getFirstChild() == NULL) {
-				setFirstChild(new BreederNode(lOp));
-				getFirstChild()->readWithSystem(lChild, ioSystem);
+				setFirstChild(lNode);
 			} else {
 				PointerT<BreederNode, Object::Handle> lBreederChild;
 				for(lBreederChild = getFirstChild(); lBreederChild->getNextSibling() != NULL;
 				    lBreederChild = lBreederChild->getNextSibling());
-				lBreederChild->setNextSibling(new BreederNode(lOp));
-				lBreederChild->getNextSibling()->readWithSystem(lChild, ioSystem);
+				lBreederChild->setNextSibling(lNode);
 			}
 		}
 	}

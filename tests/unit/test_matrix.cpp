@@ -159,7 +159,7 @@ TEST_CASE("Beagle::Matrix reads and writes the XML of PACC::Matrix")
 	CHECK_THROWS_AS(lBad.read(lBadDocument.getFirstDataTag()), Beagle::IOException);
 	std::istringstream    lRaggedISS("<Matrix>1,2;3</Matrix>");
 	Beagle::XML::Document lRaggedDocument(lRaggedISS);
-	CHECK_THROWS_AS(lBad.read(lRaggedDocument.getFirstDataTag()), std::runtime_error);
+	CHECK_THROWS_AS(lBad.read(lRaggedDocument.getFirstDataTag()), Beagle::IOException);
 
 	// A 'rows' or 'cols' attribute that is not a number, or out of range, is an IOException naming it.
 	const char* lBadAttributes[] = {"rows=\"abc\" cols=\"2\"", "rows=\"2\" cols=\"x\"",

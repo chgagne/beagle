@@ -107,11 +107,12 @@
  *  next one of its trace, and otherwise appends the operator and the action to
  *  the existing entry: this is how the evaluation of a new individual joins the
  *  entry of the crossover or mutation that made it. When the individual's
- *  fitness is missing or invalid, that is just after a change, the new entry
- *  receives a copy of the individual; when a later trace comes with a valid
- *  fitness, the fitness is copied into the stored individual if it has none
- *  yet. trace() therefore relies on IDs and variations being traced in order,
- *  each one when it is allocated; the library operators do so, and those that
+ *  fitness is missing or invalid, that is just after a change, the entry
+ *  receives a copy of the individual (replacing an earlier copy); when a later
+ *  trace comes with a valid fitness, the fitness is copied into the stored
+ *  individual if it has none yet. trace() therefore needs IDs and variations to
+ *  be traced in order, each one when it is allocated, and refuses a gap; the
+ *  library operators do so, and those that
  *  run in OpenMP parallel regions make the allocation and the trace together
  *  in a critical section named `Beagle_History`.
  *

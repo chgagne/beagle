@@ -132,8 +132,9 @@ TEST_CASE("MigrationGridOp builds a balanced map when the last row is incomplete
 
 TEST_CASE("MigrationGridOp wraps the incomplete last row of a toroidal grid")
 {
-	// Five demes on a toroidal grid two demes wide: 0 1 / 2 3 / 4. Deme 4 is
-	// its own western and eastern neighbour.
+	// Five demes on a toroidal grid two demes wide: 0 1 / 2 3 / 4. Deme 4 would
+	// be its own western and eastern neighbour; it sent migrants to itself up to
+	// Phase 10 PR D (ledger EC-2), and now sends none.
 	Beagle::System::Handle lSystem = new Beagle::System;
 	lSystem->addPackage(new Beagle::EC::Package);
 	GridOp lOp;
@@ -146,6 +147,23 @@ TEST_CASE("MigrationGridOp wraps the incomplete last row of a toroidal grid")
 	lNbMigrants->getWrappedValue() = 1;
 	CHECK_NOTHROW(lOp.init(*lSystem));
 	REQUIRE(lOp.getMap().size() == 5);
-	const std::vector<unsigned int> lExpected = {1, 0, 1, 0, 1};
+	const std::vector<unsigned int> lExpected = {1, 0, 1, 0, 0};
 	CHECK(lOp.getMap()[4] == lExpected);
+}
+
+TEST_CASE("MigrationGridOp sends no migrants from a deme to itself")
+{
+	// Five demes on the default toroidal grid, three demes wide: 0 1 2 / 3 4.
+	// Deme 2 is alone in its column, which wrapped onto itself.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::EC::Package);
+	GridOp lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::UIntArray::Handle lPopSize = Beagle::castHandleT<Beagle::UIntArray>(lSystem->getRegister()["ec.pop.size"]);
+	lPopSize->resize(5, 10);
+	Beagle::UInt::Handle lNbMigrants = Beagle::castHandleT<Beagle::UInt>(lSystem->getRegister()["ec.mig.size"]);
+	lNbMigrants->getWrappedValue() = 1;
+	CHECK_NOTHROW(lOp.init(*lSystem));
+	REQUIRE(lOp.getMap().size() == 5);
+	for(unsigned int i = 0; i < 5; ++i) CHECK(lOp.getMap()[i][i] == 0);
 }

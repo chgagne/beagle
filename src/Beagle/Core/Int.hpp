@@ -553,12 +553,11 @@ inline Beagle::Int& operator/=(Beagle::Int& inLeftInt, const Beagle::Int& inRigh
  *  \brief Divides a Beagle::Int by an int, in place.
  *  \param inLeftInt Wrapper modified.
  *  \param inRightInt Right operand.
- *  \return A copy of \p inLeftInt after the change. Unlike the other compound
- *    assignments, this one returns a copy, not a reference.
+ *  \return Reference to \p inLeftInt, after the change.
  *
  *  Integer division, truncated toward zero.
  */
-inline Beagle::Int operator/=(Beagle::Int& inLeftInt, int inRightInt)
+inline Beagle::Int& operator/=(Beagle::Int& inLeftInt, int inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftInt.getWrappedValue() /= inRightInt;

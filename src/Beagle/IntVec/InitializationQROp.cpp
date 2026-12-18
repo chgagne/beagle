@@ -98,8 +98,10 @@ void IntVec::InitializationQROp::init(System& ioSystem)
  *  \param outIndividual Individual to initialize; its genotypes are removed first.
  *  \param ioContext Evolutionary context; its system's factory, QuasiRandom
  *    component and logger are used.
- *  \throw Beagle::RunTimeException If `intvec.init.vectorsize` is 0 (Debug
- *    builds only).
+ *  \throw Beagle::ValidationException If `intvec.init.vectorsize` is 0,
+ *    if a bound array is empty, or if a maximum is below its minimum.
+ *  \throw Beagle::RunTimeException If the dimensionality of the `QuasiRandom`
+ *    component differs from `intvec.init.vectorsize` (since 4.0 in every build).
  *
  *  See the class description for the scaling and the precondition on the
  *  component's dimensionality.
@@ -107,19 +109,14 @@ void IntVec::InitializationQROp::init(System& ioSystem)
 void IntVec::InitializationQROp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-#ifndef BEAGLE_NDEBUG
-	if(mIntVectorSize->getWrappedValue() == 0) {
-		string lMessage = "IntVec::InitializationQROp::initIndividual: ";
-		lMessage += "integer vector size parameter is zero; ";
-		lMessage += "could not initialize the individuals!";
-		throw Beagle_RunTimeExceptionM(lMessage);
-	}
-#endif // BEAGLE_NDEBUG
+	Beagle_ValidateParameterM(mIntVectorSize->getWrappedValue() > 0, "intvec.init.vectorsize", "0");
 	const Factory&                       lFactory = ioContext.getSystem().getFactory();
 	IntVec::IntegerVector::Alloc::Handle lIntegerVectorAlloc =
 		castHandleT<IntVec::IntegerVector::Alloc>(lFactory.getConceptAllocator("Genotype"));
 	IntVec::IntegerVector::Handle lIntegerVector = castHandleT<IntVec::IntegerVector>(lIntegerVectorAlloc->allocate());
 	lIntegerVector->resize(mIntVectorSize->getWrappedValue());
+	Beagle_ValidateParameterM(!mMaxInitValue->empty(), "intvec.init.maxvalue", "empty");
+	Beagle_ValidateParameterM(!mMinInitValue->empty(), "intvec.init.minvalue", "empty");
 	outIndividual.clear();
 	outIndividual.push_back(lIntegerVector);
 	std::vector<long> lMaxValue(mIntVectorSize->getWrappedValue());
@@ -127,7 +124,7 @@ void IntVec::InitializationQROp::initIndividual(Beagle::Individual& outIndividua
 	for(unsigned int j = 0; j < lIntegerVector->size(); ++j) {
 		lMaxValue[j] = j < mMaxInitValue->size() ? (*mMaxInitValue)[j] : mMaxInitValue->back();
 		lMinValue[j] = j < mMinInitValue->size() ? (*mMinInitValue)[j] : mMinInitValue->back();
-		Beagle_AssertM(lMaxValue[j] >= lMinValue[j]);
+		Beagle_ValidateParameterM(lMaxValue[j] >= lMinValue[j], "intvec.init.maxvalue", "below intvec.init.minvalue");
 		// getIntegerSequence() draws from [min, max); the bounds are inclusive, as in
 		// the non-quasi-random operators, so the upper bound is passed as max+1
 		// (a long: no overflow for INT_MAX). min == max gives min.
@@ -136,6 +133,13 @@ void IntVec::InitializationQROp::initIndividual(Beagle::Individual& outIndividua
 	std::vector<long>   lQRValues(mIntVectorSize->getWrappedValue());
 	QuasiRandom::Handle lQRComponent =
 		castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
+	if(lQRComponent->getDimensionality() != mIntVectorSize->getWrappedValue()) {
+		std::ostringstream lOSS;
+		lOSS << "'" << getName() << "' initializes integer vectors of " << mIntVectorSize->getWrappedValue();
+		lOSS << " values, but the QuasiRandom component has dimensionality " << lQRComponent->getDimensionality();
+		lOSS << " (set up by another operator with another 'intvec.init.vectorsize')!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
 #pragma omp critical(Beagle_QuasiRandom)
 	lQRComponent->getIntegerSequence(lQRValues, lMinValue, lMaxValue);
 	for(unsigned int j = 0; j < lIntegerVector->size(); ++j) (*lIntegerVector)[j] = lQRValues[j];

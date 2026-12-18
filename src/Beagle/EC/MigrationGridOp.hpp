@@ -83,8 +83,8 @@ namespace EC
  *  sends to 2 and 6, deme 2 to 0, deme 6 to 0. Two demes that are neighbours
  *  in two directions (a column of two demes, as 1 and 4 or 2 and 5 here) get a
  *  single map entry, so they exchange `ec.mig.size` individuals, not twice that.
- *  A row or a column of one deme (deme 6 in its row) wraps onto itself, and the
- *  deme sends migrants to itself. A torus needs at least five demes: below
+ *  A row or a column of one deme (deme 6 in its row) would wrap onto itself;
+ *  that link is dropped, since a deme does not send migrants to itself. A torus needs at least five demes: below
  *  that, init() logs a warning and builds a grid without wrapping, without
  *  changing the register value.
  *

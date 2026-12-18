@@ -78,8 +78,10 @@ namespace SAES
  *  dimension. The draws use the system's randomizer, one per pair.
  *
  *  \par
- *  A vector size of 0 is reported (Beagle::RunTimeException) only in Debug
- *  builds; other builds make individuals with an empty genotype.
+ *  A vector size of 0, or an empty bound, mean or strategy array, throws a
+ *  Beagle::ValidationException (since 4.0 in every build; before, only Debug
+ *  builds reported a size of 0, and other builds made individuals with an
+ *  empty genotype).
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |

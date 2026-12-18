@@ -197,10 +197,10 @@ void STGP::InitFullConstrainedOp::registerParams(Beagle::System& ioSystem)
  *    tree).
  *  \return Size of the tree or subtree built, never 0.
  *  \throw Beagle::ValidationException If `gp.try` is 0.
+ *  \throw Beagle::RunTimeException If 1000 calls build no valid tree.
  *
- *  Calls initConstrainedSubTreeFull() until it succeeds, without limit (see the
- *  class description: it does not return when no valid tree of that depth
- *  exists).
+ *  Calls initConstrainedSubTreeFull() until it succeeds, at most 1000 times (see
+ *  the class description).
  */
 unsigned int STGP::InitFullConstrainedOp::initTree(GP::Tree& outTree,
                                                    unsigned int /*inMinDepth*/,
@@ -219,10 +219,17 @@ unsigned int STGP::InitFullConstrainedOp::initTree(GP::Tree& outTree,
 			uint2str(lDepth) + std::string(") to initialize the ") +
 			uint2ordinal(ioContext.getGenotypeIndex() + 1) + std::string(" tree."));
 
-	unsigned int lSubTreeSize;
-	do {
-		lSubTreeSize = initConstrainedSubTreeFull(outTree, lDepth, ioContext);
-	} while(lSubTreeSize == 0);
-	return lSubTreeSize;
+	// A typed primitive set may admit no valid tree at all: give up after a bound
+	// on the restarts instead of looping forever.
+	const unsigned int lMaxRestarts = 1000;
+	for(unsigned int lRestart = 0; lRestart < lMaxRestarts; ++lRestart) {
+		const unsigned int lSubTreeSize = initConstrainedSubTreeFull(outTree, lDepth, ioContext);
+		if(lSubTreeSize != 0) return lSubTreeSize;
+	}
+	std::ostringstream lOSS;
+	lOSS << "Could not build a valid tree with the constrained 'full' method in " << lMaxRestarts;
+	lOSS << " restarts: check that the primitive set of the " << uint2ordinal(ioContext.getGenotypeIndex() + 1);
+	lOSS << " tree has primitives of the types its root and arguments need";
+	throw Beagle_RunTimeExceptionM(lOSS.str());
 	Beagle_StackTraceEndM();
 }

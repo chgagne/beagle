@@ -94,9 +94,10 @@ namespace IntVec
     \endverbatim
  *  No published reference is given in the code.
  *
- *  \pre Each genotype is a permutation of 0 to its size - 1. Otherwise the
- *    operator fails a Debug assertion or, in Release builds, writes out of the
- *    offspring's bounds.
+ *  \pre Each genotype is a permutation of 0 to its size - 1. An index that fits
+ *    in neither offspring, or is already placed in both, throws a
+ *    Beagle::RunTimeException in every build (since 4.0; Release builds wrote
+ *    out of the offspring's bounds); the pair may then be partly changed.
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |

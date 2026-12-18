@@ -538,12 +538,11 @@ inline Beagle::ULong& operator/=(Beagle::ULong& inLeftULong, const Beagle::ULong
  *  \brief Divides a Beagle::ULong by an unsigned long, in place.
  *  \param inLeftULong Wrapper modified.
  *  \param inRightULong Right operand.
- *  \return A copy of \p inLeftULong after the change. Unlike the other compound
- *    assignments, this one returns a copy, not a reference.
+ *  \return Reference to \p inLeftULong, after the change.
  *
  *  Integer division, truncated.
  */
-inline Beagle::ULong operator/=(Beagle::ULong& inLeftULong, unsigned long inRightULong)
+inline Beagle::ULong& operator/=(Beagle::ULong& inLeftULong, unsigned long inRightULong)
 {
 	Beagle_StackTraceBeginM();
 	inLeftULong.getWrappedValue() /= inRightULong;

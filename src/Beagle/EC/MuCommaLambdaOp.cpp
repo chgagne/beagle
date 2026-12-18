@@ -195,7 +195,7 @@ void MuCommaLambdaOp::operate(Deme& ioDeme, Context& ioContext)
 		lOffsprings.push_back(lBredIndiv);
 	}
 
-	Beagle_AssertM(lOffsprings.size() > ioDeme.size());
+	Beagle_AssertM(lOffsprings.size() >= ioDeme.size());
 	for(unsigned int i = 0; i < lOffsprings.size(); ++i) {
 		if((lOffsprings[i]->getFitness() == NULL) || (lOffsprings[i]->getFitness()->isValid() == false)) {
 			ioDeme.clear();

@@ -76,8 +76,8 @@ namespace GP
  *  The primitive super set predefines `ARG` (Double), `ARGI` (Int) and `ARGB`
  *  (Bool), all in eCaching mode.
  *
- *  deparse() is not available: writing a tree that holds an argument as an
- *  expression (Beagle::GP::Tree::deparse()) throws.
+ *  deparse() writes an argument as its name and index, `ARG0` for the first
+ *  argument of the called tree.
  *
  *  \sa Beagle::GP::Argument, Beagle::GP::ADF, Beagle::GP::Module
  */
@@ -148,15 +148,16 @@ Beagle::GP::ArgumentT<T>::ArgumentT(Beagle::GP::Argument::SharedData::Handle inS
 
 
 /*!
- *  \brief Not implemented for arguments.
- *  \param lSubTrees Unused.
- *  \return Never returns.
- *  \throw Beagle::InternalException Always.
+ *  \brief Writes the argument in an expression as its name followed by its index.
+ *  \param lSubTrees Unused (an argument has no child).
+ *  \return For example `ARG0` for the first argument of the called tree (the
+ *    index is the `id` attribute of the XML node); the name alone for a generator.
  */
 template <class T>
 std::string Beagle::GP::ArgumentT<T>::deparse(std::vector<std::string>& /*lSubTrees*/) const
 {
-	throw Beagle_UndefinedMethodInternalExceptionM("deparse", "GP::ArgumentT<T>", getName());
+	if(getIndex() == eGenerator) return getName();
+	return getName() + uint2str(getIndex());
 }
 
 

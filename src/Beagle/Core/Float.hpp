@@ -307,9 +307,9 @@ inline Beagle::Float operator+(const Beagle::Float& inLeftFloat, float inRightFl
  *  \brief Adds two Float values in place.
  *  \param inLeftFloat Value modified: its wrapped value becomes \p inLeftFloat + \p inRightFloat.
  *  \param inRightFloat Right operand.
- *  \return A copy of \p inLeftFloat after the operation (not a reference to it).
+ *  \return Reference to \p inLeftFloat, after the change.
  */
-inline Beagle::Float operator+=(Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
+inline Beagle::Float& operator+=(Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
 	Beagle_StackTraceBeginM();
 	inLeftFloat.getWrappedValue() += inRightFloat.getWrappedValue();
@@ -322,9 +322,9 @@ inline Beagle::Float operator+=(Beagle::Float& inLeftFloat, const Beagle::Float&
  *  \brief Adds a \c float to a Float in place.
  *  \param inLeftFloat Value modified: its wrapped value becomes \p inLeftFloat + \p inRightFloat.
  *  \param inRightFloat Right operand.
- *  \return A copy of \p inLeftFloat after the operation (not a reference to it).
+ *  \return Reference to \p inLeftFloat, after the change.
  */
-inline Beagle::Float operator+=(Beagle::Float& inLeftFloat, float inRightFloat)
+inline Beagle::Float& operator+=(Beagle::Float& inLeftFloat, float inRightFloat)
 {
 	Beagle_StackTraceBeginM();
 	inLeftFloat.getWrappedValue() += inRightFloat;
@@ -365,9 +365,9 @@ inline Beagle::Float operator-(const Beagle::Float& inLeftFloat, float inRightFl
  *  \brief Subtracts a Float from a Float in place.
  *  \param inLeftFloat Value modified: its wrapped value becomes \p inLeftFloat - \p inRightFloat.
  *  \param inRightFloat Right operand.
- *  \return A copy of \p inLeftFloat after the operation (not a reference to it).
+ *  \return Reference to \p inLeftFloat, after the change.
  */
-inline Beagle::Float operator-=(Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
+inline Beagle::Float& operator-=(Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
 	Beagle_StackTraceBeginM();
 	inLeftFloat.getWrappedValue() -= inRightFloat.getWrappedValue();
@@ -380,9 +380,9 @@ inline Beagle::Float operator-=(Beagle::Float& inLeftFloat, const Beagle::Float&
  *  \brief Subtracts a \c float from a Float in place.
  *  \param inLeftFloat Value modified: its wrapped value becomes \p inLeftFloat - \p inRightFloat.
  *  \param inRightFloat Right operand.
- *  \return A copy of \p inLeftFloat after the operation (not a reference to it).
+ *  \return Reference to \p inLeftFloat, after the change.
  */
-inline Beagle::Float operator-=(Beagle::Float& inLeftFloat, float inRightFloat)
+inline Beagle::Float& operator-=(Beagle::Float& inLeftFloat, float inRightFloat)
 {
 	Beagle_StackTraceBeginM();
 	inLeftFloat.getWrappedValue() -= inRightFloat;
@@ -423,9 +423,9 @@ inline Beagle::Float operator*(const Beagle::Float& inLeftFloat, float inRightFl
  *  \brief Multiplies two Float values in place.
  *  \param inLeftFloat Value modified: its wrapped value becomes \p inLeftFloat * \p inRightFloat.
  *  \param inRightFloat Right operand.
- *  \return A copy of \p inLeftFloat after the operation (not a reference to it).
+ *  \return Reference to \p inLeftFloat, after the change.
  */
-inline Beagle::Float operator*=(Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
+inline Beagle::Float& operator*=(Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
 	Beagle_StackTraceBeginM();
 	inLeftFloat.getWrappedValue() *= inRightFloat.getWrappedValue();
@@ -438,9 +438,9 @@ inline Beagle::Float operator*=(Beagle::Float& inLeftFloat, const Beagle::Float&
  *  \brief Multiplies a Float by a \c float in place.
  *  \param inLeftFloat Value modified: its wrapped value becomes \p inLeftFloat * \p inRightFloat.
  *  \param inRightFloat Right operand.
- *  \return A copy of \p inLeftFloat after the operation (not a reference to it).
+ *  \return Reference to \p inLeftFloat, after the change.
  */
-inline Beagle::Float operator*=(Beagle::Float& inLeftFloat, float inRightFloat)
+inline Beagle::Float& operator*=(Beagle::Float& inLeftFloat, float inRightFloat)
 {
 	Beagle_StackTraceBeginM();
 	inLeftFloat.getWrappedValue() *= inRightFloat;
@@ -481,9 +481,9 @@ inline Beagle::Float operator/(const Beagle::Float& inLeftFloat, float inRightFl
  *  \brief Divides a Float by a Float in place.
  *  \param inLeftFloat Value modified: its wrapped value becomes \p inLeftFloat / \p inRightFloat.
  *  \param inRightFloat Right operand.
- *  \return A copy of \p inLeftFloat after the operation (not a reference to it).
+ *  \return Reference to \p inLeftFloat, after the change.
  */
-inline Beagle::Float operator/=(Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
+inline Beagle::Float& operator/=(Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
 	Beagle_StackTraceBeginM();
 	inLeftFloat.getWrappedValue() /= inRightFloat.getWrappedValue();
@@ -496,9 +496,9 @@ inline Beagle::Float operator/=(Beagle::Float& inLeftFloat, const Beagle::Float&
  *  \brief Divides a Float by a \c float in place.
  *  \param inLeftFloat Value modified: its wrapped value becomes \p inLeftFloat / \p inRightFloat.
  *  \param inRightFloat Right operand.
- *  \return A copy of \p inLeftFloat after the operation (not a reference to it).
+ *  \return Reference to \p inLeftFloat, after the change.
  */
-inline Beagle::Float operator/=(Beagle::Float& inLeftFloat, float inRightFloat)
+inline Beagle::Float& operator/=(Beagle::Float& inLeftFloat, float inRightFloat)
 {
 	Beagle_StackTraceBeginM();
 	inLeftFloat.getWrappedValue() /= inRightFloat;

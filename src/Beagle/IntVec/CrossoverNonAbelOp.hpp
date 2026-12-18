@@ -78,7 +78,9 @@ namespace IntVec
  *
  *  \pre The values of each genotype are valid positions in the other one (for
  *    permutations of 0 to \e n - 1 of the same size, always true). Otherwise
- *    the operator reads out of bounds. Positions past \e n are left unchanged.
+ *    mate() throws a Beagle::RunTimeException before changing the pair (since
+ *    4.0; the operator read out of bounds). Positions past \e n are left
+ *    unchanged.
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |

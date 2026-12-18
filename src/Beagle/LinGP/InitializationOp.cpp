@@ -119,70 +119,37 @@ void LinGP::InitializationOp::registerParams(Beagle::System& ioSystem)
  *  \param outIndividual Individual initialized; its genotypes are replaced.
  *  \param ioContext Evolutionary context; it must be a Beagle::LinGP::Context. The
  *    system's randomizer, factory, logger and instruction super set are used.
- *  \throw Beagle::RunTimeException In a Debug build, if the size parameters are
- *    empty, differ in number of values, hold a 0, or have a minimum above its
- *    maximum; in every build, if the system has no component named
- *    `LinGP-InstructionSuperSet`.
+ *  \throw Beagle::ValidationException If the size parameters are empty, differ
+ *    in number of values, hold a minimum that is not above 0, or have a minimum
+ *    above its maximum.
+ *  \throw Beagle::RunTimeException If the system has no component named
+ *    `LinGP-InstructionSuperSet`, or its super set has fewer instruction sets
+ *    than there are programs, or one of them is empty.
  *
  *  See the class description for the algorithm.
  */
 void LinGP::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
                                              Beagle::Context&    ioContext)
 {
-#ifndef BEAGLE_NDEBUG
-	if(mMinInitSize->size() == 0) {
-		std::string lMessage = "LinGP::InitializationOp::initIndividual: ";
-		lMessage += "Size of the minimum iniitalization size parameter is zero. ";
-		lMessage += "Could not initialize the individuals!";
-		throw Beagle_RunTimeExceptionM(lMessage);
-	}
-	if(mMaxInitSize->size() == 0) {
-		std::string lMessage = "LinGP::InitializationOp::initIndividual: ";
-		lMessage += "Size of the maximum iniitalization size parameter is zero. ";
-		lMessage += "Could not initialize the individuals!";
-		throw Beagle_RunTimeExceptionM(lMessage);
-	}
-	if(mMinInitSize->size() != mMaxInitSize->size()) {
-		std::string lMessage = "LinGP::InitializationOp::initIndividual: ";
-		lMessage += "Size of the maximum and minimum iniitalization size parameter mismatch. ";
-		lMessage += "Could not initialize the individuals!";
-		throw Beagle_RunTimeExceptionM(lMessage);
-	}
-
+	Beagle_ValidateParameterM(mMinInitSize->size() > 0, "lingp.init.minsize", "no value");
+	Beagle_ValidateParameterM(mMaxInitSize->size() == mMinInitSize->size(), "lingp.init.maxsize",
+	                          "not as many values as lingp.init.minsize");
 	for(unsigned int k = 0; k < mMinInitSize->size(); k++) {
-		if((*mMinInitSize)[k] == 0) {
-			std::string lMessage = "LinGP::InitializationOp::initIndividual: Value of the ";
-			lMessage += uint2ordinal(k + 1);
-			lMessage += " minimum initialization size parameter is zero. ";
-			lMessage += "Could not initialize the individuals!";
-			throw Beagle_RunTimeExceptionM(lMessage);
-		}
-		if((*mMaxInitSize)[k] == 0) {
-			std::string lMessage = "LinGP::InitializationOp::initIndividual: Value of the ";
-			lMessage += uint2ordinal(k + 1);
-			lMessage += " maximum initialization size parameter is zero. ";
-			lMessage += "Could not initialize the individuals!";
-			throw Beagle_RunTimeExceptionM(lMessage);
-		}
-		if((*mMinInitSize)[k] > (*mMaxInitSize)[k]) {
-			std::string lMessage = "LinGP::InitializationOp::initIndividual: Value of the ";
-			lMessage += uint2ordinal(k + 1);
-			lMessage += " minimum initialization size parameter is bigger than ";
-			lMessage += "maximum initialization size parameter. ";
-			lMessage += "Could not initialize the individuals!";
-			throw Beagle_RunTimeExceptionM(lMessage);
-		}
+		Beagle_ValidateParameterM((*mMinInitSize)[k] > 0, "lingp.init.minsize",
+		                          std::string("value ") + uint2str(k + 1) + " not >0");
+		Beagle_ValidateParameterM((*mMaxInitSize)[k] >= (*mMinInitSize)[k], "lingp.init.maxsize",
+		                          std::string("value ") + uint2str(k + 1) + " below the minimum size");
 	}
-#endif // BEAGLE_NDEBUG
 
 	Beagle_LogVerboseM(
 		ioContext.getSystem().getLogger(),
 		std::string("Resizing the individual to ") +
 			uint2str(mMinInitSize->size()) + " programs");
-	outIndividual.resize(mMinInitSize->size());
 	LinGP::Context&                    lLinGPContext = castObjectT<LinGP::Context&>(ioContext);
 	LinGP::InstructionSuperSet::Handle lInsSS =
 		castHandleT<LinGP::InstructionSuperSet>(lLinGPContext.getSystem().getComponent("LinGP-InstructionSuperSet"));
+	lInsSS->checkInstructionSets(mMinInitSize->size());
+	outIndividual.resize(mMinInitSize->size());
 
 	const Factory&                lFactory = ioContext.getSystem().getFactory();
 	LinGP::Program::Alloc::Handle lProgramAlloc =

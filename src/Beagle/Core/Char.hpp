@@ -508,9 +508,9 @@ inline Beagle::Char& operator/=(Beagle::Char& inLeftChar, const Beagle::Char& in
  *  \brief   Applies `/=` with a char to a Char in place (integer division, undefined if the divisor is 0).
  *  \param   inLeftChar Char modified.
  *  \param   inRightChar Right operand.
- *  \return  A copy of \p inLeftChar after the operation (this overload returns by value).
+ *  \return Reference to \p inLeftChar, after the change.
  */
-inline Beagle::Char operator/=(Beagle::Char& inLeftChar, char inRightChar)
+inline Beagle::Char& operator/=(Beagle::Char& inLeftChar, char inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftChar.getWrappedValue() /= inRightChar;

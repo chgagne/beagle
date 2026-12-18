@@ -64,8 +64,8 @@ namespace IntVec
  *  `intvec.init.vectorsize`. The vector is filled with 0, 1, ..., \e n - 1 and
  *  shuffled with Beagle::randomShuffle(), which draws a uniform random
  *  permutation (in the libstdc++ draw order, the same on every platform). A
- *  vector size of 0 throws a Beagle::RunTimeException in Debug builds only; a
- *  Release build creates empty vectors.
+ *  vector size of 0 throws a Beagle::ValidationException (since 4.0 in every
+ *  build; a Release build created empty vectors).
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |

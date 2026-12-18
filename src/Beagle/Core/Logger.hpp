@@ -497,8 +497,8 @@ namespace Beagle
  *  destructor calls Beagle::Logger::logObject(), and the object is written as
  *  XML with its own write() method (a `Stats` or an individual, for example).
  *  When text follows the object, the object is first serialized into the text,
- *  and the line is written with logMessage(). An object streamed after some text
- *  is serialized into the text at once. The object is referred to, not copied:
+ *  and the line is written with logMessage(); so is a second object. An object
+ *  streamed after some text is serialized into the text at once. The object is referred to, not copied:
  *  it must outlive the entry, which the macros ensure.
  *
  *  \par Before initialization
@@ -870,17 +870,21 @@ inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, std::st
  *  Does nothing if the line is skipped. If the line's text is empty, the entry
  *  remembers the object, to be logged as XML by Beagle::Logger::logObject() if
  *  nothing else follows; otherwise the object's serialize() text is appended. A
- *  second object streamed into a line that holds only an object replaces it: the
- *  first one is not logged.
+ *  second object streamed into a line that holds only an object turns the line
+ *  into text: both objects are serialized into it, in order.
  */
 inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, const Beagle::Object& inObject)
 {
 	Beagle_StackTraceBeginM();
 	if(ioEntry.mSkip) return ioEntry;
-	if(ioEntry.str().empty())
+	if(ioEntry.str().empty() && (ioEntry.mObject == NULL))
 		ioEntry.mObject = &inObject;
 	else {
 		std::ostringstream& lOSS = ioEntry;
+		if(ioEntry.mObject != NULL) {
+			lOSS << ioEntry.mObject->serialize();
+			ioEntry.mObject = NULL;
+		}
 		lOSS << inObject.serialize();
 	}
 	return ioEntry;

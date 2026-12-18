@@ -34,6 +34,7 @@
 #include "Beagle/IntVec.hpp"
 
 #include <algorithm>
+#include <sstream>
 #include <string>
 
 using namespace Beagle;
@@ -82,6 +83,8 @@ void Beagle::IntVec::CrossoverIndicesOp::registerParams(Beagle::System& ioSystem
  *  \param ioIndiv2 Second parent, replaced by the second offspring.
  *  \param ioContext2 Context of the second individual; not used.
  *  \return False if one individual has no genotype; true otherwise.
+ *  \throw Beagle::RunTimeException If an index fits in neither genotype, or is
+ *    already placed in both; the genotypes may then be partly changed.
  *
  *  Crosses each pair of genotypes present in both individuals, as described in
  *  the class description; the genotypes must be permutations of indices.
@@ -129,8 +132,12 @@ bool Beagle::IntVec::CrossoverIndicesOp::mate(Beagle::Individual& ioIndiv1,
 			}
 			// Insert selected index in appropriate integer vector.
 			if((lSelectedIndex >= lIntVector1->size()) || lSelected1[lSelectedIndex]) {
-				Beagle_AssertM(lSelectedIndex < lIntVector2->size());
-				Beagle_AssertM(lSelected2[lSelectedIndex] == false);
+				if((lSelectedIndex >= lIntVector2->size()) || lSelected2[lSelectedIndex]) {
+					std::ostringstream lOSS;
+					lOSS << "IntVec::CrossoverIndicesOp: index " << int(lSelectedIndex);
+					lOSS << " is out of range for both integer vectors, or appears more than twice";
+					throw Beagle_RunTimeExceptionM(lOSS.str());
+				}
 				Beagle_AssertM(lCount2 < lIntVector2->size());
 				(*lIntVector2)[lCount2++] = lSelectedIndex;
 				lSelected2[lSelectedIndex] = true;

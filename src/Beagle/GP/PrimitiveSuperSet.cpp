@@ -203,7 +203,9 @@ void GP::PrimitiveSuperSet::readWithSystem(Beagle::XML::ConstIterator inIter, Be
 			GP::PrimitiveSet::Handle lPrimitSet =
 				castHandleT<GP::PrimitiveSet>(lPrimitSetsAlloc->allocate());
 			if(mPrimitSets.size() < lPreviousSets.size()) {
+#ifdef BEAGLE_HAVE_RTTI
 				lPrimitSet->setRootType(lPreviousSets[mPrimitSets.size()]->getRootType());
+#endif // BEAGLE_HAVE_RTTI
 				const std::map<std::string, std::string>& lAliases = lPreviousSets[mPrimitSets.size()]->getAliases();
 				for(std::map<std::string, std::string>::const_iterator lIt = lAliases.begin(); lIt != lAliases.end(); ++lIt)
 					lPrimitSet->addAlias(lIt->first, lIt->second);

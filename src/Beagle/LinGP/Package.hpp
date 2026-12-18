@@ -69,8 +69,9 @@ namespace LinGP
  *    `ec.repro.prob` (before 4.0 the initialization operator registered the
  *    reproduction probability under its own name);
  *  - adds an empty Beagle::LinGP::InstructionSuperSet to the system, unless a
- *    component named `LinGP-InstructionSuperSet` is already there (see the
- *    warning in Beagle::LinGP::InstructionSuperSet about its name).
+ *    component named `LinGP-InstructionSuperSet` is already there. The program
+ *    then fetches it with `getComponent("LinGP-InstructionSuperSet")` and
+ *    inserts its instruction sets.
  *
  *  | Concept | Default |
  *  |---|---|

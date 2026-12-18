@@ -59,15 +59,18 @@ GP::Module::Module(unsigned int inIndex,
 
 /*!
  *  \brief Creates a module primitive bound to a slot of the module vector.
- *  \param inIndex Slot of the module; it must hold a module (checked in Debug
- *    builds only).
+ *  \param inIndex Slot of the module, or Beagle::GP::Invoker::eGenerator when
+ *    giveReference() found no module to call.
  *  \param inName Name of the new primitive.
  *  \param inArgsName Argument name of the new primitive.
  *  \param ioContext Evolutionary context; its system gives the module vector.
  *  \return Handle to a new Beagle::GP::Module whose arity is the module tree's
- *    number of arguments.
+ *    number of arguments; for eGenerator, a new generator of any arity, as
+ *    Beagle::GP::ADF::generateInvoker() returns (reading a tree then sets its
+ *    index and arity from the file).
  *  \throw Beagle::RunTimeException If the system has no `GP-ModuleVector`
- *    component.
+ *    component, or \p inIndex is not eGenerator and names no module of the
+ *    vector.
  */
 GP::Invoker::Handle GP::Module::generateInvoker(unsigned int inIndex,
                                                 std::string  inName,
@@ -82,8 +85,12 @@ GP::Invoker::Handle GP::Module::generateInvoker(unsigned int inIndex,
 		throw Beagle_RunTimeExceptionM(std::string("GP system is not configured with a module vector. ") +
 		                               std::string("Consider adding a GP::ModuleVectorComponent object to the system."));
 	}
+	if(inIndex == GP::Invoker::eGenerator) return new GP::Module(GP::Invoker::eGenerator, GP::Primitive::eAny, inName, inArgsName);
+	if((inIndex >= lModVector->size()) || ((*lModVector)[inIndex] == NULL)) {
+		throw Beagle_RunTimeExceptionM(std::string("No module in slot ") + uint2str(inIndex) +
+		                               " of the module vector, for the primitive '" + inName + "'");
+	}
 	GP::Tree::Handle lTree = (*lModVector)[inIndex];
-	Beagle_AssertM(lTree != NULL);
 	return new GP::Module(inIndex, lTree->getNumberArguments(), inName, inArgsName);
 	Beagle_StackTraceEndM();
 }

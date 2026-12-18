@@ -17,10 +17,15 @@
 #include <sstream>
 #include <string>
 #include <thread>
+#include <type_traits>
 #include <vector>
 
 using Beagle::Island::Communications;
 using Beagle::Island::CommunicationsMPI;
+
+// Ruling C6 of Phase 10 PR D: the assignment kept the transport's own rank and
+// took the other's addresses; nothing called it, and it is deleted.
+static_assert(!std::is_copy_assignable<CommunicationsMPI>::value, "CommunicationsMPI is not assignable");
 
 namespace
 {
@@ -391,6 +396,14 @@ int main(int argc, char** argv)
 		            "MPI is not initialized. The program must call MPI_Init", __LINE__);
 		checkThrows([&]() { lIsland.mComms->sendMessage("island2", "A", "x", *lIsland.mContext); },
 		            "MPI is not initialized", __LINE__);
+		// The allocator allocates and clones a transport, and refuses to assign one
+		// (ruling C6: the assignment operator is deleted).
+		CommunicationsMPI::Alloc lAlloc;
+		Beagle::Object::Handle   lAllocated = lAlloc.allocate();
+		CHECK(dynamic_cast<CommunicationsMPI*>(lAllocated.getPointer()) != nullptr);
+		Beagle::Object::Handle lCloned = lAlloc.clone(*lAllocated);
+		CHECK(dynamic_cast<CommunicationsMPI*>(lCloned.getPointer()) != nullptr);
+		checkThrows([&]() { lAlloc.copy(*lCloned, *lAllocated); }, "cannot be assigned", __LINE__);
 		std::cout << (gFailures == 0 ? "OK" : "FAILED") << ": MPI_Init missing" << std::endl;
 		return gFailures == 0 ? 0 : 1;
 	}

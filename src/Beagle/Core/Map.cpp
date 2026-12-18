@@ -108,7 +108,8 @@ bool Map::isLess(const Object& inRightObj) const
  *  \brief Reads the values of the map's existing entries from a `Map` element.
  *  \param inIter XML iterator on the `Map` element.
  *  \throw Beagle::IOException If the node is not a `Map` element, if an `Entry`
- *    has no `key` attribute, or if its key is not already in the map.
+ *    has no `key` attribute, or if its key is not already in the map or holds a
+ *    NULL handle.
  *
  *  For each `Entry` child, calls the read() method of the object already held
  *  under its key with the first child of the `Entry`; the object's type therefore
@@ -127,13 +128,19 @@ void Map::read(Beagle::XML::ConstIterator inIter)
 			const std::string& lKey = lChild->getAttribute("key");
 			if(lKey.empty())
 				throw Beagle_IOExceptionNodeM(*lChild, "no key attribute for actual entry!");
-			if(find(lKey) == end()) {
+			iterator lIterMap = find(lKey);
+			if(lIterMap == end()) {
 				std::ostringstream lOSS;
 				lOSS << "entry '" << lKey << "' doesn't exist in current map!" << std::flush;
 				throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
 			}
+			if(lIterMap->second == NULL) {
+				std::ostringstream lOSS;
+				lOSS << "entry '" << lKey << "' of the current map holds no object to read into!" << std::flush;
+				throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+			}
 			Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild();
-			(*this)[lKey]->read(lChild2);
+			lIterMap->second->read(lChild2);
 		}
 	}
 	Beagle_StackTraceEndM();

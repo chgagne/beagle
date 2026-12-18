@@ -32,45 +32,17 @@
  *  \author Christian Gagne
  *
  *  Declares Beagle::HashString, the string hash function of the library's hash
- *  maps and sets, and the helper macro get16bits.
+ *  maps and sets.
  */
 
 #ifndef Beagle_Core_HashString_hpp
 #define Beagle_Core_HashString_hpp
 
+#include <cstdint>
 #include <string>
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
-
-#ifdef BEAGLE_HAVE_STDINT_H
-#include "stdint.h"
-#else // BEAGLE_HAVE_STDINT_H
-//! Fallback for a compiler without \c stdint.h (never used: config.hpp always defines BEAGLE_HAVE_STDINT_H).
-#define uint8_t unsigned char
-//! Fallback for a compiler without \c stdint.h (never used).
-#define uint16_t unsigned short
-//! Fallback for a compiler without \c stdint.h (never used).
-#define uint32_t unsigned int
-#endif // BEAGLE_HAVE_STDINT_H
-
-/*!
- *  \def get16bits
- *  \brief Reads two bytes at address \p d as a little-endian 16-bit unsigned value.
- *  \param d Pointer to the two bytes.
- *
- *  With BEAGLE_WORDS_BIGENDIAN the bytes are assembled one by one; otherwise they
- *  are read with one (possibly unaligned) 16-bit load, which gives the same value
- *  on a little-endian machine. The build never defines BEAGLE_WORDS_BIGENDIAN,
- *  so on a big-endian machine the hash values would differ from those of a
- *  little-endian one. The macro is defined in every file that includes this
- *  header.
- */
-#ifdef BEAGLE_WORDS_BIGENDIAN
-#define get16bits(d) ((((uint32_t)(((const uint8_t*)(d))[1])) << 8) + (uint32_t)(((const uint8_t*)(d))[0]))
-#else // BEAGLE_WORDS_BIGENDIAN
-#define get16bits(d) (*((const uint16_t*)(d)))
-#endif // BEAGLE_WORDS_BIGENDIAN
 
 /*
 #ifdef BEAGLE_HAVE_STDTR1_UNORDEREDMAP
@@ -98,7 +70,7 @@ namespace Beagle
  *
  *  \par Algorithm
  *  The hash starts at the string length \e n. The string is consumed four bytes
- *  at a time as two 16-bit words \e a and \e b (get16bits): the hash \e h
+ *  at a time as two 16-bit little-endian words \e a and \e b (get16bits()): the hash \e h
  *  becomes \f$h + a\f$, then is combined with \e b by
  *  \f$h \leftarrow (h \ll 16) \oplus ((b \ll 11) \oplus h)\f$ and
  *  \f$h \leftarrow h + (h \gg 11)\f$, all on 32 bits. The last 1 to 3 bytes are
@@ -109,7 +81,10 @@ namespace Beagle
  *  \par
  *  The trailing single bytes are read as \c char, signed on most platforms, so
  *  a byte of 128 or more is sign-extended before it is mixed in, as in the
- *  reference code. The value depends only on the bytes of the string: the order
+ *  reference code. The words are assembled from single bytes, so the value
+ *  depends only on the bytes of the string, on any machine (the reference code
+ *  loads them as 16-bit words, which needs a little-endian machine and an
+ *  unaligned load to give the same values). The order
  *  in which an unordered container lists its elements still depends on the
  *  standard library.
  */
@@ -182,6 +157,19 @@ public:
 		hash += hash >> 6;
 
 		return hash;
+	}
+
+private:
+
+	/*!
+	 *  \brief Reads two bytes as a little-endian 16-bit unsigned value.
+	 *  \param inData Pointer to the two bytes; no alignment is needed.
+	 *  \return \p inData[0] + 256 * \p inData[1], the bytes taken as unsigned.
+	 */
+	static inline uint32_t get16bits(const char* inData)
+	{
+		const unsigned char* lBytes = reinterpret_cast<const unsigned char*>(inData);
+		return (static_cast<uint32_t>(lBytes[1]) << 8) + static_cast<uint32_t>(lBytes[0]);
 	}
 };
 

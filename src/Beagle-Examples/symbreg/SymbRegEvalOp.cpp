@@ -99,9 +99,11 @@ void SymbRegEvalOp::init(System& ioSystem)
 	GP::EvaluationOp::init(ioSystem);
 
 	// Get reference to data set component
-	mDataSet = castHandleT<Beagle::DataSetRegression>(ioSystem.getComponent("DataSetRegression"));
+	// getComponent() throws if there is none; castHandleT() would not check the
+	// type in a Release build.
+	mDataSet = dynamic_cast<Beagle::DataSetRegression*>(ioSystem.getComponent("DataSetRegression").getPointer());
 	if(mDataSet == NULL) {
-		throw Beagle_RunTimeExceptionM("'DataSetRegression' component not found in System, impossible to proceed further!");
+		throw Beagle_RunTimeExceptionM("The component named 'DataSetRegression' is not a Beagle::DataSetRegression!");
 	}
 
 	// If data set is empty, initialize it with random samples of quartic polynomial

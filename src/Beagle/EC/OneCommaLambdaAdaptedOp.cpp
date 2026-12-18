@@ -121,6 +121,8 @@ void OneCommaLambdaAdaptedOp::registerParams(System& ioSystem)
  *    child.
  *  \param ioContext Evolutionary context of the operation.
  *  \throw Beagle::RunTimeException If a child has no valid fitness.
+ *  \throw Beagle::ValidationException If \f$\lambda\f$ (`ec.1cladp.lambda`) is 0
+ *    at a generation after the first, for example read from a milestone.
  *
  *  See the class description for the steps. The adaptation is logged at the
  *  detailed level.
@@ -148,7 +150,8 @@ void OneCommaLambdaAdaptedOp::operate(Deme& ioDeme, Context& ioContext)
 			mLambda->getWrappedValue() = mMinLambda->getWrappedValue();
 		}
 	}
-	Beagle_AssertM(mLambda->getWrappedValue() >= 1);
+	// After the first generation lambda is the register value, which a milestone can set to 0.
+	Beagle_ValidateParameterM(mLambda->getWrappedValue() >= 1, "ec.1cladp.lambda", "<1");
 
 	RouletteT<unsigned int> lRoulette;
 	buildRoulette(lRoulette, ioContext);
@@ -222,10 +225,11 @@ void OneCommaLambdaAdaptedOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Initializes the breeder trees and checks the bounds of \f$\lambda\f$.
+ *  \brief Initializes the breeder trees and checks the bounds of \f$\lambda\f$ and the factor.
  *  \param ioSystem Evolutionary system.
- *  \throw Beagle::ValidationException If `ec.1cladp.maxlambda` is smaller than
- *    `ec.1cladp.minlambda`.
+ *  \throw Beagle::ValidationException If `ec.1cladp.minlambda` is 0, if
+ *    `ec.1cladp.maxlambda` is smaller than `ec.1cladp.minlambda`, or if
+ *    `ec.1cladp.adaptfactor` is not in (0, 1).
  *
  *  Calls Beagle::ReplacementStrategyOp::init(). \f$\lambda\f$ is not reset here;
  *  see the class description.
@@ -236,9 +240,17 @@ void OneCommaLambdaAdaptedOp::init(System& ioSystem)
 
 	ReplacementStrategyOp::init(ioSystem);
 	Beagle_ValidateParameterM(
+		mMinLambda->getWrappedValue() >= 1,
+		"ec.1cladp.minlambda",
+		"Minimum lambda value should be at least 1!");
+	Beagle_ValidateParameterM(
 		mMaxLambda->getWrappedValue() >= mMinLambda->getWrappedValue(),
 		"ec.1cladp.maxlambda",
 		"Maximum lambda value should be higher than minimum lambda value!");
+	Beagle_ValidateParameterM(
+		(mLambdaFactorAdapt->getWrappedValue() > 0.0) && (mLambdaFactorAdapt->getWrappedValue() < 1.0),
+		"ec.1cladp.adaptfactor",
+		"The adaptation factor must be greater than 0 and less than 1.");
 
 	Beagle_StackTraceEndM();
 }

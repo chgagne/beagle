@@ -141,10 +141,10 @@ namespace GP
  *  execute trees that use the same argument set. Their number of slots is set by
  *  setNumberOfThreads(), which Beagle::GP::EvaluationOp::operate() calls through the
  *  primitive super set before it evaluates a deme, outside the parallel region. An
- *  exception thrown during a call (a node or time limit, for example) skips
- *  popExecutionContext(): the frames of the interrupted calls stay at the bottom
- *  of the thread's stacks. Later calls push and use their own frames above them,
- *  so results are not affected, but the stacks are not emptied.
+ *  exception thrown during a call (a node or time limit, for example) leaves the
+ *  stacks as they were before the call: execute() and forceEvaluation() put back
+ *  the frames they take off, and Beagle::GP::Invoker::execute() pops the frame of
+ *  its call before it lets the exception through.
  *
  *  \sa Beagle::GP::ArgumentT, Beagle::GP::Invoker, Beagle::GP::ADF, Beagle::GP::Module
  */
@@ -299,9 +299,7 @@ protected:
 
 	friend class AllocatorT<Argument, Primitive::Alloc>;
 
-	//! Default constructor, for the allocator only; leaves the shared data NULL.
-	Argument()
-	{ }
+	Argument();
 	explicit Argument(SharedData::Handle inSharedData, unsigned int inIndex, std::string inName);
 };
 

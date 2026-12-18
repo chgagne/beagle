@@ -70,8 +70,9 @@ void Beagle::OpenMP::init(Beagle::System& /*ioSystem*/)
  *  \brief Reads the component from its XML element (STATIC mode); does nothing in DYNAMIC mode.
  *  \param inIter XML element `<OpenMP>`.
  *  \param ioSystem System of the component (unused).
- *  \throw Beagle::IOException In STATIC mode, if the element is not `<OpenMP>` or
- *    has no \c threads attribute.
+ *  \throw Beagle::IOException In STATIC mode, if the element is not `<OpenMP>`, or
+ *    if its \c threads attribute is missing or not a non-negative integer (read
+ *    strictly since 4.0: "-1" gave 4294967295 and "4x" gave 4).
  *
  *  In STATIC mode, the \c threads attribute overwrites the value of
  *  `ec.omp.threads`, so that a run restarted from a milestone uses the
@@ -90,7 +91,11 @@ void Beagle::OpenMP::readWithSystem([[maybe_unused]] Beagle::XML::ConstIterator 
 	if(lNumThreads.empty())
 		throw Beagle_IOExceptionNodeM(*inIter, "expected number of threads!");
 
-	mNumThreads->getWrappedValue() = Beagle::str2uint(lNumThreads);
+	unsigned int lCount = 0;
+	if(!Beagle::detail::parseWrappedValue(lNumThreads, lCount)) {
+		throw Beagle_IOExceptionNodeM(*inIter, std::string("invalid number of threads '") + lNumThreads + "' (a non-negative integer is expected)!");
+	}
+	mNumThreads->getWrappedValue() = lCount;
 #endif
 	Beagle_StackTraceEndM();
 }
@@ -112,10 +117,11 @@ void Beagle::OpenMP::registerParams(Beagle::System& ioSystem)
 		"Number of threads to use in parallel sections.",
 		"UInt",
 		uint2str(lNumThreads),
-		std::string("Selection, Crossover, Mutation and Evaluation are paralellized with OpenMP, this ") +
-			std::string("variable set the number of threads to use. In order to produce reproductible ") +
-			std::string("results, this variable may be set to any number even if the machine used have not ") +
-			std::string("this amount of processors. If not set, the default value is the number of processors."));
+		std::string("Selection, Crossover, Mutation and Evaluation are parallelized with OpenMP; this ") +
+			std::string("variable sets the number of threads to use. To reproduce a run, set it to the same ") +
+			std::string("value, which may exceed the number of processors of the machine. If not set, the ") +
+			std::string("default value is omp_get_max_threads() (OMP_NUM_THREADS if set, else usually the ") +
+			std::string("number of logical processors)."));
 	mNumThreads = Beagle::castHandleT<Beagle::UInt>(
 		ioSystem.getRegister().insertEntry("ec.omp.threads", new Beagle::UInt(lNumThreads), lDescription));
 #endif

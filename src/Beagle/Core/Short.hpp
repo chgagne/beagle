@@ -554,10 +554,9 @@ inline Beagle::Short& operator/=(Beagle::Short& inLeftShort, const Beagle::Short
  *  \brief Divides a Beagle::Short by a `short` in place.
  *  \param inLeftShort Wrapper divided by \p inRightShort; changed in place.
  *  \param inRightShort Right operand.
- *  \return A copy of \p inLeftShort after the division, not \p inLeftShort itself as the
- *    other compound assignments return.
+ *  \return Reference to \p inLeftShort, after the change.
  */
-inline Beagle::Short operator/=(Beagle::Short& inLeftShort, short inRightShort)
+inline Beagle::Short& operator/=(Beagle::Short& inLeftShort, short inRightShort)
 {
 	Beagle_StackTraceBeginM();
 	inLeftShort.getWrappedValue() /= inRightShort;

@@ -38,6 +38,7 @@
 #include "Beagle/Core.hpp"
 
 #include <string>
+#include <typeinfo>
 #include <vector>
 
 namespace
@@ -64,7 +65,8 @@ std::string threadCountMismatch(unsigned int inRestored, unsigned int inThreads)
  *    subclass; NULL (the default) gives a bag with one plain Randomizer.
  *
  *  init() keeps the bag only if it has one randomizer per thread; otherwise it
- *  replaces it with plain Randomizer objects.
+ *  replaces it with plain Randomizer objects, or stops with an error if the bag
+ *  holds a Randomizer subclass.
  */
 Beagle::RandomizerMulti::RandomizerMulti(Randomizer::Bag::Handle inRandomizers) :
 	Beagle::Component("RandomizerMulti"),
@@ -115,8 +117,9 @@ void Beagle::RandomizerMulti::registerParams(System& ioSystem)
  *  \param ioSystem Evolutionary system; its OpenMP component gives the thread
  *    count and its logger receives the seeds used.
  *  \throw Beagle::RunTimeException If `ec.rand.seed` has neither one value nor one
- *    value per thread, or if the randomizers were read from a milestone written
- *    with another thread count.
+ *    value per thread, if the randomizers were read from a milestone written
+ *    with another thread count, or if the bag given to the constructor holds a
+ *    Randomizer subclass and does not have one randomizer per thread.
  *
  *  With one value, thread i gets deriveThreadSeed(value, i), so that one seed fixes every
  *  thread's stream and a one-thread run uses the value as given; a value of 0 is first
@@ -153,8 +156,18 @@ void Beagle::RandomizerMulti::init(System& ioSystem)
 		}
 	}
 
-	if(mRandomizers->size() != lNumThreads)
+	if(mRandomizers->size() != lNumThreads) {
+		// Plain randomizers replace the bag; randomizers of a user subclass would
+		// be lost, so that bag must have one randomizer per thread.
+		for(unsigned int i = 0; i < mRandomizers->size(); ++i) {
+			if(((*mRandomizers)[i] != NULL) && (typeid(*(*mRandomizers)[i]) != typeid(Randomizer))) {
+				throw Beagle_RunTimeExceptionM(std::string("RandomizerMulti was given ") + uint2str(mRandomizers->size()) +
+				                               std::string(" randomizers of a Randomizer subclass, and this run has ") +
+				                               uint2str(lNumThreads) + std::string(" threads: give one randomizer per thread"));
+			}
+		}
 		mRandomizers = new Randomizer::Bag(lNumThreads);
+	}
 	std::string lSeedsUsed;
 	for(unsigned int i = 0; i < lNumThreads; ++i) {
 		if((*mRandomizers)[i] == NULL) {
@@ -179,11 +192,17 @@ void Beagle::RandomizerMulti::init(System& ioSystem)
  *  \throw Beagle::IOException If the element is not `<RandomizerMulti>`, or a
  *    child is not a valid `<Randomizer>` element.
  *  \throw Beagle::RunTimeException If the element holds randomizers, but not one
- *    per thread.
+ *    per thread, or if the bag holds randomizers of a Randomizer subclass, but
+ *    not one per randomizer of the element.
  *
- *  An empty element (a milestone written before init()) changes nothing.
- *  Otherwise the bag is replaced by new randomizers read from the children,
- *  and init() later checks the thread count again; see the class description.
+ *  Child nodes other than elements (comments) are skipped. An element without
+ *  child element (a milestone written before init()) changes nothing.
+ *  Otherwise each child is read into the randomizer of its thread: when the bag
+ *  already holds one randomizer per child (those given to the constructor or
+ *  made by init()), they are kept, so that a Randomizer subclass survives a
+ *  restart (since 4.0; it was replaced by a plain Randomizer); otherwise the bag
+ *  is replaced by plain randomizers, as init() does. init() later checks the
+ *  thread count again; see the class description.
  */
 void Beagle::RandomizerMulti::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -192,17 +211,35 @@ void Beagle::RandomizerMulti::readWithSystem(Beagle::XML::ConstIterator inIter, 
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <RandomizerMulti> expected!");
 
 	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioSystem.getComponent("OpenMP"));
-	if(inIter->getChildCount() == 0)
+	// Count the elements only: a milestone may hold comments.
+	unsigned int lCount = 0;
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if(lChild->getType() == Beagle::XML::eData) ++lCount;
+	}
+	if(lCount == 0)
 		return;
-	else if(inIter->getChildCount() != lOpenMP->getMaxNumThreads())
-		throw Beagle_RunTimeExceptionM(threadCountMismatch(inIter->getChildCount(), lOpenMP->getMaxNumThreads()));
+	else if(lCount != lOpenMP->getMaxNumThreads())
+		throw Beagle_RunTimeExceptionM(threadCountMismatch(lCount, lOpenMP->getMaxNumThreads()));
 
-	mRandomizers = new Randomizer::Bag(lOpenMP->getMaxNumThreads());
-	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
-	for(unsigned int i = 0; i < mRandomizers->size(); ++i) {
-		(*mRandomizers)[i] = new Randomizer;
+	// The randomizers of the bag, which may be of a user subclass, read the
+	// milestone in place when there is one per thread; otherwise plain ones are
+	// allocated, as init() does.
+	if(mRandomizers->size() != lCount) {
+		for(unsigned int i = 0; i < mRandomizers->size(); ++i) {
+			if(((*mRandomizers)[i] != NULL) && (typeid(*(*mRandomizers)[i]) != typeid(Randomizer))) {
+				throw Beagle_RunTimeExceptionM(std::string("RandomizerMulti was given ") + uint2str(mRandomizers->size()) +
+				                               std::string(" randomizers of a Randomizer subclass, and the milestone has ") +
+				                               uint2str(lCount) + std::string(": give one randomizer per thread"));
+			}
+		}
+		mRandomizers = new Randomizer::Bag(lCount);
+	}
+	unsigned int i = 0;
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if(lChild->getType() != Beagle::XML::eData) continue;
+		if((*mRandomizers)[i] == NULL) (*mRandomizers)[i] = new Randomizer;
 		(*mRandomizers)[i]->readWithSystem(lChild, ioSystem);
-		++lChild;
+		++i;
 	}
 	mRestoredCount = mRandomizers->size();
 	Beagle_StackTraceEndM();

@@ -74,8 +74,10 @@ namespace Beagle
  *  write() writes the elements separated by `;`, each with 17 significant digits
  *  (std::numeric_limits<double>::max_digits10), so that they read back exactly:
  *  the vector \f$(1, 0.5, -2)^T\f$ is written `1;0.5;-2`, and an empty vector as
- *  an empty string. read() accepts any single character between two numbers, so
- *  `1,0.5,-2` reads the same; white space before a number is skipped.
+ *  an empty string; a non-finite element is written `nan`, `inf` or `-inf`.
+ *  read() accepts any single character between two numbers, so `1,0.5,-2` reads
+ *  the same, and blanks around the numbers; an element that is not a number is
+ *  an error.
  *
  *  \par XML
  *  write() writes only the text, inside an element opened by the caller; the

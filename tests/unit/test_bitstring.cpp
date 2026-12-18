@@ -93,3 +93,24 @@ TEST_CASE("One-point crossover of several genotypes cuts their concatenation")
 	}
 	CHECK(lCuts.size() == 5);
 }
+
+TEST_CASE("BitString::decode and decodeGray check the keys and the length in every build")
+{
+	// [BitStr-FltVec] The checks ran in Debug builds only; Release read past
+	// the end of the bits, or divided by a wrong range.
+	Beagle::BitStr::BitString                    lBits(8, true);
+	Beagle::BitStr::BitString::DecodingKeyVector lKeys(2, Beagle::BitStr::BitString::DecodingKey(0.0, 1.0, 4));
+	std::vector<double>                          lValues;
+	lBits.decode(lKeys, lValues);
+	CHECK(lValues == std::vector<double>({1.0, 1.0}));
+
+	Beagle::BitStr::BitString lShort(6, true);
+	CHECK_THROWS_AS(lShort.decode(lKeys, lValues), Beagle::RunTimeException);
+	CHECK_THROWS_AS(lShort.decodeGray(lKeys, lValues), Beagle::RunTimeException);
+
+	Beagle::BitStr::BitString::DecodingKeyVector lBadBounds(2, Beagle::BitStr::BitString::DecodingKey(1.0, 1.0, 4));
+	CHECK_THROWS_AS(lBits.decode(lBadBounds, lValues), Beagle::RunTimeException);
+	Beagle::BitStr::BitString                    lLong(64, true);
+	Beagle::BitStr::BitString::DecodingKeyVector lTooWide(1, Beagle::BitStr::BitString::DecodingKey(0.0, 1.0, 64));
+	CHECK_THROWS_AS(lLong.decode(lTooWide, lValues), Beagle::RunTimeException);
+}

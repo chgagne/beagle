@@ -794,8 +794,9 @@ Open BEAGLE Change Log
   now stop the program with an error naming the value and the key (and the
   legacy key when one was used), from a configuration file or the command
   line; they were read as 0, 12, 1 and
-  4294967295. Array elements are checked the same way. String values are
-  unchanged.
+  4294967295. Array elements are checked the same way. A String value is
+  read whole, without the blanks around it (it was cut at the first blank:
+  -OBlg.file.name="my run.log" gave "my").
 
 - Parameter checks in every build
   Beagle_ValidateParameterM (ec.sel.tournsize > 0, gp.try > 0 and 26 other
@@ -875,6 +876,119 @@ Open BEAGLE Change Log
   * IntVec::InitializationOp::setIntVectorSize; getIntVectorSize(unsigned)
     is its deprecated alias.
   * Probability defaults are exact doubles (new Double(0.1), was 0.1f).
+
+- LinGP runs, lingp_symbreg example
+  Beagle::LinGP could not run: its InstructionSuperSet had no component
+  name, so every lookup of LinGP-InstructionSuperSet threw, and a written
+  System could not be read back (it overrode read() instead of
+  readWithSystem()). Both are fixed, and the new lingp_symbreg example
+  (symbolic regression on a three-register machine) runs, restarts and
+  is tested. lingp.mut.instructpb is a Double, like the other
+  probabilities. Empty instruction sets and invalid size ranges stop with
+  a message in every build.
+
+- Defects found by the 4.0 code review, second round (Phase 10)
+  Found while documenting every class. None changes the output of a seeded
+  run of a shipped configuration; each has a test that failed before the
+  fix.
+  * Crashes and hangs that now stop with a message: History::trace with an
+    out-of-range ID or variation, Map::read with a NULL value, the ant
+    example with a missing trail file, a breeder roulette without a
+    breeder tree, selections from an empty pool, SelectRouletteOp and the
+    termination and statistics operators on a fitness of another type,
+    EvaluationMultipleOp with a group size of 0, AdaptBreedingProbaOp
+    without fallback branch or with missing counters, GP initialization
+    with a reversed depth or argument range (Release hung), STGP
+    constrained initialization that cannot build a tree (at most 1000
+    tries), Module::generateInvoker without a candidate, ModuleExpandOp on
+    an empty slot, IntVec permutation crossovers and mutations on empty or
+    invalid vectors, the vector initializations and mutations with size 0,
+    max < min or empty bounds, a quasi-random dimensionality that does not
+    match the vector (FltVec, IntVec, SA-ES, CMA-ES), CMA-ES with fewer
+    children than mu, a CMA-ES deme of another vector size, the spambase
+    example on an empty data set (NaN fitness), negative DecimateOp
+    ratios, an HFC percentile outside [0, 1) or a missing ec.pop.size
+    entry, QuasiRandom::setState on malformed text, wrapString on a text
+    made only of blanks (from Exception::explain).
+  * Parameter checks that were Debug-only run in every build (GP, LinGP,
+    IntVec, FltVec, SA-ES, CMA-ES, OneCommaLambdaAdaptedOp, es.adapt.alpha,
+    ec.transport.maxreplace, gp.ema.maxargs).
+  * Readers are strict: Vector, Stats, HistoryEntry, the OpenMP threads
+    attribute, the CSV data sets (a malformed field or a non-integer class
+    label is an IOException naming the line), IntegerVector, FloatVector,
+    PairVector, a CMAHolder without its six elements, a Deme or Vivarium
+    with two <Population> elements, a Stats with two items of one key, a
+    History <Parent> without id or var, a milestone generation or deme
+    that is negative or not a number. Double, arrays and Vector write
+    nan, inf and -inf the same way on every platform and read them back.
+  * Exceptions thrown inside the OpenMP loops of evaluation, crossover,
+    mutation, selection and statistics are rethrown after the loop (the
+    one of the lowest index); they ended the program with "terminate
+    called recursively".
+  * Other fixes: Logger entries keep every streamed object; LoggerXML
+    opens the document of a device turned on after init; the compound
+    assignments of the numeric wrappers return a reference; HistoryFlushOp
+    renumbers every deme (History::trace threw on the others);
+    IndividualBag::readFromFile reads a milestone deme; IfThenElseOp
+    compares parameter values through their type (0.1 matched no Double);
+    SelectBest/Worst/First under OpenMP selected the same top individuals
+    in each thread; Invoker and Argument frames are popped when a call
+    throws; GP mutations restore the context genotype and leave the call
+    stack empty; PrimitiveSet::insert clears its cached roulettes; the
+    factory's GP-Argument allocator builds a usable argument; Tree::deparse
+    writes ABS(a), ARG<index>, ephemeral values and token names (it threw
+    or wrote E()); ES/SAES weighted recombination ranks invalid fitnesses
+    last (a mixed pool broke the sort); the ant simulator's rows and
+    columns getters were swapped and a restart lost a non-zero start row
+    or column; RandomizerMulti keeps a user's Randomizer subclass on a
+    restart and skips comments in milestones; HashString no longer reads
+    unaligned memory (hash values unchanged); help shows -OBconf.
+  * Wording of log messages, descriptions and ReadMe files corrected
+    (ordinals, the multiplexer size 2^11, ant budget, function names).
+
+- Seeded results change (Phase 10, second round)
+  * CMA-ES and SA-ES comma selection keep no parent by default
+    (ec.elite.keepsize 0), as in Hansen's (mu/mu_w, lambda)-CMA-ES; the
+    EC default of 1 made them elitist. A configuration can still set 1.
+    The CMA operator registers the default; in a system with the SA-ES
+    package, the package sets it for every operator. maxfctes and
+    maxfctfloat-cmaes results change.
+  * CSV data sets skip blank lines (a line holding only "\r" became an
+    entry without values; spambase had 4603 entries for 4601 e-mails).
+    spambase results change.
+  * HFC writes its fitness thresholds in milestones, so a restart matches
+    the uninterrupted run (symbreg-hfc milestones gain them).
+  * NSGA2 and NPGA2 no longer warn about the hall-of-fame when it is a
+    ParetoFrontHOF (knapsack logs lose that line).
+  * TSP distances are clamped at 0 (Gaussian noise made some negative).
+  * GP::InitFullOp and GP::InitGrowOp push the call stack, so a module is
+    no longer called inside itself during initialization or
+    GP-MutationStandardOp (STGP already did; no shipped configuration
+    changes, plain-GP runs with modules do).
+  * OpenMP: crossover pairs are shared among all threads (only half the
+    threads mated); statistics add the per-thread sums in thread order,
+    so multi-thread runs are reproducible to the last digit.
+  * Multi-genotype two-point crossover draws its segment over all the
+    genotypes (it never exchanged the genotypes before the cut genotype).
+  * The probability rolls of Gaussian mutation and UPMX are doubles.
+
+- Other behaviour and format changes (Phase 10, second round)
+  * Randomizer::rollInteger and getInteger are uniform for spans of 2^32
+    or more (two words per try); smaller spans draw as before.
+  * UChar is written and read as a number from 0 to 255 (it was a raw
+    character: 0, blanks and values over 127 did not round-trip); a single
+    non-digit character is still read as its code.
+  * Matrix::parse throws Beagle::IOException (was std::runtime_error).
+  * BitString, FloatVector and IntegerVector read the 3.x type names
+    GA-BitString, GA-FloatVector and GA-IntegerVector.
+  * RandomizerMulti::init throws when a bag of Randomizer subclasses has
+    another size than the thread count (it was replaced silently).
+  * MigrationGridOp on a torus no longer links a deme to itself.
+  * CMA-ES bounds the condition number of the covariance matrix at 1e14
+    (Hansen's cmaes.m); a zero axis gave inf and NaN.
+  * CommunicationsMPI cannot be assigned; its allocator refuses copy().
+  * New tests: example_symbreg_hfc_restart, example_lingp_symbreg*,
+    example_ant_no_trail, example_spambase_empty_data, unit_examples.
 
 - Issue #6 fixed
   The 2009-2017 CMakeLists.txt reset CMAKE_REQUIRED_FLAGS after the PACC

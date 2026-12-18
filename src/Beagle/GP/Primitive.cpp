@@ -129,6 +129,8 @@ const std::type_info* GP::Primitive::getReturnType(GP::Context& /*ioContext*/) c
 unsigned int GP::Primitive::getChildrenNodeIndex(unsigned int inN, GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
+	// Checked first: mNumberArguments - 1 wraps around for a terminal.
+	Beagle_AssertM(mNumberArguments > 0);
 	Beagle_UpperBoundCheckAssertM(inN, mNumberArguments - 1);
 	GP::Tree&    lActualTree = ioContext.getGenotype();
 	unsigned int lNodeIndex = ioContext.getCallStackTop() + 1;
@@ -376,7 +378,7 @@ bool GP::Primitive::validate(GP::Context& ioContext) const
 		// Not valid.
 		Beagle_LogVerboseM(
 			ioContext.getSystem().getLogger(),
-			std::string("Validation of '").append(getName()).append("' primitive failed.").append(" The primitive is at the ").append(uint2ordinal(ioContext.getCallStackTop() + 1)).append(" node of the ").append(uint2ordinal(ioContext.getGenotypeIndex() + 1)).append(" tree and its type ('").append(lReturnedType->name()).append("') does not match the desired type ('").append(lDesiredType->name()).append("') required by its parent ('").append(lActualTree[lParentIndex].mPrimitive->getName()).append("') at the ").append(uint2ordinal(lParentIndex)).append(" node of the same tree."));
+			std::string("Validation of '").append(getName()).append("' primitive failed.").append(" The primitive is at the ").append(uint2ordinal(ioContext.getCallStackTop() + 1)).append(" node of the ").append(uint2ordinal(ioContext.getGenotypeIndex() + 1)).append(" tree and its type ('").append(lReturnedType->name()).append("') does not match the desired type ('").append(lDesiredType->name()).append("') required by its parent ('").append(lActualTree[lParentIndex].mPrimitive->getName()).append("') at the ").append(uint2ordinal(lParentIndex + 1)).append(" node of the same tree."));
 		return false;
 	}
 

@@ -225,6 +225,8 @@ void Island::TransportReceiveOp::init(System& ioSystem)
  *  \throw Beagle::RunTimeException If the System has no such Communications
  *    component, if a synchronous receive times out, or if a stamp does not
  *    match (see the class description).
+ *  \throw Beagle::ValidationException If `ec.transport.maxreplace` is negative
+ *    (or NaN), at a migration generation.
  *
  *  See "Algorithm" in the class description. The context's selection index
  *  is restored after the replacement operator's selection.
@@ -247,6 +249,7 @@ void Island::TransportReceiveOp::operate(Deme& ioDeme, Context& ioContext)
 	// in synchronous mode those of this step must be taken, and in asynchronous
 	// mode nothing else removes them (the operator is on the do-not-purge list).
 	const double lMaxReplaceProp = mMaxReplace->getWrappedValue();
+	Beagle_ValidateParameterM(lMaxReplaceProp >= 0.0, "ec.transport.maxreplace", "negative");
 
 	Individual::Bag lBag;
 	receive(lBag, ioContext);

@@ -73,8 +73,8 @@ namespace EC
  *  deme gives a measure of zeros. The raw value is used whatever the direction of
  *  the fitness: with Beagle::EC::FitnessSimpleMin, `max` is the worst value. Every
  *  individual must have a non-NULL fitness of class Beagle::EC::FitnessSimple or a
- *  subclass; this is not checked, and its validity is not tested, so the operator
- *  runs after an evaluation operator.
+ *  subclass (checked: a Beagle::RunTimeException is thrown otherwise); its
+ *  validity is not tested, so the operator runs after an evaluation operator.
  *
  *  \par XML
  *  \code{.xml}
@@ -83,10 +83,12 @@ namespace EC
  *
  *  \par Threading and life cycle
  *  Under OpenMP (`BEAGLE_OMP_MODE` STATIC or DYNAMIC) the pass over the deme is
- *  split between threads, the two sums by an OpenMP reduction and the extremes in
- *  critical sections. The order of the floating-point additions then depends on
- *  the threads, and the last digits of the mean and deviation can differ from a
- *  run without OpenMP.
+ *  split between threads in fixed blocks (static schedule); each thread sums its
+ *  block, the partial sums are added in thread order after the loop, and the
+ *  extremes are merged in critical sections. The statistics are thus the same in
+ *  every run with the same number of threads, but the last digits of the mean
+ *  and deviation can differ from a run with another number of threads or
+ *  without OpenMP, since the additions are grouped differently.
  *
  *  \sa Beagle::EC::StatsCalculateOp, Beagle::EC::FitnessSimple
  */
