@@ -814,3 +814,63 @@ TEST_CASE("CrossoverTwoPointsOpT draws its segment over all the genotypes (rulin
 	// Every segment of the N = 6 positions: N (N - 1) / 2 = 15 (3 before).
 	CHECK(lSegments.size() == lTotal * (lTotal - 1) / 2);
 }
+
+namespace
+{
+
+// Console output of TermMaxGenOp::terminate(), called twice at generation 0
+// with ec.term.maxgen = 0, by an evolver whose main-loop set holds that
+// operator and, when inWithOther, a TermMaxFitnessOp.
+std::string maxGenZeroLog(bool inWithOther)
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::EC::Package);
+	Beagle::EC::TermMaxGenOp::Handle lMaxGen = new Beagle::EC::TermMaxGenOp;
+	Beagle::Evolver::Handle          lEvolver = new Beagle::Evolver;
+	lEvolver->getMainLoopSet().push_back(lMaxGen);
+	if(inWithOther) lEvolver->getMainLoopSet().push_back(new Beagle::EC::TermMaxFitnessOp);
+	lSystem->registerComponentParams();
+	lMaxGen->registerParams(*lSystem);
+	Beagle::Register&      lRegister = lSystem->getRegister();
+	Beagle::Object::Handle lMaxGenValue = lRegister["ec.term.maxgen"];
+	Beagle::castHandleT<Beagle::UInt>(lMaxGenValue)->setWrappedValue(0);
+	Beagle::Object::Handle lFile = lRegister["lg.file.name"];
+	Beagle::castHandleT<Beagle::String>(lFile)->setWrappedValue("");
+	Beagle::Object::Handle lLevel = lRegister["lg.console.level"];
+	Beagle::castHandleT<Beagle::UInt>(lLevel)->setWrappedValue(Beagle::Logger::eBasic);
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	lVivarium->push_back(new Beagle::Deme);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setEvolverHandle(lEvolver);
+	lContext.setVivariumHandle(lVivarium);
+	lContext.setDemeHandle((*lVivarium)[0]);
+	lContext.setDemeIndex(0);
+	lContext.setGeneration(0);
+	std::ostringstream lCapture;
+	std::streambuf*    lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	try {
+		lSystem->initComponents();
+		CHECK(lMaxGen->terminate(*(*lVivarium)[0], lContext) == false);
+		CHECK(lMaxGen->terminate(*(*lVivarium)[0], lContext) == false);
+		lSystem->getLogger().terminate();
+	} catch(...) {
+		std::cout.rdbuf(lOldBuf);
+		throw;
+	}
+	std::cout.rdbuf(lOldBuf);
+	return lCapture.str();
+}
+
+} // namespace
+
+TEST_CASE("TermMaxGenOp warns once when ec.term.maxgen is 0 and nothing else can stop the run")
+{
+	// [PR #38 point 11] ec.term.maxgen = 0 disables the criterion; with no other
+	// termination operator the run never ends, silently.
+	const std::string lAlone = maxGenZeroLog(false);
+	size_t            lFirst = lAlone.find("ec.term.maxgen is 0");
+	REQUIRE(lFirst != std::string::npos);
+	CHECK(lAlone.find("ec.term.maxgen is 0", lFirst + 1) == std::string::npos);
+	CHECK(maxGenZeroLog(true).find("ec.term.maxgen is 0") == std::string::npos);
+}

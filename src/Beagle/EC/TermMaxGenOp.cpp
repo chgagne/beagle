@@ -44,7 +44,8 @@ using namespace Beagle::EC;
  *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 TermMaxGenOp::TermMaxGenOp(std::string inName) :
-	Beagle::EC::TerminationOp(inName)
+	Beagle::EC::TerminationOp(inName),
+	mZeroChecked(false)
 { }
 
 
@@ -82,12 +83,34 @@ void TermMaxGenOp::registerParams(System& ioSystem)
  *  \return True at generation `ec.term.maxgen` on the last deme, or past that
  *    generation on any deme; always false when `ec.term.maxgen` is 0.
  *
- *  See the class description.
+ *  See the class description. When `ec.term.maxgen` is 0, the first call
+ *  looks for another termination operator in the evolver's bootstrap and
+ *  main-loop sets and, if there is none, logs a warning (basic level) that the
+ *  run will not end by itself.
  */
 bool TermMaxGenOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	if(mMaxGeneration->getWrappedValue() == 0) {
+		if((mZeroChecked == false) && (ioContext.getEvolverHandle() != NULL)) {
+			mZeroChecked = true;
+			bool                       lOther = false;
+			const Evolver&             lEvolver = *ioContext.getEvolverHandle();
+			const Operator::Bag* const lSets[] = {&lEvolver.getBootStrapSet(), &lEvolver.getMainLoopSet()};
+			for(const Operator::Bag* lSet : lSets) {
+				for(unsigned int i = 0; i < lSet->size(); ++i) {
+					if(((*lSet)[i].getPointer() != this) &&
+					   (dynamic_cast<const TerminationOp*>((*lSet)[i].getPointer()) != NULL)) {
+						lOther = true;
+					}
+				}
+			}
+			if(lOther == false) {
+				Beagle_LogBasicM(
+					ioContext.getSystem().getLogger(),
+					"WARNING: ec.term.maxgen is 0 and the evolver has no other termination operator: the run will not end by itself");
+			}
+		}
 		Beagle_LogTraceM(
 			ioContext.getSystem().getLogger(),
 			std::string("Maximum number of generations (") +
