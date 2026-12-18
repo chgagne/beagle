@@ -1,8 +1,8 @@
 ## Open BEAGLE
 
-Open BEAGLE is a C++ Evolutionary Computation (EC) framework. It provides an high-level software environment to do any kind of EC, with support for tree-based genetic programming; bit string, integer-valued vector, and real-valued vector genetic algorithms; and evolution strategy.
+Open BEAGLE is a C++ Evolutionary Computation (EC) framework. It provides a high-level software environment for any kind of EC, with support for tree-based genetic programming; bit string, integer-valued vector, and real-valued vector genetic algorithms; and evolution strategy.
 
-The Open BEAGLE architecture follows strong principles of object oriented programming, where abstractions are represented by loosely coupled objects and where it is common and easy to reuse code. Open BEAGLE is designed to provide an EC environment that is generic, user friendly, portable, efficient, robust, elegant, and free.
+The architecture is object oriented: abstractions are loosely coupled objects, and new representations, operators and algorithms are written by reusing and extending existing classes. Open BEAGLE is written in C++17, runs on Linux and macOS, and is free software (LGPL 3).
 
 ## Features
 
@@ -76,21 +76,21 @@ The former wiki, written for versions 3.x and 4.0.0-alpha, is kept on the branch
 
 ## Mailing lists
 
-The [Open BEAGLE Users List](https://groups.google.com/forum/#!forum/openbeagle-users) is intended to announce new releases, to ask questions of the framework, and to discuss on the future developments. It is highly suggested to join it, or at least to consult it frequently, if you are interested by the framework. Moreover, if you have problems with the framework, first consult this list to see if any previous discussions can help you, then ask a question on the users list if you still cannot solve it.
+The [Open BEAGLE Users List](https://groups.google.com/forum/#!forum/openbeagle-users) is for release announcements, questions about the framework and discussion of its development. Before asking a question, search its archives for an earlier answer.
 
-The [Open BEAGLE Developers List](https://groups.google.com/forum/#!forum/openbeagle-developers) is intended to users interested in contributing to the framework developments. It is more technically oriented than the users list. 
+The [Open BEAGLE Developers List](https://groups.google.com/forum/#!forum/openbeagle-developers) is for contributors and is more technical than the users list.
 
 ## Other libraries
 
-* [DEAP](https://github.com/DEAP/deap): an evolutionary computation framework in Python, for rapid prototyping and testing of ideas. Done by the same team than Open BEAGLE!
+* [DEAP](https://github.com/DEAP/deap): an evolutionary computation framework in Python, for rapid prototyping and testing of ideas, by members of the Open BEAGLE team.
 * [Puppy BEAGLE](https://github.com/chgagne/puppy): a minimalist GP library in C++, based on the Open BEAGLE architecture.
-* [ECJ](https://github.com/GMUEClab/ecj): probably the most used generic EC framework in Java.
-* [Evolving Objects](http://eodev.sourceforge.net/): another widely used EC framework in C++, but design with a different design philosophy.
+* [ECJ](https://github.com/GMUEClab/ecj): a generic EC framework in Java.
+* [Evolving Objects](http://eodev.sourceforge.net/): an EC framework in C++ with a different design.
 * [GPLab](http://gplab.sourceforge.net/): for those who want to do GP in Matlab.
 
 ## Contribute
 
-This is free software which we are proud to provide to the community. If you are using Open BEAGLE in your work or studies, and you are gaining some knowledge of it, please consider making your share for improving it. We are always open to get your contribution on the code or the documentation.
+Contributions to the code and the documentation are welcome, as issues or pull requests on GitHub.
 
 ## Cite
 
