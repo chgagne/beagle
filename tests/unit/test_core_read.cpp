@@ -602,3 +602,25 @@ TEST_CASE("Deme::readWithContext refuses a deme with two <Population> elements")
 	const std::string     lMessage = ioErrorOf([&]() { lVivarium.readWithContext(lDocument.getFirstDataTag(), *lContext); });
 	CHECK(lMessage.find("one <Population>") != std::string::npos);
 }
+
+
+// Phase 10 PR D round 2: the generation, population size, item and measure
+// values of <Stats> were read with str2uint()/str2dbl(): "-1" became
+// 4294967295, "x" and "1.5abc" became 0 and 1.5, silently.
+TEST_CASE("Stats::readWithContext refuses malformed numbers")
+{
+	Beagle::System::Handle  lSystem = makeBitStrSystem();
+	Beagle::Context::Handle lContext = makeContext(lSystem);
+	const auto              readStats = [&](const std::string& inXML) {
+		std::istringstream    lStream(inXML);
+		Beagle::XML::Document lDocument(lStream);
+		Beagle::Stats         lStats;
+		return ioErrorOf([&]() { lStats.readWithContext(lDocument.getFirstDataTag(), *lContext); });
+	};
+	CHECK(readStats("<Stats generation=\"1\" popsize=\"2\"><Item key=\"a\">0.5</Item><Measure id=\"f\"><Avg>nan</Avg><Max>-inf</Max></Measure></Stats>") == "");
+	CHECK(readStats("<Stats generation=\"-1\" popsize=\"2\"/>").find("'-1'") != std::string::npos);
+	CHECK(readStats("<Stats generation=\"1\" popsize=\"x\"/>").find("'x'") != std::string::npos);
+	CHECK(readStats("<Stats generation=\"1\" popsize=\"2\"><Item key=\"a\">1.5abc</Item></Stats>").find("'1.5abc'") != std::string::npos);
+	CHECK(readStats("<Stats generation=\"1\" popsize=\"2\"><Measure id=\"f\"><Avg>abc</Avg></Measure></Stats>").find("'abc'") != std::string::npos);
+	CHECK(readStats("<Stats generation=\"1\" popsize=\"2\"><Measure id=\"f\"><Min>1e999</Min></Measure></Stats>").find("'1e999'") != std::string::npos);
+}
