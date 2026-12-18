@@ -168,13 +168,14 @@ namespace Island
  *  at least MPI_THREAD_SERIALIZED. Sending after close() throws.
  *
  *  \par Copies
- *  A copy (copy constructor, assignment) takes the addresses and the
+ *  A copy (copy constructor) takes the addresses and the
  *  members of Beagle::Island::Communications (local queue and its valid
  *  flag, address, stopped islands, TransportSendOp islands, parameter
  *  handles, do-not-purge list); the MPI state (messages
  *  received in mArrived, pending sends, goodbyes, rank, closed flag) is not
- *  copied. A copy-constructed transport is not initialized (it sends no
- *  goodbye) until its init(); an assigned one keeps its own MPI state.
+ *  copied. A copy is not initialized (it sends no goodbye) until its init().
+ *  Assignment is deleted (since 4.0; it kept the transport's own rank and
+ *  closed flag but took the other's addresses, and nothing called it).
  *
  *  \sa PackageMPI, Communications
  */
@@ -183,8 +184,20 @@ class CommunicationsMPI : public Communications
 
 public:
 
-	//! CommunicationsMPI allocator type.
-	typedef AllocatorT<CommunicationsMPI, Communications::Alloc> Alloc;
+	/*!
+	 *  \brief Allocator of CommunicationsMPI: allocate() and clone() as Beagle::AllocatorT,
+	 *    copy() refused, since a transport is not assigned.
+	 *
+	 *  Beagle::AllocatorT implements copy() with the assignment operator, which
+	 *  CommunicationsMPI does not have (since 4.0).
+	 */
+	class Alloc : public Communications::Alloc
+	{
+	public:
+		virtual Beagle::Object* allocate() const;
+		virtual Beagle::Object* clone(const Beagle::Object& inOriginal) const;
+		virtual void            copy(Beagle::Object& outCopy, const Beagle::Object& inOriginal) const;
+	};
 	//! CommunicationsMPI handle type.
 	typedef PointerT<CommunicationsMPI, Communications::Handle> Handle;
 	//! CommunicationsMPI bag type.
@@ -198,7 +211,8 @@ public:
 	explicit CommunicationsMPI(const std::string& inName = "Island-Communications");
 	CommunicationsMPI(const CommunicationsMPI& inOriginal);
 	virtual ~CommunicationsMPI();
-	CommunicationsMPI& operator=(const CommunicationsMPI& inOriginal);
+	//! Deleted: a transport is not assigned (it would keep its own rank and take another's addresses).
+	CommunicationsMPI& operator=(const CommunicationsMPI&) = delete;
 
 	void addAddress(const std::string& inName, int inRank);
 	int  getRank(const std::string& inAddress) const;
