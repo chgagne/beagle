@@ -84,11 +84,8 @@ static void setParameters(System& ioSystem)
 	// Seed of the random number generator, so that every run gives the same result.
 	// A sequential build has one seed (ULong); an OpenMP build (BEAGLE_OMP_MODE STATIC or
 	// DYNAMIC) has a list of seeds (ULongArray), from which each thread derives its own.
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-	lRegister.setEntryDefaultValue("ec.rand.seed", new ULongArray(1, 1), "1");
-#else
-	lRegister.setEntryDefaultValue("ec.rand.seed", new ULong(1), "1");
-#endif
+	// Given as text, the default is read by the type the key is registered with.
+	lRegister.setEntryDefaultValue("ec.rand.seed", "1");
 	// Breeding: each new individual comes from crossover, mutation or reproduction (a copy),
 	// chosen with these relative probabilities.
 	lRegister.setEntryDefaultValue("bitstr.cx1p.prob", new Double(0.3), "0.3");
@@ -124,12 +121,14 @@ operator), and a Release build does not detect the error. `-OBhelp` shows the
 type of each parameter (the `registerParams` method of the operator, in the
 [reference manual](refman/index.html), shows how it is registered).
 
-**`ec.rand.seed` has a different type with OpenMP.** It is a `ULong` in a build
-with `BEAGLE_OMP_MODE=NONE` and a `ULongArray` (one value, or one per thread)
-with `STATIC` or `DYNAMIC`. The example selects the type with the macros
-`BEAGLE_USE_OMP_R` (`STATIC`) and `BEAGLE_USE_OMP_NR` (`DYNAMIC`), which the
-installed `Beagle/config.hpp` defines. See [OpenMP](building.md#openmp) for
-how one seed seeds every thread.
+**A default can also be given as text**, with
+`setEntryDefaultValue(key, text)`: when the key is registered, the operator's
+own value object reads the text, as for a configuration file or an `-OB`
+argument (a text it cannot read stops `Evolver::initialize` with an
+`IOException` naming the key). The example does so for `ec.rand.seed`, whose
+type depends on the build: a `ULong` with `BEAGLE_OMP_MODE=NONE`, a
+`ULongArray` (one value, or one per thread) with `STATIC` or `DYNAMIC`. See
+[OpenMP](building.md#openmp) for how one seed seeds every thread.
 
 Parameter keys renamed since 4.0.0-alpha2 are translated only when they come
 from a configuration file or an `-OB` argument. In C++ code, use the current

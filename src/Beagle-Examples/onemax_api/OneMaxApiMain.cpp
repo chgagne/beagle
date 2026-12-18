@@ -83,7 +83,8 @@ using namespace Beagle;
  *  and must be called before the registration (it throws otherwise); the command line,
  *  parsed after it, can still change the value. The object given must have the type the
  *  operator registers (shown by `-OBhelp`): UIntArray for `ec.pop.size`, Double for an
- *  operator probability.
+ *  operator probability. A default given as text only, as for `ec.rand.seed`, is read
+ *  by the type the key is registered with.
  */
 static void setParameters(System& ioSystem)
 {
@@ -96,11 +97,8 @@ static void setParameters(System& ioSystem)
 	// Seed of the random number generator, so that every run gives the same result.
 	// A sequential build has one seed (ULong); an OpenMP build (BEAGLE_OMP_MODE STATIC or
 	// DYNAMIC) has a list of seeds (ULongArray), from which each thread derives its own.
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-	lRegister.setEntryDefaultValue("ec.rand.seed", new ULongArray(1, 1), "1");
-#else
-	lRegister.setEntryDefaultValue("ec.rand.seed", new ULong(1), "1");
-#endif
+	// Given as text, the default is read by the type the key is registered with.
+	lRegister.setEntryDefaultValue("ec.rand.seed", "1");
 	// Breeding: each new individual comes from crossover, mutation or reproduction (a copy),
 	// chosen with these relative probabilities.
 	lRegister.setEntryDefaultValue("bitstr.cx1p.prob", new Double(0.3), "0.3");

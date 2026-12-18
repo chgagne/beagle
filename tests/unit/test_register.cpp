@@ -666,3 +666,29 @@ TEST_CASE("A legacy key in a C++ insertEntry logs a warning and is not translate
 	CHECK(lRegister.isRegistered("ga.cmaes.sigma") == true);
 	CHECK(lRegister.isRegistered("cma.sigma") == false);
 }
+
+TEST_CASE("Register::setEntryDefaultValue with a text is read by the type the key is registered with")
+{
+	// [PR #38 point 5] A default given as text is read, when the key is
+	// registered, by the value object of the registering operator: the caller
+	// need not know that ec.rand.seed is a ULong without OpenMP and a ULongArray
+	// with it.
+	Beagle::Register lRegister;
+	lRegister.setEntryDefaultValue("t.scalar", "7");
+	lRegister.setEntryDefaultValue("t.array", "7");
+	lRegister.setEntryDefaultValue("t.bad", "abc");
+	Beagle::Register::Description lDescription("brief", "type", "5", "text");
+	Beagle::Object::Handle        lScalar = lRegister.insertEntry("t.scalar", new Beagle::ULong(5), lDescription);
+	Beagle::Object::Handle        lArray = lRegister.insertEntry("t.array", new Beagle::ULongArray(1, 5), lDescription);
+	REQUIRE((dynamic_cast<Beagle::ULong*>(lScalar.getPointer()) != nullptr) == true);
+	CHECK(Beagle::castHandleT<Beagle::ULong>(lScalar)->getWrappedValue() == 7);
+	REQUIRE((dynamic_cast<Beagle::ULongArray*>(lArray.getPointer()) != nullptr) == true);
+	CHECK(Beagle::castHandleT<Beagle::ULongArray>(lArray)->size() == 1);
+	CHECK((*Beagle::castHandleT<Beagle::ULongArray>(lArray))[0] == 7);
+	CHECK(lRegister.getDescription("t.scalar").mDefaultValue == "7");
+	// A text the registered type cannot read names the key.
+	CHECK_THROWS_WITH_AS(lRegister.insertEntry("t.bad", new Beagle::UInt(5), lDescription),
+	                     doctest::Contains("t.bad"), Beagle::IOException);
+	// As with an object, the default must be set before the key is registered.
+	CHECK_THROWS_AS(lRegister.setEntryDefaultValue("t.scalar", "8"), Beagle::RunTimeException);
+}

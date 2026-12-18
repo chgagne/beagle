@@ -173,6 +173,7 @@ public:
 	virtual void             readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	std::vector<std::string> resolveKey(const std::string& inTag, System& ioSystem) const;
 	void                     setEntryDefaultValue(const std::string& inTag, Object::Handle inValue, const std::string& inValueStr);
+	void                     setEntryDefaultValue(const std::string& inTag, const std::string& inValueStr);
 	virtual void             write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
