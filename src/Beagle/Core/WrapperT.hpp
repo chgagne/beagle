@@ -134,8 +134,11 @@ namespace Beagle
  *  its range, so that a malformed register value stops the run with a message
  *  instead of being read as 0 or as a wrapped-around number; a floating-point
  *  type also reads back `nan`, `inf` and `-inf`. A Beagle::String reads the
- *  whole text, without the blanks at both ends. Other types, the character
- *  types among them, are read with operator>> as before 4.0.
+ *  whole text, without the blanks at both ends. A Beagle::UChar is written and
+ *  read as a number from 0 to 255 since 4.0 (it was the character of the code,
+ *  so that 0 and the blanks could not be read back); a single non-digit
+ *  character, as written before, still reads as its code. Other types,
+ *  `char` and `signed char` among them, are read with operator>> as before 4.0.
  *
  *  \sa Beagle::ArrayT, Beagle::Register
  */
@@ -355,8 +358,13 @@ void writeFloatingValue(std::ostream& ioOS, T inValue)
  *    before 4.0).
  *  - A `std::string` takes the whole text, without the blanks at both ends, and
  *    is never refused.
- *  - Other types (characters) are read with operator>>, as before Open BEAGLE
- *    4.0, and are never refused: a character reads its first non-blank character.
+ *  - An `unsigned char` (Beagle::UChar) reads a number from 0 to 255, strictly,
+ *    as the integer types; for the files written before Open BEAGLE 4.0, which
+ *    wrote the character of the code, a single non-blank character that is not
+ *    a digit is also accepted and gives its code (`A` gives 65, but `7` gives 7).
+ *  - Other types (`char`, `signed char`) are read with operator>>, as before Open
+ *    BEAGLE 4.0, and are never refused: a character reads its first non-blank
+ *    character.
  *
  *  Called by WrapperT::read() and ArrayT::read(), which handle the empty text
  *  and throw on a refused one.
@@ -406,6 +414,19 @@ bool parseWrappedValue(const std::string& inText, T& outValue)
 		lISS >> std::ws;
 		if(!lISS.eof()) return false;
 		outValue = lValue;
+		return true;
+	} else if constexpr(std::is_same<T, unsigned char>::value) {
+		unsigned int lNumber = 0;
+		if(parseWrappedValue(inText, lNumber)) {
+			if(lNumber > 255) return false;
+			outValue = static_cast<unsigned char>(lNumber);
+			return true;
+		}
+		// A single non-digit character, as written before 4.0.
+		std::string lWord;
+		lISS >> lWord >> std::ws;
+		if(!lISS.eof() || (lWord.size() != 1) || (std::isdigit(static_cast<unsigned char>(lWord[0])) != 0)) return false;
+		outValue = static_cast<unsigned char>(lWord[0]);
 		return true;
 	} else if constexpr(std::is_same<T, std::string>::value) {
 		const char*                  lBlanks = " \t\n\r\f\v";
@@ -463,7 +484,8 @@ void Beagle::WrapperT<T>::read(Beagle::XML::ConstIterator inIter)
  *  \param inIndent Not used.
  *
  *  The value is formatted with operator<< on a string stream with default
- *  flags, so a `bool` is written `1` or `0`. A floating-point value is written
+ *  flags, so a `bool` is written `1` or `0`, and an `unsigned char` as its number
+ *  (`65`, not `A`). A floating-point value is written
  *  with std::numeric_limits<T>::max_digits10 significant digits (17 for double,
  *  9 for float), the fewest that read back to the same value, so that a
  *  milestone restores it exactly; a non-finite one as `nan`, `inf` or `-inf`
@@ -480,7 +502,9 @@ void Beagle::WrapperT<T>::write(Beagle::XML::Streamer& ioStreamer, bool /*inInde
 	if constexpr(std::is_floating_point<T>::value) {
 		lOSS.precision(std::numeric_limits<T>::max_digits10);
 		detail::writeFloatingValue(lOSS, mWrappedValue);
-	} else
+	} else if constexpr(std::is_same<T, unsigned char>::value)
+		lOSS << static_cast<unsigned int>(mWrappedValue);
+	else
 		lOSS << mWrappedValue;
 	lOSS << std::flush;
 	ioStreamer.insertStringContent(lOSS.str(), false);

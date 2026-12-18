@@ -56,9 +56,12 @@ namespace Beagle
  *  \ingroup Adapt
  *
  *  Registered in the factory as `Beagle::UChar` (alias `UChar`). In XML the value
- *  is a character, not a number: it is written as the character of that code (65
- *  is written `A`), and reading takes the first non-blank character of the text,
- *  so a blank character cannot be read back; an empty text reads as 0. See
+ *  is written as a number from 0 to 255 (65 is written `65`) and read strictly:
+ *  a number above 255, a negative one or other text throws a
+ *  Beagle::IOException; an empty text reads as 0. Before Open BEAGLE 4.0 the
+ *  value was written as the character of its code (65 as `A`, 0 as a NUL), so
+ *  that 0, the blanks and the codes above 127 could not be read back; a single
+ *  non-blank character that is not a digit is still read as its code. See
  *  Beagle::WrapperT for reading, comparison and conversion.
  */
 typedef WrapperT<unsigned char>
