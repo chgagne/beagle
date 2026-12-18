@@ -81,7 +81,12 @@ Without a configuration file, `CMA-AlgoCMAES` builds this evolver (from
 
 
 `CMA-MuWCommaLambdaCMAFltVecOp` also registers `ec.elite.keepsize`, the
-number of best individuals kept from one generation to the next.
+number of best parents kept from one generation to the next, with default 0:
+pure comma selection, as in Hansen's (mu/mu_w, lambda)-CMA-ES. Until 4.0 the
+key had the EC default of 1, which made CMA-ES elitist. A configuration can
+still set it. When another operator registers the key first (for example a
+`GenerationalOp` in a `beagle.conf` read before the configuration file), its
+default of 1 applies.
 
 ## Example
 

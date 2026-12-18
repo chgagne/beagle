@@ -271,3 +271,32 @@ Each has its own entry in the ChangeLog.
   their bounds when max - min exceeds the range of `int` (GCC builds drew
   values out of range). Bounds whose difference fits in an `int` draw the
   same values as before.
+
+The 4.0 code review (ChangeLog: "Defects found by the 4.0 code review",
+"Algorithms corrected", "Seeded results change", "Other behaviour and format
+changes") adds these:
+
+- **Register values are read strictly.** A number must be one number of its
+  type, in range ("abc", "12abc", "-1" for a UInt stop with an error naming
+  the key); they were read as 0, 12 and 4294967295. A String value is read
+  whole (it was cut at the first blank). Parameter checks that only Debug
+  builds made run in every build, and `ec.pop.size` must give demes of size
+  at least 1.
+- **Milestones hold 17 significant digits**, so restarts reproduce
+  uninterrupted runs; logs print longer numbers (0.1 as
+  0.10000000000000001).
+- **Algorithms corrected, seeded results change:** SA-ES recombination and
+  mutation, the ES 1/5th success rule, the first CMA-ES update, weighted
+  recombination, NSGA-II crowding distance and NPGA2, GP modules, STGP
+  constrained crossover, IntVec PMX, multi-genotype one- and two-point
+  crossover, the CSV data sets (blank lines skipped), TSP distances (clamped
+  at 0), and GP initialization with modules.
+- **CMA-ES and SA-ES comma selection keep no parent by default**
+  (`ec.elite.keepsize` 0); set it to 1 for the former elitist behaviour.
+- **OpenMP:** crossover pairs are shared among all threads and statistics are
+  added in thread order, so multi-thread STATIC runs change but are
+  reproducible to the last digit.
+- `UChar` is written as a number, `Matrix::parse` throws
+  `Beagle::IOException`, and the 3.x genotype names `GA-BitString`,
+  `GA-FloatVector` and `GA-IntegerVector` are read.
+- LinGP runs (it could not before) and has an example, `lingp_symbreg`.
