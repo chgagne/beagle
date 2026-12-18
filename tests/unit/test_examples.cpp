@@ -142,3 +142,35 @@ TEST_CASE("TSPEvalOp refuses a TSPDistanceMap component of another type")
 	lOp.registerParams(*lSystem);
 	CHECK_THROWS_WITH_AS(lOp.init(*lSystem), doctest::Contains("TSPDistanceMap"), Beagle::RunTimeException);
 }
+
+TEST_CASE("TSPDistanceMap draws no negative distance")
+{
+	// [Ruling B10] The Gaussian noise added to the Euclidean distance made the
+	// distance of two close towns negative; it is now clamped at 0. With 200
+	// towns and seed 1, some noisy distances fall below 0.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	TSPDistanceMap::Handle lMap = new TSPDistanceMap(200);
+	lSystem->addComponent(lMap);
+	lSystem->registerComponentParams();
+	Beagle::Object::Handle lLevel = lSystem->getRegister()["lg.console.level"];
+	Beagle::castHandleT<Beagle::UInt>(lLevel)->setWrappedValue(0);
+	Beagle::Object::Handle lFile = lSystem->getRegister()["lg.file.name"];
+	Beagle::castHandleT<Beagle::String>(lFile)->setWrappedValue("");
+	Beagle::Object::Handle lSeed = lSystem->getRegister()["ec.rand.seed"];
+	if(Beagle::ULong* lULong = dynamic_cast<Beagle::ULong*>(lSeed.getPointer()))
+		lULong->setWrappedValue(1);
+	else
+		*Beagle::castHandleT<Beagle::ULongArray>(lSeed) = Beagle::ULongArray(1, 1);
+	lSystem->initComponents();
+	unsigned int lZeros = 0;
+	for(unsigned int i = 0; i < 200; ++i) {
+		for(unsigned int j = 0; j < 200; ++j) {
+			CAPTURE(i);
+			CAPTURE(j);
+			REQUIRE(lMap->getDistance(i, j) >= 0.0);
+			CHECK(lMap->getDistance(i, j) == lMap->getDistance(j, i));
+			if((i != j) && (lMap->getDistance(i, j) == 0.0)) ++lZeros;
+		}
+	}
+	CHECK(lZeros > 0);
+}

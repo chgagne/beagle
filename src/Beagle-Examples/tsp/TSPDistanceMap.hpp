@@ -61,11 +61,13 @@
  *  init() draws a map only if the matrix is empty. With \e n towns
  *  (`tsp.map.size`), it draws the position of each town uniformly in the square
  *  \f$[0,10) \times [0,10)\f$, then, for each pair \f$i < j\f$, sets
- *  \f[ d(i,j) = d(j,i) = \lVert P_j - P_i \rVert + \varepsilon_{ij},
+ *  \f[ d(i,j) = d(j,i) = \max\left(0, \lVert P_j - P_i \rVert + \varepsilon_{ij}\right),
  *      \qquad \varepsilon_{ij} \sim \mathcal{N}(0, 0.5^2), \f]
- *  the Euclidean distance plus Gaussian noise of standard deviation 0.5, and
- *  \f$d(i,i) = 0\f$. The noise keeps the matrix symmetric but not Euclidean, and
- *  can make the distance of two close towns negative. All the draws use the
+ *  the Euclidean distance plus Gaussian noise of standard deviation 0.5,
+ *  clamped at 0, and \f$d(i,i) = 0\f$. The noise keeps the matrix symmetric but
+ *  not Euclidean. Before 4.0.0 a distance was not clamped and could be negative
+ *  for two close towns; the clamp draws nothing, so the random sequence is
+ *  unchanged. All the draws use the
  *  system's randomizer, already seeded from `ec.rand.seed` when components are
  *  initialized: the map depends on the seed.
  *

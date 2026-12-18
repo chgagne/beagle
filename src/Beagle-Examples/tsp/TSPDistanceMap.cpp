@@ -99,6 +99,7 @@ void TSPDistanceMap::init(System& ioSystem)
 				 (lNodePosition[j].second - lNodePosition[i].second));
 			lDistance = std::sqrt(lDistance);
 			lDistance += ioSystem.getRandomizer().rollGaussian(0.0, 0.5);       // Add some noise
+			if(lDistance < 0.0) lDistance = 0.0;                                 // A distance is never negative
 			mDistancesMatrix.eigen()(i, j) = mDistancesMatrix.eigen()(j, i) = lDistance;
 		}
 	}
