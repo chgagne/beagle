@@ -2,14 +2,14 @@
 
 Open BEAGLE is a C++ framework for evolutionary computation (GP, GA on bit strings / integer / real vectors, ES, CMA-ES, multi-objective). This repository is public and used by others: **pushing is publishing.**
 
-The current effort is the **4.0 release**: C++17, no external PACC dependency, every example and configuration running, tests and CI. Work happens on `devel`; `master` holds the 2017 code and moves only at the 4.0.0 release.
+Open BEAGLE **4.0.0 was released on 2026-12-18** (C++17, no external PACC dependency, every example and configuration running, tests and CI): tag `v4.0.0`, and `master` points to it. Work happens on `devel`, now **4.0.1-dev**: bug fixes from reports first; the unported modules (HPC, Master, Island TCP/IP, DAGS) are later work. `master` moves only at a release (see Releases).
 
 ## Working agreement
 
 - **Validate design choices with the maintainer before implementing them.** Propose options with a recommendation (one round of questions), wait for the answer, then execute. Record decisions in the phase plan.
 - **One topic branch and one PR into `devel` per step.** The maintainer reviews and merges. Never merge, never push, never comment on or close issues without an explicit go.
 - Plans live in `docs/superpowers/plans/` (untracked, internal). The Phase 1 plan holds the 4.0 roadmap (phases 0 to 9); each later phase gets its own plan file, approved before work starts.
-- Larger phases run subagent-driven (implementer + reviewer per task, final whole-branch review). Every behaviour change goes in its commit message and in the 4.0.0 entry of `3-ChangeLog.txt`.
+- Larger phases run subagent-driven (implementer + reviewer per task, final whole-branch review). Every behaviour change goes in its commit message and in the top (unreleased) entry of `3-ChangeLog.txt`.
 
 ## Where things are
 
@@ -20,7 +20,7 @@ The current effort is the **4.0 release**: C++17, no external PACC dependency, e
 - `third_party/doctest/`: unit-test framework (version and checksum in `third_party/README.md`).
 - `tests/unit/`: characterization tests that pin current behaviour (random sequences, XML round trip, matrix and eigen results, shuffle order). If one breaks, that is a behaviour change: say so, never just update the literal.
 - `tests/consumer/`: builds a downstream project against the installed package and as a subproject.
-- Branch `legacy` and tags `v0.16.1` to `v4.0.0-alpha2`: every historical release, one commit each. Branch `wiki`: the old Google Code wiki in Markdown. `stable` is a 2012 ancestor of `devel`, not a release; leave it alone.
+- Branch `legacy` and tags `v0.16.1` to `v4.0.0-alpha2`: every historical release, one commit each. Tags `v4.0.0-rc1` and `v4.0.0`: the 4.0 releases (GitHub releases). Branch `wiki`: the old Google Code wiki in Markdown. `stable` is a 2012 ancestor of `devel`, not a release; leave it alone. `gh-pages`: the pre-4.0 site, kept as history (Pages now builds from the docs workflow). Topic branches are deleted on GitHub once merged.
 
 ## Build and test
 
@@ -52,6 +52,15 @@ ctest --test-dir build --output-on-failure -LE slow
 - **Always bound build parallelism in CI** (`--parallel 4`). An unbounded `make -j` exhausted the runners' memory on the first run ("The runner has received a shutdown signal").
 - Linux jobs can be run locally with `act` (needs a running Docker; the slim `act` images lack cmake/clang, so use an image with `cmake g++ clang zlib1g-dev` added). `act` does not reproduce runner memory limits.
 - `actionlint .github/workflows/ci.yml` after every workflow edit.
+
+## Releases
+
+1. A commit that sets the `BEAGLE_VERSION_SUFFIX` default in `CMakeLists.txt` (`-rcN` for a candidate, empty for a release) and, for a release, dates the top ChangeLog entry. It reaches `devel` through a PR, or by a direct push when the maintainer says so for that release.
+2. **Before tagging**, build that commit fresh (Apple clang and g++-16, so the cached suffix of an old build directory does not hide anything), run `ctest -LE slow` and `ctest -L result`, and wait for CI on the commit to pass. (v4.0.0-rc1 was tagged on a commit whose `legacy_*` tests compared the version string and failed; `xml-tree-equal.py --ignore-version` fixed it.)
+3. An annotated tag `vX.Y.Z[-rcN]` on that commit; pushing it runs `docs.yml`, which deploys GitHub Pages. The `github-pages` environment allows the `master` branch and tags `v4*` (a v5 tag needs a new rule). A re-run of a tag's docs workflow uses the tag's own `docs.yml`.
+4. A GitHub release from the tag (`--prerelease` for a candidate), with release notes in plain text; the source archives are GitHub's.
+5. For a release: `git merge-base --is-ancestor origin/master <tag>`, then fast-forward with `git push origin <tag>^{commit}:refs/heads/master` (never a merge commit on `master`).
+6. A commit back to `-dev`, with the next version in `project()` and a new empty ChangeLog entry when a release was made.
 
 ## Style
 
