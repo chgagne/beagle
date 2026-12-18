@@ -96,8 +96,11 @@ namespace EMO
  *
  *  \par Threading
  *  With OpenMP (`BEAGLE_OMP_MODE` STATIC or DYNAMIC) the loop over the
- *  individuals of the deme is shared between threads, with a reduction for the
- *  sums; the sums may then differ in their last digits from a single-thread run.
+ *  individuals of the deme is shared between threads in fixed blocks (static
+ *  schedule); each thread sums its block and the partial sums are added in
+ *  thread order after the loop. The statistics are thus the same in every run
+ *  with the same number of threads, but may differ in their last digits from a
+ *  run with another number of threads or without OpenMP.
  *
  *  \sa Beagle::EC::StatsCalculateOp, Beagle::Stats, Beagle::Measure
  */

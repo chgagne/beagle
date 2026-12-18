@@ -38,6 +38,11 @@
 #include <algorithm>
 #include <cmath>
 #include <sstream>
+#include <vector>
+
+#ifdef BEAGLE_HAVE_OPENMP
+#include <omp.h>
+#endif
 
 using namespace std;
 using namespace Beagle;
@@ -137,25 +142,38 @@ void StatsCalcFitnessSimpleOp::calculateStatsDeme(Stats&   outStats,
 	double lMin = lFirstIndivFitness->getValue();
 
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-	int lSize = ioDeme.size();
+	// Each thread sums a fixed block of the deme (static schedule), and the partial
+	// sums are added in thread order after the loop: an OpenMP reduction adds them
+	// in the order the threads finish, which changed the last digits between runs.
+	int                 lSize = ioDeme.size();
+	std::vector<double> lThreadSums(omp_get_max_threads(), 0.0);
+	std::vector<double> lThreadPow2Sums(omp_get_max_threads(), 0.0);
 #pragma omp parallel
 	{
+		double lSumThread = 0.0;
+		double lPow2SumThread = 0.0;
 		double lMaxThread = lMax;
 		double lMinThread = lMin;
 
-#pragma omp for reduction(+ : lSum, lPow2Sum)
+#pragma omp for schedule(static)
 		for(int i = 1; i < lSize; ++i) {
 			const double lIndFitnessValue =
 				castHandleT<FitnessSimple>(ioDeme[i]->getFitness())->getValue();
-			lSum += lIndFitnessValue;
-			lPow2Sum += pow2Of<double>(lIndFitnessValue);
+			lSumThread += lIndFitnessValue;
+			lPow2SumThread += pow2Of<double>(lIndFitnessValue);
 			lMaxThread = maxOf<double>(lMaxThread, lIndFitnessValue);
 			lMinThread = minOf<double>(lMinThread, lIndFitnessValue);
 		}
+		lThreadSums[omp_get_thread_num()] = lSumThread;
+		lThreadPow2Sums[omp_get_thread_num()] = lPow2SumThread;
 #pragma omp critical(Beagle_StatsCalcFitnessSimpleOp_Max)
 		lMax = maxOf<double>(lMax, lMaxThread);
 #pragma omp critical(Beagle_StatsCalcFitnessSimpleOp_Min)
 		lMin = minOf<double>(lMin, lMinThread);
+	}
+	for(unsigned int t = 0; t < lThreadSums.size(); ++t) {
+		lSum += lThreadSums[t];
+		lPow2Sum += lThreadPow2Sums[t];
 	}
 #else
 	for(unsigned int i = 1; i < ioDeme.size(); i++) {

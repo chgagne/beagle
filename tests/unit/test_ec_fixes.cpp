@@ -6,10 +6,14 @@
 #include "Beagle/Core.hpp"
 #include "Beagle/EC.hpp"
 #include "Beagle/EMO.hpp"
+#include "Beagle/BitStr.hpp"
 
+#include <algorithm>
 #include <iostream>
+#include <set>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace
@@ -278,7 +282,46 @@ TEST_CASE("DecimateOp refuses a negative ratio other than -1")
 	CHECK(lDeme->size() == 4);
 }
 
+TEST_CASE("DecimateOp needs an ec.pop.size entry for the deme in every build")
+{
+	// The deme index was checked against ec.pop.size by a Debug-only assertion;
+	// a Release build read past the array.
+	Beagle::System::Handle lSystem = makeQuietSystem();
+	Beagle::EC::DecimateOp lOp;
+	lOp.registerParams(*lSystem);
+	*entry<Beagle::UIntArray>(*lSystem, "ec.pop.size") = Beagle::UIntArray(1, 2);
+	for(float lRatio : {-1.0f, 0.5f}) {
+		INFO(lRatio);
+		entry<Beagle::Float>(*lSystem, "ec.decimation.ratio")->getWrappedValue() = lRatio;
+		Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+		lVivarium->push_back(makeDeme({1.0, 2.0, 3.0, 4.0}));
+		lVivarium->push_back(makeDeme({1.0, 2.0, 3.0, 4.0}));
+		Beagle::Context::Handle lContext = makeContext(lSystem, lVivarium, 1);
+		CHECK(messageOf([&]() { lOp.operate(*(*lVivarium)[1], *lContext); }).find("The parameter ec.pop.size is invalid") == 0);
+		CHECK((*lVivarium)[1]->size() == 4);
+	}
+}
+
 // ==== hfc
+
+TEST_CASE("HierarchicalFairCompetitionOp needs an ec.pop.size entry for the deme in every build")
+{
+	// More demes than ec.pop.size entries: the deme index was used in ec.pop.size
+	// and in the threshold table without a check. An empty ec.pop.size was a
+	// Debug-only assertion, and the threshold table was resized to 2^32 - 1.
+	Beagle::System::Handle                    lSystem = makeQuietSystem();
+	Beagle::EC::HierarchicalFairCompetitionOp lOp;
+	lOp.registerParams(*lSystem);
+	*entry<Beagle::UIntArray>(*lSystem, "ec.pop.size") = Beagle::UIntArray(2, 4);
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	for(unsigned int i = 0; i < 3; ++i) lVivarium->push_back(makeDeme({1.0, 2.0, 3.0, 4.0}));
+	Beagle::Context::Handle lContext = makeContext(lSystem, lVivarium, 2);
+	CHECK(messageOf([&]() { lOp.operate(*(*lVivarium)[2], *lContext); }).find("The parameter ec.pop.size is invalid") == 0);
+
+	*entry<Beagle::UIntArray>(*lSystem, "ec.pop.size") = Beagle::UIntArray();
+	Beagle::Context::Handle lContext0 = makeContext(lSystem, lVivarium, 0);
+	CHECK(messageOf([&]() { lOp.operate(*(*lVivarium)[0], *lContext0); }).find("The parameter ec.pop.size is invalid") == 0);
+}
 
 TEST_CASE("HierarchicalFairCompetitionOp refuses a percentile outside [0, 1)")
 {
@@ -297,6 +340,71 @@ TEST_CASE("HierarchicalFairCompetitionOp refuses a percentile outside [0, 1)")
 		entry<Beagle::Float>(*lSystem, "ec.hfc.percentile")->getWrappedValue() = lPercentile;
 		CHECK(messageOf([&]() { lOp.operate(*(*lVivarium)[1], *lContext); }).find("ec.hfc.percentile") != std::string::npos);
 	}
+}
+
+TEST_CASE("HierarchicalFairCompetitionOp writes its thresholds and reads them back (ruling B3)")
+{
+	// The thresholds stayed in the operator only: a milestone lost them, and the
+	// first HFC generation after a restart had no emigration, unlike the
+	// uninterrupted run.
+	Beagle::System::Handle                    lSystem = makeQuietSystem();
+	Beagle::EC::HierarchicalFairCompetitionOp lOp;
+	lOp.registerParams(*lSystem);
+	*entry<Beagle::UIntArray>(*lSystem, "ec.pop.size") = Beagle::UIntArray(3, 4);
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	lVivarium->push_back(makeDeme({1.0, 2.0, 3.0, 4.0}));
+	lVivarium->push_back(makeDeme({5.0, 6.0, 7.0, 8.0}));
+	lVivarium->push_back(makeDeme({9.0, 10.0, 11.0, 12.0}));
+	// Deme 1 computes its threshold; deme 2 does not run, so its threshold stays unknown.
+	Beagle::Context::Handle lContext = makeContext(lSystem, lVivarium, 1);
+	lOp.operate(*(*lVivarium)[1], *lContext);
+
+	std::ostringstream lWritten;
+	{
+		Beagle::XML::Streamer lStreamer(lWritten);
+		lOp.write(lStreamer, false);
+	}
+	INFO(lWritten.str());
+	// The streamer ends the document with a newline.
+	CHECK(lWritten.str() ==
+	      "<HierarchicalFairCompetitionOp><FitnessThresholds>"
+	      "<Fitness type=\"FitnessSimple\" valid=\"yes\">7</Fitness><NullHandle/>"
+	      "</FitnessThresholds></HierarchicalFairCompetitionOp>\n");
+
+	std::istringstream                        lStream(lWritten.str());
+	Beagle::XML::Document                     lDocument(lStream);
+	Beagle::EC::HierarchicalFairCompetitionOp lRead;
+	lRead.readWithSystem(lDocument.getFirstDataTag(), *lSystem);
+	std::ostringstream lRewritten;
+	{
+		Beagle::XML::Streamer lStreamer(lRewritten);
+		lRead.write(lStreamer, false);
+	}
+	CHECK(lRewritten.str() == lWritten.str());
+
+	// The thresholds read are used: deme 0 sends its individual at or above 7
+	// (five individuals, one emigrant, so no refill, which needs a breeder
+	// tree). Without the threshold, the trim to four would drop 1 and keep 9.
+	lRead.registerParams(*lSystem);
+	(*lVivarium)[0] = makeDeme({1.0, 9.0, 3.0, 4.0, 2.0});
+	Beagle::Context::Handle lContext0 = makeContext(lSystem, lVivarium, 0);
+	lRead.operate(*(*lVivarium)[0], *lContext0);
+	std::multiset<double> lValues;
+	for(unsigned int i = 0; i < (*lVivarium)[0]->size(); ++i)
+		lValues.insert(Beagle::castHandleT<Beagle::EC::FitnessSimple>((*(*lVivarium)[0])[i]->getFitness())->getValue());
+	CHECK(lValues == std::multiset<double>{1.0, 2.0, 3.0, 4.0});
+}
+
+TEST_CASE("HierarchicalFairCompetitionOp refuses an unknown threshold fitness type")
+{
+	Beagle::System::Handle                    lSystem = makeQuietSystem();
+	Beagle::EC::HierarchicalFairCompetitionOp lOp;
+	std::istringstream                        lStream(
+		"<HierarchicalFairCompetitionOp><FitnessThresholds>"
+		"<Fitness type=\"NoSuchFitness\" valid=\"yes\">8</Fitness>"
+		"</FitnessThresholds></HierarchicalFairCompetitionOp>");
+	Beagle::XML::Document lDocument(lStream);
+	CHECK_THROWS_AS(lOp.readWithSystem(lDocument.getFirstDataTag(), *lSystem), Beagle::IOException);
 }
 
 // ==== mucomma
@@ -508,6 +616,30 @@ TEST_CASE("SelectRouletteOp refuses a negative fitness in every build")
 	CHECK_THROWS_AS(lOp.selectManyIndividuals(2, *lPool, lContext, lSelections), Beagle::RunTimeException);
 }
 
+TEST_CASE("SelectRouletteOp refuses a missing or non-simple fitness in every build")
+{
+	// The fitness was cast to FitnessSimple without a check: a NULL fitness was
+	// dereferenced, and another type was read as a FitnessSimple.
+	Beagle::System::Handle lSystem = makeQuietSystem();
+	Beagle::Context        lContext;
+	lContext.setSystemHandle(lSystem);
+	Beagle::EC::SelectRouletteOp lOp;
+	std::vector<unsigned int>    lSelections;
+	{
+		Beagle::Deme::Handle lPool = makeDeme({2.0, 3.0}, 1);
+		INFO("NULL fitness");
+		CHECK(messageOf([&]() { lOp.selectOneIndividual(*lPool, lContext); }).find("3rd individual of the pool has no fitness") != std::string::npos);
+		CHECK_THROWS_AS(lOp.selectManyIndividuals(2, *lPool, lContext, lSelections), Beagle::RunTimeException);
+	}
+	{
+		Beagle::Deme::Handle lPool = makeDeme({2.0, 3.0});
+		(*lPool)[1]->setFitness(new Beagle::EMO::FitnessMultiObj(2, 1.0));
+		INFO("multiobjective fitness");
+		CHECK(messageOf([&]() { lOp.selectOneIndividual(*lPool, lContext); }).find("2nd individual of the pool has a fitness of type FitnessMultiObj") != std::string::npos);
+		CHECK_THROWS_AS(lOp.selectManyIndividuals(2, *lPool, lContext, lSelections), Beagle::RunTimeException);
+	}
+}
+
 // ==== statsviva
 
 TEST_CASE("StatsCalcFitnessSimpleOp takes the vivarium maximum and minimum from non-empty demes")
@@ -575,4 +707,82 @@ TEST_CASE("OneCommaLambdaAdaptedOp refuses an adaptation factor outside (0, 1)")
 	}
 	entry<Beagle::Float>(*lSystem, "ec.1cladp.adaptfactor")->getWrappedValue() = 0.9f;
 	CHECK(messageOf([&]() { lOp.init(*lSystem); }) == "");
+}
+
+TEST_CASE("OneCommaLambdaAdaptedOp refuses a lambda bound or value of 0 in every build")
+{
+	// lambda >= 1 was a Debug-only assertion: with ec.1cladp.minlambda=0, lambda
+	// could fall to 0, no child was bred and the deme's individual became NULL.
+	Beagle::System::Handle              lSystem = makeQuietSystem();
+	Beagle::EC::OneCommaLambdaAdaptedOp lOp;
+	lOp.registerParams(*lSystem);
+	entry<Beagle::UInt>(*lSystem, "ec.1cladp.minlambda")->getWrappedValue() = 0;
+	CHECK(messageOf([&]() { lOp.init(*lSystem); }).find("ec.1cladp.minlambda") != std::string::npos);
+	entry<Beagle::UInt>(*lSystem, "ec.1cladp.minlambda")->getWrappedValue() = 2;
+	CHECK(messageOf([&]() { lOp.init(*lSystem); }) == "");
+
+	// A value of 0 read from a milestone (generation > 1 keeps it).
+	entry<Beagle::UInt>(*lSystem, "ec.1cladp.lambda")->getWrappedValue() = 0;
+	Beagle::Deme::Handle    lDeme = makeDeme({1.0});
+	Beagle::Context::Handle lContext = makeContext(lSystem, lDeme);
+	lContext->setGeneration(2);
+	CHECK(messageOf([&]() { lOp.operate(*lDeme, *lContext); }).find("ec.1cladp.lambda") != std::string::npos);
+	CHECK(((*lDeme)[0] != NULL));
+}
+
+// ==== cx2p
+
+TEST_CASE("CrossoverTwoPointsOpT draws its segment over all the genotypes (ruling B7)")
+{
+	// With several genotypes, both cuts fell in one genotype chosen by length, so
+	// a segment never spanned two genotypes and, unlike the one-point crossover,
+	// the genotypes between the cuts were never exchanged. The cuts are now drawn
+	// on the concatenation of the genotypes, as with one genotype: each segment
+	// [c1, c2) with 1 <= c1 < c2 <= N is possible.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::BitStr::Package(2));
+	std::vector<std::string> lStore = {"test_ec_fixes", "-OBlg.console.level=0", "-OBlg.file.name=", "-OBec.rand.seed=3"};
+	std::vector<char*>       lArgv;
+	for(std::string& lArg : lStore) lArgv.push_back(&lArg[0]);
+	lArgv.push_back(nullptr);
+	lSystem->initialize((int)lStore.size(), lArgv.data());
+	Beagle::EC::CrossoverTwoPointsOpT<Beagle::BitStr::BitString> lOp("test.cx2p.prob", "TestCx2p");
+	lOp.registerParams(*lSystem);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+
+	const unsigned int                              lNbGenotypes = 3, lLength = 2, lTotal = lNbGenotypes * lLength;
+	std::set<std::pair<unsigned int, unsigned int>> lSegments;
+	for(unsigned int lTrial = 0; lTrial < 300; ++lTrial) {
+		Beagle::Individual lIndiv1, lIndiv2;
+		for(unsigned int g = 0; g < lNbGenotypes; ++g) {
+			lIndiv1.push_back(new Beagle::BitStr::BitString(lLength, false));
+			lIndiv2.push_back(new Beagle::BitStr::BitString(lLength, true));
+		}
+		REQUIRE(lOp.mate(lIndiv1, lContext, lIndiv2, lContext));
+		// Positions of the concatenation that the first individual received.
+		std::vector<bool> lBits1, lBits2;
+		for(unsigned int g = 0; g < lNbGenotypes; ++g) {
+			const Beagle::BitStr::BitString& lGenotype1 = Beagle::castObjectT<const Beagle::BitStr::BitString&>(*lIndiv1[g]);
+			const Beagle::BitStr::BitString& lGenotype2 = Beagle::castObjectT<const Beagle::BitStr::BitString&>(*lIndiv2[g]);
+			for(unsigned int i = 0; i < lLength; ++i) {
+				lBits1.push_back(lGenotype1[i]);
+				lBits2.push_back(lGenotype2[i]);
+			}
+		}
+		unsigned int lFirst = lTotal, lEnd = 0;
+		for(unsigned int i = 0; i < lTotal; ++i) {
+			CHECK(lBits1[i] != lBits2[i]);
+			if(lBits1[i]) {
+				lFirst = std::min(lFirst, i);
+				lEnd = i + 1;
+			}
+		}
+		REQUIRE(lFirst < lEnd);
+		for(unsigned int i = lFirst; i < lEnd; ++i) CHECK(lBits1[i]);
+		CHECK(lFirst >= 1);
+		lSegments.insert(std::make_pair(lFirst, lEnd));
+	}
+	// Every segment of the N = 6 positions: N (N - 1) / 2 = 15 (3 before).
+	CHECK(lSegments.size() == lTotal * (lTotal - 1) / 2);
 }

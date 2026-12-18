@@ -7,12 +7,15 @@
 
 #include "Beagle/EC.hpp"
 #include "Beagle/BitStr.hpp"
+#include "Beagle/EMO.hpp"
 
 #include <omp.h>
 
+#include <map>
 #include <set>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace
@@ -169,3 +172,273 @@ TEST_CASE("OpenMP::readWithSystem refuses a malformed thread count")
 	CHECK(lOpenMP->getMaxNumThreads() == 3);
 }
 #endif
+
+namespace
+{
+
+// A system with the EC package and four OpenMP threads, initialized, that logs nothing.
+Beagle::System::Handle makeFourThreadSystem()
+{
+	std::vector<std::string> lArgs = {"test_openmp", "-OBlg.console.level=0", "-OBlg.file.name="};
+#if defined(BEAGLE_USE_OMP_R)
+	lArgs.push_back("-OBec.omp.threads=4");
+#else
+	omp_set_num_threads(4);
+#endif
+	std::vector<char*> lArgv;
+	for(std::string& lArg : lArgs) lArgv.push_back(&lArg[0]);
+	lArgv.push_back(nullptr);
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::EC::Package);
+	lSystem->initialize(int(lArgs.size()), &lArgv[0]);
+	return lSystem;
+}
+
+// A context on the only deme of a new vivarium, at generation 1.
+Beagle::Context::Handle makeDemeContext(Beagle::System::Handle inSystem, Beagle::Deme::Handle inDeme)
+{
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	lVivarium->push_back(inDeme);
+	Beagle::Context::Handle lContext = new Beagle::Context;
+	lContext->setSystemHandle(inSystem);
+	lContext->setVivariumHandle(lVivarium);
+	lContext->setDemeHandle(inDeme);
+	lContext->setDemeIndex(0);
+	lContext->setGeneration(1);
+	return lContext;
+}
+
+// A crossover that changes nothing and counts the pairs mated by each thread.
+class ThreadCountingCrossoverOp : public Beagle::EC::CrossoverOp
+{
+public:
+	ThreadCountingCrossoverOp() :
+		Beagle::EC::CrossoverOp("test.cx.prob", "ThreadCountingCrossoverOp")
+	{ }
+	bool mate(Beagle::Individual&, Beagle::Context&, Beagle::Individual&, Beagle::Context&) override
+	{
+#pragma omp critical(Beagle_TestOpenMP)
+		++mPairsPerThread[omp_get_thread_num()];
+		return false;
+	}
+	std::map<int, unsigned int> mPairsPerThread;
+};
+
+}
+
+#if defined(BEAGLE_USE_OMP_R)
+TEST_CASE("CrossoverOp under OpenMP STATIC shares the pairs among all the threads (ruling B4)")
+{
+	// The static chunk was the number of mates divided by the thread count, but
+	// the loop runs over pairs, half as many: with 4 threads only threads 0 and 1
+	// mated. The chunk is now the number of pairs divided by the thread count.
+	const int                 lSavedThreads = omp_get_max_threads();
+	Beagle::System::Handle    lSystem = makeFourThreadSystem();
+	ThreadCountingCrossoverOp lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::Object::Handle lProba = lSystem->getRegister()["test.cx.prob"];
+	Beagle::castHandleT<Beagle::Double>(lProba)->getWrappedValue() = 1.0;
+	Beagle::Deme::Handle lDeme = new Beagle::Deme;
+	for(unsigned int i = 0; i < 40; ++i) lDeme->push_back(new Beagle::Individual);
+	Beagle::Context::Handle lContext = makeDemeContext(lSystem, lDeme);
+	lOp.operate(*lDeme, *lContext);
+	omp_set_num_threads(lSavedThreads);
+	CHECK(lOp.mPairsPerThread == std::map<int, unsigned int>{{0, 5}, {1, 5}, {2, 5}, {3, 5}});
+}
+#endif
+
+namespace
+{
+
+// A deme whose fitness sums depend on the order of the additions: four
+// quarters, one per thread under a static schedule, of large positive, small,
+// large negative and small values.
+Beagle::Deme::Handle makeCancellingDeme()
+{
+	const unsigned int   lSize = 20000;
+	Beagle::Deme::Handle lDeme = new Beagle::Deme;
+	for(unsigned int i = 0; i < lSize; ++i) {
+		double lValue = 0.0;
+		switch(i / (lSize / 4)) {
+			case 0: lValue = 4.0e15 + i; break;
+			case 1: lValue = 0.1 + 1.0e-3 * i; break;
+			case 2: lValue = -4.0e15 - i; break;
+			default: lValue = 1.0 / (i + 1); break;
+		}
+		Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+		lIndividual->setFitness(new Beagle::EC::FitnessSimple(lValue));
+		lDeme->push_back(lIndividual);
+	}
+	return lDeme;
+}
+
+}
+
+TEST_CASE("StatsCalcFitnessSimpleOp gives the same statistics in every 4-thread run (ruling B5)")
+{
+	// The OpenMP reduction added the threads' partial sums in the order they
+	// finished, so the last digits of the average and deviation varied between
+	// identical runs. The partial sums are now added in thread order.
+	const int                            lSavedThreads = omp_get_max_threads();
+	Beagle::System::Handle               lSystem = makeFourThreadSystem();
+	Beagle::Deme::Handle                 lDeme = makeCancellingDeme();
+	Beagle::Context::Handle              lContext = makeDemeContext(lSystem, lDeme);
+	Beagle::EC::StatsCalcFitnessSimpleOp lOp;
+	std::set<std::pair<double, double>>  lResults;
+	for(unsigned int i = 0; i < 300; ++i) {
+		Beagle::Stats lStats;
+		lOp.calculateStatsDeme(lStats, *lDeme, *lContext);
+		lResults.insert(std::make_pair(lStats[0].mAvg, lStats[0].mStd));
+	}
+	omp_set_num_threads(lSavedThreads);
+	CHECK(lResults.size() == 1);
+}
+
+TEST_CASE("EMO::StatsCalcFitnessMultiObjOp gives the same statistics in every 4-thread run (ruling B5)")
+{
+	const int              lSavedThreads = omp_get_max_threads();
+	Beagle::System::Handle lSystem = makeFourThreadSystem();
+	Beagle::Deme::Handle   lSimpleDeme = makeCancellingDeme();
+	Beagle::Deme::Handle   lDeme = new Beagle::Deme;
+	for(unsigned int i = 0; i < lSimpleDeme->size(); ++i) {
+		const double                         lValue = Beagle::castHandleT<Beagle::EC::FitnessSimple>((*lSimpleDeme)[i]->getFitness())->getValue();
+		Beagle::EMO::FitnessMultiObj::Handle lFitness = new Beagle::EMO::FitnessMultiObj(2);
+		(*lFitness)[0] = lValue;
+		(*lFitness)[1] = -lValue;
+		Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+		lIndividual->setFitness(lFitness);
+		lDeme->push_back(lIndividual);
+	}
+	Beagle::Context::Handle                 lContext = makeDemeContext(lSystem, lDeme);
+	Beagle::EMO::StatsCalcFitnessMultiObjOp lOp;
+	std::set<std::vector<double>>           lResults;
+	for(unsigned int i = 0; i < 300; ++i) {
+		Beagle::Stats lStats;
+		lOp.calculateStatsDeme(lStats, *lDeme, *lContext);
+		lResults.insert({lStats[0].mAvg, lStats[0].mStd, lStats[1].mAvg, lStats[1].mStd});
+	}
+	omp_set_num_threads(lSavedThreads);
+	CHECK(lResults.size() == 1);
+}
+
+// ==== Exceptions thrown inside the OpenMP parallel regions (wave B round 2)
+
+namespace
+{
+
+// A crossover that throws for every pair.
+class ThrowingCrossoverOp : public Beagle::EC::CrossoverOp
+{
+public:
+	ThrowingCrossoverOp() :
+		Beagle::EC::CrossoverOp("test.cx.prob", "ThrowingCrossoverOp")
+	{ }
+	bool mate(Beagle::Individual&, Beagle::Context&, Beagle::Individual&, Beagle::Context&) override
+	{
+		throw Beagle_RunTimeExceptionM("mate failed");
+	}
+};
+
+// A mutation that throws for the individuals 3 and 30, with their index.
+class ThrowingMutationOp : public Beagle::EC::MutationOp
+{
+public:
+	ThrowingMutationOp() :
+		Beagle::EC::MutationOp("test.mut.prob", "ThrowingMutationOp")
+	{ }
+	bool mutate(Beagle::Individual&, Beagle::Context& ioContext) override
+	{
+		const unsigned int lIndex = ioContext.getIndividualIndex();
+		if((lIndex == 3) || (lIndex == 30)) throw Beagle_RunTimeExceptionM("mutate " + std::to_string(lIndex));
+		return false;
+	}
+};
+
+// Sets a Double register entry.
+void setDouble(Beagle::System& ioSystem, const std::string& inKey, double inValue)
+{
+	Beagle::Object::Handle lEntry = ioSystem.getRegister()[inKey];
+	Beagle::castHandleT<Beagle::Double>(lEntry)->getWrappedValue() = inValue;
+}
+
+// A deme of inSize individuals with simple fitness i.
+Beagle::Deme::Handle makeSimpleDeme(unsigned int inSize)
+{
+	Beagle::Deme::Handle lDeme = new Beagle::Deme;
+	for(unsigned int i = 0; i < inSize; ++i) {
+		Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+		lIndividual->setFitness(new Beagle::EC::FitnessSimple(double(i)));
+		lDeme->push_back(lIndividual);
+	}
+	return lDeme;
+}
+
+}
+
+TEST_CASE("CrossoverOp under OpenMP passes a mate() exception to the caller")
+{
+	// The exception left the parallel region, and the program ended in
+	// std::terminate without a Beagle message.
+	const int              lSavedThreads = omp_get_max_threads();
+	Beagle::System::Handle lSystem = makeFourThreadSystem();
+	ThrowingCrossoverOp    lOp;
+	lOp.registerParams(*lSystem);
+	setDouble(*lSystem, "test.cx.prob", 1.0);
+	Beagle::Deme::Handle    lDeme = makeSimpleDeme(40);
+	Beagle::Context::Handle lContext = makeDemeContext(lSystem, lDeme);
+	CHECK_THROWS_AS(lOp.operate(*lDeme, *lContext), Beagle::RunTimeException);
+	omp_set_num_threads(lSavedThreads);
+}
+
+TEST_CASE("MutationOp under OpenMP passes the mutate() exception of the lowest index to the caller")
+{
+	const int              lSavedThreads = omp_get_max_threads();
+	Beagle::System::Handle lSystem = makeFourThreadSystem();
+	ThrowingMutationOp     lOp;
+	lOp.registerParams(*lSystem);
+	setDouble(*lSystem, "test.mut.prob", 1.0);
+	Beagle::Deme::Handle    lDeme = makeSimpleDeme(40);
+	Beagle::Context::Handle lContext = makeDemeContext(lSystem, lDeme);
+	std::string             lMessage;
+	try {
+		lOp.operate(*lDeme, *lContext);
+	} catch(Beagle::RunTimeException& inException) {
+		lMessage = inException.getMessage();
+	}
+	omp_set_num_threads(lSavedThreads);
+	CHECK(lMessage == "mutate 3");
+}
+
+TEST_CASE("SelectionOp under OpenMP passes a selection exception to the caller")
+{
+	// ec.sel.tournsize=0 is refused by each thread's selectOneIndividual().
+	const int                      lSavedThreads = omp_get_max_threads();
+	Beagle::System::Handle         lSystem = makeFourThreadSystem();
+	Beagle::EC::SelectTournamentOp lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::Object::Handle lSize = lSystem->getRegister()["ec.sel.tournsize"];
+	Beagle::castHandleT<Beagle::UInt>(lSize)->getWrappedValue() = 0;
+	Beagle::Deme::Handle    lDeme = makeSimpleDeme(40);
+	Beagle::Context::Handle lContext = makeDemeContext(lSystem, lDeme);
+	CHECK_THROWS_AS(lOp.operate(*lDeme, *lContext), Beagle::ValidationException);
+	omp_set_num_threads(lSavedThreads);
+}
+
+TEST_CASE("EMO::StatsCalcFitnessMultiObjOp under OpenMP passes an invalid-fitness exception to the caller")
+{
+	const int              lSavedThreads = omp_get_max_threads();
+	Beagle::System::Handle lSystem = makeFourThreadSystem();
+	Beagle::Deme::Handle   lDeme = new Beagle::Deme;
+	for(unsigned int i = 0; i < 40; ++i) {
+		Beagle::EMO::FitnessMultiObj::Handle lFitness = new Beagle::EMO::FitnessMultiObj(2, double(i));
+		if((i == 5) || (i == 25)) lFitness->setInvalid();
+		Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+		lIndividual->setFitness(lFitness);
+		lDeme->push_back(lIndividual);
+	}
+	Beagle::Context::Handle                 lContext = makeDemeContext(lSystem, lDeme);
+	Beagle::EMO::StatsCalcFitnessMultiObjOp lOp;
+	Beagle::Stats                           lStats;
+	CHECK_THROWS_AS(lOp.calculateStatsDeme(lStats, *lDeme, *lContext), Beagle::RunTimeException);
+	omp_set_num_threads(lSavedThreads);
+}
