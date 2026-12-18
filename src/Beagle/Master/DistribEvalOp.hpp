@@ -22,15 +22,15 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   beagle/Distrib/Master/DistribEvalOp.hpp
  *  \brief  Definition of class DistribEvalOp.
- *  \author Christian Gagne <cgagne@gmail.com>
- *  \author Marc Dubreuil <mdubreuil@gmail.com>
+ *  \author Christian Gagne
+ *  \author Marc Dubreuil
  *  $Revision: 1.5 $
  *  $Date: 2007/09/24 20:33:00 $
  */

@@ -22,14 +22,14 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   TSPEvalOp.hpp
  *  \brief  Definition of the type TSPEvalOp.
- *  \author Christian Gagne <cgagne@gmail.com>
+ *  \author Christian Gagne
  *  $Revision: 1.7 $
  *  $Date: 2007/08/09 21:43:11 $
  */

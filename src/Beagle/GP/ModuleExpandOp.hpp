@@ -22,15 +22,15 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   Beagle/GP/ModuleExpandOp.hpp
  *  \brief  Definition of the class GP::ModuleExpandOp.
- *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  \author Christian Gagne <cgagne@gmail.com>
+ *  \author Matthew Walker
+ *  \author Christian Gagne
  *
  *  Declares Beagle::GP::ModuleExpandOp, the expansion operator of evolutionary
  *  module acquisition, which puts the body of a module back in place of a call.

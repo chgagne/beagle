@@ -22,15 +22,15 @@
  *  Departement de genie electrique et de genie informatique
  *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
  *  https://christiangagne.net
- *  christian.gagne@gel.ulaval.ca
+ *  https://github.com/chgagne/beagle
  *
  */
 
 /*!
  *  \file   Beagle/GP/ResourcesExceededExecutionException.hpp
  *  \brief  Definition of class GP::ResourcesExceededExecutionException.
- *  \author Christian Gagne <cgagne@gmail.com>
- *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *  \author Christian Gagne
+ *  \author Matthew Walker
  *
  *  Declares Beagle::GP::ResourcesExceededExecutionException, the base class of the
  *  exceptions thrown when the interpretation of a tree exceeds a limit.
