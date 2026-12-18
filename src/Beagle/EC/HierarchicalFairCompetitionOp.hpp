@@ -101,9 +101,10 @@ namespace EC
  *  The threshold \f$T_{d+1}\f$ that deme \e d uses was computed by deme \e d + 1
  *  at the previous HFC generation, since deme \e d + 1 runs after deme \e d. At
  *  the first HFC generation no threshold is known yet, so nothing emigrates. The
- *  thresholds are kept in the operator, not in the register or the demes: they
- *  are not written in milestones, and after a restart the first HFC generation
- *  again has no emigration. Nothing happens if there is a single deme, if the
+ *  thresholds are kept in the operator, not in the register or the demes; the
+ *  operator writes them in its XML element (see below), so that a milestone
+ *  holds them and a restart applies the same thresholds as the uninterrupted
+ *  run. Nothing happens if there is a single deme, if the
  *  deme is empty, or if `ec.hfc.interval` is 0.
  *
  *  \par
@@ -136,6 +137,22 @@ namespace EC
  *    </SymbRegEvalOp>
  *  </HierarchicalFairCompetitionOp>
  *  \endcode
+ *  Once thresholds exist, write() appends a `FitnessThresholds` element after the
+ *  breeder tree, with one child per deme 1 to \e D - 1: the threshold's
+ *  `Fitness` element, or `NullHandle` when that deme's threshold is not known
+ *  yet. A milestone of a two-deme run holds for example:
+ *  \code{.xml}
+ *  <HierarchicalFairCompetitionOp>
+ *    <SymbRegEvalOp>
+ *      <GP-InitHalfOp/>
+ *    </SymbRegEvalOp>
+ *    <FitnessThresholds>
+ *      <Fitness type="FitnessSimple" valid="yes">0.41</Fitness>
+ *    </FitnessThresholds>
+ *  </HierarchicalFairCompetitionOp>
+ *  \endcode
+ *  readWithSystem() reads the element back. A configuration file leaves it out,
+ *  and the thresholds are then unknown until the first HFC generation.
  *
  *  \par Threading and life cycle
  *  operate() runs once per deme and generation, sequentially. It changes deme
@@ -166,6 +183,8 @@ public:
 
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual void operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 

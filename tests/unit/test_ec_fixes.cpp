@@ -8,6 +8,7 @@
 #include "Beagle/EMO.hpp"
 
 #include <iostream>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -297,6 +298,71 @@ TEST_CASE("HierarchicalFairCompetitionOp refuses a percentile outside [0, 1)")
 		entry<Beagle::Float>(*lSystem, "ec.hfc.percentile")->getWrappedValue() = lPercentile;
 		CHECK(messageOf([&]() { lOp.operate(*(*lVivarium)[1], *lContext); }).find("ec.hfc.percentile") != std::string::npos);
 	}
+}
+
+TEST_CASE("HierarchicalFairCompetitionOp writes its thresholds and reads them back (ruling B3)")
+{
+	// The thresholds stayed in the operator only: a milestone lost them, and the
+	// first HFC generation after a restart had no emigration, unlike the
+	// uninterrupted run.
+	Beagle::System::Handle                    lSystem = makeQuietSystem();
+	Beagle::EC::HierarchicalFairCompetitionOp lOp;
+	lOp.registerParams(*lSystem);
+	*entry<Beagle::UIntArray>(*lSystem, "ec.pop.size") = Beagle::UIntArray(3, 4);
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	lVivarium->push_back(makeDeme({1.0, 2.0, 3.0, 4.0}));
+	lVivarium->push_back(makeDeme({5.0, 6.0, 7.0, 8.0}));
+	lVivarium->push_back(makeDeme({9.0, 10.0, 11.0, 12.0}));
+	// Deme 1 computes its threshold; deme 2 does not run, so its threshold stays unknown.
+	Beagle::Context::Handle lContext = makeContext(lSystem, lVivarium, 1);
+	lOp.operate(*(*lVivarium)[1], *lContext);
+
+	std::ostringstream lWritten;
+	{
+		Beagle::XML::Streamer lStreamer(lWritten);
+		lOp.write(lStreamer, false);
+	}
+	INFO(lWritten.str());
+	// The streamer ends the document with a newline.
+	CHECK(lWritten.str() ==
+	      "<HierarchicalFairCompetitionOp><FitnessThresholds>"
+	      "<Fitness type=\"FitnessSimple\" valid=\"yes\">7</Fitness><NullHandle/>"
+	      "</FitnessThresholds></HierarchicalFairCompetitionOp>\n");
+
+	std::istringstream                        lStream(lWritten.str());
+	Beagle::XML::Document                     lDocument(lStream);
+	Beagle::EC::HierarchicalFairCompetitionOp lRead;
+	lRead.readWithSystem(lDocument.getFirstDataTag(), *lSystem);
+	std::ostringstream lRewritten;
+	{
+		Beagle::XML::Streamer lStreamer(lRewritten);
+		lRead.write(lStreamer, false);
+	}
+	CHECK(lRewritten.str() == lWritten.str());
+
+	// The thresholds read are used: deme 0 sends its individual at or above 7
+	// (five individuals, one emigrant, so no refill, which needs a breeder
+	// tree). Without the threshold, the trim to four would drop 1 and keep 9.
+	lRead.registerParams(*lSystem);
+	(*lVivarium)[0] = makeDeme({1.0, 9.0, 3.0, 4.0, 2.0});
+	Beagle::Context::Handle lContext0 = makeContext(lSystem, lVivarium, 0);
+	lRead.operate(*(*lVivarium)[0], *lContext0);
+	std::multiset<double> lValues;
+	for(unsigned int i = 0; i < (*lVivarium)[0]->size(); ++i)
+		lValues.insert(Beagle::castHandleT<Beagle::EC::FitnessSimple>((*(*lVivarium)[0])[i]->getFitness())->getValue());
+	CHECK(lValues == std::multiset<double>{1.0, 2.0, 3.0, 4.0});
+}
+
+TEST_CASE("HierarchicalFairCompetitionOp refuses an unknown threshold fitness type")
+{
+	Beagle::System::Handle                    lSystem = makeQuietSystem();
+	Beagle::EC::HierarchicalFairCompetitionOp lOp;
+	std::istringstream                        lStream(
+		"<HierarchicalFairCompetitionOp><FitnessThresholds>"
+		"<Fitness type=\"NoSuchFitness\" valid=\"yes\">8</Fitness>"
+		"</FitnessThresholds></HierarchicalFairCompetitionOp>");
+	Beagle::XML::Document lDocument(lStream);
+	CHECK_THROWS_AS(lOp.readWithSystem(lDocument.getFirstDataTag(), *lSystem), Beagle::IOException);
 }
 
 // ==== mucomma
