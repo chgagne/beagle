@@ -534,3 +534,29 @@ TEST_CASE("IntVec::CrossoverUPMXOp compares the uniform draw in double with the 
 	CHECK(values(lIndiv1) == std::vector<int>({0, 1}));
 	CHECK(values(lIndiv2) == std::vector<int>({1, 0}));
 }
+
+TEST_CASE("IntVec quasi-random operators refuse a vector size other than the quasi-random dimensionality, in every build")
+{
+	// [IntVec round 2] A dimensionality set up by another operator with another
+	// vector size was a Debug assertion in QuasiRandom::getIntegerSequence(); a
+	// Release build read the bound vectors out of bounds.
+	IntVecSystem                        lSystem(5);
+	Beagle::IntVec::InitializationQROp  lInitOp;
+	Beagle::IntVec::MutationUniformQROp lMutOp;
+	lInitOp.registerParams(*lSystem.mSystem);
+	lMutOp.registerParams(*lSystem.mSystem);
+	lSystem.init();
+	Beagle::QuasiRandom::Handle lQR =
+		Beagle::castHandleT<Beagle::QuasiRandom>(lSystem.mSystem->getComponent("QuasiRandom"));
+	lQR->reset(3, lSystem.mSystem->getRandomizer());
+	lInitOp.init(*lSystem.mSystem);
+	lMutOp.init(*lSystem.mSystem);
+	Beagle::Individual lIndividual;
+	CHECK_THROWS_WITH_AS(lInitOp.initIndividual(lIndividual, lSystem.mContext),
+	                     doctest::Contains("dimensionality 3"), Beagle::RunTimeException);
+	lIndividual = makeIndividual({0, 1, 2, 3, 4});
+	CHECK_THROWS_WITH_AS(lMutOp.mutate(lIndividual, lSystem.mContext),
+	                     doctest::Contains("dimensionality 3"), Beagle::RunTimeException);
+	lIndividual = makeIndividual({0, 1, 2});
+	CHECK_NOTHROW(lMutOp.mutate(lIndividual, lSystem.mContext));
+}

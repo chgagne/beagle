@@ -75,7 +75,8 @@ namespace IntVec
  *  \pre The dimensionality of the QuasiRandom component equals
  *    `intvec.init.vectorsize`. init() sets it so when the component is not yet
  *    set up; if another operator set it up first with another dimensionality,
- *    Debug builds fail an assertion and Release builds read out of bounds.
+ *    initIndividual() throws Beagle::RunTimeException (since 4.0; before, Debug
+ *    builds failed an assertion and Release builds read out of bounds).
  *
  *  \par Register parameters
  *  The keys of Beagle::IntVec::InitializationOp (`intvec.init.vectorsize`,

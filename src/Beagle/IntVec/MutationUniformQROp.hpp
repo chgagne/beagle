@@ -69,8 +69,9 @@ namespace IntVec
  *
  *  \pre The dimensionality of the QuasiRandom component equals the size of the
  *    vectors. init() sets it to `intvec.init.vectorsize` when the component is
- *    not yet set up. A mismatch fails an assertion in Debug builds and reads out
- *    of bounds in Release builds.
+ *    not yet set up. On a mismatch mutate() throws Beagle::RunTimeException
+ *    (since 4.0; before, Debug builds failed an assertion and Release builds
+ *    read out of bounds).
  *
  *  \par Register parameters
  *  Those of Beagle::IntVec::MutationUniformOp, with the same keys and defaults.
