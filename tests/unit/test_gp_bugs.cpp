@@ -474,6 +474,48 @@ TEST_CASE("R2-1: GP::Individual, GP::Context and GP::Tree bounds assertions reje
 	Beagle::GP::Tree lTree;
 	CHECK_THROWS_AS(lTree.swap(0, 0), Beagle::AssertException);
 }
+
+namespace
+{
+
+// A leaf that evaluates a child of the node on top of the call stack, as
+// GP::Argument does for the invoker's node.
+class ChildCaller : public Beagle::GP::Primitive
+{
+public:
+	ChildCaller() :
+		Beagle::GP::Primitive(0, "CALLER")
+	{ }
+	void call(unsigned int inN, Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)
+	{
+		getArgument(inN, outResult, ioContext);
+	}
+	virtual void execute(Beagle::GP::Datum&, Beagle::GP::Context&) { }
+};
+
+} // namespace
+
+TEST_CASE("R2-gp: GP::Primitive::getArgument bounds the index by the arity of the node on the call stack (Debug)")
+{
+	// The bound used the caller's arity: 0-1 wrapped to the largest value for a leaf
+	// such as GP::Argument, so any index was accepted and a sibling was executed.
+	Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+	Beagle::System::Handle           lSystem = makeGPSystem(lSet);
+	initSystem(*lSystem, {});
+	// AND(NOT(A), B): NOT, at index 1, has one child.
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lSet->getPrimitiveByName("AND"), 4), Beagle::GP::Node(lSet->getPrimitiveByName("NOT"), 2), Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1), Beagle::GP::Node(lSet->getPrimitiveByName("B"), 1)}));
+	Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+	lContext->setGenotypeHandle((*lIndividual)[0]);
+	lContext->setGenotypeIndex(0);
+	lContext->pushCallStack(0);
+	lContext->pushCallStack(1);
+	ChildCaller  lCaller;
+	Beagle::Bool lResult(false);
+	lCaller.call(0, lResult, *lContext);
+	CHECK(lResult.getWrappedValue() == true);
+	CHECK_THROWS_AS(lCaller.call(1, lResult, *lContext), Beagle::AssertException);
+}
 #endif // BEAGLE_NDEBUG
 
 namespace
@@ -684,6 +726,18 @@ TEST_CASE("GP-2: GP::InitializationOp validates its depth, tree and argument ran
 			  entry<Beagle::UIntArray>(ioRegister, "gp.tree.maxargs").assign(1, 1);
 		  }) == "The parameter gp.tree.maxargs is invalid (below gp.tree.minargs for tree 1).");
 	CHECK(gpInitMessage(nullptr, new Beagle::GP::PrimitiveSuperSet).find("no primitive sets in the primitive super set") != std::string::npos);
+}
+
+TEST_CASE("R2-gp: GP::InitializationOp rejects an empty gp.tree.maxargs or gp.tree.minargs")
+{
+	// The last element applies to the trees past the array; an empty array had none
+	// (back() on an empty vector: undefined behaviour).
+	CHECK(gpInitMessage([](Beagle::Register& ioRegister) {
+			  entry<Beagle::UIntArray>(ioRegister, "gp.tree.maxargs").clear();
+		  }) == "The parameter gp.tree.maxargs is invalid (empty).");
+	CHECK(gpInitMessage([](Beagle::Register& ioRegister) {
+			  entry<Beagle::UIntArray>(ioRegister, "gp.tree.minargs").clear();
+		  }) == "The parameter gp.tree.minargs is invalid (empty).");
 }
 
 TEST_CASE("GP-2: GP::Module::giveReference without a module to call returns a generator")
@@ -898,6 +952,16 @@ TEST_CASE("GP-1/GP-4: GP::Tree::deparse writes tokens by name and handles ABS an
 	std::string                                lExpression;
 	CHECK_NOTHROW(lExpression = lTree->deparse());
 	CHECK(lExpression == "(X+ABS(ARG1))");
+}
+
+TEST_CASE("R2-gp: GP::EphemeralT::deparse writes the constant's value")
+{
+	// It used the default Primitive::deparse, which wrote E() for every constant.
+	Beagle::GP::EphemeralDouble lGenerator;
+	Beagle::GP::Tree::Handle    lTree = makeTree(0, {Beagle::GP::Node(new Beagle::GP::AddT<Beagle::Double>, 3), Beagle::GP::Node(new Beagle::GP::EphemeralDouble(new Beagle::Double(0.25)), 1), Beagle::GP::Node(new Beagle::GP::EphemeralDouble(new Beagle::Double(-1.5)), 1)});
+	CHECK(lTree->deparse() == "(0.25+-1.5)");
+	std::vector<std::string> lNoArgs;
+	CHECK(lGenerator.deparse(lNoArgs) == "E");
 }
 
 TEST_CASE("GP-4: GP::PrimitiveSet::insert makes the next selection see the new primitive")

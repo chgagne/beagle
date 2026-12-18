@@ -85,7 +85,7 @@ namespace LinGP
  *  | Key | Type | Default | Meaning |
  *  |---|---|---|---|
  *  | `lingp.mut.indpb` | Double | 1.0 | Probability that an individual is mutated (see Beagle::EC::MutationOp). |
- *  | `lingp.mut.instructpb` | Float | 0.05 | Probability \e p that each instruction is redrawn; must be >= 0. |
+ *  | `lingp.mut.instructpb` | Double | 0.05 | Probability \e p that each instruction is redrawn; must be >= 0. |
  *  Both keys are constructor arguments. This class registers the individual
  *  probability before Beagle::EC::MutationOp does, so its default, 1.0,
  *  replaces the base class's 0.1.
@@ -132,8 +132,8 @@ public:
 
 protected:
 
-	Float::Handle mInstructMutateProba;   //!< Probability that each instruction is redrawn (`lingp.mut.instructpb`).
-	std::string   mInstructMutatePbName;  //!< Register key of the instruction mutation probability.
+	Double::Handle mInstructMutateProba;  //!< Probability that each instruction is redrawn (`lingp.mut.instructpb`).
+	std::string    mInstructMutatePbName;  //!< Register key of the instruction mutation probability.
 };
 
 }

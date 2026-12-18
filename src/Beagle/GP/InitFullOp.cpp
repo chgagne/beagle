@@ -56,7 +56,8 @@ GP::InitFullOp::InitFullOp(std::string inReproProbaName, std::string inName) :
  *  \param inSubTreeDepth Depth of the subtree, at least 1 (checked in Debug builds
  *    only); 1 gives a single leaf.
  *  \param ioContext GP context, passed to the primitive set and the primitives;
- *    its randomizer is used.
+ *    its randomizer is used. Its genotype is \p ioTree; the new node's index is
+ *    pushed on its call stack while its children are built, then popped.
  *  \return Number of nodes appended.
  *  \throw Beagle::RunTimeException If the primitive set has no leaf (when one is
  *    needed) or no branch (when one is needed).
@@ -93,9 +94,11 @@ unsigned int GP::InitFullOp::initSubTreeFull(GP::Tree&    ioTree,
 	unsigned int lNodeIndex = ioTree.size();
 	ioTree.push_back(GP::Node(lPrimit, 0));
 	unsigned int lSubTreeSize = 1;
+	ioContext.pushCallStack(lNodeIndex);
 	for(unsigned int i = 0; i < ioTree[lNodeIndex].mPrimitive->getNumberArguments(); i++) {
 		lSubTreeSize += initSubTreeFull(ioTree, inSubTreeDepth - 1, ioContext);
 	}
+	ioContext.popCallStack();
 	ioTree[lNodeIndex].mSubTreeSize = lSubTreeSize;
 	return lSubTreeSize;
 	Beagle_StackTraceEndM();

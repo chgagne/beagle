@@ -136,9 +136,11 @@ namespace GP
  *  arity asked (any for Beagle::GP::Primitive::eAny, at least one argument for
  *  eBranch). validate() checks the same rule on the ancestors of an existing
  *  node, and that the arity still matches the module's. Both rely on the call
- *  stack holding the ancestors; Beagle::GP::InitFullOp and
- *  Beagle::GP::InitGrowOp do not push the nodes they create, so the nesting
- *  check sees only the ancestors of the position where the new subtree starts.
+ *  stack holding the ancestors; the initialization methods (Beagle::GP::InitFullOp,
+ *  Beagle::GP::InitGrowOp and their STGP versions) push the nodes they create,
+ *  and the mutations grow their subtrees in the context's genotype. Until 4.0,
+ *  InitFullOp and InitGrowOp did not push them, so a module could be drawn under
+ *  another one in a new tree or a subtree grown by Beagle::GP::MutationStandardOp.
  *
  *  \par Execution
  *  invoke() sets the context's genotype to the module tree and its genotype index

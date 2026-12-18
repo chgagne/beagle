@@ -84,16 +84,19 @@ namespace GP
  *     reaches depth \f$d + h - 1\f$, so
  *     \f$h \le \min(\mathtt{gp.tree.maxdepth} - d + 1,\ \mathtt{gp.mutstd.maxdepth})\f$;
  *  -# copies the nodes before \e i into a new tree, which replaces the old one in
- *     the individual, grows the subtree with the initialization operator's
- *     Beagle::GP::InitializationOp::initTree() (minimum depth 1, the bound above as
- *     maximum), appends it, then appends the nodes after the old subtree, and
- *     recomputes the subtree sizes with Beagle::GP::Tree::fixSubTreeSize().
+ *     the individual, grows the subtree at the end of the new tree with the
+ *     initialization operator's Beagle::GP::InitializationOp::initTree() (minimum
+ *     depth 1, the bound above as maximum), then appends the nodes after the old
+ *     subtree, and recomputes the subtree sizes with
+ *     Beagle::GP::Tree::fixSubTreeSize().
  *
  *  \par
  *  While the subtree is grown, the context's genotype is the new tree, which holds
- *  only the nodes before \e i, and its call stack holds the ancestors of \e i:
- *  primitives that look at their position, such as Beagle::GP::Module, find their
- *  ancestors there. With Beagle::GP::InitGrowOp and `gp.init.kozagrow` set, the
+ *  the nodes before \e i and then the nodes grown so far, and its call stack holds
+ *  the ancestors of \e i, then those pushed by the initialization: primitives
+ *  that look at their position, such as Beagle::GP::Module, find all their
+ *  ancestors there. Until 4.0 the subtree was grown in a separate tree, whose
+ *  indices did not name nodes of the context's genotype. With Beagle::GP::InitGrowOp and `gp.init.kozagrow` set, the
  *  minimum depth of the subtree is 2 unless the bound is 1. Until 4.0, the depth
  *  of the parent of \e i was taken for \e d, so a mutation could make the tree
  *  one level deeper than the limit.

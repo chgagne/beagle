@@ -152,8 +152,9 @@ void GP::InitializationOp::registerParams(Beagle::System& ioSystem)
  *    empty.
  *  \throw Beagle::ValidationException If `gp.init.mindepth` is 0 or greater than
  *    `gp.init.maxdepth`, if `gp.init.mintree` is greater than `gp.init.maxtree`, or
- *    if the number of arguments of a tree has a minimum (`gp.tree.minargs`)
- *    greater than its maximum (`gp.tree.maxargs`).
+ *    if `gp.tree.maxargs` or `gp.tree.minargs` is empty, or if the number of
+ *    arguments of a tree has a minimum (`gp.tree.minargs`) greater than its
+ *    maximum (`gp.tree.maxargs`).
  *  \throw Beagle::RunTimeException If the system has no primitive super set, if
  *    the super set is empty, or (Debug builds only) if registerParams() has not run.
  *
@@ -173,6 +174,8 @@ void GP::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
 	                          "gp.init.maxdepth", "below gp.init.mindepth");
 	Beagle_ValidateParameterM(mMaxNumberTrees->getWrappedValue() >= mMinNumberTrees->getWrappedValue(),
 	                          "gp.init.maxtree", "below gp.init.mintree");
+	Beagle_ValidateParameterM(!mMaxTreeArgs->empty(), "gp.tree.maxargs", "empty");
+	Beagle_ValidateParameterM(!mMinTreeArgs->empty(), "gp.tree.minargs", "empty");
 
 	GP::Individual& lIndividual = castObjectT<GP::Individual&>(outIndividual);
 	GP::Context&    lContext = castObjectT<GP::Context&>(ioContext);

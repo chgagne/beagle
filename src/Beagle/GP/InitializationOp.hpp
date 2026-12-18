@@ -104,7 +104,7 @@ namespace GP
  *  | `gp.init.mindepth` | UInt | 2 | Smallest depth drawn for a new tree, and the minimum passed to initTree(); must be greater than 0 (checked in every build) and at most `gp.init.maxdepth` (checked in every build). |
  *  | `gp.init.maxtree` | UInt | 1 | Largest number of trees of a new individual. |
  *  | `gp.init.mintree` | UInt | 1 | Smallest number of trees; at most `gp.init.maxtree` (checked in every build). |
- *  | `gp.tree.maxargs` | UIntArray | 0/2 | Largest number of arguments of tree \e i, element \e i, the last element applying to the further trees. |
+ *  | `gp.tree.maxargs` | UIntArray | 0/2 | Largest number of arguments of tree \e i, element \e i, the last element applying to the further trees; not empty (checked in every build). |
  *  | `gp.tree.minargs` | UIntArray | 0/2 | Smallest number of arguments of tree \e i, same layout; each element at most the one of `gp.tree.maxargs` (checked in every build). |
  *  The operator also uses `ec.pop.size` and `ec.init.seedsfile`, registered by
  *  Beagle::EC::InitializationOp, and the reproduction probability
@@ -155,9 +155,10 @@ public:
 
 	/*!
 	 *  \brief Builds the nodes of one tree; defined by each initialization method.
-	 *  \param outTree Tree to fill; its primitive set index and number of
-	 *    arguments are already set. The nodes are appended to it, so it is normally
-	 *    empty.
+	 *  \param outTree Tree to fill, the context's genotype; its primitive set
+	 *    index and number of arguments are already set. The nodes are appended to
+	 *    it: it is empty in initIndividual(), and holds the nodes before the
+	 *    mutated one in Beagle::GP::MutationStandardOp.
 	 *  \param inMinDepth Minimum depth asked (initIndividual() passes
 	 *    `gp.init.mindepth`; Beagle::GP::MutationStandardOp passes 1). A method may
 	 *    ignore it.
@@ -165,7 +166,10 @@ public:
 	 *    passes the depth drawn for this tree).
 	 *  \param ioContext GP context; its genotype and genotype index name the tree
 	 *    being built (or, in a mutation, the tree being changed), which the
-	 *    primitives may read when they are drawn.
+	 *    primitives may read when they are drawn. Its call stack holds the
+	 *    ancestors of the position of the new tree (empty in initIndividual()); the
+	 *    methods push each node while its children are built and leave the stack
+	 *    as they found it.
 	 *  \return Number of nodes added.
 	 */
 	virtual unsigned int initTree(GP::Tree&    outTree,

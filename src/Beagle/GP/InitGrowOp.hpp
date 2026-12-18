@@ -86,9 +86,11 @@ namespace GP
  *  builds each child with initSubTreeGrow(max(\e m - 1, 1), \e M - 1) and sets
  *  the node's subtree size. Where both are allowed, the chance of a leaf
  *  is the share of the leaves in the total selection weight of the primitive
- *  set: a set with many leaves gives small trees. The context's call stack is
- *  not updated while the tree grows, so a primitive drawn deep in the new tree
- *  sees the same call stack as the root.
+ *  set: a set with many leaves gives small trees. While the children of a node
+ *  are built, the node's index in the tree is on the context's call stack, so a
+ *  primitive drawn below it sees its ancestors there, as Beagle::GP::Module does
+ *  to avoid nesting modules. The tree must therefore be the context's genotype.
+ *  Until 4.0 the call stack was not updated.
  *
  *  \par
  *  With `gp.init.kozagrow` set, initTree() replaces the minimum depth by 2 (the
