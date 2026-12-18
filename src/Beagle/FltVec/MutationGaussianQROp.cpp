@@ -170,7 +170,7 @@ bool FltVec::MutationGaussianQROp::mutate(Beagle::Individual& ioIndividual, Cont
 		Beagle_AssertM(lVector->size() == (unsigned int)lQRValues.size());
 
 		for(unsigned int j = 0; j < lVector->size(); j++) {
-			const float lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
+			const double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
 			if(lRolledPb <= mMutateFloatPb->getWrappedValue()) {
 				const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
 				const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();

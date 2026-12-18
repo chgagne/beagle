@@ -410,3 +410,56 @@ TEST_CASE("FltVec operators refuse empty bound arrays and a negative deviation")
 	CHECK_THROWS_AS(lBlend.mate(lIndiv1, lContext, lIndiv2, lContext2), Beagle::ValidationException);
 	CHECK_THROWS_AS(lSBX.mate(lIndiv1, lContext, lIndiv2, lContext2), Beagle::ValidationException);
 }
+
+namespace
+{
+
+// Moves the randomizer to just before its next uniform draw r that a float
+// rounds down (float(r) < r), and returns r.
+double nextDrawRoundedDown(Beagle::Randomizer& ioRandomizer)
+{
+	for(;;) {
+		const std::string lState = ioRandomizer.getState();
+		const double      lDraw = ioRandomizer.rollUniform();
+		if(double(float(lDraw)) < lDraw) {
+			ioRandomizer.setState(lState);
+			return lDraw;
+		}
+	}
+}
+
+// Mutates a vector of one 0.0 with value probability float(r), r the next
+// draw, chosen so that float(r) < r; returns the mutated value.
+template <class MutationOp>
+double mutateAtRoundedDownDraw()
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::FltVec::Package(1));
+	Beagle::FltVec::InitGaussianOp lInitOp;
+	MutationOp                     lOp;
+	lSystem->registerComponentParams();
+	lInitOp.registerParams(*lSystem);
+	lOp.registerParams(*lSystem);
+	quietSeeded(*lSystem);
+	lSystem->initComponents();
+	lOp.init(*lSystem);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	const double lDraw = nextDrawRoundedDown(lSystem->getRandomizer());
+	entry<Beagle::Float>(lSystem->getRegister(), "fltvec.mutgauss.floatpb").setWrappedValue(float(lDraw));
+	Beagle::Individual lIndividual;
+	lIndividual.push_back(new Beagle::FltVec::FloatVector(1, 0.0));
+	lOp.mutate(lIndividual, lContext);
+	return Beagle::castObjectT<const Beagle::FltVec::FloatVector&>(*lIndividual[0])[0];
+}
+
+} // namespace
+
+TEST_CASE("FltVec Gaussian mutations compare the uniform draw in double with the value probability")
+{
+	// [Ruling B8] The draw was held in a float: a draw r just above the
+	// probability p could round down to p and mutate the value, though r > p.
+	// With p = float(r) < r, the value is not mutated.
+	CHECK(mutateAtRoundedDownDraw<Beagle::FltVec::MutationGaussianOp>() == 0.0);
+	CHECK(mutateAtRoundedDownDraw<Beagle::FltVec::MutationGaussianQROp>() == 0.0);
+}

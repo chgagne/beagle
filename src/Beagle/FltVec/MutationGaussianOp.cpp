@@ -216,7 +216,7 @@ bool FltVec::MutationGaussianOp::mutate(Beagle::Individual& ioIndividual, Contex
 			string("Gaussian mutation the ") + uint2ordinal(i + 1) + " float vector");
 		Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);
 		for(unsigned int j = 0; j < lVector->size(); j++) {
-			const float lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
+			const double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
 			if(lRolledPb <= mMutateFloatPb->getWrappedValue()) {
 				const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
 				const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
