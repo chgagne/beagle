@@ -63,7 +63,7 @@ program of an individual), and sets these concepts:
 | `lingp.init.maxsize` | IntArray | 10 | Max individual init. sizes | `LinGP-InitializationOp` |
 | `lingp.init.minsize` | IntArray | 2 | Min individual init. sizes | `LinGP-InitializationOp` |
 | `lingp.mut.indpb` | Double | 1 | Individual linear GP mutation prob. | `LinGP-MutationOp` |
-| `lingp.mut.instructpb` | Float | 0.05 | Instruction mutation probability | `LinGP-MutationOp` |
+| `lingp.mut.instructpb` | Double | 0.05 | Instruction mutation probability | `LinGP-MutationOp` |
 
 
 `LinGP-InitializationOp` reads the reproduction probability from

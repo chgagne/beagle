@@ -61,8 +61,8 @@ LinGP::MutationOp::MutationOp(std::string inMutationPbName,
  *
  *  Registers the individual mutation probability (Double, default 1.0) first,
  *  then calls Beagle::EC::MutationOp::registerParams(), which finds the entry
- *  already there, then registers the instruction mutation probability (Float,
- *  default 0.05). An entry registered earlier by another operator is taken as
+ *  already there, then registers the instruction mutation probability (Double,
+ *  default 0.05; a Float until 4.0). An entry registered earlier by another operator is taken as
  *  is.
  */
 void LinGP::MutationOp::registerParams(Beagle::System& ioSystem)
@@ -80,11 +80,11 @@ void LinGP::MutationOp::registerParams(Beagle::System& ioSystem)
 	{
 		Register::Description lDescription(
 			"Instruction mutation probability",
-			"Float",
+			"Double",
 			"0.05",
 			"Probability for each instruction inverted by mutation, when an individual is mutated.");
-		mInstructMutateProba = castHandleT<Float>(
-			ioSystem.getRegister().insertEntry(mInstructMutatePbName, new Float(0.05f), lDescription));
+		mInstructMutateProba = castHandleT<Double>(
+			ioSystem.getRegister().insertEntry(mInstructMutatePbName, new Double(0.05), lDescription));
 	}
 }
 

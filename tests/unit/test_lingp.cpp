@@ -106,7 +106,7 @@ TEST_CASE("LinGP-1: the initialization and mutation operators find the instructi
 	Beagle::LinGP::InitializationOp lInitOp;
 	Beagle::LinGP::MutationOp       lMutOp;
 	initSystem(*lSystem, {&lInitOp, &lMutOp}, [](Beagle::Register& ioRegister) {
-		entry<Beagle::Float>(ioRegister, "lingp.mut.instructpb").getWrappedValue() = 1.0f;
+		entry<Beagle::Double>(ioRegister, "lingp.mut.instructpb").getWrappedValue() = 1.0;
 	});
 	Beagle::LinGP::Context::Handle lContext = makeContext(*lSystem);
 	Beagle::Individual             lIndividual;
@@ -232,7 +232,7 @@ TEST_CASE("LinGP-1: LinGP::MutationOp stops with a message when an instruction s
 	Beagle::LinGP::InitializationOp lInitOp;
 	Beagle::LinGP::MutationOp       lMutOp;
 	initSystem(*lSystem, {&lInitOp, &lMutOp}, [](Beagle::Register& ioRegister) {
-		entry<Beagle::Float>(ioRegister, "lingp.mut.instructpb").getWrappedValue() = 1.0f;
+		entry<Beagle::Double>(ioRegister, "lingp.mut.instructpb").getWrappedValue() = 1.0;
 	});
 	Beagle::LinGP::Context::Handle lContext = makeContext(*lSystem);
 	Beagle::Individual             lIndividual;
@@ -256,4 +256,18 @@ TEST_CASE("LinGP-1: LinGP::Program::readWithContext stops with a message when th
 	std::istringstream     lISS("<Genotype type=\"LinGP-Program\"><A/></Genotype>");
 	Beagle::XML::Document  lDocument(lISS, "test");
 	CHECK(catchMessage([&]() { lProgram.readWithContext(lDocument.getFirstDataTag(), *lContext); }).find("no instruction set for program 2") != std::string::npos);
+}
+
+TEST_CASE("R2-gp: LinGP::MutationOp registers lingp.mut.instructpb as a Double")
+{
+	// It was a Float, the one LinGP probability not held in double (lingp.mut.indpb
+	// and the other mutation probabilities are Double): 0.1 was written 0.100000001
+	// and compared to a double roll as 0.100000001490116.
+	Beagle::System::Handle    lSystem = makeLinGPSystem();
+	Beagle::LinGP::MutationOp lMutOp;
+	initSystem(*lSystem, {&lMutOp});
+	Beagle::Object::Handle lEntry = lSystem->getRegister()["lingp.mut.instructpb"];
+	REQUIRE(lEntry.getPointer() != nullptr);
+	CHECK(dynamic_cast<Beagle::Double*>(lEntry.getPointer()) != nullptr);
+	CHECK(lSystem->getRegister().getDescription("lingp.mut.instructpb").mType == "Double");
 }
