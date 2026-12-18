@@ -90,8 +90,11 @@ namespace GP
  *  Beagle::GP::Primitive::giveReference(), then builds each child with
  *  initSubTreeFull(\e d - 1) and sets the node's subtree size. The minimum depth
  *  passed to initTree() is ignored: the tree always has the maximum depth.
- *  The context's call stack is not updated while the tree grows, so a primitive
- *  drawn deep in the new tree sees the same call stack as the root.
+ *  While the children of a node are built, the node's index in the tree is on
+ *  the context's call stack (pushed after the node is appended, popped after its
+ *  last child), so a primitive drawn below it sees its ancestors there, as
+ *  Beagle::GP::Module does to avoid nesting modules. The tree must therefore be
+ *  the context's genotype. Until 4.0 the call stack was not updated.
  *
  *  \par Register parameters
  *  None of its own; see Beagle::GP::InitializationOp.

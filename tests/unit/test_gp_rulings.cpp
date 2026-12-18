@@ -139,6 +139,93 @@ TEST_CASE("gp-01: GP::Module::validate accepts a module node that no other modul
 	CHECK_FALSE(validateFirstTree(lSystem, lNested));
 }
 
+namespace
+{
+
+// A system whose one set holds the MODULE generator, NOT and A, with module 0 (one
+// argument) in GP-ModuleVector: a full or grown tree may draw MODULE at every branch.
+Beagle::System::Handle makeModuleSystem(const std::vector<Beagle::Operator*>& inOps)
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
+	lSet->insert(new Beagle::GP::Module);
+	lSet->insert(new Beagle::GP::Not);
+	lSet->insert(new Beagle::GP::TokenT<Beagle::Bool>("A", Beagle::Bool(true)));
+	Beagle::System::Handle lSystem = makeGPSystem(lSet);
+	initSystem(*lSystem, inOps);
+	Beagle::GP::ModuleVectorComponent::Handle lModules =
+		Beagle::castHandleT<Beagle::GP::ModuleVectorComponent>(lSystem->getComponent("GP-ModuleVector"));
+	REQUIRE(lModules.getPointer() != nullptr);
+	Beagle::GP::Tree::Handle lModuleTree = makeTree(0, {Beagle::GP::Node(firstSet(*lSystem).getPrimitiveByName("A"), 1)});
+	lModuleTree->setNumberArguments(1);
+	lModules->add(lModuleTree);
+	return lSystem;
+}
+
+// Number of module nodes of inTree that lie under another module node.
+unsigned int countNestedModules(const Beagle::GP::Tree& inTree)
+{
+	unsigned int lNested = 0;
+	for(unsigned int i = 0; i < inTree.size(); ++i) {
+		if(inTree[i].mPrimitive->getName() != "MODULE") continue;
+		for(unsigned int j = i + 1; j < (i + inTree[i].mSubTreeSize); ++j) {
+			if(inTree[j].mPrimitive->getName() == "MODULE") ++lNested;
+		}
+	}
+	return lNested;
+}
+
+} // namespace
+
+TEST_CASE("B6: GP::InitFullOp and GP::InitGrowOp never put a module under another module")
+{
+	// Module::getCandidatesToInvoke refuses a module when a node of the call stack is a
+	// module. Before B6 the full and grow methods did not push the nodes they create, so
+	// the call stack stayed empty and MODULE(MODULE(...)) was drawn freely.
+	Beagle::GP::InitFullOp lFullOp;
+	Beagle::GP::InitGrowOp lGrowOp;
+	Beagle::System::Handle lSystem = makeModuleSystem({&lFullOp, &lGrowOp});
+	unsigned int           lModuleNodes = 0;
+	for(unsigned int i = 0; i < 200; ++i) {
+		Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+		lIndividual->push_back(makeTree(0, {}));
+		Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+		lContext->setGenotypeHandle((*lIndividual)[0]);
+		lContext->setGenotypeIndex(0);
+		lContext->emptyCallStack();
+		const Beagle::GP::InitializationOp& lOp = (i % 2 == 0) ? static_cast<Beagle::GP::InitializationOp&>(lFullOp) : static_cast<Beagle::GP::InitializationOp&>(lGrowOp);
+		lOp.initTree(*(*lIndividual)[0], 1, 4, *lContext);
+		const Beagle::GP::Tree& lTree = *(*lIndividual)[0];
+		CHECK(lContext->getCallStackSize() == 0);
+		CHECK(countNestedModules(lTree) == 0);
+		for(unsigned int j = 0; j < lTree.size(); ++j) {
+			if(lTree[j].mPrimitive->getName() == "MODULE") ++lModuleNodes;
+		}
+	}
+	CHECK(lModuleNodes > 0);
+}
+
+TEST_CASE("B6: GP::MutationStandardOp never puts a module under another module")
+{
+	// The subtree is grown in the new tree, after the copied nodes, so that the indices
+	// pushed on the call stack name nodes of the context's genotype.
+	Beagle::GP::MutationStandardOp  lMutationOp(new Beagle::GP::InitFullOp);
+	Beagle::System::Handle          lSystem = makeModuleSystem({&lMutationOp});
+	const Beagle::GP::PrimitiveSet& lSet = firstSet(*lSystem);
+	unsigned int                    lMutated = 0;
+	for(unsigned int i = 0; i < 200; ++i) {
+		// NOT(NOT(A)): a node drawn below the root grows a subtree under NOT.
+		Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+		lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lSet.getPrimitiveByName("NOT"), 3), Beagle::GP::Node(lSet.getPrimitiveByName("NOT"), 2), Beagle::GP::Node(lSet.getPrimitiveByName("A"), 1)}));
+		Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+		lContext->setGenotypeHandle((*lIndividual)[0]);
+		lContext->setGenotypeIndex(0);
+		if(lMutationOp.mutate(*lIndividual, *lContext)) ++lMutated;
+		CHECK(lContext->getCallStackSize() == 0);
+		CHECK(countNestedModules(*(*lIndividual)[0]) == 0);
+	}
+	CHECK(lMutated > 0);
+}
+
 TEST_CASE("sle-02: STGP::MutationSwapSubtreeConstrainedOp draws the mutated node among all the nodes of the individual")
 {
 	// The first tree, NOT(A), is too small for a swap-subtree mutation; the second can be

@@ -81,7 +81,8 @@ void GP::InitGrowOp::registerParams(Beagle::System& ioSystem)
  *  \param inMaxDepth Maximum depth of the subtree, at least \p inMinDepth (both
  *    checked in Debug builds only).
  *  \param ioContext GP context, passed to the primitive set and the primitives;
- *    its randomizer is used.
+ *    its randomizer is used. Its genotype is \p ioTree; the new node's index is
+ *    pushed on its call stack while its children are built, then popped.
  *  \return Number of nodes appended.
  *  \throw Beagle::RunTimeException If the primitive set has no primitive of the
  *    kind needed (branch, leaf or any). The message numbers the primitive set by
@@ -132,9 +133,11 @@ unsigned int GP::InitGrowOp::initSubTreeGrow(GP::Tree&    ioTree,
 	ioTree.push_back(GP::Node(lPrimit, 1));
 	unsigned int lSubTreeSize = 1;
 	unsigned int lMinDepth = (inMinDepth > 1) ? (inMinDepth - 1) : 1;
+	ioContext.pushCallStack(lNodeIndex);
 	for(unsigned int i = 0; i < ioTree[lNodeIndex].mPrimitive->getNumberArguments(); i++) {
 		lSubTreeSize += initSubTreeGrow(ioTree, lMinDepth, inMaxDepth - 1, ioContext);
 	}
+	ioContext.popCallStack();
 	ioTree[lNodeIndex].mSubTreeSize = lSubTreeSize;
 	return lSubTreeSize;
 	Beagle_StackTraceEndM();

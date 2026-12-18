@@ -155,9 +155,10 @@ public:
 
 	/*!
 	 *  \brief Builds the nodes of one tree; defined by each initialization method.
-	 *  \param outTree Tree to fill; its primitive set index and number of
-	 *    arguments are already set. The nodes are appended to it, so it is normally
-	 *    empty.
+	 *  \param outTree Tree to fill, the context's genotype; its primitive set
+	 *    index and number of arguments are already set. The nodes are appended to
+	 *    it: it is empty in initIndividual(), and holds the nodes before the
+	 *    mutated one in Beagle::GP::MutationStandardOp.
 	 *  \param inMinDepth Minimum depth asked (initIndividual() passes
 	 *    `gp.init.mindepth`; Beagle::GP::MutationStandardOp passes 1). A method may
 	 *    ignore it.
@@ -165,7 +166,10 @@ public:
 	 *    passes the depth drawn for this tree).
 	 *  \param ioContext GP context; its genotype and genotype index name the tree
 	 *    being built (or, in a mutation, the tree being changed), which the
-	 *    primitives may read when they are drawn.
+	 *    primitives may read when they are drawn. Its call stack holds the
+	 *    ancestors of the position of the new tree (empty in initIndividual()); the
+	 *    methods push each node while its children are built and leave the stack
+	 *    as they found it.
 	 *  \return Number of nodes added.
 	 */
 	virtual unsigned int initTree(GP::Tree&    outTree,
