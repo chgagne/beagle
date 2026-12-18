@@ -84,7 +84,9 @@ namespace EC
  *  With \e k > 0, the \e k best parents compete with the offspring for the
  *  \f$\mu\f$ places, so the best individual of a deme never gets worse: the
  *  strategy is elitist. The default \e k is 1, so the default behaviour is not
- *  a pure comma strategy; set `ec.elite.keepsize` to 0 for one. With
+ *  a pure comma strategy; set `ec.elite.keepsize` to 0 for one. Since 4.0.0
+ *  the default is 0 in a system with Beagle::SAES::Package, and
+ *  Beagle::CMA::MuWCommaLambdaCMAFltVecOp registers its own default of 0. With
  *  \e k = \f$\mu\f$ it is the plus strategy of Beagle::EC::MuPlusLambdaOp.
  *
  *  \par Shrinking mode
@@ -108,8 +110,9 @@ namespace EC
  *  |---|---|---|---|
  *  | `ec.mulambda.ratio` | Float | 7.0 | Ratio \f$\lambda/\mu\f$; at least 1. The key is the name given to the constructor or by the XML attribute `ratio_name`. |
  *  | `ec.elite.keepsize` | UInt | 1 | Number of best parents copied into the offspring pool; at most the deme size. |
- *  `ec.elite.keepsize` is shared with Beagle::EC::GenerationalOp and
- *  Beagle::EC::SteadyStateOp, and the ratio key with
+ *  `ec.elite.keepsize` is shared with Beagle::EC::GenerationalOp,
+ *  Beagle::EC::SteadyStateOp and Beagle::CMA::MuWCommaLambdaCMAFltVecOp (the
+ *  first operator to register it sets its default), and the ratio key with
  *  Beagle::EC::MuPlusLambdaOp.
  *
  *  \par XML

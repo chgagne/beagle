@@ -131,7 +131,7 @@ bool Beagle::IntVec::CrossoverUPMXOp::mate(Beagle::Individual& ioIndiv1,
 		}
 
 		for(unsigned int j = 0; j < lSize; ++j) {
-			float lRndNum = ioContext1.getSystem().getRandomizer().rollUniform();
+			const double lRndNum = ioContext1.getSystem().getRandomizer().rollUniform();
 			if(lRndNum <= mDistribProba->getWrappedValue()) {
 				// Keep track of the matched values
 				int lTemp1 = (*lIndividual1)[j];

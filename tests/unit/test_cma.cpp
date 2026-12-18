@@ -547,3 +547,100 @@ TEST_CASE("CMA-ES quasi-random mutation refuses a vector longer than its strateg
 	(*lHolder)[0].initialize(5, 0.5);
 	CHECK_THROWS_AS(lOp.mutate(lIndividual, lContext), Beagle::RunTimeException);
 }
+
+namespace
+{
+
+// ec.elite.keepsize as registered in inSystem, after a configuration file
+// sets it to inConfValue when inConfValue is not empty.
+unsigned int keepSizeIn(Beagle::System& ioSystem, const std::string& inConfValue)
+{
+	Beagle::Register& lRegister = ioSystem.getRegister();
+	if(!inConfValue.empty()) {
+		std::istringstream    lStream("<?xml version=\"1.0\"?><Register><Entry key=\"ec.elite.keepsize\">" +
+		                              inConfValue + "</Entry></Register>");
+		Beagle::XML::Document lDocument(lStream);
+		lRegister.read(lDocument.getFirstDataTag());
+	}
+	return Beagle::castHandleT<Beagle::UInt>(lRegister["ec.elite.keepsize"])->getWrappedValue();
+}
+
+} // namespace
+
+TEST_CASE("CMA-ES comma selection keeps no parent by default; a configuration can still set ec.elite.keepsize")
+{
+	// [Ruling D2] The operator inherited the default 1 of EC::MuCommaLambdaOp,
+	// so the best parent always competed with the children: elitist, unlike
+	// Hansen's (mu_w,lambda) CMA-ES. It now registers its own default of 0.
+	{
+		Beagle::System::Handle                 lSystem = new Beagle::System;
+		Beagle::CMA::MuWCommaLambdaCMAFltVecOp lOp;
+		lOp.registerParams(*lSystem);
+		CHECK(keepSizeIn(*lSystem, "") == 0);
+		CHECK(lSystem->getRegister().getDescription("ec.elite.keepsize").mDefaultValue == "0");
+	}
+	{
+		Beagle::System::Handle                 lSystem = new Beagle::System;
+		Beagle::CMA::MuWCommaLambdaCMAFltVecOp lOp;
+		lOp.registerParams(*lSystem);
+		CHECK(keepSizeIn(*lSystem, "1") == 1);
+	}
+	{
+		// The first operator to register the key sets its default: a
+		// GenerationalOp registered before keeps 1 for both ...
+		Beagle::System::Handle                 lSystem = new Beagle::System;
+		Beagle::EC::GenerationalOp             lGenerational;
+		Beagle::CMA::MuWCommaLambdaCMAFltVecOp lOp;
+		lGenerational.registerParams(*lSystem);
+		lOp.registerParams(*lSystem);
+		CHECK(keepSizeIn(*lSystem, "") == 1);
+	}
+	{
+		// ... and one registered after gets 0; a configuration value wins.
+		Beagle::System::Handle                 lSystem = new Beagle::System;
+		Beagle::EC::GenerationalOp             lGenerational;
+		Beagle::CMA::MuWCommaLambdaCMAFltVecOp lOp;
+		lOp.registerParams(*lSystem);
+		lGenerational.registerParams(*lSystem);
+		CHECK(keepSizeIn(*lSystem, "") == 0);
+		CHECK(keepSizeIn(*lSystem, "2") == 2);
+	}
+}
+
+TEST_CASE("CMA-ES refuses an individual without exactly one float vector of the vector size, in every build")
+{
+	// [CMA round 2] The shape of the deme's individuals was a Debug assertion;
+	// a Release build read past a shorter vector.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::CMA::PackageCMAES(2));
+	ExposedCMAOp lOp;
+	lSystem->registerComponentParams();
+	lOp.registerParams(*lSystem);
+	lOp.setRootNode(new Beagle::BreederNode(new IdleBreederOp));
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	Beagle::Vector lWeights;
+	lOp.generateSelectionWeights(2, lWeights);
+	auto lMessage = [&](Beagle::Deme::Handle inDeme) {
+		lContext.setDemeHandle(inDeme);
+		Beagle::CMA::CMAValues lValues;
+		lValues.initialize(2, 0.5);
+		try {
+			lOp.generateChildren(*inDeme, lContext, 0, 2, lValues, lWeights);
+		} catch(Beagle::RunTimeException& inException) {
+			return inException.getMessage();
+		}
+		return std::string();
+	};
+	// A vector of 1 value among vectors of 2, and a single individual of 3.
+	Beagle::Deme::Handle lDeme = makeValueDeme({1, 2}, 2);
+	(*(*lDeme)[0])[0] = new Beagle::FltVec::FloatVector(1, 1.0);
+	CHECK(lMessage(lDeme).find("fltvec.init.vectorsize") != std::string::npos);
+	CHECK(lMessage(makeValueDeme({1}, 3)).find("of 3 values") != std::string::npos);
+	// An individual with two genotypes.
+	lDeme = makeValueDeme({1}, 2);
+	(*lDeme)[0]->push_back(new Beagle::FltVec::FloatVector(2, 0.0));
+	CHECK(lMessage(lDeme).find("2 genotype(s)") != std::string::npos);
+	// The right shape is accepted.
+	CHECK(lMessage(makeValueDeme({1, 2}, 2)).empty());
+}

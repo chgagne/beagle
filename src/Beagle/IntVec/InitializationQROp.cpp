@@ -100,6 +100,8 @@ void IntVec::InitializationQROp::init(System& ioSystem)
  *    component and logger are used.
  *  \throw Beagle::ValidationException If `intvec.init.vectorsize` is 0,
  *    if a bound array is empty, or if a maximum is below its minimum.
+ *  \throw Beagle::RunTimeException If the dimensionality of the `QuasiRandom`
+ *    component differs from `intvec.init.vectorsize` (since 4.0 in every build).
  *
  *  See the class description for the scaling and the precondition on the
  *  component's dimensionality.
@@ -131,6 +133,13 @@ void IntVec::InitializationQROp::initIndividual(Beagle::Individual& outIndividua
 	std::vector<long>   lQRValues(mIntVectorSize->getWrappedValue());
 	QuasiRandom::Handle lQRComponent =
 		castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
+	if(lQRComponent->getDimensionality() != mIntVectorSize->getWrappedValue()) {
+		std::ostringstream lOSS;
+		lOSS << "'" << getName() << "' initializes integer vectors of " << mIntVectorSize->getWrappedValue();
+		lOSS << " values, but the QuasiRandom component has dimensionality " << lQRComponent->getDimensionality();
+		lOSS << " (set up by another operator with another 'intvec.init.vectorsize')!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
 #pragma omp critical(Beagle_QuasiRandom)
 	lQRComponent->getIntegerSequence(lQRValues, lMinValue, lMaxValue);
 	for(unsigned int j = 0; j < lIntegerVector->size(); ++j) (*lIntegerVector)[j] = lQRValues[j];

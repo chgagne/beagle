@@ -96,6 +96,8 @@ void IntVec::MutationUniformQROp::init(System& ioSystem)
  *  \return True if at least one value was replaced.
  *  \throw Beagle::ValidationException If the probability per value is negative,
  *    if a bound array is empty, or if a maximum is below its minimum.
+ *  \throw Beagle::RunTimeException If the dimensionality of the `QuasiRandom`
+ *    component differs from the size of a vector (since 4.0 in every build).
  *
  *  See the class description for the algorithm and the precondition.
  */
@@ -135,6 +137,13 @@ bool IntVec::MutationUniformQROp::mutate(Beagle::Individual& ioIndividual, Conte
 		std::vector<long>   lQRValues(lIV->size());
 		QuasiRandom::Handle lQRComponent =
 			castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
+		if(lQRComponent->getDimensionality() != lIV->size()) {
+			std::ostringstream lOSS;
+			lOSS << "The " << uint2ordinal(i + 1) << " integer vector to mutate by '" << getName() << "' has ";
+			lOSS << lIV->size() << " values, but the QuasiRandom component has dimensionality ";
+			lOSS << lQRComponent->getDimensionality() << " (set from 'intvec.init.vectorsize' at initialization)!";
+			throw Beagle_RunTimeExceptionM(lOSS.str());
+		}
 #pragma omp critical(Beagle_QuasiRandom)
 		lQRComponent->getIntegerSequence(lQRValues, lMinValue, lMaxValue);
 		for(unsigned int j = 0; j < lIV->size(); j++) {

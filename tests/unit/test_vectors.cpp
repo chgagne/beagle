@@ -13,6 +13,7 @@
 #include "Beagle/IntVec.hpp"
 #include "Beagle/SAES.hpp"
 
+#include <iostream>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -410,3 +411,117 @@ TEST_CASE("FltVec operators refuse empty bound arrays and a negative deviation")
 	CHECK_THROWS_AS(lBlend.mate(lIndiv1, lContext, lIndiv2, lContext2), Beagle::ValidationException);
 	CHECK_THROWS_AS(lSBX.mate(lIndiv1, lContext, lIndiv2, lContext2), Beagle::ValidationException);
 }
+
+namespace
+{
+
+// Moves the randomizer to just before its next uniform draw r that a float
+// rounds down (float(r) < r), and returns r.
+double nextDrawRoundedDown(Beagle::Randomizer& ioRandomizer)
+{
+	for(;;) {
+		const std::string lState = ioRandomizer.getState();
+		const double      lDraw = ioRandomizer.rollUniform();
+		if(double(float(lDraw)) < lDraw) {
+			ioRandomizer.setState(lState);
+			return lDraw;
+		}
+	}
+}
+
+// Mutates a vector of one 0.0 with value probability float(r), r the next
+// draw, chosen so that float(r) < r; returns the mutated value.
+template <class MutationOp>
+double mutateAtRoundedDownDraw()
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::FltVec::Package(1));
+	Beagle::FltVec::InitGaussianOp lInitOp;
+	MutationOp                     lOp;
+	lSystem->registerComponentParams();
+	lInitOp.registerParams(*lSystem);
+	lOp.registerParams(*lSystem);
+	quietSeeded(*lSystem);
+	lSystem->initComponents();
+	lOp.init(*lSystem);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	const double lDraw = nextDrawRoundedDown(lSystem->getRandomizer());
+	entry<Beagle::Float>(lSystem->getRegister(), "fltvec.mutgauss.floatpb").setWrappedValue(float(lDraw));
+	Beagle::Individual lIndividual;
+	lIndividual.push_back(new Beagle::FltVec::FloatVector(1, 0.0));
+	lOp.mutate(lIndividual, lContext);
+	return Beagle::castObjectT<const Beagle::FltVec::FloatVector&>(*lIndividual[0])[0];
+}
+
+} // namespace
+
+TEST_CASE("FltVec Gaussian mutations compare the uniform draw in double with the value probability")
+{
+	// [Ruling B8] The draw was held in a float: a draw r just above the
+	// probability p could round down to p and mutate the value, though r > p.
+	// With p = float(r) < r, the value is not mutated.
+	CHECK(mutateAtRoundedDownDraw<Beagle::FltVec::MutationGaussianOp>() == 0.0);
+	CHECK(mutateAtRoundedDownDraw<Beagle::FltVec::MutationGaussianQROp>() == 0.0);
+}
+
+#ifndef BEAGLE_NDEBUG
+TEST_CASE("FltVec Gaussian mutations log the outcome of each genotype (Debug)")
+{
+	// [FltVec round 2] The flag was not reset per genotype: once a genotype was
+	// mutated, every later one was logged as mutated. The first genotype is
+	// mutated, the second is not: for the QR mutation, two draws r1 <= 0.5 < r2
+	// with a probability of 0.5 per value (it draws nothing else); for the
+	// other one, a probability of 1 and an empty second vector. Verbose logs
+	// are compiled in Debug only.
+	auto lLog = [](Beagle::FltVec::MutationGaussianOp& ioOp, float inProba, unsigned int inSecondSize) {
+		Beagle::System::Handle lSystem = new Beagle::System;
+		lSystem->addPackage(new Beagle::FltVec::Package(1));
+		Beagle::FltVec::InitGaussianOp lInitOp;
+		lSystem->registerComponentParams();
+		lInitOp.registerParams(*lSystem);
+		ioOp.registerParams(*lSystem);
+		quietSeeded(*lSystem);
+		entry<Beagle::UInt>(lSystem->getRegister(), "lg.console.level").setWrappedValue(Beagle::Logger::eVerbose);
+		entry<Beagle::Float>(lSystem->getRegister(), "fltvec.mutgauss.floatpb").setWrappedValue(inProba);
+		std::ostringstream lCapture;
+		std::streambuf*    lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+		bool               lMutated = false;
+		try {
+			lSystem->initComponents();
+			ioOp.init(*lSystem);
+			Beagle::Context lContext;
+			lContext.setSystemHandle(lSystem);
+			// Move to two draws r1 <= 0.5 < r2.
+			Beagle::Randomizer& lRandomizer = lSystem->getRandomizer();
+			for(;;) {
+				const std::string lState = lRandomizer.getState();
+				const double      lFirst = lRandomizer.rollUniform();
+				const double      lSecond = lRandomizer.rollUniform();
+				lRandomizer.setState(lState);
+				if((lFirst <= 0.5) && (lSecond > 0.5)) break;
+				lRandomizer.rollUniform();
+			}
+			Beagle::Individual lIndividual;
+			lIndividual.push_back(new Beagle::FltVec::FloatVector(1, 0.0));
+			lIndividual.push_back(new Beagle::FltVec::FloatVector(inSecondSize, 0.0));
+			lMutated = ioOp.mutate(lIndividual, lContext);
+			lSystem->getLogger().terminate();
+		} catch(...) {
+			std::cout.rdbuf(lOldBuf);
+			throw;
+		}
+		std::cout.rdbuf(lOldBuf);
+		REQUIRE(lMutated);
+		return lCapture.str();
+	};
+	Beagle::FltVec::MutationGaussianOp   lOp;
+	Beagle::FltVec::MutationGaussianQROp lQROp;
+	for(const std::string& lOut : {lLog(lOp, 1.0f, 0), lLog(lQROp, 0.5f, 1)}) {
+		INFO(lOut);
+		const std::string::size_type lSecond = lOut.find("2nd");
+		REQUIRE(lSecond != std::string::npos);
+		CHECK(lOut.find("has not been mutated", lSecond) != std::string::npos);
+	}
+}
+#endif // BEAGLE_NDEBUG

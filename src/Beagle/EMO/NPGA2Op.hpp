@@ -124,10 +124,10 @@ namespace EMO
  *
  *  \par Threading and life cycle
  *  registerParams() and init() run once per System; init() logs a warning if
- *  `ec.hof.vivasize` or `ec.hof.demesize` is greater than 0, although with
- *  Beagle::EMO::ParetoFrontHOF as the `HallOfFame` concept (the EMO package's
- *  default) such a hall-of-fame holds the Pareto front. operate() runs once per
- *  deme and generation, on one thread, and draws from the system's randomizer.
+ *  `ec.hof.vivasize` or `ec.hof.demesize` is greater than 0, unless the
+ *  `HallOfFame` concept is Beagle::EMO::ParetoFrontHOF (the EMO package's
+ *  default), which holds the Pareto front (before 4.0.0 it warned then too).
+ *  operate() runs once per deme and generation, on one thread, and draws from the system's randomizer.
  *
  *  \sa Beagle::EMO::NSGA2Op, Beagle::EMO::FitnessMultiObj, Beagle::EC::SelectTournamentOp
  */

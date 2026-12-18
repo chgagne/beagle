@@ -503,3 +503,60 @@ TEST_CASE("IntVec initialization and uniform mutation check the size and the bou
 		CHECK_THROWS_AS(lMutation.mutate(lMutated, lSystem.mContext), Beagle::ValidationException);
 	}
 }
+
+TEST_CASE("IntVec::CrossoverUPMXOp compares the uniform draw in double with the distribution probability")
+{
+	// [Ruling B8] The draw was held in a float: a draw r just above the
+	// probability p could round down to p and match the position, though r > p.
+	// With p = float(r) < r and a larger second draw, no position matches.
+	IntVecSystem                    lSystem(2);
+	Beagle::IntVec::CrossoverUPMXOp lUPMX;
+	lUPMX.registerParams(*lSystem.mSystem);
+	lSystem.init();
+	lUPMX.init(*lSystem.mSystem);
+	Beagle::Randomizer& lRandomizer = lSystem.mSystem->getRandomizer();
+	double              lDraw = 0.0;
+	for(;;) {
+		const std::string lState = lRandomizer.getState();
+		const double      lFirst = lRandomizer.rollUniform();
+		const double      lSecond = lRandomizer.rollUniform();
+		lRandomizer.setState(lState);
+		if((double(float(lFirst)) < lFirst) && (float(lSecond) > float(lFirst))) {
+			lDraw = lFirst;
+			break;
+		}
+		lRandomizer.rollUniform();
+	}
+	entry<Beagle::Double>(lSystem.getRegister(), "intvec.cxupm.distribprob").setWrappedValue(double(float(lDraw)));
+	Beagle::Individual lIndiv1 = makeIndividual({0, 1});
+	Beagle::Individual lIndiv2 = makeIndividual({1, 0});
+	CHECK(mateVectors(lUPMX, lSystem.mContext, lIndiv1, lIndiv2));
+	CHECK(values(lIndiv1) == std::vector<int>({0, 1}));
+	CHECK(values(lIndiv2) == std::vector<int>({1, 0}));
+}
+
+TEST_CASE("IntVec quasi-random operators refuse a vector size other than the quasi-random dimensionality, in every build")
+{
+	// [IntVec round 2] A dimensionality set up by another operator with another
+	// vector size was a Debug assertion in QuasiRandom::getIntegerSequence(); a
+	// Release build read the bound vectors out of bounds.
+	IntVecSystem                        lSystem(5);
+	Beagle::IntVec::InitializationQROp  lInitOp;
+	Beagle::IntVec::MutationUniformQROp lMutOp;
+	lInitOp.registerParams(*lSystem.mSystem);
+	lMutOp.registerParams(*lSystem.mSystem);
+	lSystem.init();
+	Beagle::QuasiRandom::Handle lQR =
+		Beagle::castHandleT<Beagle::QuasiRandom>(lSystem.mSystem->getComponent("QuasiRandom"));
+	lQR->reset(3, lSystem.mSystem->getRandomizer());
+	lInitOp.init(*lSystem.mSystem);
+	lMutOp.init(*lSystem.mSystem);
+	Beagle::Individual lIndividual;
+	CHECK_THROWS_WITH_AS(lInitOp.initIndividual(lIndividual, lSystem.mContext),
+	                     doctest::Contains("dimensionality 3"), Beagle::RunTimeException);
+	lIndividual = makeIndividual({0, 1, 2, 3, 4});
+	CHECK_THROWS_WITH_AS(lMutOp.mutate(lIndividual, lSystem.mContext),
+	                     doctest::Contains("dimensionality 3"), Beagle::RunTimeException);
+	lIndividual = makeIndividual({0, 1, 2});
+	CHECK_NOTHROW(lMutOp.mutate(lIndividual, lSystem.mContext));
+}
