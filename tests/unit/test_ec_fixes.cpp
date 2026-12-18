@@ -670,6 +670,27 @@ TEST_CASE("OneCommaLambdaAdaptedOp refuses an adaptation factor outside (0, 1)")
 	CHECK(messageOf([&]() { lOp.init(*lSystem); }) == "");
 }
 
+TEST_CASE("OneCommaLambdaAdaptedOp refuses a lambda bound or value of 0 in every build")
+{
+	// lambda >= 1 was a Debug-only assertion: with ec.1cladp.minlambda=0, lambda
+	// could fall to 0, no child was bred and the deme's individual became NULL.
+	Beagle::System::Handle              lSystem = makeQuietSystem();
+	Beagle::EC::OneCommaLambdaAdaptedOp lOp;
+	lOp.registerParams(*lSystem);
+	entry<Beagle::UInt>(*lSystem, "ec.1cladp.minlambda")->getWrappedValue() = 0;
+	CHECK(messageOf([&]() { lOp.init(*lSystem); }).find("ec.1cladp.minlambda") != std::string::npos);
+	entry<Beagle::UInt>(*lSystem, "ec.1cladp.minlambda")->getWrappedValue() = 2;
+	CHECK(messageOf([&]() { lOp.init(*lSystem); }) == "");
+
+	// A value of 0 read from a milestone (generation > 1 keeps it).
+	entry<Beagle::UInt>(*lSystem, "ec.1cladp.lambda")->getWrappedValue() = 0;
+	Beagle::Deme::Handle    lDeme = makeDeme({1.0});
+	Beagle::Context::Handle lContext = makeContext(lSystem, lDeme);
+	lContext->setGeneration(2);
+	CHECK(messageOf([&]() { lOp.operate(*lDeme, *lContext); }).find("ec.1cladp.lambda") != std::string::npos);
+	CHECK(((*lDeme)[0] != NULL));
+}
+
 // ==== cx2p
 
 TEST_CASE("CrossoverTwoPointsOpT draws its segment over all the genotypes (ruling B7)")
