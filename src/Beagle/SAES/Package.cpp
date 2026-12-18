@@ -47,11 +47,12 @@ SAES::Package::Package(unsigned int inInitSize) :
 
 
 /*!
- *  \brief Adds the SA-ES classes, legacy names, concepts, default vector size and
- *    legacy keys to a system.
+ *  \brief Adds the SA-ES classes, legacy names, concepts, default vector size,
+ *    default elitism size and legacy keys to a system.
  *  \param ioSystem System whose factory, components and register are configured.
- *  \throw Beagle::RunTimeException If `saes.init.vectorsize` is already
- *    registered, so that its default can no longer be set.
+ *  \throw Beagle::RunTimeException If `saes.init.vectorsize` or
+ *    `ec.elite.keepsize` is already registered, so that its default can no
+ *    longer be set.
  *
  *  See the class description for the full list.
  */
@@ -109,6 +110,9 @@ void SAES::Package::configure(System& ioSystem)
 	ioSystem.getRegister().setEntryDefaultValue("saes.init.vectorsize",
 	                                            new UInt(mInitSize),
 	                                            uint2str(mInitSize));
+
+	// No elitism by default: a pure (mu,lambda) comma selection (4.0.0).
+	ioSystem.getRegister().setEntryDefaultValue("ec.elite.keepsize", new UInt(0), "0");
 
 	// Legacy register keys (Open BEAGLE 4.0.0-alpha2 and earlier)
 	Register& lRegister = ioSystem.getRegister();

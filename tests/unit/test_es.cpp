@@ -512,3 +512,54 @@ TEST_CASE("SA-ES operators check the vector size and the quasi-random dimensiona
 		CHECK_THROWS_AS(lMutation.mutate(*lIndividual, lContext), Beagle::RunTimeException);
 	}
 }
+
+namespace
+{
+
+// Value of ec.elite.keepsize after a MuCommaLambdaOp registers its parameters
+// in inSystem, then after a configuration file sets it to inConfValue when
+// inConfValue is not empty.
+unsigned int keepSizeAfter(Beagle::System& ioSystem, const std::string& inConfValue)
+{
+	Beagle::EC::MuCommaLambdaOp lOp;
+	lOp.registerParams(ioSystem);
+	Beagle::Register& lRegister = ioSystem.getRegister();
+	if(!inConfValue.empty()) {
+		std::istringstream    lStream("<?xml version=\"1.0\"?><Register><Entry key=\"ec.elite.keepsize\">" +
+		                              inConfValue + "</Entry></Register>");
+		Beagle::XML::Document lDocument(lStream);
+		lRegister.read(lDocument.getFirstDataTag());
+	}
+	return Beagle::castHandleT<Beagle::UInt>(lRegister["ec.elite.keepsize"])->getWrappedValue();
+}
+
+} // namespace
+
+TEST_CASE("SA-ES comma selection keeps no parent by default; a configuration can still set ec.elite.keepsize")
+{
+	// [Ruling D2] With SAES::Package the default of ec.elite.keepsize is 0, the
+	// plain (mu,lambda) selection of the SA-ES reference; it was the 1 of
+	// EC::MuCommaLambdaOp, which kept the best parent.
+	{
+		Beagle::System::Handle lSystem = makeSAESSystem(2);
+		CHECK(keepSizeAfter(*lSystem, "") == 0);
+		CHECK(lSystem->getRegister().getDescription("ec.elite.keepsize").mDefaultValue == "0");
+	}
+	{
+		Beagle::System::Handle lSystem = makeSAESSystem(2);
+		CHECK(keepSizeAfter(*lSystem, "1") == 1);
+	}
+	{
+		// Without the SA-ES package, MuCommaLambdaOp keeps its default of 1.
+		Beagle::System::Handle lSystem = new Beagle::System;
+		CHECK(keepSizeAfter(*lSystem, "") == 1);
+	}
+	{
+		// The package default applies to every operator of the system, whatever
+		// the order: a GenerationalOp registered first also gets 0.
+		Beagle::System::Handle     lSystem = makeSAESSystem(2);
+		Beagle::EC::GenerationalOp lGenerational;
+		lGenerational.registerParams(*lSystem);
+		CHECK(keepSizeAfter(*lSystem, "") == 0);
+	}
+}

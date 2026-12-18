@@ -547,3 +547,62 @@ TEST_CASE("CMA-ES quasi-random mutation refuses a vector longer than its strateg
 	(*lHolder)[0].initialize(5, 0.5);
 	CHECK_THROWS_AS(lOp.mutate(lIndividual, lContext), Beagle::RunTimeException);
 }
+
+namespace
+{
+
+// ec.elite.keepsize as registered in inSystem, after a configuration file
+// sets it to inConfValue when inConfValue is not empty.
+unsigned int keepSizeIn(Beagle::System& ioSystem, const std::string& inConfValue)
+{
+	Beagle::Register& lRegister = ioSystem.getRegister();
+	if(!inConfValue.empty()) {
+		std::istringstream    lStream("<?xml version=\"1.0\"?><Register><Entry key=\"ec.elite.keepsize\">" +
+		                              inConfValue + "</Entry></Register>");
+		Beagle::XML::Document lDocument(lStream);
+		lRegister.read(lDocument.getFirstDataTag());
+	}
+	return Beagle::castHandleT<Beagle::UInt>(lRegister["ec.elite.keepsize"])->getWrappedValue();
+}
+
+} // namespace
+
+TEST_CASE("CMA-ES comma selection keeps no parent by default; a configuration can still set ec.elite.keepsize")
+{
+	// [Ruling D2] The operator inherited the default 1 of EC::MuCommaLambdaOp,
+	// so the best parent always competed with the children: elitist, unlike
+	// Hansen's (mu_w,lambda) CMA-ES. It now registers its own default of 0.
+	{
+		Beagle::System::Handle                 lSystem = new Beagle::System;
+		Beagle::CMA::MuWCommaLambdaCMAFltVecOp lOp;
+		lOp.registerParams(*lSystem);
+		CHECK(keepSizeIn(*lSystem, "") == 0);
+		CHECK(lSystem->getRegister().getDescription("ec.elite.keepsize").mDefaultValue == "0");
+	}
+	{
+		Beagle::System::Handle                 lSystem = new Beagle::System;
+		Beagle::CMA::MuWCommaLambdaCMAFltVecOp lOp;
+		lOp.registerParams(*lSystem);
+		CHECK(keepSizeIn(*lSystem, "1") == 1);
+	}
+	{
+		// The first operator to register the key sets its default: a
+		// GenerationalOp registered before keeps 1 for both ...
+		Beagle::System::Handle                 lSystem = new Beagle::System;
+		Beagle::EC::GenerationalOp             lGenerational;
+		Beagle::CMA::MuWCommaLambdaCMAFltVecOp lOp;
+		lGenerational.registerParams(*lSystem);
+		lOp.registerParams(*lSystem);
+		CHECK(keepSizeIn(*lSystem, "") == 1);
+	}
+	{
+		// ... and one registered after gets 0; a configuration value wins.
+		Beagle::System::Handle                 lSystem = new Beagle::System;
+		Beagle::EC::GenerationalOp             lGenerational;
+		Beagle::CMA::MuWCommaLambdaCMAFltVecOp lOp;
+		lOp.registerParams(*lSystem);
+		lGenerational.registerParams(*lSystem);
+		CHECK(keepSizeIn(*lSystem, "") == 0);
+		CHECK(keepSizeIn(*lSystem, "2") == 2);
+	}
+}

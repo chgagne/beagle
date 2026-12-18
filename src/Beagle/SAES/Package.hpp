@@ -51,7 +51,7 @@ namespace SAES
 /*!
  *  \class Beagle::SAES::Package Beagle/SAES/Package.hpp "Beagle/SAES/Package.hpp"
  *  \brief Adds the classes of the SA-ES library to a system, sets its default
- *    concepts and the default vector size.
+ *    concepts, the default vector size and the default elitism size.
  *  \ingroup SAESF
  *
  *  A program adds the package to its system before initializing it, giving the
@@ -88,6 +88,14 @@ namespace SAES
  *  - Sets the default value of `saes.init.vectorsize` to the size given to the
  *    constructor (Beagle::Register::setEntryDefaultValue()); the default given
  *    by the initialization operators is then ignored. This throws
+ *    Beagle::RunTimeException if the key is already registered.
+ *  - Sets the default value of `ec.elite.keepsize` to 0 (since 4.0.0; it was
+ *    the 1 of Beagle::EC::MuCommaLambdaOp before), so that the
+ *    (\f$\mu\f$,\f$\lambda\f$) selection of Beagle::SAES::Algorithm and of the
+ *    shipped maxfctes configurations is a pure comma selection, in which no
+ *    parent survives. A configuration file can still set the key. The default
+ *    applies to every operator of the system that registers the key, including
+ *    Beagle::EC::GenerationalOp and Beagle::EC::SteadyStateOp. This throws
  *    Beagle::RunTimeException if the key is already registered.
  *  - Declares the legacy register keys `es.init.strategy`,
  *    `es.init.vectorsize`, `es.mut.minstrategy`, `es.mut.prob`,

@@ -251,17 +251,35 @@ CMA::CMAValues& CMA::MuWCommaLambdaCMAFltVecOp::getCMAValues(unsigned int inInde
 }
 
 /*!
- *  \brief Registers `cma.sigma`, the float bounds and the parameters of the base class.
+ *  \brief Registers `ec.elite.keepsize` (default 0), `cma.sigma`, the float
+ *    bounds and the parameters of the base class.
  *  \param ioSystem System whose register receives the parameters.
  *
- *  Calls Beagle::EC::MuCommaLambdaOp::registerParams() (breeder tree,
- *  `ec.elite.keepsize`, ratio), then registers `cma.sigma` (Double, 0.5),
- *  `fltvec.float.maxvalue` (DoubleArray, DBL_MAX) and `fltvec.float.minvalue`
- *  (DoubleArray, -DBL_MAX), or takes the existing entries.
+ *  First registers `ec.elite.keepsize` (UInt) with a default of 0, the pure
+ *  comma selection of Hansen's CMA-ES, or takes the existing entry. Then calls
+ *  Beagle::EC::MuCommaLambdaOp::registerParams() (breeder tree, ratio), which
+ *  takes that entry instead of registering its own default of 1. Finally
+ *  registers `cma.sigma` (Double, 0.5), `fltvec.float.maxvalue` (DoubleArray,
+ *  DBL_MAX) and `fltvec.float.minvalue` (DoubleArray, -DBL_MAX), or takes the
+ *  existing entries.
+ *
+ *  As for any shared key, the first operator to register `ec.elite.keepsize`
+ *  sets its default (see the class description); a value read from a
+ *  configuration file or the command line replaces the default in all cases.
  */
 void CMA::MuWCommaLambdaCMAFltVecOp::registerParams(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
+	{
+		Register::Description lDescription(
+			"Elitism keep size",
+			"UInt",
+			"0",
+			"Number of individuals keep as is with strong n-elitism. CMA-ES default: 0, "
+			"a pure (mu_w,lambda) comma selection.");
+		mElitismKeepSize = castHandleT<UInt>(
+			ioSystem.getRegister().insertEntry("ec.elite.keepsize", new UInt(0), lDescription));
+	}
 	MuCommaLambdaOp::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
