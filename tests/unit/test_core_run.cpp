@@ -241,4 +241,35 @@ TEST_CASE("RandomizerMulti::readWithSystem skips the comments of its element")
 	REQUIRE_NOTHROW(lMulti->readWithSystem(lDocument.getFirstDataTag(), *lSecond));
 	CHECK(lMulti->serialize() == lFirst->getComponent("RandomizerMulti")->serialize());
 }
+
+// Phase 10 PR D round 2: readWithSystem() replaced the bag with plain
+// Randomizers, so that a restart lost the user's Randomizer subclass.
+TEST_CASE("RandomizerMulti::readWithSystem keeps the user's randomizers")
+{
+	OmpThreadsGuard        lGuard;
+	Beagle::System::Handle lFirst = new Beagle::System;
+	lFirst->addPackage(new Beagle::Package);
+	initWithThreads(*lFirst, 2);
+	const std::string lXML = lFirst->getComponent("RandomizerMulti")->serialize();
+
+	Beagle::Randomizer::Bag::Handle lBag = new Beagle::Randomizer::Bag(2);
+	(*lBag)[0] = new UserRandomizer;
+	(*lBag)[1] = new UserRandomizer;
+	Beagle::RandomizerMulti::Handle lMulti = new Beagle::RandomizerMulti(lBag);
+	Beagle::System::Handle          lSecond = new Beagle::System(new Beagle::Factory,
+	                                                             new Beagle::LoggerXML,
+	                                                             lMulti,
+	                                                             new Beagle::OpenMP,
+	                                                             new Beagle::Register);
+	lSecond->addPackage(new Beagle::Package);
+	initWithThreads(*lSecond, 2);
+	std::istringstream    lStream(lXML);
+	Beagle::XML::Document lDocument(lStream);
+	lMulti->readWithSystem(lDocument.getFirstDataTag(), *lSecond);
+	for(unsigned int i = 0; i < 2; ++i) {
+		CAPTURE(i);
+		CHECK(dynamic_cast<UserRandomizer*>((*lMulti)[i].getPointer()) != nullptr);
+	}
+	CHECK(lMulti->serialize() == lXML);
+}
 #endif
