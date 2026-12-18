@@ -624,3 +624,22 @@ TEST_CASE("Stats::readWithContext refuses malformed numbers")
 	CHECK(readStats("<Stats generation=\"1\" popsize=\"2\"><Measure id=\"f\"><Avg>abc</Avg></Measure></Stats>").find("'abc'") != std::string::npos);
 	CHECK(readStats("<Stats generation=\"1\" popsize=\"2\"><Measure id=\"f\"><Min>1e999</Min></Measure></Stats>").find("'1e999'") != std::string::npos);
 }
+
+
+// Phase 10 PR D round 2: the var and generation attributes of <Entry> and the
+// id and var of <Parent> were read with str2uint(): "-1" became 4294967295
+// and "x" became 0, silently.
+TEST_CASE("HistoryEntry::read refuses malformed numbers")
+{
+	const auto readEntry = [](const std::string& inXML) {
+		std::istringstream    lStream(inXML);
+		Beagle::XML::Document lDocument(lStream);
+		Beagle::HistoryEntry  lEntry;
+		return ioErrorOf([&]() { lEntry.read(lDocument.getFirstDataTag()); });
+	};
+	CHECK(readEntry("<Entry var=\"1\" generation=\"2\"><Parent id=\"3\" var=\"4\"/></Entry>") == "");
+	CHECK(readEntry("<Entry var=\"-1\" generation=\"2\"/>").find("'-1'") != std::string::npos);
+	CHECK(readEntry("<Entry var=\"1\" generation=\"x\"/>").find("'x'") != std::string::npos);
+	CHECK(readEntry("<Entry var=\"1\" generation=\"2\"><Parent id=\"3z\" var=\"4\"/></Entry>").find("'3z'") != std::string::npos);
+	CHECK(readEntry("<Entry var=\"1\" generation=\"2\"><Parent id=\"3\" var=\"1.5\"/></Entry>").find("'1.5'") != std::string::npos);
+}
