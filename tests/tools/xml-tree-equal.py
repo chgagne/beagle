@@ -5,7 +5,8 @@
     xml-tree-equal.py [--exclude GLOB]... A B
                                    in directory mode, skip files whose relative
                                    name (without .gz) matches GLOB, e.g. ctest.txt
-    xml-tree-equal.py [--rename OLD=NEW]... [--rel-tol R] [--rounded] A B
+    xml-tree-equal.py [--rename OLD=NEW]... [--rel-tol R] [--rounded]
+                      [--ignore-version] A B
                                    on the first side, rename the elements named
                                    OLD, and the name attribute of
                                    <GP-Primitive name="OLD">, to NEW (a GP
@@ -15,7 +16,10 @@
                                    by at most R relative (see below);
                                    with --rounded, a number of A equals a
                                    number of B written with fewer digits
-                                   (see below)
+                                   (see below); with --ignore-version, the
+                                   version attribute of the two root
+                                   elements is not compared (the Open BEAGLE
+                                   version that wrote the file)
     xml-tree-equal.py --self-test  run the built-in checks
 
 Two trees are equal when they have the same element names, the same attribute
@@ -108,6 +112,8 @@ REL_TOL = 0.0
 # --rounded: numbers of the first side may be written with more digits.
 ROUNDED = False
 ROUNDED_DIGITS = (6, 9, 12, 15)
+# --ignore-version: skip the version attribute of the root elements.
+IGNORE_VERSION = False
 _TOKEN = re.compile(r"[^,;\s]+|[,;\s]+")
 
 
@@ -181,6 +187,9 @@ def compare_files(pa, pb, rename=None):
         ra, rb = load(pa, rename), load(pb)
     except (ET.ParseError, OSError, EOFError, gzip.BadGzipFile) as e:
         return "cannot read: %s" % e
+    if IGNORE_VERSION:
+        ra.attrib.pop("version", None)
+        rb.attrib.pop("version", None)
     return first_difference(ra, rb, "/%s[1]" % ra.tag)
 
 
@@ -362,6 +371,23 @@ def self_test():
         ROUNDED = False
         print("%s --rounded compares 17-digit numbers with the same values written with fewer digits" % ("ok  " if ok else "FAIL"))
         failed += not ok
+    # --ignore-version: the root version attribute only.
+    global IGNORE_VERSION
+    with tempfile.TemporaryDirectory() as tmp:
+        pa, pb = os.path.join(tmp, "a.xml"), os.path.join(tmp, "b.xml")
+        with open(pa, "w") as f:
+            f.write('<Beagle version="4.0.0-rc1"><S version="1">x</S></Beagle>')
+        with open(pb, "w") as f:
+            f.write('<Beagle version="4.0.0-dev"><S version="1">x</S></Beagle>')
+        ok = bool(compare(pa, pb))
+        IGNORE_VERSION = True
+        ok = ok and not compare(pa, pb)
+        with open(pb, "w") as f:
+            f.write('<Beagle version="4.0.0-dev"><S version="2">x</S></Beagle>')
+        ok = ok and bool(compare(pa, pb))
+        IGNORE_VERSION = False
+        print("%s --ignore-version skips the root version attribute only" % ("ok  " if ok else "FAIL"))
+        failed += not ok
     print("self-test: %s" % ("FAILED (%d)" % failed if failed else "passed"))
     return 1 if failed else 0
 
@@ -372,10 +398,14 @@ def main(argv):
         return self_test()
     exclude = []
     rename = {}
-    global REL_TOL, ROUNDED
-    while args and args[0] == "--rounded" or len(args) >= 2 and args[0] in ("--exclude", "--rename", "--rel-tol"):
+    global REL_TOL, ROUNDED, IGNORE_VERSION
+    while args and args[0] in ("--rounded", "--ignore-version") or len(args) >= 2 and args[0] in ("--exclude", "--rename", "--rel-tol"):
         if args[0] == "--rounded":
             ROUNDED = True
+            args = args[1:]
+            continue
+        if args[0] == "--ignore-version":
+            IGNORE_VERSION = True
             args = args[1:]
             continue
         if args[0] == "--exclude":

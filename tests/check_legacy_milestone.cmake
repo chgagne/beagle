@@ -60,7 +60,9 @@ if(LOAD_ONLY)
 endif()
 
 file(GLOB _expected "${DATA_DIR}/${CASE}-gen5.obm.gz" "${DATA_DIR}/${CASE}-gen5-*.obm.gz")
-set(_tol_args --rounded)
+# --ignore-version: the recorded files carry the version of the build that
+# recorded them (4.0.0-dev); the run's version depends on BEAGLE_VERSION_SUFFIX.
+set(_tol_args --rounded --ignore-version)
 if(DEFINED REL_TOL AND NOT "${REL_TOL}" STREQUAL "")
   list(APPEND _tol_args --rel-tol "${REL_TOL}")
 endif()
