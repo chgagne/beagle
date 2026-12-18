@@ -577,6 +577,30 @@ TEST_CASE("SelectRouletteOp refuses a negative fitness in every build")
 	CHECK_THROWS_AS(lOp.selectManyIndividuals(2, *lPool, lContext, lSelections), Beagle::RunTimeException);
 }
 
+TEST_CASE("SelectRouletteOp refuses a missing or non-simple fitness in every build")
+{
+	// The fitness was cast to FitnessSimple without a check: a NULL fitness was
+	// dereferenced, and another type was read as a FitnessSimple.
+	Beagle::System::Handle lSystem = makeQuietSystem();
+	Beagle::Context        lContext;
+	lContext.setSystemHandle(lSystem);
+	Beagle::EC::SelectRouletteOp lOp;
+	std::vector<unsigned int>    lSelections;
+	{
+		Beagle::Deme::Handle lPool = makeDeme({2.0, 3.0}, 1);
+		INFO("NULL fitness");
+		CHECK(messageOf([&]() { lOp.selectOneIndividual(*lPool, lContext); }).find("3rd individual of the pool has no fitness") != std::string::npos);
+		CHECK_THROWS_AS(lOp.selectManyIndividuals(2, *lPool, lContext, lSelections), Beagle::RunTimeException);
+	}
+	{
+		Beagle::Deme::Handle lPool = makeDeme({2.0, 3.0});
+		(*lPool)[1]->setFitness(new Beagle::EMO::FitnessMultiObj(2, 1.0));
+		INFO("multiobjective fitness");
+		CHECK(messageOf([&]() { lOp.selectOneIndividual(*lPool, lContext); }).find("2nd individual of the pool has a fitness of type FitnessMultiObj") != std::string::npos);
+		CHECK_THROWS_AS(lOp.selectManyIndividuals(2, *lPool, lContext, lSelections), Beagle::RunTimeException);
+	}
+}
+
 // ==== statsviva
 
 TEST_CASE("StatsCalcFitnessSimpleOp takes the vivarium maximum and minimum from non-empty demes")
