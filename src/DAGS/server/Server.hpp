@@ -1,6 +1,6 @@
 /*
  *  Server.hpp
- *  Copyright (C) 2003-2026 by Marc Dubreuil
+ *  Copyright (C) 2003-2004 by Marc Dubreuil
  *  Copyright (C) 2001-2002 by Marc Dubreuil, Jacques Labrie, Helene Torresan and Frederic Jean
  *
  *  This library is free software; you can redistribute it and/or
