@@ -607,3 +607,31 @@ TEST_CASE("The assertion macros are single statements (Debug)")
 	CHECK(lElse == 0);
 }
 #endif
+
+
+// Phase 10 PR D round 2: the class label was converted to int by truncation,
+// so that 1.7 gave class 1 silently, and the XML id was read with str2int().
+TEST_CASE("DataSetClassification refuses a class label that is not an integer")
+{
+	{
+		std::istringstream            lIS("0.5,1\n0.25,1.0\n");
+		Beagle::DataSetClassification lData;
+		lData.readCSV(lIS);
+		REQUIRE(lData.size() == 2);
+		CHECK(lData[1].first == 1);
+	}
+	for(const char* lText : {"0.5,1.7\n", "0.5,-0.5\n", "0.5,1e10\n"}) {
+		INFO(lText);
+		std::istringstream            lIS(lText);
+		Beagle::DataSetClassification lData;
+		CHECK_THROWS_AS(lData.readCSV(lIS), Beagle::IOException);
+	}
+	Beagle::System::Handle lSystem = new Beagle::System;
+	for(const char* lId : {"1.7", "x", "1x"}) {
+		INFO(lId);
+		std::istringstream            lStream(std::string("<DataSet><Data id=\"") + lId + "\">0.5</Data></DataSet>");
+		Beagle::XML::Document         lDocument(lStream);
+		Beagle::DataSetClassification lData("DataSet");
+		CHECK_THROWS_AS(lData.readWithSystem(lDocument.getFirstDataTag(), *lSystem), Beagle::IOException);
+	}
+}

@@ -163,3 +163,30 @@ TEST_CASE("QuasiRandom::computeSqRootCovar: S·Sᵀ = C for a 3x3 SPD matrix, to
 		}
 	}
 }
+
+// Phase 10 PR D round 2: setState() did not validate its text, so that a short
+// permutation or a malformed number left zeros in the permutations, a base of
+// 0 wrote past an empty vector and a base of 1 never ended.
+TEST_CASE("QuasiRandom::setState refuses a malformed state and keeps the generator")
+{
+	Beagle::Randomizer  lRand(1);
+	Beagle::QuasiRandom lQR;
+	lQR.reset(3, lRand);
+	const std::string lState = lQR.getState();
+	for(const char* lBad : {"3,7,6,3,2,4,1,5,3,1,2,2,1,5,4,3,1,2", "3,7,6,3,2,4,1,5,3,1,2,2,1,5,4,3,1,2,0,9",
+	                        "3,7,6,3,2,4,1,5,3,1,2,2,1,5,4,3,1,x,0", "3,7,6,3,2,4,1,5,3,1,2,2,1,5,4,3,1,1,0",
+	                        "3,7,6,3,2,4,1,9,3,1,2,2,1,5,4,3,1,2,0", "2,3", "-1"}) {
+		INFO(lBad);
+		CHECK_THROWS_AS(lQR.setState(lBad), Beagle::RunTimeException);
+		CHECK(lQR.getState() == lState);
+	}
+	lQR.setState(lState);
+	CHECK(lQR.getState() == lState);
+}
+
+TEST_CASE("QuasiRandom::setState refuses a base of 0 or 1")
+{
+	Beagle::QuasiRandom lQR;
+	CHECK_THROWS_AS(lQR.setState("1,0,3,1,2,0"), Beagle::RunTimeException);
+	CHECK_THROWS_AS(lQR.setState("1,1,3,1,2,0"), Beagle::RunTimeException);
+}

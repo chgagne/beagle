@@ -488,46 +488,75 @@ void QuasiRandom::reset(unsigned int inDimensionality, Randomizer& ioRand)
  *  Reads the dimensionality, the bases, the permutations and the point count,
  *  then rebuilds each base's counter from the count (its base-\f$b\f$ digits), so
  *  that the next point drawn is the one that followed when the state was
- *  saved. The text is not validated: a malformed state gives undefined results.
+ *  saved.
+ *  \throw Beagle::RunTimeException If the text is malformed (since 4.0; it gave
+ *    undefined results): a field that is not a non-negative integer, a base
+ *    below 2, a permutation that is not one of 1 to its base minus 1, or too
+ *    few or too many numbers. The generator is then left unchanged.
  */
 void QuasiRandom::setState(const std::string& inState)
 {
-	// Reset to empty state.
-	mBases.clear();
-	mCounters.clear();
-	mPermutations.clear();
-
 	// An empty state is dimensionality 0, as written by getState().
 	if(inState.empty()) {
+		mBases.clear();
+		mCounters.clear();
+		mPermutations.clear();
 		mDimensionality = 0;
 		mCount = 0;
 		return;
 	}
 
-	// Read prime basis and permutations from state string.
-	std::istringstream lISS(inState);
-	mDimensionality = 0;
-	lISS >> mDimensionality;
-	lISS.get();
-	const unsigned int lDim = mDimensionality + (mDimensionality % 2);
-	mBases.resize(lDim);
-	mPermutations.resize(lDim);
-	for(unsigned int i = 0; i < lDim; ++i) {
-		lISS >> mBases[i];
-		lISS.get();
-		mPermutations[i].resize(mBases[i]);
-		mPermutations[i][0] = 0;
-		for(unsigned int j = 1; j < mPermutations[i].size(); ++j) {
-			lISS >> mPermutations[i][j];
-			lISS.get();
+	// Split the comma-separated numbers, each read strictly.
+	std::vector<unsigned int> lNumbers;
+	std::string::size_type    lBegin = 0;
+	while(true) {
+		const std::string::size_type lComma = inState.find(',', lBegin);
+		const std::string            lField = inState.substr(lBegin, (lComma == std::string::npos) ? std::string::npos : (lComma - lBegin));
+		unsigned int                 lValue = 0;
+		if(!detail::parseWrappedValue(lField, lValue))
+			throw Beagle_RunTimeExceptionM("QuasiRandom::setState(): invalid number '" + lField + "' in state '" + inState + "'");
+		lNumbers.push_back(lValue);
+		if(lComma == std::string::npos) break;
+		lBegin = lComma + 1;
+	}
+
+	// Dimensionality, then for each base the base and its permutation of 1..b-1,
+	// then the point count; validated before the generator is changed.
+	const std::string  lInvalid = "QuasiRandom::setState(): invalid state '" + inState + "': ";
+	std::size_t        lPos = 0;
+	const unsigned int lDimensionality = lNumbers[lPos++];
+	const std::size_t  lDim = std::size_t(lDimensionality) + (lDimensionality % 2);
+	// Each base takes at least two numbers, its value and one digit.
+	if((2 * lDim) > lNumbers.size()) throw Beagle_RunTimeExceptionM(lInvalid + "too few numbers");
+	std::vector<unsigned int>              lBases(lDim);
+	std::vector<std::vector<unsigned int>> lPermutations(lDim);
+	for(std::size_t i = 0; i < lDim; ++i) {
+		if(lPos >= lNumbers.size()) throw Beagle_RunTimeExceptionM(lInvalid + "too few numbers");
+		lBases[i] = lNumbers[lPos++];
+		if(lBases[i] < 2) throw Beagle_RunTimeExceptionM(lInvalid + "a base is below 2");
+		if((lNumbers.size() - lPos) < lBases[i]) throw Beagle_RunTimeExceptionM(lInvalid + "too few numbers");
+		lPermutations[i].assign(lBases[i], 0);
+		std::vector<bool> lSeen(lBases[i], false);
+		for(unsigned int j = 1; j < lBases[i]; ++j) {
+			const unsigned int lDigit = lNumbers[lPos++];
+			if((lDigit == 0) || (lDigit >= lBases[i]) || lSeen[lDigit])
+				throw Beagle_RunTimeExceptionM(lInvalid + "a permutation is not one of 1 to its base minus 1");
+			lSeen[lDigit] = true;
+			lPermutations[i][j] = lDigit;
 		}
 	}
-	mCount = 0;
-	lISS >> mCount;
+	if(lPos >= lNumbers.size()) throw Beagle_RunTimeExceptionM(lInvalid + "too few numbers");
+	const unsigned int lCount = lNumbers[lPos++];
+	if(lPos != lNumbers.size()) throw Beagle_RunTimeExceptionM(lInvalid + "too many numbers");
+
+	mDimensionality = lDimensionality;
+	mBases = lBases;
+	mPermutations = lPermutations;
+	mCount = lCount;
 
 	// Set counters values.
 	mCounters.resize(lDim);
-	for(unsigned int i = 0; i < lDim; ++i) {
+	for(std::size_t i = 0; i < lDim; ++i) {
 		mCounters[i].clear();
 		unsigned int lCounterI = mCount;
 		while(lCounterI > 0) {

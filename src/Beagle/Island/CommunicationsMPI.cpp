@@ -111,20 +111,43 @@ Island::CommunicationsMPI::CommunicationsMPI(const CommunicationsMPI& inOriginal
 
 
 /*!
- *  \brief Assigns the addresses and the Communications members of a transport.
- *  \param inOriginal Transport copied.
- *  \return This transport.
- *
- *  The members of Communications are assigned, local queue and address
- *  included. This transport keeps its own MPI state: rank, messages in
- *  mArrived, pending sends, goodbyes and closed flag.
+ *  \brief Allocates a transport with the default name, not initialized.
+ *  \return Pointer to the new transport; the caller owns it.
  */
-Island::CommunicationsMPI& Island::CommunicationsMPI::operator=(const CommunicationsMPI& inOriginal)
+Beagle::Object* Island::CommunicationsMPI::Alloc::allocate() const
 {
-	if(this == &inOriginal) return *this;
-	Communications::operator=(inOriginal);
-	mRanks = inOriginal.mRanks;
-	return *this;
+	Beagle_StackTraceBeginM();
+	return new CommunicationsMPI;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Allocates a copy of a transport with the copy constructor.
+ *  \param inOriginal Transport copied; must be a CommunicationsMPI.
+ *  \return Pointer to the new transport, not initialized; the caller owns it.
+ *  \throw Beagle::BadCastException In a Debug build, if \p inOriginal is not a
+ *    CommunicationsMPI.
+ */
+Beagle::Object* Island::CommunicationsMPI::Alloc::clone(const Beagle::Object& inOriginal) const
+{
+	Beagle_StackTraceBeginM();
+	return new CommunicationsMPI(castObjectT<const CommunicationsMPI&>(inOriginal));
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Refuses to assign a transport to another.
+ *  \param outCopy Not used.
+ *  \param inOriginal Not used.
+ *  \throw Beagle::RunTimeException Always: CommunicationsMPI has no assignment.
+ */
+void Island::CommunicationsMPI::Alloc::copy(Beagle::Object& /*outCopy*/, const Beagle::Object& /*inOriginal*/) const
+{
+	Beagle_StackTraceBeginM();
+	throw Beagle_RunTimeExceptionM("Island::CommunicationsMPI cannot be assigned: allocate or clone a transport instead");
+	Beagle_StackTraceEndM();
 }
 
 

@@ -122,8 +122,10 @@ const std::string& Stats::getType() const
  *  \param ioContext Evolutionary context (not used).
  *  \throw Beagle::IOException If the node is not a `Stats` element, if its `type`
  *    attribute names another type than getType(), if `valid` is neither absent,
- *    `yes` nor `no`, if an `Item` has no `key` or no value, or if two `Item`
- *    elements have the same key.
+ *    `yes` nor `no`, if an `Item` has no `key` or no value, if two `Item`
+ *    elements have the same key, or if the `generation` or `popsize` attribute
+ *    is not a non-negative integer or an item or measure value is not a number
+ *    (read strictly since 4.0; `nan`, `inf` and `-inf` are numbers).
  *
  *  The measures and items are cleared first. With `valid="no"` the stats become
  *  invalid, with an empty identifier and a generation and population size of 0,
@@ -133,6 +135,32 @@ const std::string& Stats::getType() const
  *  order. In a measure, a missing or empty `Avg`, `Std`, `Max` or `Min` reads as 0.
  *  See the class description for the format.
  */
+namespace
+{
+
+/*!
+ *  \brief Reads a number of a `<Stats>` element strictly.
+ *  \tparam T Type of the number, `unsigned int` or `double`.
+ *  \param inNode Node of the value, named in the message.
+ *  \param inText Text of the value; empty gives 0.
+ *  \param inWhat Name of the value in the message.
+ *  \return The number read.
+ *  \throw Beagle::IOException If the text is not one number of the type
+ *    (Beagle::detail::parseWrappedValue(): `nan`, `inf` and `-inf` are accepted
+ *    for a double).
+ */
+template <class T>
+T readStatsNumber(const Beagle::XML::Node& inNode, const std::string& inText, const char* inWhat)
+{
+	T lValue = 0;
+	if(!inText.empty() && !detail::parseWrappedValue(inText, lValue))
+		throw Beagle_IOExceptionNodeM(inNode, std::string("invalid statistics ") + inWhat + " '" + inText + "'!");
+	return lValue;
+}
+
+}
+
+
 void Stats::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
@@ -155,17 +183,8 @@ void Stats::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioCont
 		mValid = true;
 		mID = inIter->getAttribute("id");
 
-		std::string lGenerationStr = inIter->getAttribute("generation");
-		if(lGenerationStr.empty() == false)
-			mGeneration = str2uint(lGenerationStr);
-		else
-			mGeneration = 0;
-
-		std::string lPopSizeStr = inIter->getAttribute("popsize");
-		if(lPopSizeStr.empty() == false)
-			mPopSize = str2uint(lPopSizeStr);
-		else
-			mPopSize = 0;
+		mGeneration = readStatsNumber<unsigned int>(*inIter, inIter->getAttribute("generation"), "generation");
+		mPopSize = readStatsNumber<unsigned int>(*inIter, inIter->getAttribute("popsize"), "popsize");
 
 		unsigned int lSize = 0;
 		for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
@@ -198,7 +217,7 @@ void Stats::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioCont
 						lOSS << "statistics item '" << lKey << "' given twice!";
 						throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
 					}
-					mItemMap.insert(std::make_pair(lKey, str2dbl(lChild2->getValue())));
+					mItemMap.insert(std::make_pair(lKey, readStatsNumber<double>(*lChild2, lChild2->getValue(), "item")));
 				} else if(lChild->getValue() == "Measure") {
 					(*this)[lIndexMeasure].mID = lChild->getAttribute("id");
 					(*this)[lIndexMeasure].mAvg = 0.0;
@@ -212,25 +231,25 @@ void Stats::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioCont
 								if(!lChild3 || (lChild3->getType() != Beagle::XML::eString))
 									continue;
 								else
-									(*this)[lIndexMeasure].mAvg = str2dbl(lChild3->getValue());
+									(*this)[lIndexMeasure].mAvg = readStatsNumber<double>(*lChild3, lChild3->getValue(), "Avg");
 							} else if(lChild2->getValue() == "Std") {
 								Beagle::XML::ConstIterator lChild3 = lChild2->getFirstChild();
 								if(!lChild3 || (lChild3->getType() != Beagle::XML::eString))
 									continue;
 								else
-									(*this)[lIndexMeasure].mStd = str2dbl(lChild3->getValue());
+									(*this)[lIndexMeasure].mStd = readStatsNumber<double>(*lChild3, lChild3->getValue(), "Std");
 							} else if(lChild2->getValue() == "Max") {
 								Beagle::XML::ConstIterator lChild3 = lChild2->getFirstChild();
 								if(!lChild3 || (lChild3->getType() != Beagle::XML::eString))
 									continue;
 								else
-									(*this)[lIndexMeasure].mMax = str2dbl(lChild3->getValue());
+									(*this)[lIndexMeasure].mMax = readStatsNumber<double>(*lChild3, lChild3->getValue(), "Max");
 							} else if(lChild2->getValue() == "Min") {
 								Beagle::XML::ConstIterator lChild3 = lChild2->getFirstChild();
 								if(!lChild3 || (lChild3->getType() != Beagle::XML::eString))
 									continue;
 								else
-									(*this)[lIndexMeasure].mMin = str2dbl(lChild3->getValue());
+									(*this)[lIndexMeasure].mMin = readStatsNumber<double>(*lChild3, lChild3->getValue(), "Min");
 							}
 						}
 					}

@@ -72,12 +72,37 @@ HistoryEntry::HistoryEntry(const std::vector<HistoryID>& inParents,
  *  \brief Reads the entry from an `Entry` element.
  *  \param inIter XML iterator on the element.
  *  \throw Beagle::IOException If the element is not `Entry`, if `var` or
- *    `generation` is missing, or if a `Parent` child has no `id` or no `var`.
+ *    `generation` is missing, if a `Parent` child has no `id` or no `var`, or
+ *    if one of these attributes is not a non-negative integer (read strictly
+ *    since 4.0: "-1" gave 4294967295 and "x" gave 0).
  *
  *  Replaces the parents and operations with the `Parent` and `Operations` children
  *  (an absent `action` or `opname` attribute reads as an empty string); other
  *  children are ignored. The stored individual is not changed.
  */
+namespace
+{
+
+/*!
+ *  \brief Reads an attribute of a history entry as a non-negative integer, strictly.
+ *  \param inNode Element of the attribute, named in the message.
+ *  \param inText Text of the attribute, not empty.
+ *  \param inName Name of the attribute, in the message.
+ *  \return The value read.
+ *  \throw Beagle::IOException If the text is not one integer from 0 to 2^32 - 1
+ *    (Beagle::detail::parseWrappedValue()).
+ */
+unsigned int readHistoryNumber(const Beagle::XML::Node& inNode, const std::string& inText, const char* inName)
+{
+	unsigned int lValue = 0;
+	if(!detail::parseWrappedValue(inText, lValue))
+		throw Beagle_IOExceptionNodeM(inNode, std::string("invalid attribute '") + inName + "' value '" + inText + "' (a non-negative integer is expected)!");
+	return lValue;
+}
+
+}
+
+
 void HistoryEntry::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
@@ -89,13 +114,13 @@ void HistoryEntry::read(Beagle::XML::ConstIterator inIter)
 	if(lIndividualVarText.empty())
 		throw Beagle_IOExceptionNodeM(*inIter, "attribute 'var' of the tag <Entry> expected!");
 	else
-		mIndividualVar = str2uint(lIndividualVarText);
+		mIndividualVar = readHistoryNumber(*inIter, lIndividualVarText, "var");
 
 	std::string lGenerationText = inIter->getAttribute("generation");
 	if(lGenerationText.empty())
 		throw Beagle_IOExceptionNodeM(*inIter, "attribute 'generation' of the tag <Entry> expected!");
 	else
-		mGeneration = str2uint(lGenerationText);
+		mGeneration = readHistoryNumber(*inIter, lGenerationText, "generation");
 
 	mParents.clear();
 	mActions.clear();
@@ -106,8 +131,8 @@ void HistoryEntry::read(Beagle::XML::ConstIterator inIter)
 			if(lChild->getValue() == "Parent") {
 				if(lChild->getAttribute("id").empty() || lChild->getAttribute("var").empty())
 					throw Beagle_IOExceptionNodeM(*lChild, "attributes 'id' and 'var' of the tag <Parent> expected!");
-				unsigned int lHistoryId = str2uint(lChild->getAttribute("id"));
-				unsigned int lHistoryVar = str2uint(lChild->getAttribute("var"));
+				unsigned int lHistoryId = readHistoryNumber(*lChild, lChild->getAttribute("id"), "id");
+				unsigned int lHistoryVar = readHistoryNumber(*lChild, lChild->getAttribute("var"), "var");
 				mParents.push_back(HistoryID(lHistoryId, lHistoryVar));
 			} else if(lChild->getValue() == "Operations") {
 				mActions.push_back(lChild->getAttribute("action"));

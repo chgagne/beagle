@@ -152,9 +152,10 @@
  *  one sample until a variation invalidates it. Each evaluation draws from the
  *  randomizer: the order of the evaluations is part of a run's random sequence.
  *
- *  A sample with no feature (a line of the data file that holds only blanks or a
- *  carriage return) sets no token: the program then runs on the token values of
- *  the previous sample. An empty data set throws a Beagle::RunTimeException
+ *  Blank lines of the data file are skipped by
+ *  Beagle::DataSetClassification::readCSV(). A sample with no feature (a line
+ *  that holds the class alone) sets no token: the program then runs on the
+ *  token values of the previous sample. An empty data set throws a Beagle::RunTimeException
  *  (since 4.0; it gave an empty sample and a fitness of 0/0, a NaN).
  *
  *  \par Threading and life cycle

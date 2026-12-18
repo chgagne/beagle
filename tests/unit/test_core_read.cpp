@@ -587,3 +587,59 @@ TEST_CASE("HistoryTrace::read skips comments between entries")
 	CHECK_NOTHROW(lTrace.read(lDocument.getFirstDataTag()));
 	CHECK(lTrace.size() == 1);
 }
+
+
+// Phase 10 PR D round 2: a <Deme> with two <Population> children read both,
+// and the last one won silently; a vivarium already refused two.
+TEST_CASE("Deme::readWithContext refuses a deme with two <Population> elements")
+{
+	Beagle::System::Handle  lSystem = makeBitStrSystem();
+	Beagle::Context::Handle lContext = makeContext(lSystem);
+	std::istringstream      lStream(
+		"<Vivarium><Population><Deme><Population/><Population/></Deme></Population></Vivarium>");
+	Beagle::XML::Document lDocument(lStream);
+	Beagle::Vivarium      lVivarium;
+	const std::string     lMessage = ioErrorOf([&]() { lVivarium.readWithContext(lDocument.getFirstDataTag(), *lContext); });
+	CHECK(lMessage.find("one <Population>") != std::string::npos);
+}
+
+
+// Phase 10 PR D round 2: the generation, population size, item and measure
+// values of <Stats> were read with str2uint()/str2dbl(): "-1" became
+// 4294967295, "x" and "1.5abc" became 0 and 1.5, silently.
+TEST_CASE("Stats::readWithContext refuses malformed numbers")
+{
+	Beagle::System::Handle  lSystem = makeBitStrSystem();
+	Beagle::Context::Handle lContext = makeContext(lSystem);
+	const auto              readStats = [&](const std::string& inXML) {
+		std::istringstream    lStream(inXML);
+		Beagle::XML::Document lDocument(lStream);
+		Beagle::Stats         lStats;
+		return ioErrorOf([&]() { lStats.readWithContext(lDocument.getFirstDataTag(), *lContext); });
+	};
+	CHECK(readStats("<Stats generation=\"1\" popsize=\"2\"><Item key=\"a\">0.5</Item><Measure id=\"f\"><Avg>nan</Avg><Max>-inf</Max></Measure></Stats>") == "");
+	CHECK(readStats("<Stats generation=\"-1\" popsize=\"2\"/>").find("'-1'") != std::string::npos);
+	CHECK(readStats("<Stats generation=\"1\" popsize=\"x\"/>").find("'x'") != std::string::npos);
+	CHECK(readStats("<Stats generation=\"1\" popsize=\"2\"><Item key=\"a\">1.5abc</Item></Stats>").find("'1.5abc'") != std::string::npos);
+	CHECK(readStats("<Stats generation=\"1\" popsize=\"2\"><Measure id=\"f\"><Avg>abc</Avg></Measure></Stats>").find("'abc'") != std::string::npos);
+	CHECK(readStats("<Stats generation=\"1\" popsize=\"2\"><Measure id=\"f\"><Min>1e999</Min></Measure></Stats>").find("'1e999'") != std::string::npos);
+}
+
+
+// Phase 10 PR D round 2: the var and generation attributes of <Entry> and the
+// id and var of <Parent> were read with str2uint(): "-1" became 4294967295
+// and "x" became 0, silently.
+TEST_CASE("HistoryEntry::read refuses malformed numbers")
+{
+	const auto readEntry = [](const std::string& inXML) {
+		std::istringstream    lStream(inXML);
+		Beagle::XML::Document lDocument(lStream);
+		Beagle::HistoryEntry  lEntry;
+		return ioErrorOf([&]() { lEntry.read(lDocument.getFirstDataTag()); });
+	};
+	CHECK(readEntry("<Entry var=\"1\" generation=\"2\"><Parent id=\"3\" var=\"4\"/></Entry>") == "");
+	CHECK(readEntry("<Entry var=\"-1\" generation=\"2\"/>").find("'-1'") != std::string::npos);
+	CHECK(readEntry("<Entry var=\"1\" generation=\"x\"/>").find("'x'") != std::string::npos);
+	CHECK(readEntry("<Entry var=\"1\" generation=\"2\"><Parent id=\"3z\" var=\"4\"/></Entry>").find("'3z'") != std::string::npos);
+	CHECK(readEntry("<Entry var=\"1\" generation=\"2\"><Parent id=\"3\" var=\"1.5\"/></Entry>").find("'1.5'") != std::string::npos);
+}
