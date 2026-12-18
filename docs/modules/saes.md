@@ -54,7 +54,11 @@ holds `mValue`, the value, and `mStrategy`, its mutation step.
 The SA-ES vectors have no crossover operators. The replacement strategies
 `MuCommaLambdaOp` and `MuPlusLambdaOp` come from the EC package
 ([User guide](../user-guide.md#the-operators-of-the-ec-package)); their
-ratio lambda/mu is `ec.mulambda.ratio`.
+ratio lambda/mu is `ec.mulambda.ratio`. The SAES package sets the default of
+`ec.elite.keepsize` to 0, so comma selection keeps no parent (until 4.0 the
+EC default of 1 kept the best one). The default applies to every operator of
+an SA-ES system that reads the key, `GenerationalOp` included; a
+configuration can still set it.
 
 ## Parameters
 
