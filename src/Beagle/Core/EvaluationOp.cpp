@@ -35,6 +35,7 @@
 
 #include "Beagle/Core.hpp"
 #include <algorithm>
+#include <exception>
 #include <string>
 #ifdef BEAGLE_HAVE_OPENMP
 #include <omp.h>
@@ -169,6 +170,14 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 	Context::Bag           lContexts(lOpenMP->getMaxNumThreads());
 	for(unsigned int i = 0; i < lOpenMP->getMaxNumThreads(); ++i)
 		lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	// An exception must not leave an OpenMP parallel region: each iteration catches
+	// it, the loop runs to its end, and the exception of the lowest individual index
+	// is rethrown after the loop (as in GP::Tree::getRootType), so that the error
+	// reported does not depend on the thread schedule.
+	std::exception_ptr lException;
+	int                lExceptionIndex = lSize;
+#endif
 #if defined(BEAGLE_USE_OMP_NR)
 #pragma omp parallel for reduction(+ : lNbrEvaluations) schedule(dynamic)
 #elif defined(BEAGLE_USE_OMP_R)
@@ -177,6 +186,9 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 #endif
 #endif
 	for(int i = 0; i < lSize; ++i) {
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+		try {
+#endif
 		if((ioDeme[i]->getFitness() == NULL) ||
 		   (ioDeme[i]->getFitness()->isValid() == false)) {
 
@@ -212,7 +224,21 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 
 			Beagle_LogVerboseM(ioContext.getSystem().getLogger(), *ioDeme[i]->getFitness());
 		}
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+		} catch(...) {
+#pragma omp critical(Beagle_EvaluationOp_Exception)
+			{
+				if(i < lExceptionIndex) {
+					lException = std::current_exception();
+					lExceptionIndex = i;
+				}
+			}
+		}
+#endif
 	}
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	if(lException) std::rethrow_exception(lException);
+#endif
 
 	ioContext.setIndividualIndex(lOldIndividualIndex);
 	ioContext.setIndividualHandle(lOldIndividualHandle);
