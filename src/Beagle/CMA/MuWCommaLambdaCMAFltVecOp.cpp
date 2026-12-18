@@ -40,6 +40,42 @@
 
 using namespace Beagle;
 
+namespace
+{
+
+/*!
+ *  \brief Returns the float vector of an individual of a CMA-ES deme, after
+ *    checking its shape.
+ *  \param inIndividual Individual of the deme.
+ *  \param inIndex Index of the individual in the deme, for the message.
+ *  \param inN Dimension \e n (`fltvec.init.vectorsize`).
+ *  \param inOpName Name of the operator, for the message.
+ *  \return The individual's only genotype.
+ *  \throw Beagle::RunTimeException If the individual does not hold exactly one
+ *    Beagle::FltVec::FloatVector of \p inN values (since 4.0 in every build;
+ *    the shape was a Debug assertion, and a Release build read out of bounds).
+ */
+FltVec::FloatVector::Handle checkedVector(Individual::Handle inIndividual,
+                                          unsigned int       inIndex,
+                                          unsigned int       inN,
+                                          const std::string& inOpName)
+{
+	FltVec::FloatVector* lVector =
+		(inIndividual->size() == 1) ? dynamic_cast<FltVec::FloatVector*>((*inIndividual)[0].getPointer()) : NULL;
+	if((lVector == NULL) || (lVector->size() != inN)) {
+		std::ostringstream lOSS;
+		lOSS << "The " << uint2ordinal(inIndex + 1) << " individual of the deme processed by '" << inOpName;
+		lOSS << "' must hold one float vector of " << inN << " values ('fltvec.init.vectorsize'), but it holds ";
+		lOSS << inIndividual->size() << " genotype(s)";
+		if(lVector != NULL) lOSS << ", a float vector of " << lVector->size() << " values";
+		lOSS << "!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+	return lVector;
+}
+
+} // namespace
+
 
 /*!
  *  \brief Constructs the CMA-ES replacement strategy.
@@ -66,6 +102,8 @@ CMA::MuWCommaLambdaCMAFltVecOp::MuWCommaLambdaCMAFltVecOp(std::string inLMRatioN
  *    parents, by rank.
  *  \throw Beagle::ValidationException If the ratio \f$\lambda / \mu\f$ is below
  *    1 or `ec.elite.keepsize` exceeds the deme size.
+ *  \throw Beagle::RunTimeException If an individual used for the mean does not
+ *    hold exactly one float vector of \p inN values (since 4.0 in every build).
  *
  *  Sorts the deme, best first, and builds the mean individual from the
  *  `Individual` and `Genotype` concepts: the deme's only individual if it holds
@@ -118,8 +156,7 @@ void CMA::MuWCommaLambdaCMAFltVecOp::generateChildren(Deme&         ioDeme,
 
 	for(unsigned int i = 0; i < inN; ++i) (*lMeanFloatVec)[i] = 0.0;
 	if(ioDeme.size() == 1) {
-		Beagle_AssertM(ioDeme[0]->size() == 1);
-		FltVec::FloatVector::Handle lInd = castHandleT<FltVec::FloatVector>((*ioDeme[0])[0]);
+		FltVec::FloatVector::Handle lInd = checkedVector(ioDeme[0], 0, inN, getName());
 		(*lMeanFloatVec) = *lInd;
 	} else {
 		// The mu best (all of them if the deme is smaller, for example when another
@@ -130,9 +167,7 @@ void CMA::MuWCommaLambdaCMAFltVecOp::generateChildren(Deme&         ioDeme,
 		const Eigen::VectorXd& lWeights =
 			(lNbParents != (unsigned int)inSelectionWeights.eigen().size()) ? lOwnWeights.eigen() : inSelectionWeights.eigen();
 		for(unsigned int i = 0; i < lNbParents; ++i) {
-			Beagle_AssertM(ioDeme[i]->size() == 1);
-			FltVec::FloatVector::Handle lVecI = castHandleT<FltVec::FloatVector>((*ioDeme[i])[0]);
-			Beagle_AssertM(lVecI->size() == inN);
+			FltVec::FloatVector::Handle lVecI = checkedVector(ioDeme[i], i, inN, getName());
 			for(unsigned int j = 0; j < inN; ++j) (*lMeanFloatVec)[j] += (lWeights[i] * (*lVecI)[j]);
 		}
 	}
@@ -337,6 +372,9 @@ void CMA::MuWCommaLambdaCMAFltVecOp::registerParams(System& ioSystem)
  *    for the deme, or if the deme holds fewer than \f$\mu\f$ individuals
  *    before the selection (since 4.0 in every build; \f$\lambda = \mu\f$ is
  *    accepted, which a Debug assertion rejected before).
+ *  \throw Beagle::RunTimeException If an individual of the deme does not hold
+ *    exactly one float vector of `fltvec.init.vectorsize` values (see
+ *    generateChildren() and updateValues()).
  *
  *  Follows the steps of the class description.
  */
@@ -419,6 +457,8 @@ void CMA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
  *  \param ioCMAValues State of the deme: `mXmean` is the old mean \f$m\f$ and is
  *    left unchanged; \f$p_\sigma\f$, \f$p_c\f$, \f$\sigma\f$, \f$B\f$ and
  *    \f$D\f$ are updated.
+ *  \throw Beagle::RunTimeException If an individual of \p ioDeme does not hold
+ *    exactly one float vector of \p inN values (since 4.0 in every build).
  *
  *  Computes the equations of the class description, following Hansen's
  *  `cmaes.m` and his tutorial "The CMA Evolution Strategy: A Tutorial" (October
@@ -462,7 +502,7 @@ void CMA::MuWCommaLambdaCMAFltVecOp::updateValues(Deme&           ioDeme,
 	// Compute new xmean
 	Eigen::VectorXd lXmean_new = Eigen::VectorXd::Zero(inN);
 	for(unsigned int i = 0; i < ioDeme.size(); ++i) {
-		FltVec::FloatVector::Handle lVecI = castHandleT<FltVec::FloatVector>((*ioDeme[i])[0]);
+		FltVec::FloatVector::Handle lVecI = checkedVector(ioDeme[i], i, inN, getName());
 		for(unsigned int j = 0; j < inN; ++j) lXmean_new[j] += (lW[i] * (*lVecI)[j]);
 	}
 
