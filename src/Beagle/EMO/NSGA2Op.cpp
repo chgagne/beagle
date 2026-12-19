@@ -113,13 +113,18 @@ private:
 const unsigned int gMaxBitMatrixSize = 32768;
 
 /*
- *  Smallest pool for which the fast path of NSGA2Op::sortFastND() fills the
- *  rows of the matrix in an OpenMP parallel loop. Each row is computed in full
- *  (P - 1 tests instead of (P - 1) / 2), so the loop pays off only for large
- *  pools; the result does not depend on the number of threads.
+ *  Smallest pool, and smallest number of threads, for which the fast path of
+ *  NSGA2Op::sortFastND() fills the rows of the matrix in an OpenMP parallel
+ *  loop. Each row is computed in full (P - 1 tests instead of (P - 1) / 2), so
+ *  the row loop does about twice the work of the serial pair loop: with one
+ *  thread it took twice the time of the pair loop (nsga2 with 2000 individuals,
+ *  g++-16), with two threads about the same time on twice the CPU, and it is
+ *  faster from three threads on. The result does not depend on the loop taken
+ *  nor on the number of threads.
  */
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 const unsigned int gMinParallelSize = 512;
+const int          gMinParallelThreads = 3;
 #endif
 
 /*
@@ -651,8 +656,11 @@ void EMO::NSGA2Op::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioS
  *  above 32768 individuals), read in increasing index, which is the order in
  *  which 4.0.0 filled its lists: the fronts and their order are those of 4.0.0.
  *  In an OpenMP build, the fast path fills the matrix in a parallel loop over
- *  its rows for pools of 512 individuals or more; each row is computed by one
- *  thread, so the result does not depend on the number of threads.
+ *  its rows for pools of 512 individuals or more when at least three threads
+ *  are available (omp_get_max_threads(), outside any parallel region); each
+ *  row is computed by one thread, so the result does not depend on the number
+ *  of threads. That loop compares each pair twice, so with one or two threads
+ *  the serial loop over pairs is used.
  *
  *  If a front comes out empty while individuals are left, the relation of
  *  Beagle::Fitness::isDominated() has a cycle among them (it is not transitive,
@@ -688,7 +696,9 @@ void EMO::NSGA2Op::sortFastND(NSGA2Op::Fronts&          outParetoFronts,
 
 	// First pass to get first Pareto front and domination sets
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-	if(lFastPath && lUseBits && (lPoolSize >= gMinParallelSize)) {
+	// The team of the loop below has omp_get_max_threads() threads, or one
+	// inside an active parallel region (nested parallelism is off by default).
+	if(lFastPath && lUseBits && (lPoolSize >= gMinParallelSize) && (omp_get_max_threads() >= gMinParallelThreads) && (omp_in_parallel() == 0)) {
 		// Row i alone: the individuals i dominates and the number that dominate i.
 		const int lSize = (int)lPoolSize;
 #pragma omp parallel for schedule(static)

@@ -176,7 +176,7 @@ namespace EMO
  *  4.1.0, in an OpenMP build, the offspring may be bred in parallel (Beagle::ReplacementStrategyOp::breedOffspring()).
  *  The crowding loops of this class have no OpenMP parallel region.
  *  Since 4.1.0, in an OpenMP build, the dominance tests of sortFastND() run in a
- *  parallel loop for pools of 512 individuals or more whose fitnesses are exactly
+ *  parallel loop, with three threads or more, for pools of 512 individuals or more whose fitnesses are exactly
  *  Beagle::EMO::FitnessMultiObj or Beagle::EMO::FitnessMultiObjMin; the fronts
  *  do not depend on the number of threads. The operator
  *  keeps no state between generations, so a restart from a milestone continues
