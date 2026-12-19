@@ -121,8 +121,10 @@
  *  init() runs once, when the evolver initializes its operators, after the
  *  randomizer is seeded, so the samples depend on `ec.rand.seed`. The registers
  *  are a Beagle::LinGP::Memory in the shared memories of the context, created by
- *  the first evaluation that finds them missing; each OpenMP thread has its own
- *  context, so evaluate() may run in several threads at once.
+ *  the first evaluation that finds them missing, with a Beagle::Double::Alloc
+ *  as cell allocator; each OpenMP thread has its own copy of the context, whose
+ *  memory clones the registers, so evaluate() may run in several threads at
+ *  once.
  */
 class LinSymbRegEvalOp : public Beagle::LinGP::EvaluationOp
 {

@@ -423,3 +423,85 @@ TEST_CASE("W2-L2: LinGP::Program::interpret refuses a program that is not in the
 	CHECK(lContext->getGenotypeIndex() == 7);
 	CHECK(lStranger->getRefCounter() == 1);
 }
+
+// ==== Copies of a LinGP::Context own their memories (4.1.0 wave 3, review L1)
+
+namespace
+{
+
+// A context holding one memory of three Double registers (0, 1, 2) with index 2;
+// with inCellAlloc, the memory clones its registers when it is copied.
+Beagle::LinGP::Context::Handle makeContextWithRegisters(bool inCellAlloc)
+{
+	Beagle::LinGP::Memory::Handle lRegisters = new Beagle::LinGP::Memory;
+	for(unsigned int i = 0; i < 3; ++i) lRegisters->push_back(new Beagle::Double(double(i)));
+	lRegisters->setIndex(2);
+	if(inCellAlloc) lRegisters->setCellAllocator(new Beagle::Double::Alloc);
+	Beagle::LinGP::Context::Handle lContext = new Beagle::LinGP::Context;
+	lContext->getSharedMemories().push_back(lRegisters);
+	lContext->setExecLimit(7);
+	return lContext;
+}
+
+double registerValue(const Beagle::LinGP::Context& inContext, unsigned int inIndex)
+{
+	return Beagle::castObjectT<const Beagle::Double&>(*(*inContext.getSharedMemories()[0])[inIndex]).getWrappedValue();
+}
+
+void setRegister(Beagle::LinGP::Context& ioContext, unsigned int inIndex, double inValue)
+{
+	Beagle::castObjectT<Beagle::Double&>(*(*ioContext.getSharedMemories()[0])[inIndex]).getWrappedValue() = inValue;
+}
+
+}
+
+TEST_CASE("A copied or cloned LinGP::Context owns its registers")
+{
+	// Under OpenMP each thread evaluates with a clone of the context, made by the
+	// copy constructor. It copied the bag of memories handle by handle, so the
+	// clones of a context whose registers existed wrote the same registers.
+	Beagle::LinGP::Context::Handle lOriginal = makeContextWithRegisters(true);
+
+	Beagle::LinGP::Context         lCopy(*lOriginal);
+	Beagle::LinGP::Context::Alloc  lAlloc;
+	Beagle::LinGP::Context::Handle lClone = Beagle::castHandleT<Beagle::LinGP::Context>(lAlloc.clone(*lOriginal));
+	Beagle::LinGP::Context         lAssigned;
+	lAssigned = *lOriginal;
+
+	for(Beagle::LinGP::Context* lOther : {&lCopy, lClone.getPointer(), &lAssigned}) {
+		REQUIRE(lOther->getSharedMemories().size() == 1);
+		CHECK(lOther->getSharedMemories()[0] != lOriginal->getSharedMemories()[0]);
+		CHECK(lOther->getSharedMemories()[0]->getIndex() == 2);
+		CHECK(lOther->getSharedMemories()[0]->getCellAllocator() == lOriginal->getSharedMemories()[0]->getCellAllocator());
+		CHECK(lOther->getExecLimit() == 7);
+		for(unsigned int i = 0; i < 3; ++i) CHECK(registerValue(*lOther, i) == double(i));
+	}
+	setRegister(lCopy, 0, 10.0);
+	setRegister(*lClone, 1, 11.0);
+	setRegister(lAssigned, 2, 12.0);
+	for(unsigned int i = 0; i < 3; ++i) CHECK(registerValue(*lOriginal, i) == double(i));
+	CHECK(registerValue(lCopy, 0) == 10.0);
+	CHECK(registerValue(*lClone, 0) == 0.0);
+	CHECK(registerValue(lAssigned, 0) == 0.0);
+
+	// Self-assignment keeps the memories.
+	Beagle::LinGP::Context& lSelf = lAssigned;
+	lAssigned = lSelf;
+	CHECK(registerValue(lAssigned, 2) == 12.0);
+}
+
+TEST_CASE("A copied LinGP::Memory without a cell allocator shares its cells")
+{
+	// The library cannot clone an arbitrary Beagle::Object: without a cell
+	// allocator the copy has its own vector and index, but the same cells.
+	Beagle::LinGP::Context::Handle lOriginal = makeContextWithRegisters(false);
+	Beagle::LinGP::Context         lCopy(*lOriginal);
+	REQUIRE(lCopy.getSharedMemories().size() == 1);
+	CHECK(lCopy.getSharedMemories()[0] != lOriginal->getSharedMemories()[0]);
+	lCopy.getSharedMemories()[0]->push_back(new Beagle::Double(3.0));
+	lCopy.getSharedMemories()[0]->setIndex(0);
+	CHECK(lOriginal->getSharedMemories()[0]->size() == 3);
+	CHECK(lOriginal->getSharedMemories()[0]->getIndex() == 2);
+	setRegister(lCopy, 0, 10.0);
+	CHECK(registerValue(*lOriginal, 0) == 10.0);
+}

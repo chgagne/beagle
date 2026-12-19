@@ -49,6 +49,8 @@
 #include "Beagle/LinGP/Program.hpp"
 #include "Beagle/LinGP/Memory.hpp"
 
+#include <typeinfo>
+
 namespace Beagle
 {
 namespace LinGP
@@ -86,13 +88,17 @@ namespace LinGP
  *  instruction of another program with the same context restarts the count of
  *  the outer interpretation as well.
  *
- *  \par Threading
+ *  \par Copies and threading
  *  A context is used by one thread at a time. Under OpenMP, Beagle::EvaluationOp
- *  gives each thread a clone of the context, made by the copy constructor: the
- *  counters and the limit are copied, so interpretations in different threads
- *  do not share counters, but the bag of shared memories is copied handle by
- *  handle, so the Beagle::LinGP::Memory objects in it are shared between the
- *  threads.
+ *  gives each thread a clone of the context, made by the copy constructor. A
+ *  copy (copy constructor or assignment) has the same counters and limit, and a
+ *  bag of its own memories: each Beagle::LinGP::Memory is copied (its own
+ *  vector of cells and index; the cells are cloned when the memory has a cell
+ *  allocator, see Beagle::LinGP::Memory), so interpretations in different
+ *  threads do not write the same registers. A memory of a subclass of
+ *  Beagle::LinGP::Memory, which the context cannot copy without slicing it, is
+ *  shared with the copy. In 4.0.0 the bag was copied handle by handle, and the
+ *  memories were shared between the copies.
  *
  *  \sa Beagle::LinGP::Program, Beagle::LinGP::Instruction, Beagle::LinGP::Memory
  */
@@ -118,8 +124,42 @@ public:
 		mExecLimit(0)
 	{ }
 
+	/*!
+	 *  \brief Constructs a copy of a context, with copies of its memories.
+	 *  \param inOriginal Context copied.
+	 *
+	 *  See the class description for how the memories are copied.
+	 */
+	Context(const Context& inOriginal) :
+		Beagle::Context(inOriginal),
+		mExecIndex(inOriginal.mExecIndex),
+		mExecCount(inOriginal.mExecCount),
+		mExecLimit(inOriginal.mExecLimit)
+	{
+		copyMemories(inOriginal.mSharedMemories);
+	}
+
 	virtual ~Context()
 	{ }
+
+	/*!
+	 *  \brief Assigns a context, with copies of its memories.
+	 *  \param inOriginal Context assigned.
+	 *  \return This context.
+	 *
+	 *  See the class description for how the memories are copied. Self-assignment
+	 *  keeps the context as it is.
+	 */
+	Context& operator=(const Context& inOriginal)
+	{
+		if(this == &inOriginal) return *this;
+		Beagle::Context::operator=(inOriginal);
+		mExecIndex = inOriginal.mExecIndex;
+		mExecCount = inOriginal.mExecCount;
+		mExecLimit = inOriginal.mExecLimit;
+		copyMemories(inOriginal.mSharedMemories);
+		return *this;
+	}
 
 	/*!
 	 *  \brief Returns the index of the instruction being executed.
@@ -255,6 +295,26 @@ public:
 	}
 
 protected:
+
+	/*!
+	 *  \brief Replaces the shared memories by copies of the given ones.
+	 *  \param inMemories Memories to copy: a NULL handle stays NULL, a
+	 *    Beagle::LinGP::Memory is copied with its copy constructor, and a memory
+	 *    of a subclass is shared.
+	 */
+	void copyMemories(const Memory::Bag& inMemories)
+	{
+		Memory::Bag lCopies;
+		lCopies.reserve(inMemories.size());
+		for(unsigned int i = 0; i < inMemories.size(); ++i) {
+			const Memory* lMemory = inMemories[i].getPointer();
+			if((lMemory == NULL) || (typeid(*lMemory) != typeid(Memory)))
+				lCopies.push_back(inMemories[i]);
+			else
+				lCopies.push_back(new Memory(*lMemory));
+		}
+		mSharedMemories.swap(lCopies);
+	}
 
 	Memory::Bag  mSharedMemories;    //!< Memories shared by the instructions using this context; empty unless the user fills it.
 	unsigned int mExecIndex;         //!< Index of the instruction being executed in the current program.
