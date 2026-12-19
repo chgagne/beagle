@@ -36,6 +36,7 @@
 #include "Beagle/EC.hpp"
 #include "Beagle/EMO.hpp"
 
+#include <algorithm>
 #include <cfloat>
 #include <cmath>
 #include <iostream>
@@ -465,27 +466,49 @@ Beagle::Individual::Bag randomPool(std::mt19937& ioRandom, unsigned int inSize, 
 	return lPool;
 }
 
-// Checks the 4.1.0 sort against the 4.0.0 copy for several stop values.
-void checkSortMatchesReference(const Beagle::Individual::Bag& inPool)
+// The fronts of the 4.0.0 copy with each front in increasing index: the
+// output of the two-objective sort of 4.1.0 (W5, E2).
+SortNSGA2Op::Fronts canonicalFronts(SortNSGA2Op::Fronts inFronts)
+{
+	for(std::vector<unsigned int>& lFront : inFronts) std::sort(lFront.begin(), lFront.end());
+	return inFronts;
+}
+
+// Checks the 4.1.0 sort against the 4.0.0 copy for several stop values: the
+// same fronts in the same order, or, when inCanonical is true (two-objective
+// pools of exact FitnessMultiObj or FitnessMultiObjMin), the same fronts with
+// each front in increasing index.
+void checkSortMatchesReference(const Beagle::Individual::Bag& inPool, bool inCanonical = false)
 {
 	Beagle::System::Handle lSystem = new Beagle::System;
 	Beagle::Context        lContext;
 	lContext.setSystemHandle(lSystem);
 	SortNSGA2Op               lOp;
 	const unsigned int        lSize = inPool.size();
-	std::vector<unsigned int> lStops = {0, 1, lSize / 3, lSize / 2, lSize};
+	std::vector<unsigned int> lStops = {0, 1, 2, lSize / 3, lSize / 2, lSize - (lSize > 0 ? 1 : 0), lSize};
 	for(unsigned int lStop : lStops) {
 		CAPTURE(lSize);
 		CAPTURE(lStop);
+		CAPTURE(inCanonical);
 		SortNSGA2Op::Fronts lFronts;
 		lOp.sortFastND(lFronts, lStop, inPool, lContext);
-		CHECK(lFronts == referenceSortFastND(lStop, inPool));
+		SortNSGA2Op::Fronts lReference = referenceSortFastND(lStop, inPool);
+		if(inCanonical) lReference = canonicalFronts(lReference);
+		CHECK(lFronts == lReference);
 	}
+}
+
+// True if the 4.0.0 order of some front differs from increasing index, so
+// that a check of the exact 4.0.0 order tells the two sorts apart.
+bool orderTellsSortsApart(const Beagle::Individual::Bag& inPool)
+{
+	SortNSGA2Op::Fronts lReference = referenceSortFastND(inPool.size(), inPool);
+	return lReference != canonicalFronts(lReference);
 }
 
 } // namespace
 
-TEST_CASE("NSGA2Op::sortFastND gives the fronts and the in-front order of Open BEAGLE 4.0.0")
+TEST_CASE("NSGA2Op::sortFastND gives the fronts and the in-front order of Open BEAGLE 4.0.0 for three objectives")
 {
 	// 4.1.0 W1 (E1): fitnesses read once, a fused dominance test for exact
 	// FitnessMultiObj / FitnessMultiObjMin pools, a bit matrix for the dominated
@@ -493,20 +516,88 @@ TEST_CASE("NSGA2Op::sortFastND gives the fronts and the in-front order of Open B
 	// fronts must be those of 4.0.0, element for element.
 	std::mt19937 lRandom(20261219);
 	for(FitnessKind lKind : {eMax, eMin}) {
-		for(unsigned int lObjectives : {2u, 3u}) {
-			for(unsigned int lLevels : {0u, 3u, 6u}) {
-				for(unsigned int lSize : {1u, 2u, 7u, 60u, 200u, 700u}) {
-					CAPTURE(int(lKind));
-					CAPTURE(lObjectives);
-					CAPTURE(lLevels);
-					checkSortMatchesReference(randomPool(lRandom, lSize, lObjectives, lLevels, lKind));
-				}
+		for(unsigned int lLevels : {0u, 3u, 6u}) {
+			for(unsigned int lSize : {1u, 2u, 7u, 60u, 200u, 700u}) {
+				CAPTURE(int(lKind));
+				CAPTURE(lLevels);
+				checkSortMatchesReference(randomPool(lRandom, lSize, 3, lLevels, lKind));
 			}
 		}
 	}
 	// All individuals equal: one front holding the whole pool.
-	Beagle::Individual::Bag lEqual = randomPool(lRandom, 600, 2, 1, eMax);
-	checkSortMatchesReference(lEqual);
+	checkSortMatchesReference(randomPool(lRandom, 600, 3, 1, eMax));
+}
+
+TEST_CASE("NSGA2Op::sortFastND gives the fronts of Open BEAGLE 4.0.0 for two objectives, each front in increasing index")
+{
+	// 4.1.0 W5 (E2): two-objective pools of exact FitnessMultiObj or
+	// FitnessMultiObjMin are sorted in O(P log P). The fronts, and where the
+	// sort stops, are those of 4.0.0 (Deb's algorithm, the copy above); each
+	// front lists its individuals in increasing index (4.0.0: order of
+	// discovery for the fronts after the first).
+	std::mt19937 lRandom(20261220);
+	for(FitnessKind lKind : {eMax, eMin}) {
+		for(unsigned int lLevels : {0u, 2u, 3u, 6u, 40u}) {
+			for(unsigned int lSize : {1u, 2u, 3u, 7u, 60u, 200u, 700u, 5000u}) {
+				if((lSize == 5000u) && (lLevels != 0u) && (lLevels != 6u)) continue;
+				CAPTURE(int(lKind));
+				CAPTURE(lLevels);
+				checkSortMatchesReference(randomPool(lRandom, lSize, 2, lLevels, lKind), true);
+			}
+		}
+	}
+	// Degenerate pools: all equal (one front), a chain (one individual per
+	// front), all tied on objective 0, all tied on objective 1, duplicated
+	// points in reverse order.
+	checkSortMatchesReference(randomPool(lRandom, 600, 2, 1, eMax), true);
+	for(FitnessKind lKind : {eMax, eMin}) {
+		std::vector<std::vector<double>> lChain, lTie0, lTie1, lDup;
+		for(unsigned int i = 0; i < 300; ++i) {
+			lChain.push_back({double((i * 7) % 300), double((i * 7) % 300)});
+			lTie0.push_back({1.0, double((i * 11) % 50)});
+			lTie1.push_back({double((i * 13) % 40), -2.0});
+			lDup.push_back({double((299 - i) / 3), double(i / 3 % 5)});
+		}
+		for(const auto* lValues : {&lChain, &lTie0, &lTie1, &lDup}) {
+			Beagle::Individual::Bag lPool;
+			for(const std::vector<double>& lFitness : *lValues) {
+				Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+				if(lKind == eMax)
+					lIndividual->setFitness(new Beagle::EMO::FitnessMultiObj(lFitness));
+				else
+					lIndividual->setFitness(new Beagle::EMO::FitnessMultiObjMin(lFitness));
+				lPool.push_back(lIndividual);
+			}
+			checkSortMatchesReference(lPool, true);
+		}
+	}
+}
+
+TEST_CASE("NSGA2Op::sortFastND lists a later front of a two-objective pool in increasing index")
+{
+	// Deb's propagation finds 3 (dominated by 0) before 2 (dominated by 1), and
+	// 4.0.0 gave the second front {3, 2}; 4.1.0 gives {2, 3}. Equal points
+	// (4 and 5) share a front.
+	Beagle::Deme::Handle    lDeme = makeDeme({{5.0, 1.0}, {1.0, 5.0}, {0.0, 4.0}, {4.0, 0.0}, {0.0, 0.0}, {0.0, 0.0}});
+	Beagle::Individual::Bag lPool(*lDeme);
+	Beagle::System::Handle  lSystem = new Beagle::System;
+	Beagle::Context         lContext;
+	lContext.setSystemHandle(lSystem);
+	SortNSGA2Op         lOp;
+	SortNSGA2Op::Fronts lFronts;
+	lOp.sortFastND(lFronts, 6, lPool, lContext);
+	CHECK(referenceSortFastND(6, lPool) == SortNSGA2Op::Fronts{{0, 1}, {3, 2}, {4, 5}});
+	CHECK(lFronts == SortNSGA2Op::Fronts{{0, 1}, {2, 3}, {4, 5}});
+	// The sort stops after the front that reaches inSortStop.
+	lOp.sortFastND(lFronts, 3, lPool, lContext);
+	CHECK(lFronts == SortNSGA2Op::Fronts{{0, 1}, {2, 3}});
+	lOp.sortFastND(lFronts, 2, lPool, lContext);
+	CHECK(lFronts == SortNSGA2Op::Fronts{{0, 1}});
+	// A tie on objective 0: (1, 1) dominates (1, 0).
+	Beagle::Deme::Handle    lTie = makeDeme({{1.0, 0.0}, {1.0, 1.0}, {0.0, 2.0}});
+	Beagle::Individual::Bag lTiePool(*lTie);
+	lOp.sortFastND(lFronts, 3, lTiePool, lContext);
+	CHECK(lFronts == SortNSGA2Op::Fronts{{1, 2}, {0}});
 }
 
 TEST_CASE("NSGA2Op::sortFastND takes the generic path for a user fitness, an invalid fitness or a NaN, and matches 4.0.0")
@@ -517,6 +608,7 @@ TEST_CASE("NSGA2Op::sortFastND takes the generic path for a user fitness, an inv
 	for(unsigned int lSize : {50u, 600u}) {
 		Beagle::Individual::Bag lMixed = randomPool(lRandom, lSize, 2, 5, eMixed);
 		checkSortMatchesReference(lMixed);
+		if(lSize == 600u) CHECK(orderTellsSortsApart(lMixed));
 		// The test is meaningful: the mixed pool sorted as plain maximization differs.
 		Beagle::Individual::Bag lAsMax;
 		for(unsigned int i = 0; i < lMixed.size(); ++i) {
@@ -533,15 +625,23 @@ TEST_CASE("NSGA2Op::sortFastND takes the generic path for a user fitness, an inv
 		Beagle::Individual::Bag lInvalid = randomPool(lRandom, lSize, 2, 4, eMax);
 		lInvalid[lSize / 2]->getFitness()->setInvalid();
 		checkSortMatchesReference(lInvalid);
-		// NaN objectives (a NaN coordinate is skipped by isDominated()).
+		if(lSize == 600u) CHECK(orderTellsSortsApart(lInvalid));
+		// NaN objectives (a NaN coordinate is skipped by isDominated()): every
+		// seventh individual with three objectives; one individual with two (W5:
+		// the two-objective sort must not take a pool with a NaN; more NaN make
+		// a dominance cycle of the whole pool, and a one-front pool would not
+		// tell the sorts apart).
 		for(FitnessKind lKind : {eMax, eMin}) {
-			Beagle::Individual::Bag lNaN = randomPool(lRandom, lSize, 3, 4, lKind);
-			for(unsigned int i = 0; i < lSize; i += 7) {
-				Beagle::EMO::FitnessMultiObj& lFitness =
-					Beagle::castObjectT<Beagle::EMO::FitnessMultiObj&>(*lNaN[i]->getFitness());
-				lFitness[i % 3] = std::nan("");
+			for(unsigned int lObjectives : {2u, 3u}) {
+				Beagle::Individual::Bag lNaN = randomPool(lRandom, lSize, lObjectives, (lObjectives == 2u) ? 0u : 4u, lKind);
+				for(unsigned int i = ((lObjectives == 2u) ? lSize / 2 : 0u); i < lSize; i += ((lObjectives == 2u) ? lSize : 7u)) {
+					Beagle::EMO::FitnessMultiObj& lFitness =
+						Beagle::castObjectT<Beagle::EMO::FitnessMultiObj&>(*lNaN[i]->getFitness());
+					lFitness[i % lObjectives] = std::nan("");
+				}
+				checkSortMatchesReference(lNaN);
+				if((lSize == 600u) && (lObjectives == 2u)) CHECK(orderTellsSortsApart(lNaN));
 			}
-			checkSortMatchesReference(lNaN);
 		}
 	}
 }

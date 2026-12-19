@@ -182,6 +182,68 @@ inline int compareRows(const double* inA, const double* inB, unsigned int inNbOb
 	return 0;
 }
 
+/*
+ *  Non-dominated sort of a two-objective pool, given as the objectives of
+ *  copyObjectives() (inSize rows of two doubles, to be maximized), in
+ *  O(P log P): the efficient non-dominated sort with binary search (ENS-BS,
+ *  Zhang, Tian, Cheng and Jin, IEEE TEVC 2015), specialized to two objectives.
+ *
+ *  The individuals are visited in decreasing lexicographic order (objective 0,
+ *  then objective 1; equal points by increasing index), so that every
+ *  individual that dominates p is visited before p. Within a front, the
+ *  members visited so far are mutually non-dominated, so their objective 1 does
+ *  not decrease in visiting order, and the last member visited has the largest
+ *  objective 1 and the smallest objective 0 of its front: the front dominates
+ *  p exactly when that member does, which takes one comparison. If front k
+ *  does not dominate p, no later front does (a member of front k + 1 that
+ *  dominated p would be dominated by a member of front k, which would then
+ *  dominate p by transitivity), so a binary search over the fronts finds the
+ *  first one that does not dominate p, which is p's front; p becomes its last
+ *  member, or starts a new front. Equal points share a front. The fronts are
+ *  those of Deb's algorithm, as the relation is the same.
+ *
+ *  outRanks receives the front of each individual, from 0; the return value is
+ *  the number of fronts.
+ */
+unsigned int rankTwoObjectives(std::vector<unsigned int>& outRanks, const std::vector<double>& inObjectives, unsigned int inSize)
+{
+	std::vector<unsigned int> lOrder(inSize);
+	for(unsigned int i = 0; i < inSize; ++i) lOrder[i] = i;
+	std::sort(lOrder.begin(), lOrder.end(), [&inObjectives](unsigned int inA, unsigned int inB) {
+		const double* lA = &inObjectives[std::size_t(inA) * 2];
+		const double* lB = &inObjectives[std::size_t(inB) * 2];
+		if(lA[0] != lB[0]) return lA[0] > lB[0];
+		if(lA[1] != lB[1]) return lA[1] > lB[1];
+		return inA < inB;
+	});
+	// Last member visited of each front.
+	std::vector<unsigned int> lLast;
+	outRanks.assign(inSize, 0);
+	for(unsigned int lIndexP : lOrder) {
+		const double* lP = &inObjectives[std::size_t(lIndexP) * 2];
+		// First front whose last member does not dominate p. That member is at
+		// least as large as p on objective 0 (visiting order), so it dominates p
+		// when it is larger on objective 1, or equal on objective 1 and larger on
+		// objective 0.
+		std::size_t lLow = 0;
+		std::size_t lHigh = lLast.size();
+		while(lLow < lHigh) {
+			const std::size_t lMiddle = (lLow + lHigh) / 2;
+			const double*     lQ = &inObjectives[std::size_t(lLast[lMiddle]) * 2];
+			if((lQ[1] > lP[1]) || ((lQ[1] == lP[1]) && (lQ[0] > lP[0])))
+				lLow = lMiddle + 1;
+			else
+				lHigh = lMiddle;
+		}
+		if(lLow == lLast.size())
+			lLast.push_back(lIndexP);
+		else
+			lLast[lLow] = lIndexP;
+		outRanks[lIndexP] = (unsigned int)lLow;
+	}
+	return (unsigned int)lLast.size();
+}
+
 }
 
 
@@ -654,6 +716,16 @@ void EMO::NSGA2Op::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioS
  *  its rows for pools of 512 individuals or more; each row is computed by one
  *  thread, so the result does not depend on the number of threads.
  *
+ *  \par Two objectives (since 4.1.0)
+ *  A pool that takes the fast path with exactly two objectives is not sorted
+ *  by pairs: a lexicographic sort and a binary search over the fronts (ENS-BS,
+ *  Zhang et al. 2015) rank it in \f$O(N \log N)\f$, serially. The fronts, and
+ *  the front at which the sort stops, are those of Deb's algorithm; each front
+ *  lists its individuals in increasing index. For the first front this is the
+ *  4.0.0 order; 4.0.0 listed the later fronts in order of discovery, so the
+ *  order of the individuals copied into the deme, and the crowding tie-break
+ *  by index, can differ from 4.0.0 (the same individuals survive).
+ *
  *  If a front comes out empty while individuals are left, the relation of
  *  Beagle::Fitness::isDominated() has a cycle among them (it is not transitive,
  *  as with NaN objectives, whose comparisons are skipped). The individuals left
@@ -671,6 +743,39 @@ void EMO::NSGA2Op::sortFastND(NSGA2Op::Fronts&          outParetoFronts,
 	outParetoFronts.resize(1);
 	unsigned int       lParetoSorted = 0;
 	const unsigned int lPoolSize = inIndividualPool.size();
+	// Fitnesses taken once, without a handle copy per pair.
+	std::vector<const Fitness*> lFitnesses(lPoolSize);
+	for(unsigned int i = 0; i < lPoolSize; ++i) lFitnesses[i] = inIndividualPool[i]->getFitness().getPointer();
+	std::vector<double> lObjectives;
+	unsigned int        lNbObjectives = 0;
+	const bool          lFastPath = copyObjectives(lObjectives, lNbObjectives, lFitnesses);
+
+	// Two objectives on the fast path: O(P log P) sort, each front in
+	// increasing index, as many fronts as Deb's loop below would give.
+	if(lFastPath && (lNbObjectives == 2)) {
+		std::vector<unsigned int> lRanks;
+		const unsigned int        lNbFronts = rankTwoObjectives(lRanks, lObjectives, lPoolSize);
+		std::vector<unsigned int> lFrontSizes(lNbFronts, 0);
+		for(unsigned int i = 0; i < lPoolSize; ++i) ++lFrontSizes[lRanks[i]];
+		// Fronts kept: the first, then the next while fewer than inSortStop
+		// individuals are sorted.
+		unsigned int lNbKept = 1;
+		lParetoSorted = lFrontSizes[0];
+		while((lNbKept < lNbFronts) && (lParetoSorted < inSortStop)) lParetoSorted += lFrontSizes[lNbKept++];
+		outParetoFronts.resize(lNbKept);
+		for(unsigned int k = 0; k < lNbKept; ++k) outParetoFronts[k].reserve(lFrontSizes[k]);
+		for(unsigned int i = 0; i < lPoolSize; ++i) {
+			if(lRanks[i] < lNbKept) outParetoFronts[lRanks[i]].push_back(i);
+		}
+		for(unsigned int k = 0; k < lNbKept; ++k) {
+			Beagle_LogVerboseM(
+				ioContext.getSystem().getLogger(),
+				uint2ordinal(k + 1) + std::string(" Pareto front consists of ") +
+					uint2str(outParetoFronts[k].size()) + " individuals");
+		}
+		return;
+	}
+
 	// N: Number of dominating individuals
 	std::vector<unsigned int> lN(lPoolSize, 0);
 	// S: Set of dominated individuals, as a bit matrix (rows read in increasing
@@ -678,13 +783,6 @@ void EMO::NSGA2Op::sortFastND(NSGA2Op::Fronts&          outParetoFronts,
 	const bool    lUseBits = (lPoolSize <= gMaxBitMatrixSize);
 	DominanceBits lBits(lUseBits ? lPoolSize : 0);
 	Fronts        lS(lUseBits ? 0 : lPoolSize);
-
-	// Fitnesses taken once, without a handle copy per pair.
-	std::vector<const Fitness*> lFitnesses(lPoolSize);
-	for(unsigned int i = 0; i < lPoolSize; ++i) lFitnesses[i] = inIndividualPool[i]->getFitness().getPointer();
-	std::vector<double> lObjectives;
-	unsigned int        lNbObjectives = 0;
-	const bool          lFastPath = copyObjectives(lObjectives, lNbObjectives, lFitnesses);
 
 	// First pass to get first Pareto front and domination sets
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)

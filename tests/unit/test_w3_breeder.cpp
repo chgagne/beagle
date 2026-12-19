@@ -32,7 +32,8 @@
 // parallel under OpenMP and keeps the 4.0.0 serial loop otherwise.
 //
 // The digests below were recorded with the serial loop of 4.0.0 (branch
-// phase11-w2, OpenMP NONE, with Apple clang and with g++). A NONE build, and an OpenMP build run with
+// phase11-w2, OpenMP NONE, with Apple clang and with g++; nsga2 again with
+// the two-objective sort of 4.1.0 W5). A NONE build, and an OpenMP build run with
 // one thread or forced on the serial path, must give them exactly. With
 // several threads, the offspring are bred on per-thread randomizers: the
 // digests change, but two runs with one seed and thread count are identical.
@@ -427,7 +428,10 @@ std::vector<Case> characterizationCases()
 		{"nsga2",
 		 "<NSGA2Op><W3MultiEvalOp><BitStr-CrossoverOnePointOp><SelectRandomOp/><SelectRandomOp/></BitStr-CrossoverOnePointOp></W3MultiEvalOp>"
 		 "<W3MultiEvalOp><BitStr-MutationFlipBitOp><SelectRandomOp/></BitStr-MutationFlipBitOp></W3MultiEvalOp></NSGA2Op>",
-		 concat(lCommon, {"-OBec.pop.size=24"}), true, 0x274e7542bcd6a810ULL, 0x274e7542bcd6a810ULL},
+		 // nsga2: recorded again in 4.1.0 W5 (E2), whose two-objective sort lists
+		 // each front after the first in increasing index (4.0.0, with its order of
+		 // discovery: 0x274e7542bcd6a810 with both libraries).
+		 concat(lCommon, {"-OBec.pop.size=24"}), true, 0x7874c4549715f23eULL, 0x2ec8e010fc5f0f7eULL},
 	};
 }
 
