@@ -85,6 +85,12 @@ namespace Beagle
  *  </Beagle>
  *  \endcode
  *
+ *  Each device's stream is flushed once per message, when the `Log` element is
+ *  complete: a message is visible on the console and in the file when the call
+ *  that logs it returns, even if the program aborts afterwards. Outside the
+ *  messages (init(), terminate()) the streamers flush after each element, as
+ *  Beagle::XML::Streamer does by default.
+ *
  *  \par The log file
  *  init() renames an existing file of the same name to the name followed by `~`
  *  (removing an earlier backup first), then creates the file; a file that cannot

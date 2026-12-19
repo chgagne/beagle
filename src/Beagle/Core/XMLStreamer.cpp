@@ -112,9 +112,10 @@ struct Streamer::Impl
 	pugi::xml_document       mDocument; //!< Pending tree of the open elements.
 	std::vector<OpenElement> mOpen;     //!< Open elements, outermost first.
 
-	std::ostream& mStream;  //!< Output stream, the Streamer's.
-	std::string   mIndent;  //!< One indentation step.
-	bool          mOneLine; //!< Indentation width 0.
+	std::ostream& mStream;    //!< Output stream, the Streamer's.
+	std::string   mIndent;    //!< One indentation step.
+	bool          mOneLine;   //!< Indentation width 0.
+	bool          mAutoFlush; //!< Flush the stream after insertHeader() and after each printing closeTag().
 
 	/*!
 	 *  \brief Constructs the state of a Streamer with no open element.
@@ -124,7 +125,8 @@ struct Streamer::Impl
 	Impl(std::ostream& inStream, unsigned int inWidth) :
 		mStream(inStream),
 		mIndent(inWidth, ' '),
-		mOneLine(inWidth == 0)
+		mOneLine(inWidth == 0),
+		mAutoFlush(true)
 	{ }
 
 	/*!
@@ -321,6 +323,37 @@ void Streamer::closeAll()
 
 
 /*!
+ *  \brief Returns whether the stream is flushed after each element printed.
+ *  \return True (the default) if insertHeader() and each closeTag() that prints
+ *    something flush the output stream; false if setAutoFlush(false) was called.
+ */
+bool Streamer::getAutoFlush() const
+{
+	return mImpl->mAutoFlush;
+}
+
+
+/*!
+ *  \brief Sets whether the stream is flushed after each element printed.
+ *  \param inAutoFlush True (the default, as in 4.0.0) to flush the output
+ *    stream after insertHeader() and after each closeTag() that prints
+ *    something; false to leave the flushes to the caller.
+ *
+ *  The bytes written do not depend on this setting, only when they reach the
+ *  stream's destination. With auto-flush off, a caller that needs its output
+ *  visible at some point (a console log line, say) flushes the stream itself;
+ *  the output still pending when the stream is destroyed or closed is flushed
+ *  then, as by any std::ostream. Flushing after every closed element costs one
+ *  write system call per element on a file or the console, which dominated the
+ *  run time of small evolutions that log statistics every generation.
+ */
+void Streamer::setAutoFlush(bool inAutoFlush)
+{
+	mImpl->mAutoFlush = inAutoFlush;
+}
+
+
+/*!
  *  \brief Closes the innermost open element and prints what can be printed.
  *  \throw std::logic_error If no element is open.
  *
@@ -328,7 +361,7 @@ void Streamer::closeAll()
  *  Otherwise, if the enclosing element is one-line, nothing is printed yet: the
  *  element is printed with it. Otherwise the opening tags of the ancestors not
  *  printed yet are printed, then the whole element. The stream is flushed in the
- *  first and last cases.
+ *  first and last cases, if auto-flush is on (setAutoFlush()).
  */
 void Streamer::closeTag()
 {
@@ -350,7 +383,7 @@ void Streamer::closeTag()
 		mImpl->writeNode(lElement.mNode, lDepth, !lElement.mIndent);
 		lParent.remove_child(lElement.mNode);
 	}
-	mStream.flush();
+	if(mImpl->mAutoFlush) mStream.flush();
 }
 
 
@@ -406,6 +439,8 @@ void Streamer::insertComment(const std::string& inComment)
  *    encoding declaration.
  *  \throw std::invalid_argument If \p inEncoding is neither empty nor UTF-8: declaring,
  *    say, ISO-8859-1 over UTF-8 bytes would make readers decode them twice.
+ *
+ *  Flushes the stream if auto-flush is on (setAutoFlush()).
  */
 void Streamer::insertHeader(const std::string& inEncoding)
 {
@@ -422,7 +457,7 @@ void Streamer::insertHeader(const std::string& inEncoding)
 	StreamWriter lWriter(mStream);
 	lDeclaration.print(lWriter, "", pugi::format_raw, pugi::encoding_utf8);
 	mImpl->writeNewline();
-	mStream.flush();
+	if(mImpl->mAutoFlush) mStream.flush();
 }
 
 
