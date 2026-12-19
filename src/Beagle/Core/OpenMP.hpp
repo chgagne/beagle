@@ -73,7 +73,10 @@ namespace Beagle
  *  In STATIC mode, the individuals each thread handles depend only on the
  *  thread count, and dynamic adjustment of the team size is turned off
  *  (omp_set_dynamic(0)), so that a run with a given seed and thread count is
- *  reproducible. DYNAMIC mode balances the load at the price of
+ *  reproducible. The OpenMP specification only asks a static schedule without a
+ *  chunk size for blocks of about equal size; the GCC and LLVM runtimes give
+ *  blocks whose sizes differ by at most one, and a run is reproducible for a
+ *  given binary, runtime, seed and thread count. DYNAMIC mode balances the load at the price of
  *  reproducibility: which thread, and so which randomizer, handles an
  *  individual changes from run to run.
  *

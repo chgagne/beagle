@@ -96,10 +96,17 @@ Performance release. Programs written for 4.0.0 build unchanged against
   ES::AdaptOneFifthRuleOp, Coev::EvaluationOp and the quasi-random
   mutations) and BreederOp::prepareParallelBreeding(). SteadyStateOp and
   HierarchicalFairCompetitionOp stay serial.
-  Migration: a user operator that overrides breed() with state shared
-  between calls must override isBreedParallelSafe() to return false, or the
-  run must set ec.omp.breed to 0. Overrides of mate(), mutate() and
-  evaluate() were already called in parallel by the operator mode.
+  New protected members of BreederOp for the operators taking part:
+  isBreedingInParallel(), getParallelBreedState(), acquireScratchContext(),
+  releaseScratchContext() and the nested ParallelBreedState and
+  DeferredHallOfFameUpdate; new OpenMP::isBreedParallel().
+  Migration: in 4.0.0, breed() always ran in the calling thread, so a user
+  operator used only in a breeder tree was never called concurrently. A
+  user subclass used in a breeder tree whose breed(), mate(), mutate(),
+  evaluate() or selectOneIndividual() writes state shared between calls
+  must override isBreedParallelSafe() to return false, or the run must set
+  ec.omp.breed to 0. (Evaluation operators were already called
+  concurrently by EvaluationOp::operate() in OpenMP builds.)
 
 - Even OpenMP split, reproducible quasi-random runs, LinGP context copies
   The evaluation, crossover and mutation loops of the operator mode give
@@ -108,16 +115,22 @@ Performance release. Programs written for 4.0.0 build unchanged against
   mutations run serially (new protected virtual
   EC::MutationOp::isOperateSerial()), so a STATIC run with them is
   reproducible for a given seed and thread count (it was not in 4.0.0).
-  Copying a LinGP::Context copies its memories; LinGP::Memory gets an
-  optional cell allocator (setCellAllocator()), with which a copy clones its
-  cells (the lingp_symbreg example uses it).
+  Copying a LinGP::Context copies its memories (explicit copy constructor
+  and assignment, protected copyMemories()); LinGP::Memory gets an optional
+  cell allocator (setCellAllocator(), getCellAllocator(), protected
+  cloneCells() and mCellAlloc), with which a copy clones its cells (the
+  lingp_symbreg example uses it). Memories of a Memory subclass are still
+  shared.
   Behaviour changes: with OpenMP STATIC, results of a fixed seed differ from
   4.0.0 for breeder-mode configurations and for operator-mode loops whose
   size is not a multiple of the thread count; they remain reproducible for a
   given seed and thread count, one thread still gives the OpenMP NONE
   results, and the NONE results are unchanged. (1,lambda) adapted reports
   an offspring without a valid fitness after breeding the whole lambda.
-  OpenMP milestones list ec.omp.breed.
+  OpenMP milestones list ec.omp.breed. Copies of a LinGP::Context (for
+  example the second parent's context in a crossover, also without OpenMP)
+  no longer share base-class Memory objects with the original: a user
+  program that relied on that sharing sees a change.
 
 - Seeded results
   With OpenMP NONE, a fixed seed gives the same milestones and logs as

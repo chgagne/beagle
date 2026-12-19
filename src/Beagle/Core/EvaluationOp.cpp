@@ -227,7 +227,9 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 		try {
 #endif
-			{
+			// Checked again, as 4.0.0 did: an evaluation may give another individual
+			// of the deme a valid fitness (group evaluation), which is then skipped.
+			if((ioDeme[i]->getFitness() == NULL) || (ioDeme[i]->getFitness()->isValid() == false)) {
 				Beagle_LogVerboseM(
 					ioContext.getSystem().getLogger(),
 					std::string("Evaluating the fitness of the ") + uint2ordinal(i + 1) +
