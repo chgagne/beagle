@@ -102,11 +102,11 @@ namespace EC
  *  calling thread's randomizer; under OpenMP (`BEAGLE_OMP_MODE` STATIC or
  *  DYNAMIC) the pairs are then mated in parallel, each thread with its own two
  *  contexts and, through Beagle::System::getRandomizer(), its own random stream,
- *  and the History is updated inside a critical section. With STATIC the pairs
- *  go to the threads in fixed chunks of max(P / T, 1) pairs, \e P the number of
- *  pairs and \e T the number of threads, handed out in turn, so that every
- *  thread mates and the result is reproducible for a given seed and thread
- *  count.
+ *  and the History is updated inside a critical section. With STATIC each
+ *  thread mates one contiguous block of \f$\lfloor P/T \rfloor\f$ or
+ *  \f$\lceil P/T \rceil\f$ pairs, \e P the number of pairs and \e T the
+ *  number of threads, so that the work is shared evenly and the result is
+ *  reproducible for a given seed and thread count.
  *  A replacement strategy that breeds in parallel
  *  (Beagle::ReplacementStrategyOp::breedOffspring()) calls breed() from several
  *  threads at once, each with its own context and randomizer, which

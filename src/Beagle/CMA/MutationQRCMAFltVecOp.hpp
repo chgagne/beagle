@@ -78,7 +78,10 @@ namespace CMA
  *  every quasi-random operator of the system, so they must agree on it. The
  *  component's state is saved in milestones, so a restart continues the
  *  sequence. Under OpenMP, the draws from the component are serialized by the
- *  critical section `Beagle_QuasiRandom`.
+ *  critical section `Beagle_QuasiRandom`; as a deme operator,
+ *  Beagle::EC::MutationOp::operate() mutates the individuals in the calling
+ *  thread, in index order (isOperateSerial() returns true), so that which point
+ *  goes to which individual does not depend on the timing of the threads.
  *
  *  \par Register parameters
  *  Those of Beagle::CMA::MutationCMAFltVecOp; also reads
@@ -118,6 +121,18 @@ public:
 	virtual void registerParams(System& ioSystem);
 	virtual void init(System& ioSystem);
 	virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
+
+protected:
+	/*!
+	 *  \brief Makes Beagle::EC::MutationOp::operate() mutate the deme in the calling thread.
+	 *  \return True: the points of the shared quasi-random sequence then go to the
+	 *    individuals in index order, so that a run is reproducible for a given seed
+	 *    and thread count.
+	 */
+	virtual bool isOperateSerial() const
+	{
+		return true;
+	}
 };
 
 }

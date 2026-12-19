@@ -247,6 +247,19 @@ if("${_beagle_omp_mode}" STREQUAL "STATIC")
         ENVIRONMENT "OMP_NUM_THREADS=4")
     endif()
   endforeach()
+  # The quasi-random mutation in operator mode: its loop runs in one thread, so
+  # that the shared sequence is drawn in individual order (4.0.0 drew in the
+  # order the threads reached the critical section, and two runs differed).
+  if(TARGET maxfctfloat)
+    add_test(NAME omp_repeat_maxfctfloat_qr
+      COMMAND ${CMAKE_COMMAND} -DMODE=repeat "-DPROGRAM=$<TARGET_FILE:maxfctfloat>"
+              -DPREFIX=omp_repeat_maxfctfloat_qr
+              "-DPROGRAM_ARGS=-OBconf=maxfctfloat-qr.conf|-OBec.rand.seed=7|-OBec.term.maxgen=5"
+              -P "${CMAKE_CURRENT_SOURCE_DIR}/check_omp_seeding.cmake"
+      WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/maxfctfloat")
+    set_tests_properties(omp_repeat_maxfctfloat_qr PROPERTIES TIMEOUT 120 LABELS "example"
+      ENVIRONMENT "OMP_NUM_THREADS=4")
+  endif()
   if(TARGET maxfct)
     add_test(NAME omp_restart_maxfct
       COMMAND ${CMAKE_COMMAND} -DMODE=restart "-DPROGRAM=$<TARGET_FILE:maxfct>"

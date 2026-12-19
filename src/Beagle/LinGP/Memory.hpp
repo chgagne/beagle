@@ -42,11 +42,14 @@
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
 #include "Beagle/Core/Object.hpp"
+#include "Beagle/Core/Allocator.hpp"
 #include "Beagle/Core/AllocatorT.hpp"
 #include "Beagle/Core/PointerT.hpp"
 #include "Beagle/Core/ContainerT.hpp"
 #include "Beagle/Core/AssertException.hpp"
 #include "Beagle/Core/Container.hpp"
+
+#include <utility>
 
 namespace Beagle
 {
@@ -71,6 +74,17 @@ namespace LinGP
  *  `LinGP-Memory`, but no code of the library creates, fills or reads a memory,
  *  and the bag of the context starts empty: what a memory holds and how its
  *  index is used is up to the instructions that the user writes.
+ *
+ *  \par Copies
+ *  A copy (copy constructor or assignment) has its own vector of cells, the
+ *  same index and the same cell allocator. With a cell allocator
+ *  (setCellAllocator()), each non-NULL cell is cloned with it, so that the copy
+ *  owns its cells; without one, the copy holds handles to the same cell objects,
+ *  since the library cannot clone an object of unknown type. A
+ *  Beagle::LinGP::Context copies its memories this way, and each thread of an
+ *  OpenMP run evaluates with a copy of the context: memories whose cells are
+ *  written during an interpretation (registers, stacks) need a cell allocator
+ *  for the threads not to write the same objects.
  *
  *  \sa Beagle::LinGP::Context, Beagle::LinGP::Instruction
  */
@@ -97,9 +111,65 @@ public:
 		mIndex(0)
 	{ }
 
+	/*!
+	 *  \brief Constructs a copy of a memory, with its own vector of cells.
+	 *  \param inOriginal Memory copied.
+	 *
+	 *  The index and the cell allocator are copied. With a cell allocator, each
+	 *  non-NULL cell is cloned with it; without one, the cells are shared with
+	 *  \p inOriginal (see the class description).
+	 */
+	Memory(const Memory& inOriginal) :
+		Container(inOriginal),
+		mIndex(inOriginal.mIndex),
+		mCellAlloc(inOriginal.mCellAlloc)
+	{
+		cloneCells();
+	}
+
 	//! Destructor.
 	virtual ~Memory()
 	{ }
+
+	/*!
+	 *  \brief Assigns a memory: the cells, the index and the cell allocator.
+	 *  \param inOriginal Memory assigned.
+	 *  \return This memory.
+	 *
+	 *  The cells are copied as by the copy constructor. Self-assignment keeps the
+	 *  memory as it is.
+	 */
+	Memory& operator=(const Memory& inOriginal)
+	{
+		if(this == &inOriginal) return *this;
+		Container::operator=(inOriginal);
+		mIndex = inOriginal.mIndex;
+		mCellAlloc = inOriginal.mCellAlloc;
+		cloneCells();
+		return *this;
+	}
+
+	/*!
+	 *  \brief Returns the allocator that copies of this memory clone the cells with.
+	 *  \return Cell allocator; NULL (the default) if the copies share the cells.
+	 */
+	inline Allocator::Handle getCellAllocator() const
+	{
+		return mCellAlloc;
+	}
+
+	/*!
+	 *  \brief Sets the allocator that copies of this memory clone the cells with.
+	 *  \param inCellAlloc Allocator of the type of every non-NULL cell (for
+	 *    example a Beagle::Double::Alloc for registers that are Beagle::Double);
+	 *    NULL makes the copies share the cells.
+	 *
+	 *  The cells already in the memory are not changed.
+	 */
+	inline void setCellAllocator(Allocator::Handle inCellAlloc)
+	{
+		mCellAlloc = std::move(inCellAlloc);
+	}
 
 	/*!
 	 *  \brief Returns the memory's index.
@@ -121,7 +191,21 @@ public:
 
 protected:
 
-	unsigned int mIndex;   //!< Index in the memory, for the instructions' own use.
+	/*!
+	 *  \brief Replaces each non-NULL cell by a clone made with the cell allocator,
+	 *    if there is one.
+	 */
+	void cloneCells()
+	{
+		if(mCellAlloc == NULL) return;
+		for(unsigned int i = 0; i < size(); ++i) {
+			Object::Handle& lCell = (*this)[i];
+			if(lCell != NULL) lCell = mCellAlloc->clone(*lCell);
+		}
+	}
+
+	unsigned int      mIndex;      //!< Index in the memory, for the instructions' own use.
+	Allocator::Handle mCellAlloc;  //!< Allocator that copies clone the cells with; NULL to share them.
 };
 
 }

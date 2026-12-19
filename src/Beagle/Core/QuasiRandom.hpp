@@ -138,7 +138,13 @@ class Randomizer;
  *  A QuasiRandom is not thread-safe: the operators call it inside
  *  <tt>\#pragma omp critical(Beagle_QuasiRandom)</tt>. When that happens in a
  *  parallel region, the order in which threads reach the critical section, and
- *  so the point each individual gets, can change from run to run.
+ *  so the point each individual gets, can change from run to run. The library's
+ *  quasi-random operators therefore draw in one thread: the initialization
+ *  operators run in the calling thread, and the mutation operators make
+ *  Beagle::EC::MutationOp::operate() run its loop in the calling thread
+ *  (Beagle::EC::MutationOp::isOperateSerial()), so that a run is reproducible
+ *  for a given seed and thread count, as it is without OpenMP (4.0.0 drew in
+ *  parallel in operate(), and runs with several threads were not reproducible).
  *
  *  \sa Beagle::Randomizer, IntVec::InitializationQROp, IntVec::MutationUniformQROp
  */

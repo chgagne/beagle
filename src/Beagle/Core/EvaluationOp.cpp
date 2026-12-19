@@ -37,6 +37,7 @@
 #include <algorithm>
 #include <exception>
 #include <string>
+#include <vector>
 #ifdef BEAGLE_HAVE_OPENMP
 #include <omp.h>
 #endif //BEAGLE_HAVE_OPENMP
@@ -183,8 +184,19 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 	prepareStats(ioDeme, ioContext);
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 
-	int       lNbrEvaluations = 0; // Used to count how many evaluations have been done.
-	const int lSize = ioDeme.size();
+	int lNbrEvaluations = 0; // Used to count how many evaluations have been done.
+
+	// The individuals to evaluate, in index order. Splitting this list rather
+	// than the whole deme shares the evaluations, the only costly iterations,
+	// evenly between the threads under OpenMP.
+	std::vector<unsigned int> lToEvaluate;
+	lToEvaluate.reserve(ioDeme.size());
+	for(unsigned int i = 0; i < ioDeme.size(); ++i) {
+		if((ioDeme[i]->getFitness() == NULL) || (ioDeme[i]->getFitness()->isValid() == false)) {
+			lToEvaluate.push_back(i);
+		}
+	}
+	const int lSize = lToEvaluate.size();
 
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 	OpenMP::Handle         lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
@@ -205,17 +217,17 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 #if defined(BEAGLE_USE_OMP_NR)
 #pragma omp parallel for reduction(+ : lNbrEvaluations) schedule(dynamic)
 #elif defined(BEAGLE_USE_OMP_R)
-	const int lChunkSize = std::max((int)(lSize / lOpenMP->getMaxNumThreads()), 1);
-#pragma omp parallel for reduction(+ : lNbrEvaluations) schedule(static, lChunkSize)
+	// Without a chunk size, the static schedule gives each thread one contiguous
+	// block of the list, the blocks differing in size by at most one.
+#pragma omp parallel for reduction(+ : lNbrEvaluations) schedule(static)
 #endif
 #endif
-	for(int i = 0; i < lSize; ++i) {
+	for(int k = 0; k < lSize; ++k) {
+		const unsigned int i = lToEvaluate[k];
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 		try {
 #endif
-			if((ioDeme[i]->getFitness() == NULL) ||
-			   (ioDeme[i]->getFitness()->isValid() == false)) {
-
+			{
 				Beagle_LogVerboseM(
 					ioContext.getSystem().getLogger(),
 					std::string("Evaluating the fitness of the ") + uint2ordinal(i + 1) +
@@ -252,9 +264,9 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 		} catch(...) {
 #pragma omp critical(Beagle_EvaluationOp_Exception)
 			{
-				if(i < lExceptionIndex) {
+				if(k < lExceptionIndex) {
 					lException = std::current_exception();
-					lExceptionIndex = i;
+					lExceptionIndex = k;
 				}
 			}
 		}

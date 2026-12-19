@@ -93,8 +93,11 @@ namespace IntVec
  *  component with the dimensionality `intvec.init.vectorsize` unless it already
  *  has one. The component is shared by every thread and every operator that
  *  uses it: each point is taken inside the OpenMP critical section
- *  `Beagle_QuasiRandom`, so with several threads the order in which individuals
- *  receive points depends on the scheduling of the threads.
+ *  `Beagle_QuasiRandom`. As a deme operator, Beagle::EC::MutationOp::operate()
+ *  mutates the individuals in the calling thread, in index order, also under
+ *  OpenMP (isOperateSerial() returns true), so that the individuals receive the
+ *  points in the same order in every run; with several threads mutating at
+ *  once, that order would depend on the scheduling of the threads.
  *
  *  \sa Beagle::IntVec::InitializationQROp, Beagle::QuasiRandom
  */
@@ -120,6 +123,18 @@ public:
 	virtual void init(System& ioSystem);
 	virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
 	virtual void registerParams(System& ioSystem);
+
+protected:
+	/*!
+	 *  \brief Makes Beagle::EC::MutationOp::operate() mutate the deme in the calling thread.
+	 *  \return True: the points of the shared quasi-random sequence then go to the
+	 *    individuals in index order, so that a run is reproducible for a given seed
+	 *    and thread count.
+	 */
+	virtual bool isOperateSerial() const
+	{
+		return true;
+	}
 };
 
 }

@@ -195,11 +195,16 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 	std::exception_ptr lException;
 	int                lExceptionIndex = lSize;
 #endif
+	// A quasi-random operator draws from one sequence shared by the threads; it
+	// runs the loop in the calling thread (a team of one), so that the points go
+	// to the individuals in index order and the run is reproducible.
+	const bool lParallel = !isOperateSerial();
 #ifdef BEAGLE_USE_OMP_NR
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel for schedule(dynamic) if(lParallel)
 #elif defined(BEAGLE_USE_OMP_R)
-	const int lChunkSize = std::max((int)(lSize / lOpenMP->getMaxNumThreads()), 1);
-#pragma omp parallel for schedule(static, lChunkSize)
+	// Without a chunk size, the static schedule gives each thread one contiguous
+	// block, the blocks differing in size by at most one.
+#pragma omp parallel for schedule(static) if(lParallel)
 #endif
 #endif
 	for(int i = 0; i < lSize; ++i) {

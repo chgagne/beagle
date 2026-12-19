@@ -68,7 +68,7 @@ namespace Beagle
  *  \par The two OpenMP modes
  *  | Mode | Macro | Thread count | Loop schedule of the parallel operators |
  *  |---|---|---|---|
- *  | STATIC | \c BEAGLE_USE_OMP_R | `ec.omp.threads`, set with omp_set_num_threads() by init() | static, in fixed chunks |
+ *  | STATIC | \c BEAGLE_USE_OMP_R | `ec.omp.threads`, set with omp_set_num_threads() by init() | static, one contiguous block per thread, of sizes that differ by at most one |
  *  | DYNAMIC | \c BEAGLE_USE_OMP_NR | omp_get_max_threads() (\c OMP_NUM_THREADS) | dynamic |
  *  In STATIC mode, the individuals each thread handles depend only on the
  *  thread count, and dynamic adjustment of the team size is turned off
