@@ -206,7 +206,8 @@ void MilestoneWriteOp::operate(Deme& /*ioDeme*/, Context& ioContext)
  *  Deletes \p inFilename followed by `~`, renames an existing \p inFilename to
  *  that name, then writes the file, through a gzip stream when Beagle is built
  *  with zlib and `ms.write.compress` is true. The format is given in the class
- *  description. An exception thrown while writing closes the file and is
+ *  description. The streamer's auto-flush is off: the file is written in large
+ *  blocks and flushed when it closes. An exception thrown while writing closes the file and is
  *  passed on; the backup then still holds the previous milestone. Errors of the
  *  remove and rename calls are ignored.
  */
@@ -227,6 +228,8 @@ void MilestoneWriteOp::writeMilestone(std::string inFilename, Context& ioContext
 #endif
 	try {
 		Beagle::XML::Streamer lStreamer(*lOS);
+		// No flush per element (one write call each): the file is flushed when it closes.
+		lStreamer.setAutoFlush(false);
 		lStreamer.insertHeader();
 		lStreamer.openTag("Beagle");
 		lStreamer.insertAttribute("version", BEAGLE_VERSION);

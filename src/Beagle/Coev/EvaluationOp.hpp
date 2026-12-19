@@ -210,6 +210,10 @@ public:
 
 protected:
 
+	friend class Beagle::Coev::Exchange;
+
+	virtual void evaluatePendingSets(EvalSetVector& ioSets);
+
 	//! Coev::Exchange of the System, set by init.
 	PointerT<Exchange, Beagle::Component::Handle> mExchange;
 

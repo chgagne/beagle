@@ -23,6 +23,7 @@ add_executable(beagle_unit_tests
   test_gp_usage_stats.cpp
   test_gp_bugs.cpp
   test_gp_rulings.cpp
+  test_gp_setvalue.cpp
   test_roulette.cpp
   test_select_best_worst.cpp
   test_object.cpp
@@ -43,7 +44,8 @@ add_executable(beagle_unit_tests
   test_wrapper_read.cpp
   test_core_run.cpp
   test_core_data.cpp
-  test_lingp.cpp)
+  test_lingp.cpp
+  test_w1_core.cpp)
 if(BEAGLE_HAVE_OPENMP)
   target_sources(beagle_unit_tests PRIVATE test_openmp.cpp)
 endif()
@@ -183,3 +185,20 @@ beagle_target_warnings(beagle_example_tests)
 set_target_properties(beagle_example_tests PROPERTIES CXX_EXTENSIONS OFF)
 add_test(NAME unit_examples COMMAND beagle_example_tests)
 set_tests_properties(unit_examples PROPERTIES LABELS unit)
+
+# An object destroyed while a pointer still counts it: in Debug builds, the
+# destructor of Beagle::Object throws, which ends the program (std::terminate)
+# with the message. Release builds do not check, so the test is Debug only.
+add_executable(beagle_object_refcount_check object_refcount_check.cpp)
+target_link_libraries(beagle_object_refcount_check PRIVATE Beagle::Core)
+beagle_target_warnings(beagle_object_refcount_check)
+set_target_properties(beagle_object_refcount_check PROPERTIES CXX_EXTENSIONS OFF)
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+  add_test(NAME object_destroyed_while_referenced
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:beagle_object_refcount_check>"
+      "-DARGUMENT=stack"
+      "-DREGEX=Reference counter of actual object is non-zero \\(value: 1\\)"
+      -DALLOW_ABORT=ON
+      -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake")
+  set_tests_properties(object_destroyed_while_referenced PROPERTIES LABELS unit TIMEOUT 60)
+endif()

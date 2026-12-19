@@ -128,7 +128,10 @@ namespace EMO
  *  index in the front. The sort by objective is `std::sort`, which is not
  *  stable: when several individuals share the extreme value of an objective,
  *  which of them gets the infinite distance depends on the standard library, so
- *  a seeded run can differ between libstdc++ and libc++.
+ *  a seeded run can differ between libstdc++ and libc++. Since 4.1.0, an
+ *  individual with a NaN objective is left out of the crowding computation and
+ *  placed after the other individuals of the front (it was undefined behaviour
+ *  of `std::sort` before).
  *
  *  \par Departures from NSGA-II
  *  - Deb et al. choose the parents by binary tournament on (front rank, crowding
@@ -169,8 +172,12 @@ namespace EMO
  *  logs a warning if `ec.hof.vivasize` or `ec.hof.demesize` is greater than 0,
  *  unless the `HallOfFame` concept is Beagle::EMO::ParetoFrontHOF (the EMO
  *  package's default), which holds the Pareto front (before 4.0.0 it warned
- *  then too). operate() runs once per deme and generation, on one thread: the breeding, sorting and
- *  crowding loops of this class have no OpenMP parallel region. The operator
+ *  then too). operate() runs once per deme and generation, on one thread: the
+ *  breeding and crowding loops of this class have no OpenMP parallel region.
+ *  Since 4.1.0, in an OpenMP build, the dominance tests of sortFastND() run in a
+ *  parallel loop for pools of 512 individuals or more whose fitnesses are exactly
+ *  Beagle::EMO::FitnessMultiObj or Beagle::EMO::FitnessMultiObjMin; the fronts
+ *  do not depend on the number of threads. The operator
  *  keeps no state between generations, so a restart from a milestone continues
  *  the run.
  *

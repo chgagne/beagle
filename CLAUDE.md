@@ -2,7 +2,7 @@
 
 Open BEAGLE is a C++ framework for evolutionary computation (GP, GA on bit strings / integer / real vectors, ES, CMA-ES, multi-objective). This repository is public and used by others: **pushing is publishing.**
 
-Open BEAGLE **4.0.0 was released on 2026-12-18** (C++17, no external PACC dependency, every example and configuration running, tests and CI): tag `v4.0.0`, and `master` points to it. Work happens on `devel`, now **4.0.1-dev**: bug fixes from reports first; the unported modules (HPC, Master, Island TCP/IP, DAGS) are later work. `master` moves only at a release (see Releases).
+Open BEAGLE **4.0.0 was released on 2026-12-18** (C++17, no external PACC dependency, every example and configuration running, tests and CI): tag `v4.0.0`, and `master` points to it. Work happens on `devel`, now **4.1.0-dev** (a performance release: spec `docs/superpowers/specs/2026-12-18-openbeagle-4.1-performance-design.md`, untracked); bug fixes from reports first; the unported modules (HPC, Master, Island TCP/IP, DAGS) are later work. `master` moves only at a release (see Releases).
 
 ## Working agreement
 

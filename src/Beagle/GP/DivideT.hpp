@@ -212,13 +212,23 @@ void Beagle::GP::DivideT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::C
 	get2ndArgument(lArg2, ioContext);
 	// The bounds +/-0.001 are computed with operator/=, so that an integer T has no
 	// conversion of 0.001 to 0; they are then 0, and the test on zero keeps the
-	// division protected.
-	T lUpperBound(1.0);
-	lUpperBound /= T(1000.0);
-	T lLowerBound(-1.0);
-	lLowerBound /= T(1000.0);
-	if(((lArg2 < lUpperBound) && (lLowerBound < lArg2)) || (lArg2 == T(0.0)))
-		lResult = T(1.0);
+	// division protected. The constants are built once, at the first execution
+	// (thread-safe initialization of function-local statics), with the same
+	// values and operations as when they were built at each execution.
+	static const T lUpperBound = []() {
+		T lBound(1.0);
+		lBound /= T(1000.0);
+		return lBound;
+	}();
+	static const T lLowerBound = []() {
+		T lBound(-1.0);
+		lBound /= T(1000.0);
+		return lBound;
+	}();
+	static const T lZero(0.0);
+	static const T lOne(1.0);
+	if(((lArg2 < lUpperBound) && (lLowerBound < lArg2)) || (lArg2 == lZero))
+		lResult = lOne;
 	else
 		lResult /= lArg2;
 	Beagle_StackTraceEndM();

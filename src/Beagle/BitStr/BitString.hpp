@@ -184,6 +184,10 @@ protected:
 	static void convertGray2Bin(const BitString::DecodingKeyVector& inKeys,
 	                            const std::vector<bool>&            inGrayBitString,
 	                            std::vector<bool>&                  outBinBitString);
+
+private:
+
+	static void checkDecodingKeys(const BitString::DecodingKeyVector& inKeys);
 };
 
 }

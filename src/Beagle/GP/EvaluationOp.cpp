@@ -36,6 +36,7 @@
 #include "Beagle/GP.hpp"
 
 #include <string>
+#include <vector>
 
 using namespace Beagle;
 
@@ -56,13 +57,25 @@ GP::EvaluationOp::EvaluationOp(std::string inName) :
  *  \param ioContext Evolutionary context; it must be a Beagle::GP::Context.
  *  \return The fitness returned by evaluate(GP::Individual&, GP::Context&).
  *
- *  This is the method Beagle::EvaluationOp calls.
+ *  This is the method Beagle::EvaluationOp calls, in the evaluation loop and in
+ *  breed(). For the time of the call, the context holds the primitive table that
+ *  speeds up setValue() (see Beagle::GP::Context, Primitive table of an
+ *  evaluation); it is emptied when the GP evaluate() returns or throws.
  */
 Fitness::Handle GP::EvaluationOp::evaluate(Beagle::Individual& inIndividual,
                                            Beagle::Context&    ioContext)
 {
 	Beagle_StackTraceBeginM();
-	return evaluate(castObjectT<GP::Individual&>(inIndividual), castObjectT<GP::Context&>(ioContext));
+	GP::Context& lContext = castObjectT<GP::Context&>(ioContext);
+	const bool   lStarted = lContext.beginPrimitiveTable();
+	try {
+		Fitness::Handle lFitness = evaluate(castObjectT<GP::Individual&>(inIndividual), lContext);
+		if(lStarted) lContext.endPrimitiveTable();
+		return lFitness;
+	} catch(...) {
+		if(lStarted) lContext.endPrimitiveTable();
+		throw;
+	}
 	Beagle_StackTraceEndM();
 }
 
@@ -129,12 +142,30 @@ void GP::EvaluationOp::setNumberOfThreads(unsigned int /*inCount*/)
  *  the calling thread's value that changes, so evaluate() can call this method
  *  from several threads at once. A primitive whose setValue() is not
  *  implemented throws Beagle::InternalException.
+ *
+ *  During evaluate(), the primitives of each name are looked up once per
+ *  individual and then taken from the context's primitive table (see
+ *  Beagle::GP::Context, Primitive table of an evaluation); outside it, and for a
+ *  name no set holds, the lookup is done at each call. Since 4.1.0, an
+ *  evaluate() must therefore not replace the primitive sets of the super set
+ *  after it has called this method: the table would still give the primitives
+ *  of the replaced sets. Sets replaced between evaluations (a milestone
+ *  restart, for example) are found again.
  */
 void GP::EvaluationOp::setValue(std::string   inName,
                                 const Object& inValue,
                                 GP::Context&  ioContext) const
 {
 	Beagle_StackTraceBeginM();
+	const std::vector<GP::Primitive*>* lPrimitives = ioContext.findPrimitives(inName);
+	if(lPrimitives != NULL) {
+		Beagle_LogDebugM(
+			ioContext.getSystem().getLogger(),
+			std::string("Setting the primitives named '") + inName +
+				std::string("' to the value: ") + inValue.serialize());
+		for(std::size_t i = 0; i < lPrimitives->size(); ++i) (*lPrimitives)[i]->setValue(inValue);
+		return;
+	}
 	GP::PrimitiveSuperSet::Handle lSuperSet =
 		castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
 	bool lValueFound = false;

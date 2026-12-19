@@ -259,6 +259,18 @@ public:
 		return static_cast<const T*>(Beagle::Pointer::getPointer());
 		Beagle_StackTraceEndM();
 	}
+
+	/*!
+	 *  \brief Exchanges the objects of two handles of the same type, without changing any reference count.
+	 *  \param ioOther Handle that receives this handle's object and gives its own.
+	 *
+	 *  See Beagle::Pointer::swap(). Taking only a handle of the same type keeps
+	 *  each handle pointing to a \p T; it hides the swaps of the base handles.
+	 */
+	inline void swap(PointerT<T, BaseType>& ioOther) noexcept
+	{
+		Beagle::Pointer::swap(ioOther);
+	}
 };
 
 }

@@ -790,3 +790,135 @@ TEST_CASE("Every shipped configuration file reads as the same tree as with PACC"
 	MESSAGE(lCount << " shipped files compared");
 	CHECK(lCount > 30);
 }
+
+// 4.1.0 (W1, review row R1): Streamer::setAutoFlush(false) stops the flush after
+// each closed element; the bytes written are the same.
+
+namespace
+{
+
+// A stream buffer that holds text until the stream is flushed, and counts the flushes.
+class FlushRecorderBuf : public std::streambuf
+{
+public:
+	std::string mVisible;   // Text received before the last flush.
+	std::string mPending;   // Text received since the last flush.
+	unsigned    mSyncs = 0; // Number of flushes.
+
+protected:
+	int_type overflow(int_type inChar) override
+	{
+		if(!traits_type::eq_int_type(inChar, traits_type::eof())) mPending.push_back(traits_type::to_char_type(inChar));
+		return traits_type::not_eof(inChar);
+	}
+	std::streamsize xsputn(const char* inData, std::streamsize inSize) override
+	{
+		mPending.append(inData, std::size_t(inSize));
+		return inSize;
+	}
+	int sync() override
+	{
+		mVisible += mPending;
+		mPending.clear();
+		++mSyncs;
+		return 0;
+	}
+};
+
+// Writes a logger document holding a Stats-like object (indented elements, one-line leaves).
+void writeStatsLikeDocument(Beagle::XML::Streamer& ioStreamer)
+{
+	ioStreamer.insertHeader();
+	ioStreamer.openTag("Beagle");
+	ioStreamer.insertAttribute("version", "4.1.0");
+	ioStreamer.openTag("Logger");
+	ioStreamer.openTag("Log", false);
+	ioStreamer.insertStringContent("a <message> & text", true);
+	ioStreamer.closeTag();
+	ioStreamer.openTag("Log");
+	ioStreamer.openTag("Stats");
+	ioStreamer.insertAttribute("id", "deme0");
+	ioStreamer.insertAttribute("generation", 3);
+	for(unsigned i = 0; i < 2; ++i) {
+		ioStreamer.openTag("Item");
+		ioStreamer.insertAttribute("key", (i == 0) ? "processed" : "total-processed");
+		ioStreamer.insertStringContent((i == 0) ? "100" : "400");
+		ioStreamer.closeTag();
+	}
+	ioStreamer.openTag("Measure");
+	ioStreamer.insertAttribute("id", "fitness");
+	const char* lNames[] = {"Avg", "Std", "Max", "Min"};
+	for(const char* lName : lNames) {
+		ioStreamer.openTag(lName, false);
+		ioStreamer.insertStringContent("0.123456789");
+		ioStreamer.closeTag();
+	}
+	ioStreamer.closeTag();
+	ioStreamer.insertComment("after the measure");
+	ioStreamer.closeTag();
+	ioStreamer.closeTag();
+	ioStreamer.closeAll();
+}
+
+}
+
+TEST_CASE("Beagle::XML::Streamer writes the same bytes with auto-flush on and off")
+{
+	std::ostringstream    lOn, lOff;
+	Beagle::XML::Streamer lStreamerOn(lOn);
+	Beagle::XML::Streamer lStreamerOff(lOff);
+	CHECK(lStreamerOn.getAutoFlush());
+	CHECK(lStreamerOff.getAutoFlush());
+	lStreamerOff.setAutoFlush(false);
+	CHECK_FALSE(lStreamerOff.getAutoFlush());
+	writeStatsLikeDocument(lStreamerOn);
+	writeStatsLikeDocument(lStreamerOff);
+	CHECK(!lOn.str().empty());
+	CHECK(lOn.str() == lOff.str());
+
+	// One-line output (Object::serialize) as well.
+	std::ostringstream    lOn0, lOff0;
+	Beagle::XML::Streamer lStreamerOn0(lOn0, 0);
+	Beagle::XML::Streamer lStreamerOff0(lOff0, 0);
+	lStreamerOff0.setAutoFlush(false);
+	writeStatsLikeDocument(lStreamerOn0);
+	writeStatsLikeDocument(lStreamerOff0);
+	CHECK(lOn0.str() == lOff0.str());
+}
+
+TEST_CASE("Beagle::XML::Streamer flushes after each printed element only with auto-flush on")
+{
+	FlushRecorderBuf      lBufOn;
+	std::ostream          lStreamOn(&lBufOn);
+	Beagle::XML::Streamer lStreamerOn(lStreamOn);
+	writeStatsLikeDocument(lStreamerOn);
+	CHECK(lBufOn.mPending.empty());
+	CHECK(lBufOn.mSyncs > 10);  // the header and each printed closing
+
+	FlushRecorderBuf      lBufOff;
+	std::ostream          lStreamOff(&lBufOff);
+	Beagle::XML::Streamer lStreamerOff(lStreamOff);
+	lStreamerOff.setAutoFlush(false);
+	writeStatsLikeDocument(lStreamerOff);
+	CHECK(lBufOff.mSyncs == 0);
+	CHECK(lBufOff.mVisible.empty());
+	lStreamOff.flush();
+	CHECK(lBufOff.mVisible == lBufOn.mVisible);
+
+	// Turned back on: the next printed element flushes everything pending.
+	FlushRecorderBuf      lBufBack;
+	std::ostream          lStreamBack(&lBufBack);
+	Beagle::XML::Streamer lStreamerBack(lStreamBack);
+	lStreamerBack.setAutoFlush(false);
+	lStreamerBack.insertHeader();
+	lStreamerBack.openTag("A");
+	lStreamerBack.openTag("B", false);
+	lStreamerBack.closeTag();
+	CHECK(lBufBack.mSyncs == 0);
+	lStreamerBack.setAutoFlush(true);
+	lStreamerBack.openTag("C", false);
+	lStreamerBack.closeTag();
+	CHECK(lBufBack.mSyncs == 1);
+	CHECK(lBufBack.mPending.empty());
+	CHECK(lBufBack.mVisible == "<?xml version=\"1.0\"?>\n<A>\n  <B/>\n  <C/>\n");
+}

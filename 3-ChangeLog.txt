@@ -1,8 +1,68 @@
 Open BEAGLE Change Log
 
-4.0.1 (unreleased)
+4.1.0 (unreleased)
 
-- Nothing yet.
+Performance release. Programs written for 4.0.0 build unchanged against
+4.1.0 (same OpenMP mode), but must be recompiled: class layouts changed.
+
+- GP input values looked up once per evaluated individual
+  GP::EvaluationOp::setValue() and Coev::GPEvaluationOp::setValue() no
+  longer search the primitive super set by name for every fitness case: a
+  name-to-primitives table is built in the GP::Context at the start of each
+  evaluation and discarded at its end. The 4.0.0 path (and its exception for
+  an unknown name) remains the fallback. New protected virtual
+  Coev::EvaluationOp::evaluatePendingSets(), called by Coev::Exchange, which
+  by default calls evaluateSets(). The spambase and parity examples build
+  their input names once.
+  New precondition: an evaluate() must not replace the primitive sets of
+  the super set after calling setValue() (the table would still point to
+  the old primitives); sets replaced between evaluations, for example by a
+  milestone restart, are handled.
+
+- Less work per GP node
+  Beagle::Object's constructors, assignment and destructor are inline (the
+  Debug reference-count check is kept). The time and node-count limit
+  checks of GP::Context keep only their test inline. GP::DivideT computes
+  its bounds once. New Beagle::Pointer::swap(), PointerT::swap() and
+  GP::Context::swapGenotypeHandle(), used by GP::Individual::run() and
+  GP::ADF::invoke().
+  Behaviour change: after an exception in a GP run or an ADF call, the
+  context's genotype and genotype index are restored (4.0.0 left them as
+  they were at the throw).
+
+- Logs flushed once per message
+  The XML streamer flushed its stream after every element; the logger now
+  flushes once per message and device, and milestones once per file. New
+  XML::Streamer::setAutoFlush() and getAutoFlush() (default on, the 4.0.0
+  behaviour). The bytes written are unchanged.
+  New Logger::isLogged(). The Beagle_Log*M macros test it first.
+  Behaviour change: the operands of a message that no device shows are no
+  longer evaluated.
+
+- Bit strings decoded in one pass
+  BitStr::BitString::decode() and decodeGray() read the bits once, without
+  a temporary vector. Same values and exceptions.
+
+- Faster NSGA-II sort and NPGA2 niche counts
+  NSGA2Op::sortFastND() compares exact FitnessMultiObj or FitnessMultiObjMin
+  pools on a contiguous copy of the objectives and keeps the dominated sets
+  in a bit matrix; with OpenMP, pools of 512 individuals or more are
+  compared in parallel. NPGA2Op updates niche counts incrementally. Fronts,
+  their order and the niche counts are the same as in 4.0.0.
+  Bug fixes: a NaN objective made the crowding-distance sort undefined
+  (individuals with a NaN objective now come last), and could make the
+  non-dominated sort loop forever on a dominance cycle (the remaining
+  individuals now form the last front).
+
+- Seeded results
+  With a fixed seed, the example and configuration tests write the same
+  milestones and logs as 4.0.0 with Apple clang (OpenMP NONE) and with
+  g++-16 (OpenMP STATIC, 4 threads), the two builds compared, except the
+  quasi-random configurations under STATIC (not reproducible in 4.0.0
+  either) and coev_symbreg with g++ on arm64: g++ fuses floating-point
+  multiply-adds by default (-ffp-contract=fast), the inlined Object leaves
+  it more of them in the example's own arithmetic, and some fitness values
+  differ in the last bits; longer runs can then diverge.
 
 4.0.0 (2026-12-18)
 

@@ -52,30 +52,72 @@ BitStr::BitString::BitString(unsigned int inSize, bool inModel) :
 { }
 
 
-/*!
- *  \brief Decodes a binary bit string into real numbers, one per key.
- *  \param inKeys Decoding keys, in the order of the bits.
- *  \param inBitString Bits to decode, binary coded; it must hold at least the
- *    total number of bits of the keys (not checked).
- *  \param outVector Resized to the number of keys and filled with the decoded values.
- *  \throw Beagle::RunTimeException If a key's lower bound is not smaller than
- *    its upper bound, or if its number of bits is not in [1, 63] (in every
- *    build since 4.0; Debug builds only before).
- *
- *  Each group of bits is read as an unsigned integer, most significant bit first,
- *  and mapped linearly onto the key's interval; see the class description.
- */
-void BitStr::BitString::convertBin2Dec(const BitStr::BitString::DecodingKeyVector& inKeys,
-                                       const std::vector<bool>&                    inBitString,
-                                       std::vector<double>&                        outVector)
+namespace
 {
-	Beagle_StackTraceBeginM();
+
 #ifdef BEAGLE_HAVE_LONG_LONG
-	typedef unsigned long long EncodingType;
+//! Unsigned integer type into which a group of bits is read.
+typedef unsigned long long EncodingType;
 #else // BEAGLE_HAVE_LONG_LONG
-	typedef unsigned long EncodingType;
+//! Unsigned integer type into which a group of bits is read.
+typedef unsigned long EncodingType;
 #endif // BEAGLE_HAVE_LONG_LONG
 
+/*!
+ *  \brief Decodes checked keys in one pass over the bits, binary or Gray coded.
+ *  \tparam Gray True if each group is Gray coded, false if it is binary coded.
+ *  \param inKeys Decoding keys, already checked (bounds and numbers of bits).
+ *  \param inBitString Bits to decode; must hold the keys' total number of bits.
+ *  \param outVector Resized to the number of keys and filled with the decoded values.
+ *
+ *  Gives the same values, bit for bit, as BitString::convertGray2Bin() (for
+ *  Gray code) followed by BitString::convertBin2Dec(), without the temporary
+ *  binary string: within a group, the binary bit is the Gray bit exclusive-or
+ *  the previous binary bit, which is reset at the start of each group. The
+ *  integer of the group and the floating-point formula are those of
+ *  convertBin2Dec().
+ */
+template <bool Gray>
+void decodeChecked(const BitStr::BitString::DecodingKeyVector& inKeys,
+                   const std::vector<bool>&                    inBitString,
+                   std::vector<double>&                        outVector)
+{
+	outVector.resize(inKeys.size());
+	std::vector<bool>::const_iterator lBit = inBitString.begin();
+	for(unsigned int j = 0; j < inKeys.size(); j++) {
+		EncodingType lGene = 0;
+		EncodingType lPrevious = 0;
+		for(unsigned int k = 0; k < inKeys[j].mEncoding; ++k) {
+			EncodingType lValue = ((*lBit++) ? 1 : 0);
+			if(Gray) {
+				lValue ^= lPrevious;
+				lPrevious = lValue;
+			}
+			lGene <<= 1;
+			lGene |= lValue;
+		}
+		EncodingType lDiv = ~0;
+		lDiv <<= inKeys[j].mEncoding;
+		lDiv = ~lDiv;
+		double lTempVal = double(lGene) / double(lDiv);
+		outVector[j] =
+			inKeys[j].mLowerBound + (lTempVal * (inKeys[j].mUpperBound - inKeys[j].mLowerBound));
+	}
+}
+
+} // namespace
+
+
+/*!
+ *  \brief Checks that each key has a lower bound smaller than its upper bound
+ *    and a number of bits in [1, 63].
+ *  \param inKeys Decoding keys to check.
+ *  \throw Beagle::RunTimeException For the first invalid key, with the message
+ *    of convertBin2Dec() (which made these checks up to 4.0.0).
+ */
+void BitStr::BitString::checkDecodingKeys(const BitStr::BitString::DecodingKeyVector& inKeys)
+{
+	Beagle_StackTraceBeginM();
 	for(unsigned int i = 0; i < inKeys.size(); i++) {
 		if(inKeys[i].mLowerBound >= inKeys[i].mUpperBound) {
 			std::ostringstream lOSS;
@@ -95,7 +137,29 @@ void BitStr::BitString::convertBin2Dec(const BitStr::BitString::DecodingKeyVecto
 			throw Beagle_RunTimeExceptionM(lOSS.str());
 		}
 	}
+	Beagle_StackTraceEndM();
+}
 
+
+/*!
+ *  \brief Decodes a binary bit string into real numbers, one per key.
+ *  \param inKeys Decoding keys, in the order of the bits.
+ *  \param inBitString Bits to decode, binary coded; it must hold at least the
+ *    total number of bits of the keys (not checked).
+ *  \param outVector Resized to the number of keys and filled with the decoded values.
+ *  \throw Beagle::RunTimeException If a key's lower bound is not smaller than
+ *    its upper bound, or if its number of bits is not in [1, 63] (in every
+ *    build since 4.0; Debug builds only before).
+ *
+ *  Each group of bits is read as an unsigned integer, most significant bit first,
+ *  and mapped linearly onto the key's interval; see the class description.
+ */
+void BitStr::BitString::convertBin2Dec(const BitStr::BitString::DecodingKeyVector& inKeys,
+                                       const std::vector<bool>&                    inBitString,
+                                       std::vector<double>&                        outVector)
+{
+	Beagle_StackTraceBeginM();
+	checkDecodingKeys(inKeys);
 	outVector.resize(inKeys.size());
 	std::vector<bool>::const_iterator lBit = inBitString.begin();
 	for(unsigned int j = 0; j < inKeys.size(); j++) {
@@ -188,7 +252,8 @@ void BitStr::BitString::decode(const BitStr::BitString::DecodingKeyVector& inKey
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
 
-	convertBin2Dec(inKeys, (*this), outVector);
+	checkDecodingKeys(inKeys);
+	decodeChecked<false>(inKeys, (*this), outVector);
 	Beagle_StackTraceEndM();
 }
 
@@ -202,7 +267,9 @@ void BitStr::BitString::decode(const BitStr::BitString::DecodingKeyVector& inKey
  *    Debug builds only before).
  *
  *  Converts each group from Gray code to binary, then decodes it as decode()
- *  does; see the class description.
+ *  does; see the class description. Since 4.1 the conversion is done while
+ *  reading the bits, in one pass and without a temporary string; the values
+ *  are those of convertGray2Bin() followed by convertBin2Dec().
  */
 void BitStr::BitString::decodeGray(const BitStr::BitString::DecodingKeyVector& inKeys,
                                    std::vector<double>&                        outVector) const
@@ -222,9 +289,8 @@ void BitStr::BitString::decodeGray(const BitStr::BitString::DecodingKeyVector& i
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
 
-	std::vector<bool> lBinBitString;
-	convertGray2Bin(inKeys, (*this), lBinBitString);
-	convertBin2Dec(inKeys, lBinBitString, outVector);
+	checkDecodingKeys(inKeys);
+	decodeChecked<true>(inKeys, (*this), outVector);
 	Beagle_StackTraceEndM();
 }
 

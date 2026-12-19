@@ -80,6 +80,12 @@ namespace Coev
  *  thread. That thread then writes primitives of the GP population while the
  *  GP population waits in its blocking addSet().
  *
+ *  \par
+ *  While the exchange evaluates a round of sets (evaluatePendingSets()), the
+ *  GP context of each set holds the primitive table that speeds up setValue()
+ *  (see Beagle::GP::Context, Primitive table of an evaluation); the tables are
+ *  emptied when evaluateSets() returns or throws.
+ *
  *  \sa Beagle::Coev::EvaluationOp, Beagle::GP::EvaluationOp
  */
 class GPEvaluationOp : public Beagle::Coev::EvaluationOp
@@ -122,6 +128,10 @@ public:
 	                      Beagle::Context::Handle  ioContext) = 0;
 
 	void setValue(std::string inName, const Object& inValue, GP::Context& ioContext) const;
+
+protected:
+
+	virtual void evaluatePendingSets(EvalSetVector& ioSets);
 };
 
 }
