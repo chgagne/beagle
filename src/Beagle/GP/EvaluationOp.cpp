@@ -125,6 +125,29 @@ void GP::EvaluationOp::setNumberOfThreads(unsigned int /*inCount*/)
 
 
 /*!
+ *  \brief Prepares a parallel breeding: deme statistics and per-thread values.
+ *  \param inNumThreads Number of threads that will call breed().
+ *  \param ioContext Context of the replacement strategy.
+ *
+ *  Calls Beagle::EvaluationOp::prepareParallelBreeding(), then
+ *  Beagle::GP::PrimitiveSuperSet::setNumberOfThreads() (when the system has a
+ *  primitive super set) and setNumberOfThreads() with \p inNumThreads, as
+ *  operate() does before its parallel loop: a run restarted from a milestone
+ *  breeds before any operate().
+ */
+void GP::EvaluationOp::prepareParallelBreeding(unsigned int inNumThreads, Beagle::Context& ioContext)
+{
+	Beagle_StackTraceBeginM();
+	Beagle::EvaluationOp::prepareParallelBreeding(inNumThreads, ioContext);
+	GP::PrimitiveSuperSet::Handle lSuperSet =
+		castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().haveComponent("GP-PrimitiveSuperSet"));
+	if(lSuperSet != NULL) lSuperSet->setNumberOfThreads(inNumThreads);
+	setNumberOfThreads(inNumThreads);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Sets the value of the primitives of a given name, in every primitive set.
  *  \param inName Name of the primitives (for example `X`).
  *  \param inValue New value, passed to Beagle::GP::Primitive::setValue(); its type

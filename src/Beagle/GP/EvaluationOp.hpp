@@ -99,9 +99,11 @@ namespace GP
  *  one value per thread. An evaluation operator whose own state is written
  *  during evaluation (a simulator, a buffer) keeps it in a Beagle::PerThreadT
  *  and overrides setNumberOfThreads() to resize it, as the ant example does.
- *  When the operator is used as a breeder (steady-state evolution), only
- *  Beagle::EvaluationOp::breed() runs, one individual at a time, and
- *  setNumberOfThreads() is not called.
+ *  When the operator is used as a breeder, Beagle::EvaluationOp::breed() runs,
+ *  one individual at a time per thread; a replacement strategy that breeds in
+ *  parallel first calls prepareParallelBreeding(), which calls
+ *  setNumberOfThreads() the same way, outside the parallel region. A serial
+ *  breeding (steady-state evolution, OpenMP NONE) does not call it.
  *
  *  \sa Beagle::EvaluationOp, Beagle::GP::Individual, Beagle::GP::TokenT,
  *      Beagle::PerThreadT
@@ -129,6 +131,7 @@ public:
 	virtual Fitness::Handle evaluate(Beagle::Individual& inIndividual, Beagle::Context& ioContext);
 	virtual void            operate(Deme& ioDeme, Beagle::Context& ioContext);
 	virtual void            setNumberOfThreads(unsigned int inCount);
+	virtual void            prepareParallelBreeding(unsigned int inNumThreads, Beagle::Context& ioContext);
 	void                    setValue(std::string inName, const Object& inValue, GP::Context& ioContext) const;
 
 	/*!

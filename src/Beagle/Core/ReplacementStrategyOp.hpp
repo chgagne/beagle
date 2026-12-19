@@ -123,6 +123,19 @@ namespace Beagle
  *  Each element name must be the name of a breeder operator known to the
  *  factory; reading replaces the trees held.
  *
+ *  \par Breeding the offspring, serially or in parallel
+ *  Subclasses breed their offspring with breedOffspring(), which picks an
+ *  alternative with the roulette of buildRoulette() and calls its breed(), once
+ *  per offspring. Without OpenMP, and in the cases listed in breedOffspring(), it
+ *  is the serial loop of 4.0.0: the draws, the offspring and every side effect
+ *  are those of 4.0.0. In an OpenMP build with more than one thread, the
+ *  offspring are bred in parallel: each thread breeds a block of offspring with
+ *  its own context and randomizer, so that a run is reproduced for a given seed
+ *  and thread count (STATIC mode) but differs from a serial run. A strategy that
+ *  needs each offspring before breeding the next (Beagle::EC::SteadyStateOp,
+ *  which replaces individuals of the breeding pool as it goes) keeps its own
+ *  serial loop.
+ *
  *  \par Life cycle
  *  The trees are read with the evolver's configuration, before registerParams()
  *  and init(), which reach every operator of every tree. A replacement strategy
@@ -188,6 +201,12 @@ public:
 protected:
 
 	void buildRoulette(RouletteT<unsigned int>& outRoulette, Context& ioContext) const;
+	void breedOffspring(Individual::Bag&               ioPool,
+	                    unsigned int                   inCount,
+	                    const RouletteT<unsigned int>& inRoulette,
+	                    Individual::Bag&               ioOffspring,
+	                    Context&                       ioContext) const;
+	bool canBreedInParallel(unsigned int inCount, Context& ioContext) const;
 
 private:
 

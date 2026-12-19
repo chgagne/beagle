@@ -140,8 +140,10 @@ namespace EC
  *  \par Threading and life cycle
  *  registerParams() runs once per instance, when the evolver is initialized;
  *  the instances share the register entries. The probabilities are initialized at
- *  the first breed(), not at init(). Replacement strategies breed sequentially,
- *  so the shared arrays are updated by one thread at a time.
+ *  the first breed(), not at init(). The operator keeps the default
+ *  Beagle::BreederOp::isBreedParallelSafe() (false): a replacement strategy whose
+ *  breeder tree holds it breeds sequentially, so the shared arrays are updated by
+ *  one thread at a time.
  *
  *  \sa Beagle::BreederOp, Beagle::ReplacementStrategyOp, Beagle::EC::MutationOp
  */

@@ -144,10 +144,12 @@ namespace ES
  *
  *  \par Threading and life cycle
  *  The counters and sigma are shared register entries, updated without locking.
- *  Beagle::EC::MuPlusLambdaOp and Beagle::EC::MuCommaLambdaOp breed their
- *  children one after the other in the calling thread, so the operator is safe
- *  under them in every `BEAGLE_OMP_MODE`; a replacement strategy that called
- *  breed() from several threads would race on the counters.
+ *  The operator keeps the default Beagle::BreederOp::isBreedParallelSafe()
+ *  (false), so a replacement strategy whose breeder tree holds it breeds its
+ *  children one after the other in the calling thread
+ *  (Beagle::ReplacementStrategyOp::breedOffspring()), in every
+ *  `BEAGLE_OMP_MODE`; breeding them from several threads would race on the
+ *  counters.
  *
  *  \sa Beagle::ES::AlgoOneFifthRule, Beagle::FltVec::MutationGaussianOp,
  *      Beagle::EC::MuPlusLambdaOp

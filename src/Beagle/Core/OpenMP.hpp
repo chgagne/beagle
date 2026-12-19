@@ -58,7 +58,8 @@ namespace Beagle
  *
  *  In a build with OpenMP, each Beagle::System adds one OpenMP component, named
  *  "OpenMP", next to its Beagle::RandomizerMulti. The parallel operators
- *  (evaluation, selection, crossover, mutation) ask it for the thread count,
+ *  (evaluation, selection, crossover, mutation, and the replacement strategies
+ *  that breed in parallel) ask it for the thread count,
  *  to make one context per thread, and for the calling thread's
  *  number; Beagle::System::getRandomizer() uses that number to return the
  *  calling thread's randomizer. Without OpenMP (BEAGLE_OMP_MODE=NONE), the
@@ -77,10 +78,10 @@ namespace Beagle
  *  individual changes from run to run.
  *
  *  \par Register parameters
- *  Registered in STATIC mode only:
  *  | Key | Type | Default | Meaning |
  *  |---|---|---|---|
- *  | `ec.omp.threads` | UInt | omp_get_max_threads() when the parameters are registered | Number of threads of the parallel regions; must be at least 1. |
+ *  | `ec.omp.threads` | UInt | omp_get_max_threads() when the parameters are registered | Number of threads of the parallel regions; must be at least 1. STATIC mode only. |
+ *  | `ec.omp.breed` | Bool | 1 | Whether the replacement strategies breed their offspring in parallel (Beagle::ReplacementStrategyOp::breedOffspring()); 0 keeps the serial loop. Both modes. |
  *  The default is therefore \c OMP_NUM_THREADS when it is set, and otherwise
  *  the OpenMP runtime's default (usually the number of processors). Any count
  *  can be given, even above the number of processors; a run is reproduced only
@@ -160,6 +161,18 @@ public:
 	}
 
 	/*!
+	 *  \brief Tells whether the replacement strategies may breed their offspring in parallel.
+	 *  \return The value of `ec.omp.breed`, or true before the parameter is registered.
+	 */
+	inline bool isBreedParallel() const
+	{
+		Beagle_StackTraceBeginM();
+		if(mBreedParallel == NULL) return true;
+		return mBreedParallel->getWrappedValue();
+		Beagle_StackTraceEndM();
+	}
+
+	/*!
 	 *  \brief Returns the number of the calling thread in its team (omp_get_thread_num()).
 	 *  \return From 0 to the team size minus 1; 0 outside a parallel region.
 	 */
@@ -206,7 +219,8 @@ protected:
 		Beagle_StackTraceEndM();
 	}
 
-	UInt::Handle mNumThreads;  //!< Value of `ec.omp.threads` (STATIC mode); NULL before registerParams() and in DYNAMIC mode.
+	UInt::Handle mNumThreads;     //!< Value of `ec.omp.threads` (STATIC mode); NULL before registerParams() and in DYNAMIC mode.
+	Bool::Handle mBreedParallel;  //!< Value of `ec.omp.breed`; NULL before registerParams().
 };
 
 }

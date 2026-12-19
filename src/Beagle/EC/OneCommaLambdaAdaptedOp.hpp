@@ -119,7 +119,9 @@ namespace EC
  *  `ec.1cladp.lambdainit` is done in operate() at generation 1 rather than in
  *  init() for that reason (before 4.0, a restart reset it). The value is shared
  *  by all the demes of the vivarium, which adapt it in turn. operate() runs in the
- *  evolver's thread.
+ *  evolver's thread; in an OpenMP build it may breed the \f$\lambda\f$ offspring
+ *  in parallel (Beagle::ReplacementStrategyOp::breedOffspring()), then compares them in offspring order, so that
+ *  the first of equally good offspring is kept.
  *
  *  \sa Beagle::ReplacementStrategyOp, Beagle::EC::MuCommaLambdaOp
  */

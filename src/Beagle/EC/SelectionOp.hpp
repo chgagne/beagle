@@ -131,6 +131,12 @@ namespace EC
  *  and must not modify the operator's state. With STATIC the result is
  *  reproducible for a given seed and thread count. breed() runs in the calling
  *  thread.
+ *  A replacement strategy that breeds in parallel
+ *  (Beagle::ReplacementStrategyOp::breedOffspring()) calls breed() from several
+ *  threads at once, each with its own context and randomizer, which
+ *  isBreedParallelSafe() allows (true). A subclass that overrides breed(), or a
+ *  method it calls, with state shared between calls must override
+ *  isBreedParallelSafe() to return false.
  *
  *  \sa Beagle::EC::SelectTournamentOp, Beagle::EC::SelectRouletteOp,
  *      Beagle::EC::SelectRandomOp, Beagle::EC::SelectBestOp, Beagle::BreederOp,
@@ -179,6 +185,7 @@ public:
 	                                 Beagle::BreederNode::Handle inChild,
 	                                 Beagle::Context&            ioContext);
 	virtual double             getBreedingProba(Beagle::BreederNode::Handle inChild);
+	virtual bool               isBreedParallelSafe() const;
 	virtual void               registerParams(Beagle::System& ioSystem);
 	virtual void               operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
 	virtual void               readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);

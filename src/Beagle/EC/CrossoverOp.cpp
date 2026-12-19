@@ -78,9 +78,14 @@ Individual::Handle CrossoverOp::breed(Individual::Bag&    inBreedingPool,
 {
 	Beagle_StackTraceBeginM();
 
-	Context::Alloc::Handle lContextAlloc =
-		castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
-	Context::Handle lContext2 = castHandleT<Context>(lContextAlloc->clone(ioContext));
+	// In a parallel breeding, the thread lends a context instead of a new clone.
+	Context::Handle lContext2 = acquireScratchContext(ioContext);
+	const bool      lScratch = (lContext2 != NULL);
+	if(lScratch == false) {
+		Context::Alloc::Handle lContextAlloc =
+			castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
+		lContext2 = castHandleT<Context>(lContextAlloc->clone(ioContext));
+	}
 
 	Beagle_NonNullPointerAssertM(inChild);
 	Beagle_NonNullPointerAssertM(inChild->getBreederOp());
@@ -105,7 +110,9 @@ Individual::Handle CrossoverOp::breed(Individual::Bag&    inBreedingPool,
 		if(lMated) {
 			if(lIndiv1->getFitness() != NULL) lIndiv1->getFitness()->setInvalid();
 			if(lIndiv2->getFitness() != NULL) lIndiv2->getFitness()->setInvalid();
-			History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
+			// A parallel breeding runs only without History: no need to look for it.
+			History::Handle lHistory;
+			if(lScratch == false) lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 			if(lHistory != NULL) {
 				std::vector<HistoryID> lParents;
 				HistoryID::Handle      lHID1 = castHandleT<HistoryID>(lIndiv1->getMember("HistoryID"));
@@ -118,6 +125,7 @@ Individual::Handle CrossoverOp::breed(Individual::Bag&    inBreedingPool,
 		}
 	}
 
+	if(lScratch) releaseScratchContext();
 	return lIndiv1;
 	Beagle_StackTraceEndM();
 }
@@ -377,4 +385,16 @@ void CrossoverOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inInden
 	ioStreamer.insertAttribute("matingpb", mMatingProbaName);
 
 	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Tells whether breed() can be called from several threads at once.
+ *  \return True: breed() writes only its contexts and the individuals it mates,
+ *    and mate() is already called concurrently by operate(). See
+ *    Beagle::BreederOp::isBreedParallelSafe().
+ */
+bool CrossoverOp::isBreedParallelSafe() const
+{
+	return true;
 }

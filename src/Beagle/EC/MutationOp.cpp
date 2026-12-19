@@ -90,7 +90,9 @@ Individual::Handle MutationOp::breed(Individual::Bag&    inBreedingPool,
 		bool lMutated = mutate(*lIndiv, ioContext);
 		if(lMutated) {
 			if(lIndiv->getFitness() != NULL) lIndiv->getFitness()->setInvalid();
-			History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
+			// A parallel breeding runs only without History: no need to look for it.
+			History::Handle lHistory;
+			if(isBreedingInParallel() == false) lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 			if(lHistory != NULL) {
 				std::vector<HistoryID> lParent;
 				HistoryID::Handle      lHID = castHandleT<HistoryID>(lIndiv->getMember("HistoryID"));
@@ -307,4 +309,16 @@ void MutationOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent
 	ioStreamer.insertAttribute("mutationpb", mMutationPbName);
 
 	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Tells whether breed() can be called from several threads at once.
+ *  \return True: breed() writes only its context and the individual it mutates,
+ *    and mutate() is already called concurrently by operate(). See
+ *    Beagle::BreederOp::isBreedParallelSafe().
+ */
+bool MutationOp::isBreedParallelSafe() const
+{
+	return true;
 }

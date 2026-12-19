@@ -35,9 +35,31 @@
 
 #include "Beagle/Core.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <exception>
+#include <vector>
 
 using namespace Beagle;
+
+
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+namespace
+{
+
+// Whether every operator of the trees rooted at inNode and its siblings
+// answers true to isBreedParallelSafe().
+bool isTreeParallelSafe(const BreederNode* inNode)
+{
+	for(const BreederNode* lNode = inNode; lNode != NULL; lNode = lNode->getNextSibling().getPointer()) {
+		if((lNode->getBreederOp() == NULL) || (lNode->getBreederOp()->isBreedParallelSafe() == false)) return false;
+		if(isTreeParallelSafe(lNode->getFirstChild().getPointer()) == false) return false;
+	}
+	return true;
+}
+
+} // namespace
+#endif
 
 
 /*!
@@ -196,5 +218,210 @@ void ReplacementStrategyOp::write(Beagle::XML::Streamer& ioStreamer, bool inInde
 	}
 	ioStreamer.closeTag();
 
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Tells whether breedOffspring() breeds in parallel.
+ *  \param inCount Number of offspring to breed.
+ *  \param ioContext Evolutionary context of the strategy.
+ *  \return True in an OpenMP build when all of these hold: at least two offspring
+ *    and two threads (Beagle::OpenMP::getMaxNumThreads()), the caller is not
+ *    already in a parallel region or a parallel breeding, `ec.omp.breed` is true
+ *    (Beagle::OpenMP::isBreedParallel()), the System has no History component
+ *    (its IDs and traces would follow the thread schedule), and every operator of
+ *    the breeder trees answers true to Beagle::BreederOp::isBreedParallelSafe().
+ *    Always false without OpenMP.
+ */
+bool ReplacementStrategyOp::canBreedInParallel([[maybe_unused]] unsigned int inCount, [[maybe_unused]] Context& ioContext) const
+{
+	Beagle_StackTraceBeginM();
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	if(inCount < 2) return false;
+	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().haveComponent("OpenMP"));
+	if(lOpenMP == NULL) return false;
+	if(lOpenMP->getMaxNumThreads() < 2) return false;
+	if(lOpenMP->inParallelSection() || BreederOp::isBreedingInParallel()) return false;
+	if(lOpenMP->isBreedParallel() == false) return false;
+	if(ioContext.getSystem().haveComponent("History") != NULL) return false;
+	return isTreeParallelSafe(getRootNode().getPointer());
+#else
+	return false;
+#endif
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Breeds offspring with the breeder trees and appends them to a bag.
+ *  \param ioPool Breeding pool given to the breed() calls, usually the deme; it
+ *    is not modified.
+ *  \param inCount Number of offspring to breed.
+ *  \param inRoulette Roulette of the alternatives, from buildRoulette().
+ *  \param ioOffspring Bag to which the offspring are appended, in order; it may
+ *    be the deme itself when the pool is another bag.
+ *  \param ioContext Evolutionary context; its deme handle must be set.
+ *  \throw Beagle::AssertException (Debug builds) If an alternative or its
+ *    operator is NULL or a breed() returns NULL. Any exception of a breed() call
+ *    is passed on; in parallel, the one of the lowest offspring index.
+ *
+ *  For each offspring, draws an alternative from \p inRoulette, calls its
+ *  operator's breed() with the alternative's first child and \p ioPool, and
+ *  appends the result.
+ *
+ *  **Serial loop.** When canBreedInParallel() is false (always without OpenMP),
+ *  the offspring are bred one after the other with \p ioContext and the
+ *  randomizer of the calling thread, each appended as soon as it is bred: this is
+ *  the loop the strategies of 4.0.0 had, with the same draws and results.
+ *
+ *  **Parallel loop.** Otherwise:
+ *  - before the loop, Beagle::BreederOp::prepareParallelBreeding() is called on
+ *    every operator of the trees (depth first, from the root and its siblings),
+ *    so that no thread writes the state an operator sets up at its first
+ *    breed(): the deme statistics for Beagle::EvaluationOp, as the first
+ *    evaluation of the generation would, and the per-thread values of the GP
+ *    primitives for Beagle::GP::EvaluationOp;
+ *  - each thread gets a context cloned from \p ioContext (`Context` concept) and
+ *    breeds a block of offspring (`schedule(static)` in STATIC mode, so that the
+ *    offspring of each thread, and so its randomizer's draws, depend only on the
+ *    thread count; dynamic in DYNAMIC mode) into a slot of its own;
+ *  - the evaluation operators do not update the halls-of-fame in the loop: each
+ *    update is recorded with its offspring index, and they are applied after the
+ *    loop, in offspring order (and in call order within an offspring), with
+ *    \p ioContext, which is the sequence of updates of a serial loop;
+ *  - the evaluations counted in each thread's context are added to the four
+ *    counters of \p ioContext, and its individual handle and index are set to
+ *    those the last offspring left in its thread's context;
+ *  - an exception does not leave the loop: the breeding of that offspring stops,
+ *    the others go on, and the exception of the lowest offspring index is thrown
+ *    after the loop, before the halls-of-fame are updated and the offspring
+ *    appended.
+ */
+void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool,
+                                           unsigned int                   inCount,
+                                           const RouletteT<unsigned int>& inRoulette,
+                                           Individual::Bag&               ioOffspring,
+                                           Context&                       ioContext) const
+{
+	Beagle_StackTraceBeginM();
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	if(canBreedInParallel(inCount, ioContext)) {
+		OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
+		const int      lNumThreads = lOpenMP->getMaxNumThreads();
+
+		// Shared state that the operators would write at their first breed().
+		std::vector<const BreederNode*> lStack(1, getRootNode().getPointer());
+		while(lStack.empty() == false) {
+			const BreederNode* lNode = lStack.back();
+			lStack.pop_back();
+			for(; lNode != NULL; lNode = lNode->getNextSibling().getPointer()) {
+				lNode->getBreederOp()->prepareParallelBreeding((unsigned int)lNumThreads, ioContext);
+				if(lNode->getFirstChild() != NULL) lStack.push_back(lNode->getFirstChild().getPointer());
+			}
+		}
+
+		const Factory&         lFactory = ioContext.getSystem().getFactory();
+		Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getConceptAllocator("Context"));
+		Context::Bag           lContexts(lNumThreads);
+		for(int t = 0; t < lNumThreads; ++t) lContexts[t] = castHandleT<Context>(lContextAlloc->clone(ioContext));
+		std::vector<BreederOp::ParallelBreedState> lStates(lNumThreads);
+		for(int t = 0; t < lNumThreads; ++t) {
+			lStates[t].mAlternativeChild = NULL;
+			lStates[t].mOffspring = 0;
+			lStates[t].mScratchDepth = 0;
+		}
+
+		Individual::Bag    lBred(inCount);
+		std::exception_ptr lException;
+		int                lExceptionIndex = int(inCount);
+		int                lLastThread = 0;
+		const int          lCount = int(inCount);
+#pragma omp parallel num_threads(lNumThreads)
+		{
+			const int                      lThread = int(lOpenMP->getThreadNum());
+			BreederOp::ParallelBreedState& lState = lStates[lThread];
+			Context&                       lContext = *lContexts[lThread];
+			BreederOp::setParallelBreedState(&lState);
+#if defined(BEAGLE_USE_OMP_R)
+#pragma omp for schedule(static)
+#else
+#pragma omp for schedule(dynamic)
+#endif
+			for(int i = 0; i < lCount; ++i) {
+				try {
+					lState.mOffspring = (unsigned int)i;
+					lState.mScratchDepth = 0;
+					unsigned int        lIndexBreeder = inRoulette.select(ioContext.getSystem().getRandomizer());
+					BreederNode::Handle lSelectedBreeder = getRootNode();
+					for(unsigned int j = 0; j < lIndexBreeder; ++j)
+						lSelectedBreeder = lSelectedBreeder->getNextSibling();
+					Beagle_NonNullPointerAssertM(lSelectedBreeder);
+					Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
+					lState.mAlternativeChild = lSelectedBreeder->getFirstChild().getPointer();
+					Individual::Handle lBredIndiv =
+						lSelectedBreeder->getBreederOp()->breed(ioPool, lSelectedBreeder->getFirstChild(), lContext);
+					Beagle_NonNullPointerAssertM(lBredIndiv);
+					lBred[i] = lBredIndiv;
+					if(i == (lCount - 1)) lLastThread = lThread;
+				} catch(...) {
+#pragma omp critical(Beagle_ReplacementStrategyOp_Exception)
+					{
+						if(i < lExceptionIndex) {
+							lException = std::current_exception();
+							lExceptionIndex = i;
+						}
+					}
+				}
+			}
+			BreederOp::setParallelBreedState(NULL);
+		}
+		if(lException) std::rethrow_exception(lException);
+
+		// Evaluation counters: each thread's context started from those of ioContext.
+		const unsigned int lProcessedDeme = ioContext.getProcessedDeme();
+		const unsigned int lTotalProcessedDeme = ioContext.getTotalProcessedDeme();
+		const unsigned int lProcessedViva = ioContext.getProcessedVivarium();
+		const unsigned int lTotalProcessedViva = ioContext.getTotalProcessedVivarium();
+		for(int t = 0; t < lNumThreads; ++t) {
+			const Context& lContext = *lContexts[t];
+			ioContext.setProcessedDeme(ioContext.getProcessedDeme() + (lContext.getProcessedDeme() - lProcessedDeme));
+			ioContext.setTotalProcessedDeme(ioContext.getTotalProcessedDeme() + (lContext.getTotalProcessedDeme() - lTotalProcessedDeme));
+			ioContext.setProcessedVivarium(ioContext.getProcessedVivarium() + (lContext.getProcessedVivarium() - lProcessedViva));
+			ioContext.setTotalProcessedVivarium(ioContext.getTotalProcessedVivarium() + (lContext.getTotalProcessedVivarium() - lTotalProcessedViva));
+		}
+		ioContext.setIndividualHandle(lContexts[lLastThread]->getIndividualHandle());
+		ioContext.setIndividualIndex(lContexts[lLastThread]->getIndividualIndex());
+
+		// Hall-of-fame updates, in offspring order.
+		std::vector<BreederOp::DeferredHallOfFameUpdate> lDeferred;
+		for(int t = 0; t < lNumThreads; ++t) {
+			lDeferred.insert(lDeferred.end(), lStates[t].mDeferred.begin(), lStates[t].mDeferred.end());
+		}
+		std::stable_sort(lDeferred.begin(), lDeferred.end(),
+		                 [](const BreederOp::DeferredHallOfFameUpdate& inLeft, const BreederOp::DeferredHallOfFameUpdate& inRight) {
+							 return inLeft.mOffspring < inRight.mOffspring;
+						 });
+		for(BreederOp::DeferredHallOfFameUpdate& lUpdate : lDeferred) {
+			lUpdate.mOperator->updateHallOfFameWithIndividual(*lUpdate.mIndividual, ioContext);
+		}
+
+		ioOffspring.insert(ioOffspring.end(), lBred.begin(), lBred.end());
+		return;
+	}
+#endif
+
+	for(unsigned int i = 0; i < inCount; ++i) {
+		unsigned int        lIndexBreeder = inRoulette.select(ioContext.getSystem().getRandomizer());
+		BreederNode::Handle lSelectedBreeder = getRootNode();
+		for(unsigned int j = 0; j < lIndexBreeder; ++j)
+			lSelectedBreeder = lSelectedBreeder->getNextSibling();
+		Beagle_NonNullPointerAssertM(lSelectedBreeder);
+		Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
+		Individual::Handle lBredIndiv =
+			lSelectedBreeder->getBreederOp()->breed(ioPool, lSelectedBreeder->getFirstChild(), ioContext);
+		Beagle_NonNullPointerAssertM(lBredIndiv);
+		ioOffspring.push_back(lBredIndiv);
+	}
 	Beagle_StackTraceEndM();
 }

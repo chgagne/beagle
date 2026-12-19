@@ -160,18 +160,12 @@ void OneCommaLambdaAdaptedOp::operate(Deme& ioDeme, Context& ioContext)
 	Individual::Handle lBestOffspring = NULL;
 	unsigned int       lNbOffspringsBetterThanParent = 0;
 
-	for(unsigned int i = 0; i < mLambda->getWrappedValue(); ++i) {
-
-		// Generate new individual
-		unsigned int        lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
-		BreederNode::Handle lSelectedBreeder = getRootNode();
-		for(unsigned int j = 0; j < lIndexBreeder; ++j)
-			lSelectedBreeder = lSelectedBreeder->getNextSibling();
-		Beagle_NonNullPointerAssertM(lSelectedBreeder);
-		Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
-		Individual::Handle lBredIndiv =
-			lSelectedBreeder->getBreederOp()->breed(ioDeme, lSelectedBreeder->getFirstChild(), ioContext);
-		Beagle_NonNullPointerAssertM(lBredIndiv);
+	// Breed the lambda offspring, then find the best one in offspring order, so
+	// that the first of equally good offspring is kept, as in a serial loop.
+	Individual::Bag lOffsprings;
+	breedOffspring(ioDeme, mLambda->getWrappedValue(), lRoulette, lOffsprings, ioContext);
+	for(unsigned int i = 0; i < lOffsprings.size(); ++i) {
+		Individual::Handle lBredIndiv = lOffsprings[i];
 
 		// See if generated individual is best so far
 		if((lBredIndiv->getFitness() == NULL) || (lBredIndiv->getFitness()->isValid() == false)) {

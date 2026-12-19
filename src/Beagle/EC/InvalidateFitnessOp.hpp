@@ -65,7 +65,8 @@ namespace EC
  *    breeder tree, invalidates the fitness of the individual returned (if valid)
  *    and returns it, and getBreedingProba() returns the child's probability.
  *
- *  It registers no parameter.
+ *  It registers no parameter. Its breed() keeps no state, so it can be called
+ *  from several threads at once (isBreedParallelSafe() is true).
  *
  *  \par XML
  *  The element has no attribute. As a standard operator:
@@ -102,6 +103,7 @@ public:
 	                                         Beagle::BreederNode::Handle inChild,
 	                                         Beagle::Context&            ioContext);
 	virtual double                     getBreedingProba(Beagle::BreederNode::Handle inChild);
+	virtual bool                       isBreedParallelSafe() const;
 	virtual void                       operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
 };
 
