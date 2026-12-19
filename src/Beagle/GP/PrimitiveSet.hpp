@@ -278,9 +278,12 @@ protected:
 	StableRouletteMap                  mStableRoulettes;  //!< Published stable roulettes, read by select() without the critical section; written only outside parallel regions.
 	std::map<std::string, std::string> mAliases; //!< Legacy name -> current name (addAlias()).
 
+
 #ifdef BEAGLE_HAVE_RTTI
 	const std::type_info* mRootType;       //!< Root type of the trees using the set; NULL for any. Used only with STGP.
 #endif // BEAGLE_HAVE_RTTI
+
+	void invalidateRoulettes();
 
 private:
 

@@ -59,11 +59,18 @@ class InspectableSet : public Beagle::GP::PrimitiveSet
 {
 public:
 	typedef Beagle::PointerT<InspectableSet, Beagle::GP::PrimitiveSet::Handle> Handle;
-	bool isPublished(unsigned int inNumberArguments) const
+	bool                                                                       isPublished(unsigned int inNumberArguments) const
 	{
 		return mStableRoulettes.find(inNumberArguments) != mStableRoulettes.end();
 	}
 	std::size_t getPublishedCount() const { return mStableRoulettes.size(); }
+	// The 4.0.0 idiom of a subclass: change a bias, then clear mRoulettes so that the
+	// next selection rebuilds.
+	void setBiasClearingRoulettes(unsigned int inIndex, double inBias)
+	{
+		mSelectionBiases[inIndex] = inBias;
+		mRoulettes.clear();
+	}
 };
 
 // A leaf whose weight for eAny and eTerminal is declared context-dependent, as
@@ -227,6 +234,23 @@ TEST_CASE("GP5: insert after a draw invalidates the published roulettes")
 	}
 	CHECK(lSet->isPublished(Beagle::GP::Primitive::eTerminal));
 	CHECK(lSet->select(Beagle::GP::Primitive::eBranch, *lContext)->getNumberArguments() > 0);
+}
+
+TEST_CASE("GP5: a subclass that clears mRoulettes after changing a bias gets the new weights, as in 4.0.0")
+{
+	InspectableSet::Handle lSet = new InspectableSet;
+	fillBoolSet(*lSet);
+	Beagle::System::Handle      lSystem = makeSystem(lSet);
+	Beagle::GP::Context::Handle lContext = makeContext(lSystem);
+	lSystem->getRandomizer().seed(5);
+	for(unsigned int lRequest : gRequests) lSet->select(lRequest, *lContext);
+	lSet->setNumberOfThreads(1);
+	CHECK(lSet->isPublished(Beagle::GP::Primitive::eTerminal));
+	// Index 3 is the token "A" (fillBoolSet).
+	lSet->setBiasClearingRoulettes(3, 1.0e9);
+	for(unsigned int i = 0; i < 20; ++i) {
+		CHECK(lSet->select(Beagle::GP::Primitive::eTerminal, *lContext)->getName() == "A");
+	}
 }
 
 #if defined(BEAGLE_HAVE_OPENMP) && defined(BEAGLE_USE_OMP_R)

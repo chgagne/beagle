@@ -66,10 +66,10 @@ GP::InitFullOp::InitFullOp(std::string inReproProbaName, std::string inName) :
  *
  *  Recursive; see the class description.
  */
-unsigned int GP::InitFullOp::initSubTreeFull(GP::Tree&         ioTree,
-                                             GP::PrimitiveSet& ioPrimitSet,
-                                             unsigned int      inSubTreeDepth,
-                                             GP::Context&      ioContext) const
+unsigned int GP::InitFullOp::initSubTreeFullInSet(GP::Tree&         ioTree,
+                                                  GP::PrimitiveSet& ioPrimitSet,
+                                                  unsigned int      inSubTreeDepth,
+                                                  GP::Context&      ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	Beagle_AssertM(inSubTreeDepth > 0);
@@ -99,7 +99,7 @@ unsigned int GP::InitFullOp::initSubTreeFull(GP::Tree&         ioTree,
 	unsigned int lSubTreeSize = 1;
 	ioContext.pushCallStack(lNodeIndex);
 	for(unsigned int i = 0; i < ioTree[lNodeIndex].mPrimitive->getNumberArguments(); i++) {
-		lSubTreeSize += initSubTreeFull(ioTree, ioPrimitSet, inSubTreeDepth - 1, ioContext);
+		lSubTreeSize += initSubTreeFullInSet(ioTree, ioPrimitSet, inSubTreeDepth - 1, ioContext);
 	}
 	ioContext.popCallStack();
 	ioTree[lNodeIndex].mSubTreeSize = lSubTreeSize;
@@ -122,7 +122,7 @@ unsigned int GP::InitFullOp::initSubTreeFull(GP::Tree&    ioTree,
                                              GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
-	return initSubTreeFull(ioTree, ioTree.getPrimitiveSet(ioContext), inSubTreeDepth, ioContext);
+	return initSubTreeFullInSet(ioTree, ioTree.getPrimitiveSet(ioContext), inSubTreeDepth, ioContext);
 	Beagle_StackTraceEndM();
 }
 
@@ -154,6 +154,6 @@ unsigned int GP::InitFullOp::initTree(GP::Tree& outTree,
 			uint2str(lDepth) + std::string(") to initialize the ") +
 			uint2ordinal(ioContext.getGenotypeIndex() + 1) + std::string(" tree."));
 
-	return initSubTreeFull(outTree, outTree.getPrimitiveSet(ioContext), lDepth, ioContext);
+	return initSubTreeFullInSet(outTree, outTree.getPrimitiveSet(ioContext), lDepth, ioContext);
 	Beagle_StackTraceEndM();
 }
