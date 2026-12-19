@@ -62,6 +62,11 @@ EMO::NPGA2Op::NPGA2Op(std::string inName) :
  *  The distance is Beagle::Fitness::getDistance() between the fitnesses. The sum
  *  is accumulated in double precision, but each distance and the result are
  *  converted to float.
+ *
+ *  Since 4.1.0, operate() no longer calls this method: it keeps the niche count
+ *  of each deme index and adds only the terms of the individuals selected since
+ *  its last use, in the same order and with the same conversions, which gives
+ *  the same values bit for bit. This method is kept for subclasses.
  */
 float EMO::NPGA2Op::evalNicheCount(const Individual&      inEvalIndividual,
                                    const Individual::Bag& inIndividualPool) const
@@ -139,6 +144,31 @@ void EMO::NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
 	Individual::Bag   lSelectedIndividual;
 	const Factory&    lFactory = ioContext.getSystem().getFactory();
 
+	// Niche counts kept per deme index and brought up to date only when a tie
+	// needs them: lNicheSums[k] holds the sum over the first lNicheTerms[k]
+	// selected individuals. Terms are added in selection order with the
+	// conversions of evalNicheCount(), so the values are bit for bit the same.
+	const float                 lNicheRadius = mNicheRadius->getWrappedValue();
+	std::vector<const Fitness*> lSelectedFitnesses;
+	std::vector<double>         lNicheSums;
+	std::vector<unsigned int>   lNicheTerms;
+	auto                        lNicheCount = [&](unsigned int inIndex) -> float {
+		if(lNicheSums.empty()) {
+			lNicheSums.assign(ioDeme.size(), 0.);
+			lNicheTerms.assign(ioDeme.size(), 0);
+		}
+		const Fitness* lEvalFitness = ioDeme[inIndex]->getFitness().getPointer();
+		double&        lSum = lNicheSums[inIndex];
+		for(unsigned int s = lNicheTerms[inIndex]; s < lSelectedFitnesses.size(); ++s) {
+			float lDistance = lEvalFitness->getDistance(*lSelectedFitnesses[s]);
+			if(lDistance < lNicheRadius) {
+				lSum += (1.0 - (lDistance / lNicheRadius));
+			}
+		}
+		lNicheTerms[inIndex] = lSelectedFitnesses.size();
+		return lSum;
+	};
+
 	// Generate new generation by selection
 	for(unsigned int i = 0; i < ioDeme.size(); ++i) {
 
@@ -173,11 +203,11 @@ void EMO::NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
 		Beagle_AssertM(lNDParticipants.size() != 0);
 		unsigned int lWinner = lNDParticipants[0];
 		if(lNDParticipants.size() > 1) {
-			float lLowestNicheCount = evalNicheCount(*ioDeme[lNDParticipants[0]], lSelectedIndividual);
+			float lLowestNicheCount = lNicheCount(lNDParticipants[0]);
 			for(unsigned int j = 1; j < lNDParticipants.size(); ++j) {
-				float lNicheCount = evalNicheCount(*ioDeme[lNDParticipants[j]], lSelectedIndividual);
-				if(lNicheCount < lLowestNicheCount) {
-					lLowestNicheCount = lNicheCount;
+				float lNicheCountJ = lNicheCount(lNDParticipants[j]);
+				if(lNicheCountJ < lLowestNicheCount) {
+					lLowestNicheCount = lNicheCountJ;
 					lWinner = lNDParticipants[j];
 				}
 			}
@@ -201,6 +231,7 @@ void EMO::NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
 				ioContext.getSystem().getLogger(),
 				uint2ordinal(lWinner + 1) + " individual selected in NPGA2 selection process");
 		}
+		lSelectedFitnesses.push_back(lSelectedIndividual.back()->getFitness().getPointer());
 	}
 
 	// Copy selected individuals into deme

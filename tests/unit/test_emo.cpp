@@ -39,6 +39,7 @@
 #include <cfloat>
 #include <cmath>
 #include <iostream>
+#include <random>
 #include <sstream>
 #include <string>
 #include <type_traits>
@@ -331,4 +332,442 @@ TEST_CASE("NSGA2Op and NPGA2Op warn about a hall-of-fame only when it is not a P
 	// which holds the Pareto front; the warning filled the knapsack logs.
 	CHECK(countOf(hofInitLog("ParetoFrontHOF"), "hall-of-fame size") == 0);
 	CHECK(countOf(hofInitLog("HallOfFame"), "hall-of-fame size") == 2);
+}
+
+namespace
+{
+
+// Exposes NSGA2Op's sort and crowding distance (Open BEAGLE 4.1.0, W1 task 5).
+class SortNSGA2Op : public Beagle::EMO::NSGA2Op
+{
+public:
+	using Beagle::EMO::NSGA2Op::Distances;
+	using Beagle::EMO::NSGA2Op::evalCrowdingDistance;
+	using Beagle::EMO::NSGA2Op::Fronts;
+	using Beagle::EMO::NSGA2Op::sortFastND;
+};
+
+// Copy of the sortFastND() of Open BEAGLE 4.0.0 (virtual isDominated() on
+// every pair, one list per individual), the reference for the 4.1.0 version.
+// One addition: when a front comes out empty while individuals are left (a
+// dominance cycle, possible with NaN objectives), 4.0.0 looped forever; like
+// 4.1.0, the copy then puts the individuals left in a last front.
+SortNSGA2Op::Fronts referenceSortFastND(unsigned int inSortStop, const Beagle::Individual::Bag& inPool)
+{
+	SortNSGA2Op::Fronts lFronts;
+	if(inSortStop == 0) return lFronts;
+	lFronts.resize(1);
+	unsigned int              lSorted = 0;
+	std::vector<unsigned int> lN(inPool.size(), 0);
+	SortNSGA2Op::Fronts       lS(inPool.size());
+	for(unsigned int i = 0; i < inPool.size(); ++i) {
+		Beagle::Fitness::Handle lFitI = inPool[i]->getFitness();
+		for(unsigned int j = (i + 1); j < inPool.size(); ++j) {
+			Beagle::Fitness::Handle lFitJ = inPool[j]->getFitness();
+			if(lFitJ->isDominated(*lFitI)) {
+				lS[i].push_back(j);
+				++lN[j];
+			} else if(lFitI->isDominated(*lFitJ)) {
+				lS[j].push_back(i);
+				++lN[i];
+			}
+		}
+		if(lN[i] == 0) {
+			lFronts.back().push_back(i);
+			++lSorted;
+		}
+	}
+	auto lTakeCycles = [&]() {
+		if(lFronts.back().empty() && (lSorted < inPool.size())) {
+			for(unsigned int i = 0; i < inPool.size(); ++i) {
+				if(lN[i] != 0) lFronts.back().push_back(i);
+			}
+			lSorted = inPool.size();
+		}
+	};
+	lTakeCycles();
+	while((lSorted < inPool.size()) && (lSorted < inSortStop)) {
+		unsigned int lLast = lFronts.size() - 1;
+		lFronts.resize(lFronts.size() + 1);
+		for(unsigned int k = 0; k < lFronts[lLast].size(); ++k) {
+			unsigned int lPk = lFronts[lLast][k];
+			for(unsigned int l = 0; l < lS[lPk].size(); ++l) {
+				if(--lN[lS[lPk][l]] == 0) {
+					lFronts.back().push_back(lS[lPk][l]);
+					++lSorted;
+				}
+			}
+		}
+		lTakeCycles();
+	}
+	return lFronts;
+}
+
+// A fitness that maximizes its first objective and minimizes the others: a
+// user subclass of FitnessMultiObj, which the fast path must not take.
+class MixedFitness : public Beagle::EMO::FitnessMultiObj
+{
+public:
+	explicit MixedFitness(const std::vector<double>& inValues) :
+		Beagle::EMO::FitnessMultiObj(inValues)
+	{ }
+	virtual bool isDominated(const Beagle::Fitness& inRight) const
+	{
+		const MixedFitness& lRight = Beagle::castObjectT<const MixedFitness&>(inRight);
+		bool                lNotEqual = false;
+		for(unsigned int i = 0; i < size(); ++i) {
+			const double lMine = (i == 0) ? (*this)[i] : -(*this)[i];
+			const double lTheirs = (i == 0) ? lRight[i] : -lRight[i];
+			if(lMine > lTheirs) return false;
+			if(lMine < lTheirs) lNotEqual = true;
+		}
+		return lNotEqual;
+	}
+};
+
+enum FitnessKind
+{
+	eMax,
+	eMin,
+	eMixed
+};
+
+// A pool of inSize individuals with inObjectives objectives drawn from
+// inLevels values (few levels give ties and duplicates; 0 gives continuous
+// values on a noisy front, so that later fronts are long).
+Beagle::Individual::Bag randomPool(std::mt19937& ioRandom, unsigned int inSize, unsigned int inObjectives,
+                                   unsigned int inLevels, FitnessKind inKind)
+{
+	Beagle::Individual::Bag                lPool;
+	std::uniform_int_distribution<int>     lLevel(0, (inLevels == 0) ? 0 : int(inLevels) - 1);
+	std::uniform_real_distribution<double> lUniform(0.0, 1.0);
+	for(unsigned int i = 0; i < inSize; ++i) {
+		std::vector<double> lValues(inObjectives);
+		double              lRest = 1.0;
+		for(unsigned int k = 0; k < inObjectives; ++k) {
+			if(inLevels != 0) {
+				lValues[k] = double(lLevel(ioRandom));
+			} else {
+				lValues[k] = (k + 1 == inObjectives) ? lRest : lRest * lUniform(ioRandom);
+				lRest -= lValues[k];
+				lValues[k] -= 0.3 * lUniform(ioRandom);
+			}
+		}
+		Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+		if(inKind == eMax)
+			lIndividual->setFitness(new Beagle::EMO::FitnessMultiObj(lValues));
+		else if(inKind == eMin)
+			lIndividual->setFitness(new Beagle::EMO::FitnessMultiObjMin(lValues));
+		else
+			lIndividual->setFitness(new MixedFitness(lValues));
+		lPool.push_back(lIndividual);
+	}
+	return lPool;
+}
+
+// Checks the 4.1.0 sort against the 4.0.0 copy for several stop values.
+void checkSortMatchesReference(const Beagle::Individual::Bag& inPool)
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::Context        lContext;
+	lContext.setSystemHandle(lSystem);
+	SortNSGA2Op               lOp;
+	const unsigned int        lSize = inPool.size();
+	std::vector<unsigned int> lStops = {0, 1, lSize / 3, lSize / 2, lSize};
+	for(unsigned int lStop : lStops) {
+		CAPTURE(lSize);
+		CAPTURE(lStop);
+		SortNSGA2Op::Fronts lFronts;
+		lOp.sortFastND(lFronts, lStop, inPool, lContext);
+		CHECK(lFronts == referenceSortFastND(lStop, inPool));
+	}
+}
+
+} // namespace
+
+TEST_CASE("NSGA2Op::sortFastND gives the fronts and the in-front order of Open BEAGLE 4.0.0")
+{
+	// 4.1.0 W1 (E1): fitnesses read once, a fused dominance test for exact
+	// FitnessMultiObj / FitnessMultiObjMin pools, a bit matrix for the dominated
+	// sets and, under OpenMP, a row-parallel loop from 512 individuals. The
+	// fronts must be those of 4.0.0, element for element.
+	std::mt19937 lRandom(20261219);
+	for(FitnessKind lKind : {eMax, eMin}) {
+		for(unsigned int lObjectives : {2u, 3u}) {
+			for(unsigned int lLevels : {0u, 3u, 6u}) {
+				for(unsigned int lSize : {1u, 2u, 7u, 60u, 200u, 700u}) {
+					CAPTURE(int(lKind));
+					CAPTURE(lObjectives);
+					CAPTURE(lLevels);
+					checkSortMatchesReference(randomPool(lRandom, lSize, lObjectives, lLevels, lKind));
+				}
+			}
+		}
+	}
+	// All individuals equal: one front holding the whole pool.
+	Beagle::Individual::Bag lEqual = randomPool(lRandom, 600, 2, 1, eMax);
+	checkSortMatchesReference(lEqual);
+}
+
+TEST_CASE("NSGA2Op::sortFastND takes the generic path for a user fitness, an invalid fitness or a NaN, and matches 4.0.0")
+{
+	std::mt19937 lRandom(42);
+	// A user subclass whose isDominated() mixes directions: the fast path would
+	// treat it as FitnessMultiObj and get other fronts.
+	for(unsigned int lSize : {50u, 600u}) {
+		Beagle::Individual::Bag lMixed = randomPool(lRandom, lSize, 2, 5, eMixed);
+		checkSortMatchesReference(lMixed);
+		// The test is meaningful: the mixed pool sorted as plain maximization differs.
+		Beagle::Individual::Bag lAsMax;
+		for(unsigned int i = 0; i < lMixed.size(); ++i) {
+			const Beagle::EMO::FitnessMultiObj& lFitness =
+				Beagle::castObjectT<const Beagle::EMO::FitnessMultiObj&>(*lMixed[i]->getFitness());
+			Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+			lIndividual->setFitness(new Beagle::EMO::FitnessMultiObj(lFitness));
+			lAsMax.push_back(lIndividual);
+		}
+		CHECK(referenceSortFastND(lSize, lAsMax) != referenceSortFastND(lSize, lMixed));
+	}
+	for(unsigned int lSize : {40u, 600u}) {
+		// One invalid fitness (neither dominates nor is dominated).
+		Beagle::Individual::Bag lInvalid = randomPool(lRandom, lSize, 2, 4, eMax);
+		lInvalid[lSize / 2]->getFitness()->setInvalid();
+		checkSortMatchesReference(lInvalid);
+		// NaN objectives (a NaN coordinate is skipped by isDominated()).
+		for(FitnessKind lKind : {eMax, eMin}) {
+			Beagle::Individual::Bag lNaN = randomPool(lRandom, lSize, 3, 4, lKind);
+			for(unsigned int i = 0; i < lSize; i += 7) {
+				Beagle::EMO::FitnessMultiObj& lFitness =
+					Beagle::castObjectT<Beagle::EMO::FitnessMultiObj&>(*lNaN[i]->getFitness());
+				lFitness[i % 3] = std::nan("");
+			}
+			checkSortMatchesReference(lNaN);
+		}
+	}
+}
+
+TEST_CASE("NSGA-II crowding distance leaves out individuals with a NaN objective and places them last")
+{
+	// In 4.0.0 a NaN objective made the comparisons of std::sort inconsistent
+	// (undefined behaviour). 4.1.0 leaves such individuals out: the others get
+	// the distances they get without them, and they come last, by decreasing
+	// index, with a NaN distance.
+	std::mt19937                           lRandom(7);
+	std::uniform_real_distribution<double> lUniform(0.0, 10.0);
+	for(unsigned int lSize : {3u, 10u, 40u, 200u}) {
+		std::vector<std::vector<double>> lAll;
+		std::vector<std::vector<double>> lClean;
+		std::vector<unsigned int>        lCleanIndex;
+		std::vector<unsigned int>        lNaNIndex;
+		for(unsigned int i = 0; i < lSize; ++i) {
+			std::vector<double> lValues = {lUniform(lRandom), lUniform(lRandom)};
+			if((i % 5 == 1) && (i + 1 < lSize)) {
+				lValues[i % 2] = std::nan("");
+				lNaNIndex.push_back(i);
+			} else {
+				lClean.push_back(lValues);
+				lCleanIndex.push_back(i);
+			}
+			lAll.push_back(lValues);
+		}
+		CAPTURE(lSize);
+		SortNSGA2Op             lOp;
+		Beagle::Deme::Handle    lAllDeme = makeDeme(lAll);
+		Beagle::Deme::Handle    lCleanDeme = makeDeme(lClean);
+		Beagle::Individual::Bag lAllPool(*lAllDeme);
+		Beagle::Individual::Bag lCleanPool(*lCleanDeme);
+		SortNSGA2Op::Distances  lAllDistances;
+		SortNSGA2Op::Distances  lCleanDistances;
+		lOp.evalCrowdingDistance(lAllDistances, lAllPool);
+		lOp.evalCrowdingDistance(lCleanDistances, lCleanPool);
+		REQUIRE(lAllDistances.size() == lSize);
+		REQUIRE(lCleanDistances.size() == lClean.size());
+		// The clean individuals first, in the clean order, with the same distances.
+		for(unsigned int i = 0; i < lCleanDistances.size(); ++i) {
+			CAPTURE(i);
+			CHECK(lAllDistances[i].second == lCleanIndex[lCleanDistances[i].second]);
+			CHECK(lAllDistances[i].first == lCleanDistances[i].first);
+		}
+		// Then the NaN individuals, by decreasing index.
+		for(unsigned int i = 0; i < lNaNIndex.size(); ++i) {
+			CAPTURE(i);
+			const auto& lEntry = lAllDistances[lCleanDistances.size() + i];
+			CHECK(std::isnan(lEntry.first));
+			CHECK(lEntry.second == lNaNIndex[lNaNIndex.size() - 1 - i]);
+		}
+	}
+	// Only NaN individuals.
+	Beagle::Deme::Handle    lDeme = makeDeme({{std::nan(""), 1.0}, {2.0, std::nan("")}});
+	Beagle::Individual::Bag lPool(*lDeme);
+	SortNSGA2Op::Distances  lDistances;
+	SortNSGA2Op().evalCrowdingDistance(lDistances, lPool);
+	REQUIRE(lDistances.size() == 2);
+	CHECK(lDistances[0].second == 1);
+	CHECK(lDistances[1].second == 0);
+}
+
+namespace
+{
+
+// Exposes NPGA2Op's evalNicheCount() and parameters.
+class NicheNPGA2Op : public Beagle::EMO::NPGA2Op
+{
+public:
+	using Beagle::EMO::NPGA2Op::evalNicheCount;
+	using Beagle::EMO::NPGA2Op::mNicheRadius;
+	using Beagle::EMO::NPGA2Op::mNumberParticipants;
+};
+
+// Copy of the NPGA2Op::operate() of Open BEAGLE 4.0.0, which calls
+// evalNicheCount() over the selected individuals for every tied participant.
+void referenceNPGA2(NicheNPGA2Op& ioOp, Beagle::Deme& ioDeme, Beagle::Context& ioContext)
+{
+	if(ioDeme.size() == 0) return;
+	std::vector<bool>       lAlreadySelected(ioDeme.size(), false);
+	Beagle::Individual::Bag lSelected;
+	const Beagle::Factory&  lFactory = ioContext.getSystem().getFactory();
+	for(unsigned int i = 0; i < ioDeme.size(); ++i) {
+		unsigned int              lFirst = ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size() - 1);
+		std::vector<unsigned int> lND(1, lFirst);
+		for(unsigned int j = 1; j < ioOp.mNumberParticipants->getWrappedValue(); ++j) {
+			unsigned int            lParticipant = ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size() - 1);
+			bool                    lIsDominated = false;
+			Beagle::Fitness::Handle lPartFitness = ioDeme[lParticipant]->getFitness();
+			for(unsigned int k = 0; k < lND.size();) {
+				Beagle::Fitness::Handle lFitnessNDk = ioDeme[lND[k]]->getFitness();
+				if(lPartFitness->isDominated(*lFitnessNDk)) {
+					lIsDominated = true;
+				} else if(lFitnessNDk->isDominated(*lPartFitness)) {
+					lND.erase(lND.begin() + k);
+					continue;
+				}
+				++k;
+			}
+			if(lIsDominated == false) lND.push_back(lParticipant);
+		}
+		unsigned int lWinner = lND[0];
+		if(lND.size() > 1) {
+			float lLowest = ioOp.evalNicheCount(*ioDeme[lND[0]], lSelected);
+			for(unsigned int j = 1; j < lND.size(); ++j) {
+				float lCount = ioOp.evalNicheCount(*ioDeme[lND[j]], lSelected);
+				if(lCount < lLowest) {
+					lLowest = lCount;
+					lWinner = lND[j];
+				}
+			}
+		}
+		if(lAlreadySelected[lWinner]) {
+			Beagle::Individual::Alloc::Handle lAlloc =
+				Beagle::castHandleT<Beagle::Individual::Alloc>(lFactory.getAllocator(ioDeme[lWinner]->getType()));
+			Beagle::Individual::Handle lCopy = Beagle::castHandleT<Beagle::Individual>(lAlloc->allocate());
+			lCopy->copy(*ioDeme[lWinner], ioContext.getSystem());
+			lSelected.push_back(lCopy);
+		} else {
+			lSelected.push_back(ioDeme[lWinner]);
+			lAlreadySelected[lWinner] = true;
+		}
+	}
+	for(unsigned int j = 0; j < ioDeme.size(); ++j) ioDeme[j] = lSelected[j];
+}
+
+// Index in the original deme of each individual of the new deme (copies are
+// matched by fitness value), so that two selections can be compared.
+std::vector<int> selectedIndices(const Beagle::Deme& inNew, const std::vector<Beagle::Individual::Handle>& inOriginal)
+{
+	std::vector<int> lIndices;
+	for(unsigned int i = 0; i < inNew.size(); ++i) {
+		int lIndex = -1;
+		for(unsigned int k = 0; k < inOriginal.size(); ++k) {
+			if(inNew[i] == inOriginal[k]) lIndex = int(k);
+		}
+		if(lIndex < 0) {
+			// A copy: -1 - the index of the first original with the same fitness values.
+			for(unsigned int k = 0; (k < inOriginal.size()) && (lIndex < 0); ++k) {
+				if(inNew[i]->getFitness()->isEqual(*inOriginal[k]->getFitness())) lIndex = -1 - int(k);
+			}
+		}
+		lIndices.push_back(lIndex);
+	}
+	return lIndices;
+}
+
+} // namespace
+
+TEST_CASE("NPGA2Op niche counts give the selections of Open BEAGLE 4.0.0 bit for bit")
+{
+	// 4.1.0 W1 (E3): operate() keeps a niche count per deme index and adds only
+	// the terms of the individuals selected since it was last needed. The
+	// winners, and so the niche counts that decide the ties, must equal those of
+	// the 4.0.0 operate(), which recomputes evalNicheCount() each time.
+	std::mt19937 lRandom(99);
+	for(unsigned int lTournSize : {2u, 4u, 7u}) {
+		for(float lRadius : {0.0f, 0.05f, 0.3f, 2.0f}) {
+			for(unsigned int lObjectives : {2u, 3u}) {
+				for(unsigned int lLevels : {0u, 4u}) {
+					CAPTURE(lTournSize);
+					CAPTURE(lRadius);
+					CAPTURE(lObjectives);
+					CAPTURE(lLevels);
+					Beagle::System::Handle lSystem = new Beagle::System;
+					lSystem->addPackage(new Beagle::EMO::PackageMultiObj);
+					NicheNPGA2Op lOp;
+					lOp.registerParams(*lSystem);
+					lOp.mNumberParticipants->getWrappedValue() = lTournSize;
+					lOp.mNicheRadius->getWrappedValue() = lRadius;
+					Beagle::Context lContext;
+					lContext.setSystemHandle(lSystem);
+					lContext.setDemeIndex(0);
+
+					Beagle::Individual::Bag                 lPool = randomPool(lRandom, 80, lObjectives, lLevels, eMax);
+					std::vector<Beagle::Individual::Handle> lOriginal;
+					for(unsigned int i = 0; i < lPool.size(); ++i) lOriginal.push_back(lPool[i]);
+					Beagle::Deme::Handle lNew = new Beagle::Deme;
+					Beagle::Deme::Handle lRef = new Beagle::Deme;
+					for(unsigned int i = 0; i < lPool.size(); ++i) {
+						lNew->push_back(lPool[i]);
+						lRef->push_back(lPool[i]);
+					}
+					lContext.setDemeHandle(lNew);
+					for(unsigned int lRound = 0; lRound < 3; ++lRound) {
+						lSystem->getRandomizer().seed(lRound + 1);
+						lOp.operate(*lNew, lContext);
+						const std::string lStateNew = lSystem->getRandomizer().getState();
+						lSystem->getRandomizer().seed(lRound + 1);
+						referenceNPGA2(lOp, *lRef, lContext);
+						CHECK(lSystem->getRandomizer().getState() == lStateNew);
+						CHECK(selectedIndices(*lNew, lOriginal) == selectedIndices(*lRef, lOriginal));
+						// Next round from the reference result, on both sides.
+						for(unsigned int i = 0; i < lRef->size(); ++i) (*lNew)[i] = (*lRef)[i];
+						lOriginal.clear();
+						for(unsigned int i = 0; i < lRef->size(); ++i) lOriginal.push_back((*lRef)[i]);
+					}
+				}
+			}
+		}
+	}
+}
+
+TEST_CASE("NSGA2Op::sortFastND ends on a dominance cycle (NaN objectives) with the individuals left as the last front")
+{
+	// NaN comparisons are skipped by FitnessMultiObj::isDominated(), so a
+	// dominates b, b dominates c and c dominates a here; 4.0.0 added empty
+	// fronts forever.
+	const double            lNaN = std::nan("");
+	Beagle::Deme::Handle    lDeme = makeDeme({{5.0, 5.0, 5.0}, {2.0, lNaN, 0.0}, {1.0, 1.0, lNaN}, {lNaN, 0.0, 1.0}});
+	Beagle::Individual::Bag lPool(*lDeme);
+	Beagle::System::Handle  lSystem = new Beagle::System;
+	Beagle::Context         lContext;
+	lContext.setSystemHandle(lSystem);
+	SortNSGA2Op         lOp;
+	SortNSGA2Op::Fronts lFronts;
+	lOp.sortFastND(lFronts, 4, lPool, lContext);
+	REQUIRE(lFronts.size() == 2);
+	CHECK(lFronts[0] == std::vector<unsigned int>{0});
+	CHECK(lFronts[1] == std::vector<unsigned int>{1, 2, 3});
+	// Without the dominating individual, the cycle is the first front.
+	Beagle::Individual::Bag lCycle;
+	for(unsigned int i = 1; i < 4; ++i) lCycle.push_back(lPool[i]);
+	lOp.sortFastND(lFronts, 1, lCycle, lContext);
+	REQUIRE(lFronts.size() == 1);
+	CHECK(lFronts[0] == std::vector<unsigned int>{0, 1, 2});
 }
