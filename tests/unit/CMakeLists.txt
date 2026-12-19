@@ -24,6 +24,7 @@ add_executable(beagle_unit_tests
   test_gp_bugs.cpp
   test_gp_rulings.cpp
   test_gp_setvalue.cpp
+  test_gp_select.cpp
   test_roulette.cpp
   test_select_best_worst.cpp
   test_object.cpp

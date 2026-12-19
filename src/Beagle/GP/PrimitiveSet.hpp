@@ -110,6 +110,16 @@ namespace GP
  *  every request, since the weights of generic arguments and invokers depend on the
  *  tree being built. insert() and readWithContext() clear the roulettes, so the
  *  next draw rebuilds them over the new primitives.
+ *
+ *  \par
+ *  A stable roulette is also published: copied, unchanged, to a second map that
+ *  select() reads without the critical section (see Threading). Publishing happens
+ *  only outside parallel regions: at the draw that builds or finds the roulette
+ *  when that draw runs outside a parallel region, and in setNumberOfThreads(),
+ *  which publishes every stable roulette built so far. A published roulette is the
+ *  one select() would have used anyway, and the calling thread still draws once
+ *  from its own randomizer, so the draws are the same as with the locked path.
+ *  insert() and readWithContext() clear the published roulettes with the others.
  *  selectWithType() keeps no roulette: it builds one at each call, over the
  *  primitives whose return type matches.
  *
@@ -131,10 +141,15 @@ namespace GP
  *
  *  \par Threading
  *  select() may be called from several OpenMP threads (mutation and crossover run
- *  in parallel): it builds and reads the shared roulettes inside a named critical
- *  section, and draws with the calling thread's randomizer. selectWithType() uses
- *  only local data. insert(), readWithContext() and setNumberOfThreads() must be
- *  called outside parallel regions.
+ *  in parallel), and draws with the calling thread's randomizer. A published
+ *  roulette is read without any lock: the published map is written only outside
+ *  parallel regions, and the implicit flush at the start of a parallel region
+ *  makes it visible to the team. Any other request (a roulette not yet published,
+ *  or weights that are not stable) builds and reads the shared roulettes inside a
+ *  named critical section, as in 4.0.0. selectWithType() uses only local data.
+ *  insert(), readWithContext() and setNumberOfThreads() must be called outside
+ *  parallel regions. A set must not be shared by Systems that run at the same
+ *  time in different threads (each System has its own super set).
  *
  *  \sa Beagle::GP::PrimitiveSuperSet, Beagle::GP::Primitive, Beagle::RouletteT
  */
@@ -253,15 +268,23 @@ protected:
 	//! Roulettes by number of arguments requested.
 	typedef std::map<unsigned int, RoulettePair, std::less<unsigned int>>
 		RouletteMap;
+	//! Published roulettes: copies of the stable roulettes of mRoulettes, by number of arguments requested.
+	typedef std::map<unsigned int, RouletteT<unsigned int>, std::less<unsigned int>>
+		StableRouletteMap;
 
 	std::vector<double>                mSelectionBiases;  //!< Bias of each primitive, same order as the bag.
 	GP::PrimitiveMap                   mNames;            //!< Primitives of the set by name.
 	RouletteMap                        mRoulettes;        //!< Roulettes built by select(), by number of arguments requested.
+	StableRouletteMap                  mStableRoulettes;  //!< Published stable roulettes, read by select() without the critical section; written only outside parallel regions.
 	std::map<std::string, std::string> mAliases; //!< Legacy name -> current name (addAlias()).
 
 #ifdef BEAGLE_HAVE_RTTI
 	const std::type_info* mRootType;       //!< Root type of the trees using the set; NULL for any. Used only with STGP.
 #endif // BEAGLE_HAVE_RTTI
+
+private:
+
+	void publishStableRoulettes();
 };
 
 }
