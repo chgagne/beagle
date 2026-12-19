@@ -123,10 +123,12 @@ namespace Beagle
  *  of the deme in parallel, each thread with its own copy of the context (made
  *  by cloning the caller's context), so evaluate() must be safe to call from
  *  several threads at once on different individuals; Beagle::System::getRandomizer()
- *  gives each thread its own randomizer. STATIC gives each thread a fixed block
- *  of about size/threads consecutive individuals, which keeps a run
- *  reproducible for a given seed and thread count; DYNAMIC hands individuals
- *  to threads as they become free. History tracing is serialized; counters and
+ *  gives each thread its own randomizer. operate() first lists the individuals
+ *  to evaluate (NULL or invalid fitness), in index order; STATIC gives each
+ *  thread one contiguous block of that list, the blocks differing in size by at
+ *  most one, which shares the evaluations evenly and keeps a run reproducible
+ *  for a given seed and thread count; DYNAMIC hands individuals to threads as
+ *  they become free. History tracing is serialized; counters and
  *  halls-of-fame are updated after the parallel loop. breed() always runs in the
  *  calling thread.
  *

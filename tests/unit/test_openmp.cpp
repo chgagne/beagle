@@ -36,9 +36,11 @@
 #include "Beagle/EC.hpp"
 #include "Beagle/BitStr.hpp"
 #include "Beagle/EMO.hpp"
+#include "Beagle/FltVec.hpp"
 
 #include <omp.h>
 
+#include <algorithm>
 #include <chrono>
 #include <map>
 #include <set>
@@ -496,3 +498,190 @@ TEST_CASE("EMO::StatsCalcFitnessMultiObjOp under OpenMP passes an invalid-fitnes
 	CHECK_THROWS_AS(lOp.calculateStatsDeme(lStats, *lDeme, *lContext), Beagle::RunTimeException);
 	omp_set_num_threads(lSavedThreads);
 }
+
+// ==== Even split of the operate loops, quasi-random operators serial (4.1.0 wave 3)
+
+#if defined(BEAGLE_USE_OMP_R)
+namespace
+{
+
+// Thread that processed each item of a loop, -1 if none; each item is written by
+// one thread only.
+typedef std::vector<int> Owners;
+
+// True when every item listed in inItems was processed, each thread of a team of
+// inThreads processed one contiguous run of them (in the order of inItems), and
+// the runs differ in length by at most one: the split of schedule(static)
+// without a chunk. The 4.0.0 split, chunks of max(n / T, 1) dealt round robin,
+// gave thread 0 a second chunk at the end whenever T did not divide n.
+bool isEvenContiguousSplit(const Owners& inOwners, const std::vector<unsigned int>& inItems, int inThreads)
+{
+	std::map<int, std::vector<unsigned int>> lPositions;
+	for(unsigned int k = 0; k < inItems.size(); ++k) {
+		const int lOwner = inOwners[inItems[k]];
+		if(lOwner < 0) return false;
+		lPositions[lOwner].push_back(k);
+	}
+	const std::size_t lFloor = inItems.size() / inThreads;
+	const std::size_t lCeil = lFloor + (((inItems.size() % inThreads) != 0) ? 1 : 0);
+	for(const auto& lEntry : lPositions) {
+		const std::vector<unsigned int>& lRun = lEntry.second;
+		if((lRun.size() != lFloor) && (lRun.size() != lCeil)) return false;
+		if(lRun.back() - lRun.front() + 1 != lRun.size()) return false;
+	}
+	return true;
+}
+
+// A mutation that changes nothing and records the thread of each index.
+class OwnerMutationOp : public Beagle::EC::MutationOp
+{
+public:
+	OwnerMutationOp() :
+		Beagle::EC::MutationOp("test.mut.prob", "OwnerMutationOp")
+	{ }
+	bool mutate(Beagle::Individual&, Beagle::Context& ioContext) override
+	{
+		mOwners[ioContext.getIndividualIndex()] = omp_get_thread_num();
+		return false;
+	}
+	Owners mOwners;
+};
+
+// A crossover that changes nothing and records the thread of each first mate.
+class OwnerCrossoverOp : public Beagle::EC::CrossoverOp
+{
+public:
+	OwnerCrossoverOp() :
+		Beagle::EC::CrossoverOp("test.cx.prob", "OwnerCrossoverOp")
+	{ }
+	bool mate(Beagle::Individual&, Beagle::Context& ioContext1, Beagle::Individual&, Beagle::Context&) override
+	{
+		mOwners[ioContext1.getIndividualIndex()] = omp_get_thread_num();
+		return false;
+	}
+	Owners mOwners;
+};
+
+// An evaluation that records the thread of each evaluated index.
+class OwnerEvalOp : public Beagle::EvaluationOp
+{
+public:
+	OwnerEvalOp() :
+		Beagle::EvaluationOp("OwnerEvalOp")
+	{ }
+	Beagle::Fitness::Handle evaluate(Beagle::Individual&, Beagle::Context& ioContext) override
+	{
+		mOwners[ioContext.getIndividualIndex()] = omp_get_thread_num();
+		return new Beagle::EC::FitnessSimple(1.0);
+	}
+	Owners mOwners;
+};
+
+// A quasi-random Gaussian mutation whose mutate() only records the thread of
+// each index and the size of its team.
+class OwnerQRMutationOp : public Beagle::FltVec::MutationGaussianQROp
+{
+public:
+	bool mutate(Beagle::Individual&, Beagle::Context& ioContext) override
+	{
+		mOwners[ioContext.getIndividualIndex()] = omp_get_thread_num();
+#pragma omp critical(Beagle_TestOpenMP)
+		mTeamSize = std::max(mTeamSize, omp_get_num_threads());
+		return false;
+	}
+	Owners mOwners;
+	int    mTeamSize = 0;
+};
+
+}
+
+TEST_CASE("MutationOp under OpenMP STATIC splits the deme evenly in contiguous blocks")
+{
+	// 10 individuals, 4 threads: blocks of 3, 3, 2, 2. 4.0.0 used chunks of 2
+	// dealt round robin, and thread 0 also mutated individuals 8 and 9.
+	const int              lSavedThreads = omp_get_max_threads();
+	Beagle::System::Handle lSystem = makeFourThreadSystem();
+	OwnerMutationOp        lOp;
+	lOp.registerParams(*lSystem);
+	setDouble(*lSystem, "test.mut.prob", 1.0);
+	Beagle::Deme::Handle    lDeme = makeSimpleDeme(10);
+	Beagle::Context::Handle lContext = makeDemeContext(lSystem, lDeme);
+	lOp.mOwners.assign(10, -1);
+	lOp.operate(*lDeme, *lContext);
+	omp_set_num_threads(lSavedThreads);
+	CHECK(isEvenContiguousSplit(lOp.mOwners, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, 4));
+}
+
+TEST_CASE("CrossoverOp under OpenMP STATIC splits the pairs evenly in contiguous blocks")
+{
+	// 20 individuals, 10 pairs, 4 threads: 3, 3, 2, 2 pairs. 4.0.0 used chunks
+	// of 2 pairs dealt round robin, and thread 0 mated pairs 0, 1, 8 and 9. The
+	// pair order is the shuffled mate list, internal to operate(), so only the
+	// block sizes are checked here (on the first mates sorted by thread).
+	const int              lSavedThreads = omp_get_max_threads();
+	Beagle::System::Handle lSystem = makeFourThreadSystem();
+	OwnerCrossoverOp       lOp;
+	lOp.registerParams(*lSystem);
+	setDouble(*lSystem, "test.cx.prob", 1.0);
+	Beagle::Deme::Handle    lDeme = makeSimpleDeme(20);
+	Beagle::Context::Handle lContext = makeDemeContext(lSystem, lDeme);
+	lOp.mOwners.assign(20, -1);
+	lOp.operate(*lDeme, *lContext);
+	omp_set_num_threads(lSavedThreads);
+	std::vector<unsigned int> lFirstMates;
+	for(unsigned int i = 0; i < 20; ++i)
+		if(lOp.mOwners[i] >= 0) lFirstMates.push_back(i);
+	REQUIRE(lFirstMates.size() == 10);
+	std::stable_sort(lFirstMates.begin(), lFirstMates.end(),
+	                 [&](unsigned int inA, unsigned int inB) { return lOp.mOwners[inA] < lOp.mOwners[inB]; });
+	CHECK(isEvenContiguousSplit(lOp.mOwners, lFirstMates, 4));
+}
+
+TEST_CASE("EvaluationOp under OpenMP STATIC splits the individuals to evaluate evenly")
+{
+	// 10 individuals, of which the 6 whose index is not a multiple of 3 have an
+	// invalid fitness: with 4 threads, blocks of 2, 2, 1 and 1 of those six.
+	// 4.0.0 split the 10 indices in chunks of 2 dealt round robin, so thread 0
+	// evaluated individuals 1 and 8, which are not neighbours among the six.
+	const int              lSavedThreads = omp_get_max_threads();
+	Beagle::System::Handle lSystem = makeFourThreadSystem();
+	OwnerEvalOp            lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::Object::Handle lVivaSize = lSystem->getRegister()["ec.hof.vivasize"];
+	Beagle::castHandleT<Beagle::UInt>(lVivaSize)->getWrappedValue() = 0;
+	Beagle::Deme::Handle      lDeme = makeSimpleDeme(10);
+	std::vector<unsigned int> lToEvaluate;
+	for(unsigned int i = 0; i < 10; ++i) {
+		if((i % 3) != 0) {
+			(*lDeme)[i]->getFitness()->setInvalid();
+			lToEvaluate.push_back(i);
+		}
+	}
+	Beagle::Context::Handle lContext = makeDemeContext(lSystem, lDeme);
+	lOp.mOwners.assign(10, -1);
+	lOp.operate(*lDeme, *lContext);
+	omp_set_num_threads(lSavedThreads);
+	CHECK(lToEvaluate.size() == 6);
+	CHECK(isEvenContiguousSplit(lOp.mOwners, lToEvaluate, 4));
+	for(unsigned int i = 0; i < 10; i += 3) CHECK(lOp.mOwners[i] == -1);
+}
+
+TEST_CASE("A quasi-random mutation runs its operate() loop in one thread")
+{
+	// The quasi-random sequence is shared by the threads: in parallel, the point
+	// each individual got depended on the order the threads reached the
+	// critical section, and STATIC runs were not reproducible.
+	const int              lSavedThreads = omp_get_max_threads();
+	Beagle::System::Handle lSystem = makeFourThreadSystem();
+	OwnerQRMutationOp      lOp;
+	lOp.registerParams(*lSystem);
+	setDouble(*lSystem, "fltvec.mutgauss.indpb", 1.0);
+	Beagle::Deme::Handle    lDeme = makeSimpleDeme(12);
+	Beagle::Context::Handle lContext = makeDemeContext(lSystem, lDeme);
+	lOp.mOwners.assign(12, -1);
+	lOp.operate(*lDeme, *lContext);
+	omp_set_num_threads(lSavedThreads);
+	CHECK(lOp.mTeamSize == 1);
+	CHECK(lOp.mOwners == Owners(12, 0));
+}
+#endif

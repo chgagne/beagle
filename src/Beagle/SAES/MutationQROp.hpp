@@ -85,8 +85,11 @@ namespace SAES
  *  \par Threading and life cycle
  *  registerParams() adds the QuasiRandom component if the system has none;
  *  init() enlarges it to at least \f$2n+1\f$ dimensions. Draws are made inside
- *  the OpenMP critical section `Beagle_QuasiRandom`; when several threads mutate
- *  at once, which point goes to which individual depends on their timing.
+ *  the OpenMP critical section `Beagle_QuasiRandom`. As a deme operator,
+ *  Beagle::EC::MutationOp::operate() mutates the individuals in the calling
+ *  thread, in index order, also under OpenMP (isOperateSerial() returns true):
+ *  when several threads mutate at once, which point goes to which individual
+ *  depends on their timing.
  *
  *  \sa Beagle::SAES::MutationOp, Beagle::SAES::InitializationQROp,
  *      Beagle::QuasiRandom
@@ -116,6 +119,18 @@ public:
 	virtual void init(System& ioSystem);
 	virtual bool mutate(Individual& ioIndividual, Context& ioContext);
 	virtual void registerParams(System& ioSystem);
+
+protected:
+	/*!
+	 *  \brief Makes Beagle::EC::MutationOp::operate() mutate the deme in the calling thread.
+	 *  \return True: the points of the shared quasi-random sequence then go to the
+	 *    individuals in index order, so that a run is reproducible for a given seed
+	 *    and thread count.
+	 */
+	virtual bool isOperateSerial() const
+	{
+		return true;
+	}
 };
 
 }

@@ -98,13 +98,15 @@ namespace EC
  *  readWithSystem() runs before registerParams(), so that the key named by
  *  `mutationpb` is the one registered. Under OpenMP, operate() distributes the
  *  individuals of the deme between threads, each with its own copy of the context
- *  and its own randomizer: with STATIC, in contiguous blocks of
- *  \f$\max(\lfloor N/T \rfloor, 1)\f$ individuals (\e N individuals, \e T
- *  threads), so that a run is reproducible for a given seed and thread count; with
- *  DYNAMIC, dynamically, in an order that is not reproducible. mutate() is then
- *  called concurrently on the same operator, on different individuals, and must not
- *  modify shared state without synchronization. The history trace runs in the
- *  critical section `Beagle_History`. breed() runs in the calling thread.
+ *  and its own randomizer: with STATIC, in one contiguous block per thread, of
+ *  \f$\lfloor N/T \rfloor\f$ or \f$\lceil N/T \rceil\f$ individuals (\e N
+ *  individuals, \e T threads), so that a run is reproducible for a given seed and
+ *  thread count; with DYNAMIC, dynamically, in an order that is not reproducible.
+ *  mutate() is then called concurrently on the same operator, on different
+ *  individuals, and must not modify shared state without synchronization. The
+ *  history trace runs in the critical section `Beagle_History`. An operator whose
+ *  isOperateSerial() returns true (the quasi-random mutations) runs the loop in
+ *  the calling thread instead, in both modes. breed() runs in the calling thread.
  *
  *  \sa Beagle::BreederOp, Beagle::EC::RecombinationOp, Beagle::EC::SelectionOp
  */
@@ -152,6 +154,24 @@ public:
 	virtual void                       writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
+	/*!
+	 *  \brief Tells whether operate() must mutate the deme in the calling thread.
+	 *  \return False here: under OpenMP, operate() mutates the individuals in
+	 *    parallel. Without OpenMP the value is not used.
+	 *
+	 *  A subclass whose mutate() draws from state shared by the threads, in an
+	 *  order that matters, returns true: the quasi-random mutations do, since the
+	 *  point each individual gets from the shared Beagle::QuasiRandom sequence
+	 *  would otherwise depend on the order in which the threads reach the critical
+	 *  section, and a run would not be reproducible. The loop then runs with a
+	 *  team of one thread, the first thread's context and randomizer, in index
+	 *  order. It does not change breed(), which the breeder calls.
+	 */
+	virtual bool isOperateSerial() const
+	{
+		return false;
+	}
+
 	Beagle::Double::Handle mMutationProba;   //!< Individual mutation probability.
 	std::string            mMutationPbName;  //!< Mutation probability parameter name.
 };

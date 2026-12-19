@@ -213,8 +213,8 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 	                      ioContext.getSystem().getRandomizer());
 	if((lMateVector.size() % 2) != 0) lMateVector.pop_back();
 
-	int j = 0;
-	int lSize = lMateVector.size();
+	const int lSize = lMateVector.size();
+	const int lNbrPairs = lSize / 2;
 
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
 	OpenMP::Handle         lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
@@ -236,19 +236,20 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 	int                lExceptionIndex = lSize;
 #endif
 #if defined(BEAGLE_USE_OMP_NR)
-#pragma omp parallel for shared(lSize, lMateVector, lHistory, lContexts, lContexts2) private(j) schedule(dynamic)
+#pragma omp parallel for shared(lMateVector, lHistory, lContexts, lContexts2) schedule(dynamic)
 #elif defined(BEAGLE_USE_OMP_R)
-	// The loop runs over the lSize / 2 pairs: the chunk divides the pairs, not the
-	// mates, among the threads.
-	const int lChunkSize = std::max((int)((lSize / 2) / lOpenMP->getMaxNumThreads()), 1);
-#pragma omp parallel for shared(lSize, lMateVector, lHistory, lContexts, lContexts2) private(j) schedule(static, lChunkSize)
+	// The loop runs over the pairs. Without a chunk size, the static schedule
+	// gives each thread one contiguous block of pairs, the blocks differing in
+	// size by at most one.
+#pragma omp parallel for shared(lMateVector, lHistory, lContexts, lContexts2) schedule(static)
 #endif
 #else
 	Context::Alloc::Handle lContextAlloc =
 		castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
 	Context::Handle lContext2 = castHandleT<Context>(lContextAlloc->clone(ioContext));
 #endif
-	for(j = 0; j < lSize; j += 2) {
+	for(int lPair = 0; lPair < lNbrPairs; ++lPair) {
+		const int j = 2 * lPair;
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 		try {
 #endif
