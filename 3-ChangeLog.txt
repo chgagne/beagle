@@ -14,6 +14,10 @@ Performance release. Programs written for 4.0.0 build unchanged against
   Coev::EvaluationOp::evaluatePendingSets(), called by Coev::Exchange, which
   by default calls evaluateSets(). The spambase and parity examples build
   their input names once.
+  New precondition: an evaluate() must not replace the primitive sets of
+  the super set after calling setValue() (the table would still point to
+  the old primitives); sets replaced between evaluations, for example by a
+  milestone restart, are handled.
 
 - Less work per GP node
   Beagle::Object's constructors, assignment and destructor are inline (the
@@ -51,11 +55,14 @@ Performance release. Programs written for 4.0.0 build unchanged against
   individuals now form the last front).
 
 - Seeded results
-  With a fixed seed, examples write the same milestones and logs as 4.0.0
-  with Apple clang, without and with OpenMP. With g++ on arm64, some
-  coev_symbreg fitness values differ in the last bit: g++ fuses
-  floating-point multiply-adds by default (-ffp-contract=fast), and the
-  inlined Object leaves it more of them in the example's own arithmetic.
+  With a fixed seed, the example and configuration tests write the same
+  milestones and logs as 4.0.0 with Apple clang (OpenMP NONE) and with
+  g++-16 (OpenMP STATIC, 4 threads), the two builds compared, except the
+  quasi-random configurations under STATIC (not reproducible in 4.0.0
+  either) and coev_symbreg with g++ on arm64: g++ fuses floating-point
+  multiply-adds by default (-ffp-contract=fast), the inlined Object leaves
+  it more of them in the example's own arithmetic, and some fitness values
+  differ in the last bits; longer runs can then diverge.
 
 4.0.0 (2026-12-18)
 

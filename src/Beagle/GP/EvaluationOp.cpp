@@ -146,7 +146,11 @@ void GP::EvaluationOp::setNumberOfThreads(unsigned int /*inCount*/)
  *  During evaluate(), the primitives of each name are looked up once per
  *  individual and then taken from the context's primitive table (see
  *  Beagle::GP::Context, Primitive table of an evaluation); outside it, and for a
- *  name no set holds, the lookup is done at each call.
+ *  name no set holds, the lookup is done at each call. Since 4.1.0, an
+ *  evaluate() must therefore not replace the primitive sets of the super set
+ *  after it has called this method: the table would still give the primitives
+ *  of the replaced sets. Sets replaced between evaluations (a milestone
+ *  restart, for example) are found again.
  */
 void GP::EvaluationOp::setValue(std::string   inName,
                                 const Object& inValue,

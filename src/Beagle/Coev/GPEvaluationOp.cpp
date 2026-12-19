@@ -99,7 +99,8 @@ void Coev::GPEvaluationOp::evaluatePendingSets(EvalSetVector& ioSets)
  *  name are looked up once per round and context and then taken from the
  *  context's primitive table (see Beagle::GP::Context, Primitive table of an
  *  evaluation); otherwise, and for a name no set holds, the lookup is done at
- *  each call.
+ *  each call. Since 4.1.0, evaluateSets() must therefore not replace the
+ *  primitive sets of a super set after it has called this method in a round.
  */
 void Coev::GPEvaluationOp::setValue(std::string   inName,
                                     const Object& inValue,
