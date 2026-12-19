@@ -40,6 +40,49 @@
 using namespace Beagle;
 
 
+namespace
+{
+
+/*
+ *  Puts a program, its index and an execution index of 0 in a linear GP
+ *  context for the length of a scope, and restores the previous genotype,
+ *  genotype index and execution index when the scope ends, also when an
+ *  exception goes through. The programs are exchanged with
+ *  LinGP::Context::swapGenotypeHandle(), so no reference count changes.
+ */
+class ProgramScope
+{
+public:
+	ProgramScope(Beagle::LinGP::Context& ioContext, Beagle::LinGP::Program::Handle& ioProgram, unsigned int inIndex) :
+		mContext(ioContext),
+		mProgram(ioProgram),
+		mOldIndex(ioContext.getGenotypeIndex()),
+		mOldExecIndex(ioContext.getExecIndex())
+	{
+		mContext.setGenotypeIndex(inIndex);
+		mContext.swapGenotypeHandle(mProgram);
+	}
+
+	~ProgramScope()
+	{
+		mContext.setExecIndex(mOldExecIndex);
+		mContext.setGenotypeIndex(mOldIndex);
+		mContext.swapGenotypeHandle(mProgram);
+	}
+
+	ProgramScope(const ProgramScope&) = delete;
+	ProgramScope& operator=(const ProgramScope&) = delete;
+
+private:
+	Beagle::LinGP::Context&         mContext;       // Context changed.
+	Beagle::LinGP::Program::Handle& mProgram;       // The program put in, then the context's previous genotype.
+	unsigned int                    mOldIndex;      // Context's previous genotype index.
+	unsigned int                    mOldExecIndex;  // Context's previous execution index.
+};
+
+}
+
+
 /*!
  *  \brief Constructs a program of \p inSize instructions, all NULL handles.
  *  \param inSize Number of instructions; the caller fills them before the program
@@ -85,7 +128,8 @@ const std::string& LinGP::Program::getType() const
  *  \param ioContext Linear GP context; its individual must hold this program.
  *  \throw Beagle::ObjectException If the program is empty, or if it is not one of
  *    the genotypes of the context's individual.
- *  \throw Beagle::AssertException If the context has no individual (Debug builds).
+ *  \throw Beagle::RunTimeException If the context has no individual (Debug builds,
+ *    from Beagle::Context::getIndividual(); 4.0.0 threw a Beagle::AssertException).
  *
  *  Steps:
  *  1. Finds the index of this program in the context's individual, by address.
@@ -95,7 +139,8 @@ const std::string& LinGP::Program::getType() const
  *     and executes the first instruction. The instructions continue the
  *     program themselves (see Beagle::LinGP::Instruction), and the call
  *     returns when the last one returns.
- *  4. Restores the execution index and the previous current genotype.
+ *  4. Restores the execution index and the previous current genotype (handle
+ *     and index), also when an instruction throws.
  *
  *  The execution count is reset at the start of each call, so the execution
  *  limit (Beagle::LinGP::Context::setExecLimit(), 0 for no limit) bounds the
@@ -107,19 +152,17 @@ const std::string& LinGP::Program::getType() const
 void LinGP::Program::interpret(LinGP::Context& ioContext)
 {
 	if(empty()) throw Beagle_ObjectExceptionM("Could not interpret, program is empty!");
-	Individual::Handle lIndiv = ioContext.getIndividualHandle();
-	Beagle_NonNullPointerAssertM(lIndiv.getPointer());
-	unsigned int lProgramIndex = 0;
-	for(; lProgramIndex < lIndiv->size(); lProgramIndex++) {
-		if(this == (*lIndiv)[lProgramIndex].getPointer()) break;
+	const Individual& lIndiv = ioContext.getIndividual();
+	unsigned int      lProgramIndex = 0;
+	for(; lProgramIndex < lIndiv.size(); lProgramIndex++) {
+		if(this == lIndiv[lProgramIndex].getPointer()) break;
 	}
-	if(lProgramIndex == lIndiv->size())
+	if(lProgramIndex == lIndiv.size())
 		throw Beagle_ObjectExceptionM("Interpreted Program is not in the actual individual of the context!");
 
-	Program::Handle lOldProgramHandle = ioContext.getGenotypeHandle();
-	unsigned int    lOldProgramIndex = ioContext.getGenotypeIndex();
-	ioContext.setGenotypeIndex(lProgramIndex);
-	ioContext.setGenotypeHandle(Handle(this));
+	// The scope holds the context's previous genotype in lProgram while this one runs.
+	Program::Handle lProgram(this);
+	ProgramScope    lScope(ioContext, lProgram, lProgramIndex);
 	Beagle_LogVerboseM(
 		ioContext.getSystem().getLogger(),
 		std::string("Interpreting the ") + uint2ordinal(lProgramIndex + 1) +
@@ -132,13 +175,9 @@ void LinGP::Program::interpret(LinGP::Context& ioContext)
 		ioContext.getSystem().getLogger(),
 		std::string("Executing the linear program first instruction '") +
 			(*this)[0]->getName() + "'");
-	unsigned int lOldExecIndex = ioContext.getExecIndex();
 	ioContext.setExecIndex(0);
 	ioContext.setExecCount(1);
 	(*this)[0]->execute(ioContext);
-	ioContext.setExecIndex(lOldExecIndex);
-	ioContext.setGenotypeIndex(lOldProgramIndex);
-	ioContext.setGenotypeHandle(lOldProgramHandle);
 }
 
 

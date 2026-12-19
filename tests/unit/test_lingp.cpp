@@ -299,3 +299,127 @@ TEST_CASE("R2-gp: LinGP::MutationOp registers lingp.mut.instructpb as a Double")
 	CHECK(dynamic_cast<Beagle::Double*>(lEntry.getPointer()) != nullptr);
 	CHECK(lSystem->getRegister().getDescription("lingp.mut.instructpb").mType == "Double");
 }
+
+namespace
+{
+
+// What a ProbeInstruction saw in the context when it executed.
+struct ProbeRecord
+{
+	const Beagle::LinGP::Program* mGenotype = nullptr;
+	unsigned int                  mGenotypeIndex = 0;
+	unsigned int                  mExecIndex = 0;
+	unsigned int                  mProgramCount = 0;
+};
+
+// An instruction that records the context's genotype and indices, then executes
+// the next instruction, or throws a RunTimeException if inThrow is true.
+class ProbeInstruction : public Beagle::LinGP::Instruction
+{
+public:
+	ProbeInstruction(std::string inName, ProbeRecord& outRecord, bool inThrow) :
+		Beagle::LinGP::Instruction(inName),
+		mRecord(outRecord),
+		mThrow(inThrow)
+	{ }
+	virtual void execute(Beagle::LinGP::Context& ioContext)
+	{
+		mRecord.mGenotype = &ioContext.getGenotype();
+		mRecord.mGenotypeIndex = ioContext.getGenotypeIndex();
+		mRecord.mExecIndex = ioContext.getExecIndex();
+		mRecord.mProgramCount = mRecord.mGenotype->getRefCounter();
+		if(mThrow) throw Beagle_RunTimeExceptionM("probe");
+		execNextInstruction(ioContext);
+	}
+
+private:
+	ProbeRecord& mRecord;
+	bool         mThrow;
+};
+
+// An individual of two programs; the second one runs a probe, then two no-ops,
+// or a throwing probe.
+Beagle::Individual::Handle makeProbedIndividual(ProbeRecord& outRecord, bool inThrow)
+{
+	Beagle::Individual::Handle     lIndividual = new Beagle::Individual;
+	Beagle::LinGP::Program::Handle lFirst = new Beagle::LinGP::Program;
+	lFirst->push_back(new NopInstruction("A"));
+	Beagle::LinGP::Program::Handle lSecond = new Beagle::LinGP::Program;
+	lSecond->push_back(new ProbeInstruction("P", outRecord, inThrow));
+	lSecond->push_back(new NopInstruction("A"));
+	lSecond->push_back(new NopInstruction("B"));
+	lIndividual->push_back(lFirst);
+	lIndividual->push_back(lSecond);
+	return lIndividual;
+}
+
+} // namespace
+
+TEST_CASE("W2-L2: LinGP::Program::interpret sets the context during the run and restores it after")
+{
+	Beagle::System::Handle         lSystem = makeLinGPSystem();
+	Beagle::LinGP::Context::Handle lContext = makeContext(*lSystem);
+	ProbeRecord                    lRecord;
+	Beagle::Individual::Handle     lIndividual = makeProbedIndividual(lRecord, false);
+	Beagle::LinGP::Program&        lProgram = Beagle::castObjectT<Beagle::LinGP::Program&>(*(*lIndividual)[1]);
+	Beagle::LinGP::Program::Handle lOther = new Beagle::LinGP::Program;
+	lContext->setIndividualHandle(lIndividual);
+	lContext->setGenotypeHandle(lOther);
+	lContext->setGenotypeIndex(7);
+	lContext->setExecIndex(5);
+	const unsigned int lProgramCount = lProgram.getRefCounter();
+	const unsigned int lIndividualCount = lIndividual->getRefCounter();
+
+	lProgram.interpret(*lContext);
+
+	CHECK(lRecord.mGenotype == &lProgram);
+	CHECK(lRecord.mGenotypeIndex == 1);
+	CHECK(lRecord.mExecIndex == 0);
+	CHECK(lRecord.mProgramCount == (lProgramCount + 1));
+	CHECK(lContext->getGenotypeHandle().getPointer() == lOther.getPointer());
+	CHECK(lContext->getGenotypeIndex() == 7);
+	CHECK(lContext->getExecIndex() == 5);
+	CHECK(lContext->getExecCount() == 3);
+	CHECK(lOther->getRefCounter() == 2);
+	CHECK(lProgram.getRefCounter() == lProgramCount);
+	CHECK(lIndividual->getRefCounter() == lIndividualCount);
+}
+
+TEST_CASE("W2-L2: LinGP::Program::interpret restores the context when an instruction throws")
+{
+	// 4.0.0 left this program, its index and the execution index in the context.
+	Beagle::System::Handle         lSystem = makeLinGPSystem();
+	Beagle::LinGP::Context::Handle lContext = makeContext(*lSystem);
+	ProbeRecord                    lRecord;
+	Beagle::Individual::Handle     lIndividual = makeProbedIndividual(lRecord, true);
+	Beagle::LinGP::Program&        lProgram = Beagle::castObjectT<Beagle::LinGP::Program&>(*(*lIndividual)[1]);
+	Beagle::LinGP::Program::Handle lOther = new Beagle::LinGP::Program;
+	lContext->setIndividualHandle(lIndividual);
+	lContext->setGenotypeHandle(lOther);
+	lContext->setGenotypeIndex(7);
+	lContext->setExecIndex(5);
+	const unsigned int lProgramCount = lProgram.getRefCounter();
+
+	CHECK_THROWS_AS(lProgram.interpret(*lContext), Beagle::RunTimeException);
+
+	CHECK(lRecord.mGenotype == &lProgram);
+	CHECK(lContext->getGenotypeHandle().getPointer() == lOther.getPointer());
+	CHECK(lContext->getGenotypeIndex() == 7);
+	CHECK(lContext->getExecIndex() == 5);
+	CHECK(lOther->getRefCounter() == 2);
+	CHECK(lProgram.getRefCounter() == lProgramCount);
+}
+
+TEST_CASE("W2-L2: LinGP::Program::interpret refuses a program that is not in the context's individual")
+{
+	Beagle::System::Handle         lSystem = makeLinGPSystem();
+	Beagle::LinGP::Context::Handle lContext = makeContext(*lSystem);
+	ProbeRecord                    lRecord;
+	lContext->setIndividualHandle(makeProbedIndividual(lRecord, false));
+	Beagle::LinGP::Program::Handle lStranger = new Beagle::LinGP::Program;
+	lStranger->push_back(new NopInstruction("A"));
+	lContext->setGenotypeIndex(7);
+	CHECK_THROWS_AS(lStranger->interpret(*lContext), Beagle::ObjectException);
+	CHECK(lContext->getGenotypeIndex() == 7);
+	CHECK(lStranger->getRefCounter() == 1);
+}
