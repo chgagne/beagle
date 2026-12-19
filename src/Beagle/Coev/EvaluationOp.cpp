@@ -321,3 +321,15 @@ void Coev::EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 	}
 	Beagle_StackTraceEndM();
 }
+
+
+/*!
+ *  \brief Tells whether breed() can be called from several threads at once.
+ *  \return False: each breed() takes part, in order, in a round of the exchange
+ *    shared by the populations (makeSets()); a breeder tree that holds this
+ *    operator is bred serially.
+ */
+bool Coev::EvaluationOp::isBreedParallelSafe() const
+{
+	return false;
+}

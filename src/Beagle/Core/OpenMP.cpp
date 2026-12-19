@@ -43,7 +43,8 @@
  */
 Beagle::OpenMP::OpenMP() :
 	Beagle::Component("OpenMP"),
-	mNumThreads(NULL)
+	mNumThreads(NULL),
+	mBreedParallel(NULL)
 { }
 
 /*!
@@ -101,11 +102,11 @@ void Beagle::OpenMP::readWithSystem([[maybe_unused]] Beagle::XML::ConstIterator 
 }
 
 /*!
- *  \brief Registers `ec.omp.threads` (STATIC mode only).
- *  \param ioSystem System whose register receives the parameter.
+ *  \brief Registers `ec.omp.threads` (STATIC mode only) and `ec.omp.breed`.
+ *  \param ioSystem System whose register receives the parameters.
  *
- *  The default value is omp_get_max_threads() at the time of the call; see the
- *  class description.
+ *  The default value of `ec.omp.threads` is omp_get_max_threads() at the time of
+ *  the call; see the class description.
  */
 void Beagle::OpenMP::registerParams(Beagle::System& ioSystem)
 {
@@ -125,6 +126,18 @@ void Beagle::OpenMP::registerParams(Beagle::System& ioSystem)
 	mNumThreads = Beagle::castHandleT<Beagle::UInt>(
 		ioSystem.getRegister().insertEntry("ec.omp.threads", new Beagle::UInt(lNumThreads), lDescription));
 #endif
+	{
+		Beagle::Register::Description lDescription(
+			"Breed offspring in parallel.",
+			"Bool",
+			"1",
+			std::string("If true, the replacement strategies (generational, (mu,lambda), (mu+lambda), oversize, ") +
+				std::string("(1,lambda) adapted, NSGA-II, CMA-ES) breed their offspring in parallel when every ") +
+				std::string("operator of the breeder tree allows it and the system has no History; if false, they ") +
+				std::string("breed them one after the other, as in 4.0.0."));
+		mBreedParallel = Beagle::castHandleT<Beagle::Bool>(
+			ioSystem.getRegister().insertEntry("ec.omp.breed", new Beagle::Bool(true), lDescription));
+	}
 	Beagle_StackTraceEndM();
 }
 

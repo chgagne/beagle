@@ -127,8 +127,14 @@ namespace Beagle
  *  of about size/threads consecutive individuals, which keeps a run
  *  reproducible for a given seed and thread count; DYNAMIC hands individuals
  *  to threads as they become free. History tracing is serialized; counters and
- *  halls-of-fame are updated after the parallel loop. breed() always runs in the
- *  calling thread.
+ *  halls-of-fame are updated after the parallel loop. breed() runs in the
+ *  calling thread; a replacement strategy that breeds in parallel
+ *  (Beagle::ReplacementStrategyOp::breedOffspring()) calls it from several
+ *  threads at once, which isBreedParallelSafe() allows (true): evaluate() is then
+ *  called concurrently, as by operate(), and the hall-of-fame updates are
+ *  deferred to the end of the loop. A subclass whose breed() or evaluate()
+ *  keeps state shared between calls must override isBreedParallelSafe() to
+ *  return false (Beagle::Coev::EvaluationOp does).
  *
  *  \sa Beagle::Fitness, Beagle::HallOfFame, Beagle::Stats,
  *      Beagle::EC::EvaluationMultipleOp, Beagle::GP::EvaluationOp
@@ -171,6 +177,8 @@ public:
 	virtual void               registerParams(System& ioSystem);
 	virtual void               operate(Deme& ioDeme, Context& ioContext);
 	virtual Fitness::Handle    test(Individual::Handle inIndividual, System::Handle ioSystem);
+	virtual bool               isBreedParallelSafe() const;
+	virtual void               prepareParallelBreeding(unsigned int inNumThreads, Context& ioContext);
 
 protected:
 
@@ -181,6 +189,9 @@ protected:
 
 	UInt::Handle mVivaHOFSize;  //!< Size of the vivarium's hall-of-fame (`ec.hof.vivasize`).
 	UInt::Handle mDemeHOFSize;  //!< Size of each deme's hall-of-fame (`ec.hof.demesize`).
+
+	// Applies the hall-of-fame updates deferred during a parallel breeding.
+	friend class ReplacementStrategyOp;
 };
 
 }

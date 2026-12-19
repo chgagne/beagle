@@ -119,7 +119,10 @@ class Exchange;
  *  exchange locked, while the threads that own the other sets wait in their
  *  blocking addSet(). evaluateSets() therefore writes the individuals and
  *  contexts of the other populations, and must use each set's own context.
- *  The operator does not evaluate in parallel under OpenMP.
+ *  The operator does not evaluate in parallel under OpenMP, and its
+ *  isBreedParallelSafe() is false: a replacement strategy with it in its breeder
+ *  tree breeds serially, since each breed() takes part, in order, in a round of
+ *  the exchange shared by the populations (makeSets()).
  *
  *  \sa Beagle::Coev::Exchange, Beagle::Coev::GPEvaluationOp, the COEVF group page.
  */
@@ -206,6 +209,7 @@ public:
 	                                 BreederNode::Handle inChild,
 	                                 Context&            ioContext);
 	virtual void               init(System& ioSystem);
+	virtual bool               isBreedParallelSafe() const;
 	virtual void               operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
 
 protected:
