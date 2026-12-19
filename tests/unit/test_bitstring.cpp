@@ -35,8 +35,11 @@
 #include "Beagle/BitStr.hpp"
 #include "Beagle/EC.hpp"
 
+#include <cstring>
+#include <random>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 TEST_CASE("BitString::swap exchanges two bits")
@@ -141,4 +144,157 @@ TEST_CASE("BitString::decode and decodeGray check the keys and the length in eve
 	Beagle::BitStr::BitString                    lLong(64, true);
 	Beagle::BitStr::BitString::DecodingKeyVector lTooWide(1, Beagle::BitStr::BitString::DecodingKey(0.0, 1.0, 64));
 	CHECK_THROWS_AS(lLong.decode(lTooWide, lValues), Beagle::RunTimeException);
+}
+
+namespace
+{
+
+// Exposes the protected static decoders of 4.0.0 (convertGray2Bin, then
+// convertBin2Dec), the reference for decode() and decodeGray().
+struct ReferenceDecoder : public Beagle::BitStr::BitString
+{
+	using Beagle::BitStr::BitString::convertBin2Dec;
+	using Beagle::BitStr::BitString::convertGray2Bin;
+};
+
+// decode() as computed in 4.0.0: the key checks, then convertBin2Dec().
+std::vector<double> referenceDecode(const Beagle::BitStr::BitString::DecodingKeyVector& inKeys,
+                                    const Beagle::BitStr::BitString&                    inBits)
+{
+	std::vector<double> lValues;
+	ReferenceDecoder::convertBin2Dec(inKeys, inBits, lValues);
+	return lValues;
+}
+
+// decodeGray() as computed in 4.0.0: convertGray2Bin() into a temporary, then convertBin2Dec().
+std::vector<double> referenceDecodeGray(const Beagle::BitStr::BitString::DecodingKeyVector& inKeys,
+                                        const Beagle::BitStr::BitString&                    inBits)
+{
+	std::vector<bool>   lBinary;
+	std::vector<double> lValues;
+	ReferenceDecoder::convertGray2Bin(inKeys, inBits, lBinary);
+	ReferenceDecoder::convertBin2Dec(inKeys, lBinary, lValues);
+	return lValues;
+}
+
+// The message of the RunTimeException thrown by inCall, or an empty string.
+template <class Call>
+std::string thrownMessage(Call inCall)
+{
+	try {
+		inCall();
+	} catch(Beagle::RunTimeException& inException) {
+		return inException.getMessage();
+	}
+	return std::string();
+}
+
+} // namespace
+
+TEST_CASE("BitString::decode and decodeGray give the values of the 4.0.0 decoders")
+{
+	// [V1] decodeGray() and decode() decode in one pass, without a temporary
+	// vector; the values must stay bit-identical to convertGray2Bin() followed by
+	// convertBin2Dec(). Random strings, 1 to 5 keys, 1 to 40 bits per key (and
+	// the extremes 1 and 63), bounds of either sign.
+	std::mt19937                           lRandom(20261219u);
+	std::uniform_int_distribution<int>     lNbKeys(1, 5);
+	std::uniform_int_distribution<int>     lNbBits(1, 40);
+	std::uniform_real_distribution<double> lBound(-500.0, 500.0);
+	std::bernoulli_distribution            lCoin(0.5);
+	unsigned int                           lNbCompared = 0;
+	for(unsigned int lTrial = 0; lTrial < 2000; ++lTrial) {
+		Beagle::BitStr::BitString::DecodingKeyVector lKeys(lNbKeys(lRandom));
+		unsigned int                                 lTotal = 0;
+		for(unsigned int i = 0; i < lKeys.size(); ++i) {
+			double lLower = lBound(lRandom);
+			double lUpper = lBound(lRandom);
+			if(lLower == lUpper) lUpper += 1.0;
+			if(lLower > lUpper) std::swap(lLower, lUpper);
+			unsigned int lEncoding = (unsigned int)lNbBits(lRandom);
+			if(lTrial % 50 == 0) lEncoding = 63;
+			if(lTrial % 50 == 1) lEncoding = 1;
+			lKeys[i] = Beagle::BitStr::BitString::DecodingKey(lLower, lUpper, lEncoding);
+			lTotal += lEncoding;
+		}
+		Beagle::BitStr::BitString lBits(lTotal);
+		for(unsigned int i = 0; i < lTotal; ++i) lBits[i] = lCoin(lRandom);
+		if(lTrial % 7 == 0) lBits.assign(lTotal, true);
+		if(lTrial % 7 == 1) lBits.assign(lTotal, false);
+
+		std::vector<double> lValues(3, -1.0);
+		lBits.decode(lKeys, lValues);
+		REQUIRE(lValues.size() == lKeys.size());
+		const std::vector<double> lExpected = referenceDecode(lKeys, lBits);
+		for(unsigned int i = 0; i < lKeys.size(); ++i) {
+			// Bit-identical, not approximately equal.
+			CHECK(std::memcmp(&lValues[i], &lExpected[i], sizeof(double)) == 0);
+		}
+
+		std::vector<double> lGrayValues(7, -1.0);
+		lBits.decodeGray(lKeys, lGrayValues);
+		REQUIRE(lGrayValues.size() == lKeys.size());
+		const std::vector<double> lGrayExpected = referenceDecodeGray(lKeys, lBits);
+		for(unsigned int i = 0; i < lKeys.size(); ++i) {
+			CHECK(std::memcmp(&lGrayValues[i], &lGrayExpected[i], sizeof(double)) == 0);
+		}
+		lNbCompared += (unsigned int)lKeys.size();
+	}
+	CHECK(lNbCompared > 5000);
+
+	// The worked example of the class description.
+	Beagle::BitStr::BitString lExample(6);
+	lExample[0] = true;
+	lExample[2] = true;
+	lExample[4] = true;
+	lExample[5] = true;
+	Beagle::BitStr::BitString::DecodingKeyVector lExampleKeys;
+	lExampleKeys.push_back(Beagle::BitStr::BitString::DecodingKey(0.0, 7.0, 3));
+	lExampleKeys.push_back(Beagle::BitStr::BitString::DecodingKey(-1.0, 1.0, 3));
+	std::vector<double> lValues;
+	lExample.decode(lExampleKeys, lValues);
+	CHECK(lValues[0] == 5.0);
+	CHECK(lValues[1] == doctest::Approx(-1.0 + 3.0 / 7.0 * 2.0));
+	lExample.decodeGray(lExampleKeys, lValues);
+	CHECK(lValues[0] == 6.0);
+	CHECK(lValues[1] == doctest::Approx(-1.0 + 2.0 / 7.0 * 2.0));
+}
+
+TEST_CASE("BitString::decode and decodeGray throw the 4.0.0 exceptions for invalid keys")
+{
+	using Key = Beagle::BitStr::BitString::DecodingKey;
+	using Keys = Beagle::BitStr::BitString::DecodingKeyVector;
+	std::vector<double> lValues;
+
+	// Invalid keys whose lengths still cover the string: the message is the one
+	// of convertBin2Dec(), naming the first invalid key.
+	const std::vector<Keys> lInvalid = {
+		Keys{Key(0.0, 1.0, 4), Key(2.0, 2.0, 4)},
+		Keys{Key(3.0, -3.0, 4), Key(0.0, 1.0, 4)},
+		Keys{Key(0.0, 1.0, 8), Key(0.0, 1.0, 0)},
+		Keys{Key(0.0, 1.0, 0), Key(5.0, 1.0, 8)},
+	};
+	for(const Keys& lKeys : lInvalid) {
+		Beagle::BitStr::BitString lBits(8, true);
+		const std::string         lExpected = thrownMessage([&]() { referenceDecode(lKeys, lBits); });
+		REQUIRE(lExpected.find("convertBin2Dec") != std::string::npos);
+		CHECK(thrownMessage([&]() { lBits.decode(lKeys, lValues); }) == lExpected);
+		CHECK(thrownMessage([&]() { lBits.decodeGray(lKeys, lValues); }) == lExpected);
+	}
+	Beagle::BitStr::BitString lLong(64, true);
+	const Keys                lTooWide{Key(0.0, 1.0, 64)};
+	const std::string         lTooWideMessage = thrownMessage([&]() { referenceDecode(lTooWide, lLong); });
+	CHECK(lTooWideMessage.find("[1,63]") != std::string::npos);
+	CHECK(thrownMessage([&]() { lLong.decode(lTooWide, lValues); }) == lTooWideMessage);
+	CHECK(thrownMessage([&]() { lLong.decodeGray(lTooWide, lValues); }) == lTooWideMessage);
+
+	// A length mismatch is reported before the keys are checked.
+	Beagle::BitStr::BitString lShort(6, true);
+	const Keys                lBadAndLong{Key(1.0, 0.0, 4), Key(0.0, 1.0, 4)};
+	CHECK(thrownMessage([&]() { lShort.decode(lBadAndLong, lValues); }) ==
+	      "In BitStr::BitString::decode(): The total number of bits specified by the encoding keys (8) "
+	      "is different from the number of bits of the genotype string (6) !");
+	CHECK(thrownMessage([&]() { lShort.decodeGray(lBadAndLong, lValues); }) ==
+	      "In BitStr::BitString::decodeGray(): the total number of bits specified by the encoding keys (8) "
+	      "is different from the number of bits of the genotype string (6)!");
 }
