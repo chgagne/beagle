@@ -84,6 +84,18 @@ Island::CommunicationsLocal::~CommunicationsLocal()
 
 
 /*!
+ *  \brief Returns the number of islands that evolve at the same time (Beagle::ConcurrentSystemsHint).
+ *  \return The number of islands attached to the network now (LocalNetwork::getNumberAttached()).
+ */
+unsigned int Island::CommunicationsLocal::getConcurrentSystems() const
+{
+	Beagle_StackTraceBeginM();
+	return mNetwork->getNumberAttached();
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Tells whether an island is or was attached to the network.
  *  \param inAddress Island name.
  *  \return True if \p inAddress was attached at least once (LocalNetwork::isKnown()).

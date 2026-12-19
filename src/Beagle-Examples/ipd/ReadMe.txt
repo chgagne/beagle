@@ -24,6 +24,13 @@ Getting started
   arguments of the command line go to both populations, so
   '-OBec.term.maxgen=3' stops both after 3 generations.
 
+  In a build with OpenMP (BEAGLE_OMP_MODE=STATIC), each population thread
+  opens its own team of OpenMP threads. The program gives the Coev::Exchange
+  the number of populations (2), so that, when OMP_NUM_THREADS is not set,
+  each population's ec.omp.threads defaults to half the number of processors
+  (at least 1) and the populations share the cores; OMP_NUM_THREADS or
+  -OBec.omp.threads=<n> gives each population n threads instead.
+
   Each configuration file sets its own random seed (1 and 2), its milestone
   prefix and its log file, so that the two populations never write the same
   file, and two runs give the same results. Do not give an

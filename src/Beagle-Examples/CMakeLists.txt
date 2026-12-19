@@ -495,3 +495,30 @@ if(BEAGLE_BUILD_TESTS)
     WORKING_DIRECTORY "${_default_dir}")
   set_tests_properties(result_maxfctes_default PROPERTIES TIMEOUT 120 LABELS result)
 endif()
+
+# Shared cores among concurrent Systems (4.1.0, decision V6), OpenMP STATIC
+# only. With OMP_NUM_THREADS unset, the islands of island_maxfct (3) and the
+# populations of coev_symbreg and ipd (2) each default to
+# max(1, omp_get_max_threads() / k) threads; onemax gives omp_get_max_threads().
+# tests/check_omp_share.cmake removes OMP_NUM_THREADS from the environment of
+# the programs it runs, so these tests check the shared default even under
+# OMP_NUM_THREADS=4 ctest, and also that an explicit ec.omp.threads and a
+# restart keep their count. The prefixes are not example_*: the seeded-output
+# collection must not take these files.
+if(BEAGLE_BUILD_TESTS AND ("${_beagle_omp_mode}" STREQUAL "STATIC") AND TARGET onemax)
+  foreach(_case "island_maxfct|island1,island2,island3|3" "coev_symbreg|symgp,trainset|2" "ipd|thread1,thread2|2")
+    string(REPLACE "|" ";" _case "${_case}")
+    list(GET _case 0 _program)
+    list(GET _case 1 _populations)
+    list(GET _case 2 _systems)
+    string(REPLACE "," "|" _populations "${_populations}")
+    if(TARGET ${_program})
+      add_test(NAME omp_share_${_program}
+        COMMAND ${CMAKE_COMMAND} "-DREFERENCE=$<TARGET_FILE:onemax>" "-DPROGRAM=$<TARGET_FILE:${_program}>"
+                -DPREFIX=share_${_program} "-DPOPULATIONS=${_populations}" -DSYSTEMS=${_systems}
+                -P "${PROJECT_SOURCE_DIR}/tests/check_omp_share.cmake"
+        WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/${_program}")
+      set_tests_properties(omp_share_${_program} PROPERTIES TIMEOUT 300 LABELS example)
+    endif()
+  endforeach()
+endif()
