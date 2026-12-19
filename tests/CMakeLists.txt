@@ -43,6 +43,8 @@ if(Python3_Interpreter_FOUND)
   # knapsack-nsga2-gen5.obm.gz, which stays for the XML reader test
   # (test_beagle_xml.cpp); it is compared with the -libcxx (Apple clang) and
   # -libstdcxx (g++) continuations recorded by this version from the same gen3.
+  # Both were recorded again in 4.1.0 (wave 5, E2): the two-objective sort
+  # lists each front after the first in increasing index.
   if(BEAGLE_HAVE_LIBZ AND "${_beagle_omp_mode}" STREQUAL "NONE")
     # <case>:<example>[:<relative tolerance for numbers>|LOAD_ONLY]
     # LOAD_ONLY: the continuation is not compared with a recorded one, only run

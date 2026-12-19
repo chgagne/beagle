@@ -113,6 +113,22 @@ namespace EMO
  *  A front lists its individuals in increasing order of their index in \f$R\f$
  *  for the first front, and in order of discovery for the others.
  *
+ *  Since 4.1.0, when \f$m = 2\f$ and every fitness of \f$R\f$ is exactly a
+ *  Beagle::EMO::FitnessMultiObj, or every one exactly a
+ *  Beagle::EMO::FitnessMultiObjMin, all valid and without NaN, the fronts are
+ *  found in \f$O(N \log N)\f$ instead (ENS-BS, Zhang, Tian, Cheng and Jin,
+ *  2015): the individuals are visited in decreasing lexicographic order of
+ *  their objectives (for maximization; FitnessMultiObjMin objectives are
+ *  negated), and each one joins, by binary search, the first front whose last
+ *  member visited does not dominate it. The fronts are the same as above, and
+ *  the sort stops at the same front; **every front lists its individuals in
+ *  increasing index**, so for the fronts after the first, the order differs
+ *  from that of 4.0.0, which changes the positions of the survivors in the
+ *  deme and the crowding tie-break between equal distances (a seeded run gives
+ *  other results than with 4.0.0). Any other pool (more objectives, a
+ *  subclass, an invalid fitness, a NaN objective, fitnesses of different
+ *  types or sizes) is sorted as above, in the order of 4.0.0.
+ *
  *  \par Crowding distance
  *  The crowding distance of an individual of the last front \f$F_k\f$ estimates
  *  the size of the empty region around it. For each objective \f$j\f$ the front
@@ -177,8 +193,9 @@ namespace EMO
  *  The crowding loops of this class have no OpenMP parallel region.
  *  Since 4.1.0, in an OpenMP build, the dominance tests of sortFastND() run in a
  *  parallel loop for pools of 512 individuals or more whose fitnesses are exactly
- *  Beagle::EMO::FitnessMultiObj or Beagle::EMO::FitnessMultiObjMin; the fronts
- *  do not depend on the number of threads. The operator
+ *  Beagle::EMO::FitnessMultiObj or Beagle::EMO::FitnessMultiObjMin with three
+ *  objectives or more (two-objective pools take the serial
+ *  \f$O(N \log N)\f$ sort); the fronts do not depend on the number of threads. The operator
  *  keeps no state between generations, so a restart from a milestone continues
  *  the run.
  *
