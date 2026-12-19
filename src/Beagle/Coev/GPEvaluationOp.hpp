@@ -86,6 +86,14 @@ namespace Coev
  *  (see Beagle::GP::Context, Primitive table of an evaluation); the tables are
  *  emptied when evaluateSets() returns or throws.
  *
+ *  \par
+ *  evaluateSets() can evaluate the trees of a set in parallel with
+ *  Coev::EvaluationOp::evaluateSetParallel, giving the GP context as the work
+ *  context: each thread then gets a copy of it with its own primitive table,
+ *  and the Beagle::GP::TokenT variables of its System get one value per
+ *  thread, so that setValue() called with the thread's context sets the
+ *  variables of that thread only. The example coev_symbreg does so.
+ *
  *  \sa Beagle::Coev::EvaluationOp, Beagle::GP::EvaluationOp
  */
 class GPEvaluationOp : public Beagle::Coev::EvaluationOp

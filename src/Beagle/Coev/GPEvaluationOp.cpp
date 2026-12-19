@@ -57,8 +57,11 @@ Coev::GPEvaluationOp::GPEvaluationOp(std::string inName) :
  *
  *  Starts the primitive table (see Beagle::GP::Context, Primitive table of an
  *  evaluation) of each set's context that is a Beagle::GP::Context with a
- *  System, calls evaluateSets(), and ends the tables it started, also when
- *  evaluateSets() throws (the exception is then rethrown).
+ *  System, calls Coev::EvaluationOp::evaluatePendingSets (which calls
+ *  evaluateSets()), and ends the tables it started, also when evaluateSets()
+ *  throws (the exception is then rethrown). The copies of a context that
+ *  Coev::EvaluationOp::evaluateSetParallel makes for its threads start their
+ *  own tables.
  */
 void Coev::GPEvaluationOp::evaluatePendingSets(EvalSetVector& ioSets)
 {
@@ -69,7 +72,7 @@ void Coev::GPEvaluationOp::evaluatePendingSets(EvalSetVector& ioSets)
 		if((lContext != NULL) && lContext->beginPrimitiveTable()) lStarted.push_back(lContext);
 	}
 	try {
-		evaluateSets(ioSets);
+		Beagle::Coev::EvaluationOp::evaluatePendingSets(ioSets);
 	} catch(...) {
 		for(std::size_t i = 0; i < lStarted.size(); ++i) lStarted[i]->endPrimitiveTable();
 		throw;

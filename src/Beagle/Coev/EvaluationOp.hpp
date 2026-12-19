@@ -39,6 +39,7 @@
 #ifndef Beagle_Coev_EvaluationOp_hpp
 #define Beagle_Coev_EvaluationOp_hpp
 
+#include <functional>
 #include <string>
 
 #include "Beagle/config.hpp"
@@ -119,10 +120,44 @@ class Exchange;
  *  exchange locked, while the threads that own the other sets wait in their
  *  blocking addSet(). evaluateSets() therefore writes the individuals and
  *  contexts of the other populations, and must use each set's own context.
- *  The operator does not evaluate in parallel under OpenMP, and its
- *  isBreedParallelSafe() is false: a replacement strategy with it in its breeder
+ *  The operator does not evaluate in parallel under OpenMP unless
+ *  evaluateSets() asks for it with evaluateSetParallel() (since 4.1.0; see
+ *  Parallel evaluation below), and its isBreedParallelSafe() is false: a replacement strategy with it in its breeder
  *  tree breeds serially, since each breed() takes part, in order, in a round of
  *  the exchange shared by the populations (makeSets()).
+ *
+ *  \par Parallel evaluation
+ *  evaluateSets() runs in one thread while the other populations wait. Since
+ *  4.1.0, it can hand the individuals of one set to evaluateSetParallel(), a
+ *  protected helper that evaluates them with a user function in an OpenMP
+ *  loop and then assigns the fitnesses with assignFitness(), in index order.
+ *  It is opt-in: an evaluateSets() that does not call it stays serial, since
+ *  problem-specific code is not thread-safe in general. The function is called
+ *  with one individual and a context of its own thread: a copy (clone) of the
+ *  work context made for each thread, which is the set's context unless another
+ *  one is given (for example the context of a GP population whose trees are
+ *  run). The function must therefore only read the shared objects (the trees,
+ *  the individuals of the other sets) and write nothing but per-thread state:
+ *  the context it is given, the values of Beagle::GP::TokenT variables (one
+ *  per thread, set with Beagle::Coev::GPEvaluationOp::setValue) and the value
+ *  it returns; it must not call assignFitness(), addSet()
+ *  or Coev::Exchange::broadcastTermination. When the work context is a
+ *  Beagle::GP::Context, the primitive super set of its System gets one slot per
+ *  thread (Beagle::GP::PrimitiveSuperSet::setNumberOfThreads) before the loop,
+ *  so that Beagle::Coev::GPEvaluationOp::setValue and the Beagle::GP::TokenT
+ *  variables work per thread, and each copy holds its own primitive table.
+ *
+ *  \par
+ *  Number of threads: during a round of the exchange, the sum of the
+ *  `ec.omp.threads` values (Beagle::OpenMP::getMaxNumThreads) of the distinct
+ *  Systems whose sets take part in the round, since their threads wait while
+ *  this one evaluates; outside a round, the value of the work context's System.
+ *  The count is at most omp_get_num_procs() and at least 1. It does not change
+ *  the results: the fitness of an individual depends on the individual alone,
+ *  so a run gives the same fitnesses with any number of threads, and in an
+ *  OMP NONE build the helper is the serial loop. An exception thrown by the
+ *  function is rethrown after the loop, the one of the lowest individual index;
+ *  the individuals before it get their fitness, as in a serial loop.
  *
  *  \sa Beagle::Coev::Exchange, Beagle::Coev::GPEvaluationOp, the COEVF group page.
  */
@@ -163,6 +198,14 @@ public:
 
 	//! Vector of evaluation sets, as given to evaluateSets().
 	typedef std::vector<EvalSet> EvalSetVector;
+
+	/*!
+	 *  \brief Function that evaluates one individual, given to evaluateSetParallel().
+	 *
+	 *  Called with the individual and a context of the calling thread; returns
+	 *  the new fitness (not NULL), which evaluateSetParallel() assigns.
+	 */
+	typedef std::function<Beagle::Fitness::Handle(Beagle::Individual&, Beagle::Context&)> EvaluateFunction;
 
 	explicit EvaluationOp(std::string inName = "Coev-EvaluationOp");
 	//! Destructor.
@@ -217,13 +260,20 @@ protected:
 	friend class Beagle::Coev::Exchange;
 
 	virtual void evaluatePendingSets(EvalSetVector& ioSets);
+	void         evaluateSetParallel(EvalSet& ioSet, const EvaluateFunction& inEvaluate);
+	void         evaluateSetParallel(EvalSet&                ioSet,
+	                                 Beagle::Context&        ioWorkContext,
+	                                 const EvaluateFunction& inEvaluate);
 
 	//! Coev::Exchange of the System, set by init.
 	PointerT<Exchange, Beagle::Component::Handle> mExchange;
 
 private:
 
+	static unsigned int     countThreads(EvalSetVector& ioSets);
 	virtual Fitness::Handle evaluate(Individual& inIndividual, Context& ioContext);
+
+	unsigned int mRoundThreads; //!< Threads of the round being evaluated (evaluatePendingSets()), 0 outside a round.
 };
 
 }
