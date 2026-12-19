@@ -55,7 +55,7 @@ ParityEvalOp::ParityEvalOp() :
 
 /*!
  *  \brief Initializes the base operator, then builds the truth table of the
- *    even parity.
+ *    even parity and the names of the input tokens.
  *  \param ioSystem Evolutionary system; its logger receives an info message
  *    with the problem size.
  *
@@ -73,6 +73,8 @@ void ParityEvalOp::init(System& ioSystem)
 	EvaluationOp::init(ioSystem);
 	mInputs.resize(ParitySizeM);
 	mOutputs.resize(ParitySizeM);
+	mInputNames.resize(ParityFanInM);
+	for(unsigned int j = 0; j < ParityFanInM; j++) mInputNames[j] = "IN" + uint2str(j);
 	for(unsigned int i = 0; i < ParitySizeM; i++) {
 		mInputs[i].resize(ParityFanInM);
 		unsigned int lValue = i;
@@ -108,11 +110,7 @@ Fitness::Handle ParityEvalOp::evaluate(GP::Individual& inIndividual, GP::Context
 {
 	unsigned int lGood = 0;
 	for(unsigned int i = 0; i < ParitySizeM; i++) {
-		for(unsigned int j = 0; j < ParityFanInM; j++) {
-			std::string lName = "IN";
-			lName += uint2str(j);
-			setValue(lName, mInputs[i][j], ioContext);
-		}
+		for(unsigned int j = 0; j < ParityFanInM; j++) setValue(mInputNames[j], mInputs[i][j], ioContext);
 		Bool lResult;
 		inIndividual.run(lResult, ioContext);
 		if(lResult.getWrappedValue() == mOutputs[i].getWrappedValue()) lGood++;

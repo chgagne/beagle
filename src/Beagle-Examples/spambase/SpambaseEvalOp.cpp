@@ -44,11 +44,19 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Constructs the operator, named `SpambaseEvalOp`.
+ *  \brief Constructs the operator, named `SpambaseEvalOp`, and the names of its
+ *    Spambase_Inputs input tokens.
  */
 SpambaseEvalOp::SpambaseEvalOp() :
-	GP::EvaluationOp("SpambaseEvalOp")
-{ }
+	GP::EvaluationOp("SpambaseEvalOp"),
+	mInputNames(Spambase_Inputs)
+{
+	for(unsigned int j = 0; j < mInputNames.size(); ++j) {
+		std::ostringstream lOSS;
+		lOSS << "IN" << j;
+		mInputNames[j] = lOSS.str();
+	}
+}
 
 
 /*!
@@ -98,9 +106,14 @@ Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Conte
 		const bool             lPositiveID = ((*lDataSet)[lSubSet[i]].first == 1);
 		const Eigen::VectorXd& lData = (*lDataSet)[lSubSet[i]].second.eigen();
 		for(unsigned int j = 0; j < lData.size(); ++j) {
-			std::ostringstream lOSS;
-			lOSS << "IN" << j;
-			setValue(lOSS.str(), Double(lData[j]), ioContext);
+			if(j < mInputNames.size()) {
+				setValue(mInputNames[j], Double(lData[j]), ioContext);
+			} else {
+				// More features than tokens: setValue() throws on this name.
+				std::ostringstream lOSS;
+				lOSS << "IN" << j;
+				setValue(lOSS.str(), Double(lData[j]), ioContext);
+			}
 		}
 		Bool lResult;
 		inIndividual.run(lResult, ioContext);

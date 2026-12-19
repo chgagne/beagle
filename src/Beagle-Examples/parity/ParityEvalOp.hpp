@@ -138,7 +138,7 @@
  *  called from it) and compares the Bool result with the expected output.
  *
  *  \par Data layout
- *  init() builds the truth table once. Case \e i (0 to ParitySizeM - 1) is the
+ *  init() builds the truth table and the input names (`mInputNames`) once. Case \e i (0 to ParitySizeM - 1) is the
  *  binary representation of \e i on ParityFanInM bits, most significant first:
  *  `mInputs[i][j]` is input IN\e j of case \e i, so IN0 is the most significant
  *  bit. `mOutputs[i]` is true when the number of true inputs is even. For example:
@@ -181,6 +181,7 @@ public:
 protected:
 	std::vector<std::vector<Beagle::Bool>> mInputs;   //!< Inputs of each fitness case, ParityFanInM per case (see the class description).
 	std::vector<Beagle::Bool>              mOutputs;  //!< Expected output of each fitness case.
+	std::vector<std::string>               mInputNames; //!< Names of the input tokens, IN0 to IN(ParityFanInM - 1), built by init().
 };
 
 #endif // ParityEvalOp_hpp

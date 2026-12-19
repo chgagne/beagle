@@ -36,6 +36,7 @@
 #include "Beagle/Coev.hpp"
 
 #include <string>
+#include <vector>
 
 using namespace Beagle;
 
@@ -47,6 +48,35 @@ using namespace Beagle;
 Coev::GPEvaluationOp::GPEvaluationOp(std::string inName) :
 	Beagle::Coev::EvaluationOp(inName)
 { }
+
+
+/*!
+ *  \brief Evaluates the pending sets of the exchange with a primitive table in
+ *    each GP context.
+ *  \param ioSets Pending sets of the exchange, sorted by EvalSet::mID.
+ *
+ *  Starts the primitive table (see Beagle::GP::Context, Primitive table of an
+ *  evaluation) of each set's context that is a Beagle::GP::Context with a
+ *  System, calls evaluateSets(), and ends the tables it started, also when
+ *  evaluateSets() throws (the exception is then rethrown).
+ */
+void Coev::GPEvaluationOp::evaluatePendingSets(EvalSetVector& ioSets)
+{
+	Beagle_StackTraceBeginM();
+	std::vector<GP::Context*> lStarted;
+	for(std::size_t i = 0; i < ioSets.size(); ++i) {
+		GP::Context* lContext = dynamic_cast<GP::Context*>(ioSets[i].mContext.getPointer());
+		if((lContext != NULL) && lContext->beginPrimitiveTable()) lStarted.push_back(lContext);
+	}
+	try {
+		evaluateSets(ioSets);
+	} catch(...) {
+		for(std::size_t i = 0; i < lStarted.size(); ++i) lStarted[i]->endPrimitiveTable();
+		throw;
+	}
+	for(std::size_t i = 0; i < lStarted.size(); ++i) lStarted[i]->endPrimitiveTable();
+	Beagle_StackTraceEndM();
+}
 
 
 /*!
@@ -64,12 +94,27 @@ Coev::GPEvaluationOp::GPEvaluationOp(std::string inName) :
  *  Beagle::GP::Primitive::setValue throws Beagle::InternalException. For a
  *  Beagle::GP::TokenT, a call outside an OpenMP parallel region sets the value
  *  of every thread.
+ *
+ *  During a round of evaluation (evaluatePendingSets()), the primitives of each
+ *  name are looked up once per round and context and then taken from the
+ *  context's primitive table (see Beagle::GP::Context, Primitive table of an
+ *  evaluation); otherwise, and for a name no set holds, the lookup is done at
+ *  each call.
  */
 void Coev::GPEvaluationOp::setValue(std::string   inName,
                                     const Object& inValue,
                                     GP::Context&  ioContext) const
 {
 	Beagle_StackTraceBeginM();
+	const std::vector<GP::Primitive*>* lPrimitives = ioContext.findPrimitives(inName);
+	if(lPrimitives != NULL) {
+		Beagle_LogDebugM(
+			ioContext.getSystem().getLogger(),
+			std::string("Setting the primitives named '") + inName +
+				std::string("' to the value: ") + inValue.serialize());
+		for(std::size_t i = 0; i < lPrimitives->size(); ++i) (*lPrimitives)[i]->setValue(inValue);
+		return;
+	}
 	GP::PrimitiveSuperSet::Handle lSuperSet =
 		castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
 	bool lValueFound = false;

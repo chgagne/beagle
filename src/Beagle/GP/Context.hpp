@@ -53,11 +53,23 @@
 #include "Beagle/GP/MaxNodesExecutionException.hpp"
 #include "Beagle/GP/MaxTimeExecutionException.hpp"
 
+#include <string>
+#include <unordered_map>
+#include <vector>
+
 
 namespace Beagle
 {
+
+namespace Coev
+{
+class GPEvaluationOp;
+}
+
 namespace GP
 {
+
+class EvaluationOp;
 
 
 /*!
@@ -119,10 +131,25 @@ namespace GP
  *  Beagle::GP::ResourcesExceededExecutionException), for example to give the
  *  individual a poor fitness.
  *
+ *  \par Primitive table of an evaluation
+ *  Beagle::GP::EvaluationOp::setValue() and Beagle::Coev::GPEvaluationOp::setValue()
+ *  are called once per input and per fitness case. Without help, each call looks
+ *  up the primitive super set in the system and the name in every primitive set.
+ *  While an evaluation runs (Beagle::GP::EvaluationOp::evaluate() on one
+ *  individual, or Beagle::Coev::GPEvaluationOp on one round of evaluation sets),
+ *  the context therefore holds a private table from each name already set to
+ *  the primitives of that name in every set, filled at the first setValue() of
+ *  the name and emptied when the evaluation ends, even by an exception. The
+ *  table holds plain pointers that are used only during that evaluation, while
+ *  the primitive sets cannot change, so primitive sets replaced between two
+ *  evaluations (a milestone read at a restart) are looked up again. Outside an
+ *  evaluation, setValue() looks up the names as before. A copy of a context
+ *  starts with no table.
+ *
  *  \par Threading
  *  A context is used by one thread at a time. The evaluation and variation
  *  operators that run in parallel give each thread its own clone of the context,
- *  so the call stacks and the counters are not shared.
+ *  so the call stacks, the counters and the primitive table are not shared.
  *
  *  \sa Beagle::Context, Beagle::GP::Tree, Beagle::GP::Primitive, Beagle::GP::Individual
  */
@@ -505,6 +532,53 @@ protected:
 	double                    mAllowedExecutionTime;  //!< Allowed time per run, in seconds; 0 for no limit.
 	unsigned int              mNodesExecutionCount;   //!< Number of nodes executed in the current run.
 	unsigned int              mAllowedNodesExecution; //!< Maximum nodes per run; UINT_MAX for no limit.
+
+private:
+
+	friend class Beagle::GP::EvaluationOp;
+	friend class Beagle::Coev::GPEvaluationOp;
+
+	/*!
+	 *  \brief Primitives by name for the evaluation in progress (see the class
+	 *    description, Primitive table of an evaluation).
+	 *
+	 *  A copy, by construction or assignment, is an empty, inactive table, so
+	 *  that the clones of a context given to the threads never share or inherit
+	 *  one.
+	 */
+	struct PrimitiveTable
+	{
+		const System* mSystem; //!< System the table was started for; NULL when no evaluation is in progress.
+		//! Primitives of each name looked up, in the order of the primitive sets.
+		std::unordered_map<std::string, std::vector<GP::Primitive*>> mPrimitives;
+
+		//! Makes an inactive table.
+		PrimitiveTable() :
+			mSystem(NULL)
+		{ }
+
+		//! Makes an inactive table (a copy does not inherit the table).
+		PrimitiveTable(const PrimitiveTable&) :
+			mSystem(NULL)
+		{ }
+
+		/*!
+		 *  \brief Empties the table (a copy does not inherit the table).
+		 *  \return This table.
+		 */
+		PrimitiveTable& operator=(const PrimitiveTable&)
+		{
+			mSystem = NULL;
+			mPrimitives.clear();
+			return *this;
+		}
+	};
+
+	bool                               beginPrimitiveTable();
+	void                               endPrimitiveTable();
+	const std::vector<GP::Primitive*>* findPrimitives(const std::string& inName);
+
+	PrimitiveTable mPrimitiveTable; //!< Primitives by name during an evaluation.
 };
 
 }

@@ -126,6 +126,7 @@
 #include <vector>
 
 #define Spambase_TestSize 400  //!< Number of e-mails sampled for each evaluation.
+#define Spambase_Inputs 57     //!< Number of input tokens, IN0 to IN56, that the main routine inserts.
 
 
 /*!
@@ -181,6 +182,9 @@ public:
 
 	virtual Beagle::Fitness::Handle evaluate(Beagle::GP::Individual& inIndividual,
 	                                         Beagle::GP::Context&    ioContext);
+
+protected:
+	std::vector<std::string> mInputNames; //!< Names of the input tokens, IN0 to IN56 (Spambase_Inputs), built once.
 };
 
 #endif // SpambaseEvalOp_hpp
