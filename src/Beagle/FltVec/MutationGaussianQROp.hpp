@@ -103,8 +103,9 @@ namespace FltVec
  *  OpenMP (isOperateSerial() returns true): in parallel, the threads would take
  *  the points in the order in which they reach the critical section, and which
  *  individual receives which point would vary from run to run (4.0.0 did so).
- *  In a breeder tree, which the replacement strategies run on one thread, and
- *  as a deme operator, runs are reproducible for a given seed and thread count.
+ *  In a breeder tree it is not parallel-safe (Beagle::EC::MutationOp::isBreedParallelSafe()
+ *  follows isOperateSerial()), so the replacement strategy breeds serially; in both
+ *  uses, runs are reproducible for a given seed and thread count.
  *
  *  \sa Beagle::FltVec::MutationGaussianOp, Beagle::QuasiRandom,
  *      Beagle::FltVec::InitGaussianQROp

@@ -80,15 +80,55 @@ Performance release. Programs written for 4.0.0 build unchanged against
   next selection outside parallel regions; invalidateRoulettes() clears both
   maps.
 
+- Parallel breeder mode
+  With OpenMP, the replacement strategies that breed through a breeder tree
+  (GenerationalOp, MuCommaLambdaOp, MuPlusLambdaOp, OversizeOp,
+  OneCommaLambdaAdaptedOp, EMO::NSGA2Op, CMA::MuWCommaLambdaCMAFltVecOp)
+  breed and evaluate their offspring in parallel, one context per thread
+  (new protected ReplacementStrategyOp::breedOffspring() and
+  canBreedInParallel()). Halls of fame are updated after the loop in
+  offspring order; counters are summed. The loop stays serial with one
+  thread, with a History component, when ec.omp.breed is 0 (new register
+  parameter in OpenMP builds, default 1), or when an operator of the tree
+  is not parallel-safe: new public virtuals BreederOp::isBreedParallelSafe()
+  (false by default; true for the library's selection, crossover, mutation,
+  evaluation and invalidation operators, false for AdaptBreedingProbaOp,
+  ES::AdaptOneFifthRuleOp, Coev::EvaluationOp and the quasi-random
+  mutations) and BreederOp::prepareParallelBreeding(). SteadyStateOp and
+  HierarchicalFairCompetitionOp stay serial.
+  Migration: a user operator that overrides breed() with state shared
+  between calls must override isBreedParallelSafe() to return false, or the
+  run must set ec.omp.breed to 0. Overrides of mate(), mutate() and
+  evaluate() were already called in parallel by the operator mode.
+
+- Even OpenMP split, reproducible quasi-random runs, LinGP context copies
+  The evaluation, crossover and mutation loops of the operator mode give
+  each thread one contiguous block (sizes differ by at most one) instead of
+  chunks of floor(n/T) with the remainder on thread 0. The quasi-random
+  mutations run serially (new protected virtual
+  EC::MutationOp::isOperateSerial()), so a STATIC run with them is
+  reproducible for a given seed and thread count (it was not in 4.0.0).
+  Copying a LinGP::Context copies its memories; LinGP::Memory gets an
+  optional cell allocator (setCellAllocator()), with which a copy clones its
+  cells (the lingp_symbreg example uses it).
+  Behaviour changes: with OpenMP STATIC, results of a fixed seed differ from
+  4.0.0 for breeder-mode configurations and for operator-mode loops whose
+  size is not a multiple of the thread count; they remain reproducible for a
+  given seed and thread count, one thread still gives the OpenMP NONE
+  results, and the NONE results are unchanged. (1,lambda) adapted reports
+  an offspring without a valid fitness after breeding the whole lambda.
+  OpenMP milestones list ec.omp.breed.
+
 - Seeded results
-  With a fixed seed, the example and configuration tests write the same
-  milestones and logs as 4.0.0 with Apple clang (OpenMP NONE) and with
-  g++-16 (OpenMP STATIC, 4 threads), the two builds compared, except the
-  quasi-random configurations under STATIC (not reproducible in 4.0.0
-  either) and coev_symbreg with g++ on arm64: g++ fuses floating-point
-  multiply-adds by default (-ffp-contract=fast), the inlined Object leaves
-  it more of them in the example's own arithmetic, and some fitness values
-  differ in the last bits; longer runs can then diverge.
+  With OpenMP NONE, a fixed seed gives the same milestones and logs as
+  4.0.0 with Apple clang. With g++ on arm64, some coev_symbreg fitness
+  values differ in the last bits: g++ fuses floating-point multiply-adds by
+  default (-ffp-contract=fast), and the inlined Object leaves it more of
+  them in the example's own arithmetic; longer runs can then diverge. With
+  OpenMP STATIC, results differ from 4.0.0 (parallel breeder mode, even
+  split) but remain reproducible for a given seed and thread count, the
+  quasi-random configurations included; over 30 seeds per example they are
+  statistically indistinguishable from 4.0.0 (two-sided Mann-Whitney test).
 
 4.0.0 (2026-12-18)
 

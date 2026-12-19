@@ -319,11 +319,13 @@ void MutationOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent
 
 /*!
  *  \brief Tells whether breed() can be called from several threads at once.
- *  \return True: breed() writes only its context and the individual it mutates,
- *    and mutate() is already called concurrently by operate(). See
+ *  \return True unless isOperateSerial() is true: breed() writes only its context
+ *    and the individual it mutates, and mutate() is already called concurrently by
+ *    operate(). An operator that must run serially in operate() (the quasi-random
+ *    mutations) runs serially in a breeder tree too. See
  *    Beagle::BreederOp::isBreedParallelSafe().
  */
 bool MutationOp::isBreedParallelSafe() const
 {
-	return true;
+	return !isOperateSerial();
 }
