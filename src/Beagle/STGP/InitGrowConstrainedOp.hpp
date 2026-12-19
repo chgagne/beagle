@@ -157,11 +157,11 @@ protected:
 
 private:
 
-	unsigned int initConstrainedSubTreeGrow(GP::Tree&         ioTree,
-	                                        GP::PrimitiveSet& ioPrimitSet,
-	                                        unsigned int      inMinDepth,
-	                                        unsigned int      inMaxDepth,
-	                                        GP::Context&      ioContext) const;
+	unsigned int initConstrainedSubTreeGrowInSet(GP::Tree&         ioTree,
+	                                             GP::PrimitiveSet& ioPrimitSet,
+	                                             unsigned int      inMinDepth,
+	                                             unsigned int      inMaxDepth,
+	                                             GP::Context&      ioContext) const;
 };
 
 }

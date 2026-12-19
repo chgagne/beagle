@@ -142,10 +142,10 @@ protected:
 
 private:
 
-	unsigned int initSubTreeFull(GP::Tree&         ioTree,
-	                             GP::PrimitiveSet& ioPrimitSet,
-	                             unsigned int      inSubTreeDepth,
-	                             GP::Context&      ioContext) const;
+	unsigned int initSubTreeFullInSet(GP::Tree&         ioTree,
+	                                  GP::PrimitiveSet& ioPrimitSet,
+	                                  unsigned int      inSubTreeDepth,
+	                                  GP::Context&      ioContext) const;
 };
 
 }

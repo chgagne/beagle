@@ -74,10 +74,10 @@ STGP::InitFullConstrainedOp::InitFullConstrainedOp(std::string inReproProbaName,
  *  are tried for the subtree's root, each with a full search below it. The
  *  failures are logged at the debug level.
  */
-unsigned int STGP::InitFullConstrainedOp::initConstrainedSubTreeFull(GP::Tree&         ioTree,
-                                                                     GP::PrimitiveSet& ioPrimitSet,
-                                                                     unsigned int      inSubTreeDepth,
-                                                                     GP::Context&      ioContext) const
+unsigned int STGP::InitFullConstrainedOp::initConstrainedSubTreeFullInSet(GP::Tree&         ioTree,
+                                                                          GP::PrimitiveSet& ioPrimitSet,
+                                                                          unsigned int      inSubTreeDepth,
+                                                                          GP::Context&      ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	Beagle_AssertM(inSubTreeDepth > 0);
@@ -138,7 +138,7 @@ unsigned int STGP::InitFullConstrainedOp::initConstrainedSubTreeFull(GP::Tree&  
 			bool         lGoodInit = true;
 			for(unsigned int i = 0; i < lPrimit->getNumberArguments(); i++) {
 				unsigned int lArgSubTreeSize =
-					initConstrainedSubTreeFull(ioTree, ioPrimitSet, inSubTreeDepth - 1, ioContext);
+					initConstrainedSubTreeFullInSet(ioTree, ioPrimitSet, inSubTreeDepth - 1, ioContext);
 				if(lArgSubTreeSize == 0) {
 					for(unsigned int j = 1; j < lSubTreeSize; j++) ioTree.pop_back();
 					lGoodInit = false;
@@ -181,7 +181,7 @@ unsigned int STGP::InitFullConstrainedOp::initConstrainedSubTreeFull(GP::Tree&  
                                                                      GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
-	return initConstrainedSubTreeFull(ioTree, ioTree.getPrimitiveSet(ioContext), inSubTreeDepth, ioContext);
+	return initConstrainedSubTreeFullInSet(ioTree, ioTree.getPrimitiveSet(ioContext), inSubTreeDepth, ioContext);
 	Beagle_StackTraceEndM();
 }
 
@@ -247,7 +247,7 @@ unsigned int STGP::InitFullConstrainedOp::initTree(GP::Tree& outTree,
 	const unsigned int lMaxRestarts = 1000;
 	GP::PrimitiveSet&  lPrimitSet = outTree.getPrimitiveSet(ioContext);
 	for(unsigned int lRestart = 0; lRestart < lMaxRestarts; ++lRestart) {
-		const unsigned int lSubTreeSize = initConstrainedSubTreeFull(outTree, lPrimitSet, lDepth, ioContext);
+		const unsigned int lSubTreeSize = initConstrainedSubTreeFullInSet(outTree, lPrimitSet, lDepth, ioContext);
 		if(lSubTreeSize != 0) return lSubTreeSize;
 	}
 	std::ostringstream lOSS;

@@ -58,16 +58,27 @@ Performance release. Programs written for 4.0.0 build unchanged against
   Beagle::Pointer and PointerT have move operations (noexcept), so handles
   move without touching reference counts in containers, sorts and GP tree
   nodes; the Context handle setters and the crossover templates move or
-  swap. Vector, SA-ES and LinGP operators read the randomizer and their
-  probabilities once per call and take genotypes by reference.
+  swap. Vector and SA-ES operators read the randomizer and their
+  probabilities once per call and take genotypes by reference;
+  LinGP::Program::interpret() swaps the program into the context instead of
+  copying handles (new LinGP::Context::swapGenotypeHandle()).
   GP::PrimitiveSet::select() reads stable roulettes without the global
-  critical section (new protected member mStableRoulettes, published
-  outside parallel regions); the GP and STGP initialization operators look
-  the primitive set up once per tree.
+  critical section (new protected member mStableRoulettes and typedef
+  StableRouletteMap, published outside parallel regions; new protected
+  invalidateRoulettes(), which insert() and readWithContext() call); the GP
+  and STGP initialization operators look the primitive set up once per
+  tree.
   Behaviour changes: a handle moved from is NULL. LinGP::Program::interpret()
   restores the context's genotype, genotype index and execution index after
   a throwing instruction; in Debug builds, a context without an individual
-  there throws Beagle::RunTimeException instead of an assertion.
+  there throws Beagle::RunTimeException instead of an assertion. A
+  primitive set must not be shared by Systems that run at the same time in
+  different threads (select() publishes roulettes without a lock; sharing
+  already raced on the per-thread values of tokens in 4.0.0). A subclass
+  of GP::PrimitiveSet that changes primitives or biases through the
+  protected members and clears mRoulettes still gets the new weights at the
+  next selection outside parallel regions; invalidateRoulettes() clears both
+  maps.
 
 - Seeded results
   With a fixed seed, the example and configuration tests write the same

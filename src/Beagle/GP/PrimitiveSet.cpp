@@ -136,6 +136,24 @@ void GP::PrimitiveSet::setNumberOfThreads(unsigned int inCount)
 
 
 /*!
+ *  \brief Discards every roulette, built and published, so that the next selections
+ *    rebuild them from the current primitives and biases.
+ *
+ *  insert() and readWithContext() call it. A subclass that changes the primitives
+ *  or the biases through the protected members calls it too (clearing mRoulettes
+ *  alone is enough outside parallel regions, as in 4.0.0). Call it only outside
+ *  parallel regions: select() reads mStableRoulettes without a lock.
+ */
+void GP::PrimitiveSet::invalidateRoulettes()
+{
+	Beagle_StackTraceBeginM();
+	mRoulettes.clear();
+	mStableRoulettes.clear();
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Copies every stable roulette of mRoulettes that is not yet published into
  *    mStableRoulettes.
  *
@@ -183,8 +201,7 @@ void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive, double inBias)
 	mNames[inPrimitive->getName()] = inPrimitive;
 	mSelectionBiases.push_back(inBias);
 	// The cached roulettes do not hold the new primitive: rebuild them at the next selection.
-	mRoulettes.clear();
-	mStableRoulettes.clear();
+	invalidateRoulettes();
 	Beagle_StackTraceEndM();
 }
 
@@ -213,10 +230,17 @@ GP::Primitive::Handle GP::PrimitiveSet::select(unsigned int inNumberArguments,
 {
 	Beagle_StackTraceBeginM();
 	// Lock-free path: mStableRoulettes is written only outside parallel regions.
-	StableRouletteMap::const_iterator lPublished = mStableRoulettes.find(inNumberArguments);
+	StableRouletteMap::iterator lPublished = mStableRoulettes.find(inNumberArguments);
 	if(lPublished != mStableRoulettes.end()) {
-		if(lPublished->second.empty()) return Primitive::Handle(NULL);
-		return (*this)[lPublished->second.select(ioContext.getSystem().getRandomizer())];
+		// Outside a parallel region, a copy whose roulette is gone from mRoulettes (a
+		// subclass cleared it to force a rebuild, as 4.0.0 allowed) is dropped and the
+		// roulette is rebuilt below, as in 4.0.0.
+		if(!inParallelRegion() && (mRoulettes.find(inNumberArguments) == mRoulettes.end())) {
+			mStableRoulettes.erase(lPublished);
+		} else {
+			if(lPublished->second.empty()) return Primitive::Handle(NULL);
+			return (*this)[lPublished->second.select(ioContext.getSystem().getRandomizer())];
+		}
 	}
 
 	bool               lEmpty = false;
@@ -349,8 +373,7 @@ void GP::PrimitiveSet::readWithContext(Beagle::XML::ConstIterator inIter, GP::Co
 	clear();
 	mSelectionBiases.clear();
 	mNames.clear();
-	mRoulettes.clear();
-	mStableRoulettes.clear();
+	invalidateRoulettes();
 
 	// Read primitives from XML file.
 	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {

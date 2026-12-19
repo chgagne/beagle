@@ -93,11 +93,11 @@ void GP::InitGrowOp::registerParams(Beagle::System& ioSystem)
  *
  *  Recursive; see the class description.
  */
-unsigned int GP::InitGrowOp::initSubTreeGrow(GP::Tree&         ioTree,
-                                             GP::PrimitiveSet& ioPrimitSet,
-                                             unsigned int      inMinDepth,
-                                             unsigned int      inMaxDepth,
-                                             GP::Context&      ioContext) const
+unsigned int GP::InitGrowOp::initSubTreeGrowInSet(GP::Tree&         ioTree,
+                                                  GP::PrimitiveSet& ioPrimitSet,
+                                                  unsigned int      inMinDepth,
+                                                  unsigned int      inMaxDepth,
+                                                  GP::Context&      ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	Beagle_AssertM(inMaxDepth >= inMinDepth);
@@ -138,7 +138,7 @@ unsigned int GP::InitGrowOp::initSubTreeGrow(GP::Tree&         ioTree,
 	unsigned int lMinDepth = (inMinDepth > 1) ? (inMinDepth - 1) : 1;
 	ioContext.pushCallStack(lNodeIndex);
 	for(unsigned int i = 0; i < ioTree[lNodeIndex].mPrimitive->getNumberArguments(); i++) {
-		lSubTreeSize += initSubTreeGrow(ioTree, ioPrimitSet, lMinDepth, inMaxDepth - 1, ioContext);
+		lSubTreeSize += initSubTreeGrowInSet(ioTree, ioPrimitSet, lMinDepth, inMaxDepth - 1, ioContext);
 	}
 	ioContext.popCallStack();
 	ioTree[lNodeIndex].mSubTreeSize = lSubTreeSize;
@@ -163,7 +163,7 @@ unsigned int GP::InitGrowOp::initSubTreeGrow(GP::Tree&    ioTree,
                                              GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
-	return initSubTreeGrow(ioTree, ioTree.getPrimitiveSet(ioContext), inMinDepth, inMaxDepth, ioContext);
+	return initSubTreeGrowInSet(ioTree, ioTree.getPrimitiveSet(ioContext), inMinDepth, inMaxDepth, ioContext);
 	Beagle_StackTraceEndM();
 }
 
@@ -206,6 +206,6 @@ unsigned int GP::InitGrowOp::initTree(GP::Tree&    outTree,
 			std::string(" and minimum depth ") + uint2str(inMinDepth) + std::string(") to initialize the ") +
 			uint2ordinal(ioContext.getGenotypeIndex() + 1) + std::string(" tree"));
 
-	return initSubTreeGrow(outTree, outTree.getPrimitiveSet(ioContext), inMinDepth, inMaxDepth, ioContext);
+	return initSubTreeGrowInSet(outTree, outTree.getPrimitiveSet(ioContext), inMinDepth, inMaxDepth, ioContext);
 	Beagle_StackTraceEndM();
 }
