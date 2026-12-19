@@ -231,3 +231,53 @@ TEST_CASE("A hall-of-fame that is not full accepts a worse individual")
 	CHECK(Beagle::castHandleT<Beagle::EC::FitnessSimple>(lHoF[0].mIndividual->getFitness())->getValue() == 5.0);
 	CHECK(Beagle::castHandleT<Beagle::EC::FitnessSimple>(lHoF[2].mIndividual->getFitness())->getValue() == 3.0);
 }
+
+#if !defined(BEAGLE_HAVE_OPENMP)
+namespace
+{
+
+// A group evaluation: evaluating individual i also gives individual i+1 a valid
+// fitness, as a pairwise evaluator may do. Counts its calls.
+class PairEvalOp : public Beagle::EvaluationOp
+{
+public:
+	PairEvalOp() :
+		Beagle::EvaluationOp("PairEvalOp")
+	{ }
+	Beagle::Fitness::Handle evaluate(Beagle::Individual&, Beagle::Context& ioContext) override
+	{
+		++mCalls;
+		const unsigned int lNext = ioContext.getIndividualIndex() + 1;
+		Beagle::Deme&      lDeme = ioContext.getDeme();
+		if(lNext < lDeme.size()) {
+			Beagle::Fitness::Handle lFitness = new Beagle::EC::FitnessSimple(1.0);
+			lFitness->setValid();
+			lDeme[lNext]->setFitness(lFitness);
+		}
+		return new Beagle::EC::FitnessSimple(0.0);
+	}
+	unsigned int mCalls = 0;
+};
+
+} // namespace
+
+TEST_CASE("Without OpenMP, operate() skips an individual that an earlier evaluation made valid (as in 4.0.0)")
+{
+	Beagle::System::Handle lSystem = makeSystem();
+	PairEvalOp             lEval;
+	lEval.registerParams(*lSystem);
+	setUInt(*lSystem, "ec.hof.vivasize", 0);
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	Beagle::Deme::Handle     lDeme = makeDeme(10);
+	lVivarium->push_back(lDeme);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setVivariumHandle(lVivarium);
+	lContext.setDemeHandle(lDeme);
+	lContext.setDemeIndex(0);
+	lContext.setGeneration(0);
+	lEval.operate(*lDeme, lContext);
+	CHECK(lEval.mCalls == 5);
+	CHECK(lContext.getProcessedDeme() == 5);
+}
+#endif

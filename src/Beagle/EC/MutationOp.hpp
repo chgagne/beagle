@@ -173,7 +173,9 @@ protected:
 	 *  would otherwise depend on the order in which the threads reach the critical
 	 *  section, and a run would not be reproducible. The loop then runs with a
 	 *  team of one thread, the first thread's context and randomizer, in index
-	 *  order. It does not change breed(), which the breeder calls.
+	 *  order. isBreedParallelSafe() follows it: such an operator is also bred
+	 *  serially by a replacement strategy (the whole breeder tree then breeds in
+	 *  the calling thread).
 	 */
 	virtual bool isOperateSerial() const
 	{

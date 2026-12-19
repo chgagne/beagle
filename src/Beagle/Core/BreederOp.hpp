@@ -215,9 +215,13 @@ protected:
 
 	static bool                isBreedingInParallel();
 	static ParallelBreedState* getParallelBreedState();
-	static void                setParallelBreedState(ParallelBreedState* inState);
 	static Context*            acquireScratchContext(const Context& inOriginal);
 	static void                releaseScratchContext();
+
+private:
+
+	// Only ReplacementStrategyOp::breedOffspring() sets the thread's state.
+	static void setParallelBreedState(ParallelBreedState* inState);
 
 	friend class ReplacementStrategyOp;
 };
