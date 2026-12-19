@@ -53,8 +53,8 @@ GP::InitFullOp::InitFullOp(std::string inReproProbaName, std::string inName) :
 
 /*!
  *  \brief Appends a full subtree of a given depth at the end of a tree.
- *  \param ioTree Tree that receives the nodes, in prefix order; its primitive set
- *    is used.
+ *  \param ioTree Tree that receives the nodes, in prefix order.
+ *  \param ioPrimitSet The tree's primitive set, looked up once per tree by the caller.
  *  \param inSubTreeDepth Depth of the subtree, at least 1 (checked in Debug builds
  *    only); 1 gives a single leaf.
  *  \param ioContext GP context, passed to the primitive set and the primitives;
@@ -66,13 +66,14 @@ GP::InitFullOp::InitFullOp(std::string inReproProbaName, std::string inName) :
  *
  *  Recursive; see the class description.
  */
-unsigned int GP::InitFullOp::initSubTreeFull(GP::Tree&    ioTree,
-                                             unsigned int inSubTreeDepth,
-                                             GP::Context& ioContext) const
+unsigned int GP::InitFullOp::initSubTreeFull(GP::Tree&         ioTree,
+                                             GP::PrimitiveSet& ioPrimitSet,
+                                             unsigned int      inSubTreeDepth,
+                                             GP::Context&      ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	Beagle_AssertM(inSubTreeDepth > 0);
-	GP::PrimitiveSet&     lPrimitSet = ioTree.getPrimitiveSet(ioContext);
+	GP::PrimitiveSet&     lPrimitSet = ioPrimitSet;
 	GP::Primitive::Handle lPrimit = NULL;
 	if(inSubTreeDepth == 1) {
 		lPrimit = lPrimitSet.select(GP::Primitive::eTerminal, ioContext);
@@ -98,11 +99,30 @@ unsigned int GP::InitFullOp::initSubTreeFull(GP::Tree&    ioTree,
 	unsigned int lSubTreeSize = 1;
 	ioContext.pushCallStack(lNodeIndex);
 	for(unsigned int i = 0; i < ioTree[lNodeIndex].mPrimitive->getNumberArguments(); i++) {
-		lSubTreeSize += initSubTreeFull(ioTree, inSubTreeDepth - 1, ioContext);
+		lSubTreeSize += initSubTreeFull(ioTree, ioPrimitSet, inSubTreeDepth - 1, ioContext);
 	}
 	ioContext.popCallStack();
 	ioTree[lNodeIndex].mSubTreeSize = lSubTreeSize;
 	return lSubTreeSize;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Same as the overload that takes the primitive set, with the tree's
+ *    primitive set (Beagle::GP::Tree::getPrimitiveSet()).
+ *  \param ioTree Tree the subtree is appended to.
+ *  \param inSubTreeDepth As in the overload.
+ *  \param ioContext Context, as in the overload.
+ *  \return As the overload.
+ *  \throw Beagle::RunTimeException If the system has no primitive super set, or as the overload.
+ */
+unsigned int GP::InitFullOp::initSubTreeFull(GP::Tree&    ioTree,
+                                             unsigned int inSubTreeDepth,
+                                             GP::Context& ioContext) const
+{
+	Beagle_StackTraceBeginM();
+	return initSubTreeFull(ioTree, ioTree.getPrimitiveSet(ioContext), inSubTreeDepth, ioContext);
 	Beagle_StackTraceEndM();
 }
 
@@ -134,6 +154,6 @@ unsigned int GP::InitFullOp::initTree(GP::Tree& outTree,
 			uint2str(lDepth) + std::string(") to initialize the ") +
 			uint2ordinal(ioContext.getGenotypeIndex() + 1) + std::string(" tree."));
 
-	return initSubTreeFull(outTree, lDepth, ioContext);
+	return initSubTreeFull(outTree, outTree.getPrimitiveSet(ioContext), lDepth, ioContext);
 	Beagle_StackTraceEndM();
 }
