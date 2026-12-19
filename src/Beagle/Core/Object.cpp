@@ -41,65 +41,23 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Constructs an object with a reference count of 0.
- */
-Object::Object() :
-	mRefCounter(0)
-{ }
-
-
-/*!
- *  \brief Constructs a copy; the reference count of the copy starts at 0.
- *  \param inOriginal Object copied; Object itself has nothing to copy from it.
- */
-Object::Object(const Object&) :
-	mRefCounter(0)
-{ }
-
-
-/*!
- *  \brief Destroys the object; in Debug builds, checks that no pointer refers to it.
+ *  \brief Throws if a pointer still refers to the object being destroyed.
+ *  \throw Beagle::InternalException If the reference count is not 0.
  *
- *  An object deleted while pointers still refer to it (deleted by hand, or
- *  living on the stack after being put into a handle) is a programming error.
- *  Debug builds detect it here and throw Beagle::InternalException; since a
- *  destructor is implicitly \c noexcept, the throw ends the program with
- *  std::terminate. Release builds do not check.
+ *  Called by the destructor in Debug builds only (BEAGLE_NDEBUG not defined).
+ *  It is defined in every build, so that a Debug program can use a Release
+ *  library. The throw passes through the destructor, which is implicitly
+ *  \c noexcept: the program ends with std::terminate, as in 4.0.0.
  */
-// In Debug builds the destructor throws if the reference counter is not zero. It
-// is implicitly noexcept, so this ends in std::terminate: kept as is, and the
-// compiler's warning about it is silenced here only.
-#if defined(__clang__)
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wexceptions"
-#endif
-Object::~Object()
+void Object::checkNoReferenceAtDestruction() const
 {
 	Beagle_StackTraceBeginM();
-#ifndef BEAGLE_NDEBUG
 	if(mRefCounter != 0) {
 		std::string lMessage = "Reference counter of actual object is non-zero (value: ";
 		lMessage += int2str(mRefCounter.load());
 		lMessage += ")";
 		throw Beagle_InternalExceptionM(lMessage);
 	}
-#endif // BEAGLE_NDEBUG
-	Beagle_StackTraceEndM();
-}
-#if defined(__clang__)
-#pragma clang diagnostic pop
-#endif
-
-
-/*!
- *  \brief Assigns an object; the reference count of this object is kept.
- *  \param inOriginal Object assigned; Object itself has nothing to copy from it.
- *  \return This object.
- */
-Object& Object::operator=(const Object&)
-{
-	Beagle_StackTraceBeginM();
-	return *this;
 	Beagle_StackTraceEndM();
 }
 

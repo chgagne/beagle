@@ -166,20 +166,13 @@ public:
 	 *  \throw Beagle::GP::MaxTimeExecutionException If an allowed time greater than 0
 	 *    is set and the timer is past it.
 	 *
-	 *  Does nothing when the allowed time is 0 (no limit).
+	 *  Does nothing when the allowed time is 0 (no limit). Only that test is
+	 *  inline; the timer is read in an out-of-line member.
 	 */
 	inline void checkExecutionTime() const
 	{
 		Beagle_StackTraceBeginM();
-		if(mAllowedExecutionTime > 0.0) {
-			const double lTimeElapsed = mExecutionTimer.getValue();
-			if(lTimeElapsed > mAllowedExecutionTime) {
-				throw GP::MaxTimeExecutionException(
-					std::string("Elapsed for the individual execution is more than allowed time"),
-					lTimeElapsed,
-					mAllowedExecutionTime);
-			}
-		}
+		if(mAllowedExecutionTime > 0.0) checkExecutionTimeLimit();
 		Beagle_StackTraceEndM();
 	}
 
@@ -400,12 +393,7 @@ public:
 	inline void incrementNodesExecuted()
 	{
 		Beagle_StackTraceBeginM();
-		if((++mNodesExecutionCount) > mAllowedNodesExecution) {
-			throw Beagle::GP::MaxNodesExecutionException(
-				std::string("Number of GP nodes executed exceeded maximum allowed"),
-				mNodesExecutionCount,
-				mAllowedNodesExecution);
-		}
+		if((++mNodesExecutionCount) > mAllowedNodesExecution) throwMaxNodesExecution();
 		Beagle_StackTraceEndM();
 	}
 
@@ -467,6 +455,22 @@ public:
 	}
 
 	/*!
+	 *  \brief Exchanges the context's current tree with a handle, without changing any reference count.
+	 *  \param ioHandle Handle that receives the context's current tree (NULL if
+	 *    none is set) and gives the new current tree.
+	 *
+	 *  GP::Individual::run() and GP::ADF::invoke() save and restore the current
+	 *  tree with two swaps, where getGenotypeHandle() and setGenotypeHandle() would
+	 *  update the tree's reference count about ten times per run. The genotype
+	 *  index is not changed. Like getGenotypeHandle(), it assumes that the
+	 *  context's genotype, if any, is a Beagle::GP::Tree (unchecked).
+	 */
+	inline void swapGenotypeHandle(GP::Tree::Handle& ioHandle) noexcept
+	{
+		mGenotypeHandle.Beagle::Pointer::swap(ioHandle);
+	}
+
+	/*!
 	 *  \brief Sets the current individual.
 	 *  \param inIndividualHandle Handle to the individual. The individual index is
 	 *    set separately (Beagle::Context::setIndividualIndex()).
@@ -488,6 +492,11 @@ public:
 		mNodesExecutionCount = inNodesExecutionCount;
 		Beagle_StackTraceEndM();
 	}
+
+private:
+
+	void              checkExecutionTimeLimit() const;
+	[[noreturn]] void throwMaxNodesExecution() const;
 
 protected:
 

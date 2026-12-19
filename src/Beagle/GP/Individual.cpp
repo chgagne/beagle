@@ -39,6 +39,45 @@
 using namespace Beagle;
 
 
+namespace
+{
+
+/*
+ *  Puts a tree and its index in a GP context for the length of a scope, and
+ *  restores the previous ones when the scope ends, also when an exception goes
+ *  through. The trees are exchanged with GP::Context::swapGenotypeHandle(), so
+ *  no reference count changes.
+ */
+class GenotypeScope
+{
+public:
+	GenotypeScope(Beagle::GP::Context& ioContext, Beagle::GP::Tree::Handle& ioTree, unsigned int inIndex) :
+		mContext(ioContext),
+		mTree(ioTree),
+		mOldIndex(ioContext.getGenotypeIndex())
+	{
+		mContext.swapGenotypeHandle(mTree);
+		mContext.setGenotypeIndex(inIndex);
+	}
+
+	~GenotypeScope()
+	{
+		mContext.swapGenotypeHandle(mTree);
+		mContext.setGenotypeIndex(mOldIndex);
+	}
+
+	GenotypeScope(const GenotypeScope&) = delete;
+	GenotypeScope& operator=(const GenotypeScope&) = delete;
+
+private:
+	Beagle::GP::Context&      mContext;   // Context changed.
+	Beagle::GP::Tree::Handle& mTree;      // The tree put in, then the context's previous tree.
+	unsigned int              mOldIndex;  // Context's previous genotype index.
+};
+
+}
+
+
 /*!
  *  \brief Constructs a GP individual with a given number of tree handles.
  *  \param inN Number of trees.
@@ -242,9 +281,11 @@ const std::string& GP::Individual::getType() const
  *  counts the root, resets the execution timer, pushes the root (node 0) on the
  *  call stack, executes the root primitive (which executes its children through
  *  Beagle::GP::Primitive::getArgument()), pops the root, checks the elapsed time,
- *  and restores the context's previous genotype. The other trees are executed
- *  only when tree 0 calls them. If an exception is thrown, the call stack and the
- *  genotype are left as they were at that point.
+ *  and restores the context's previous genotype and genotype index. The other
+ *  trees are executed only when tree 0 calls them. If an exception is thrown, the
+ *  previous genotype and genotype index are restored too (since 4.1.0; 4.0.0 left
+ *  them as they were at that point), and the call stack is left as it was at that
+ *  point.
  */
 void GP::Individual::run(GP::Datum& outResult, GP::Context& ioContext)
 {
@@ -259,10 +300,8 @@ void GP::Individual::run(GP::Datum& outResult, GP::Context& ioContext)
 	}
 	if(empty()) throw Beagle_ObjectExceptionM("Could not interpret, individual has no trees!");
 	if((*this)[0]->empty()) throw Beagle_ObjectExceptionM("Could not interpret, 1st tree is empty!");
-	Tree::Handle lOldTreeHandle = ioContext.getGenotypeHandle();
-	unsigned int lOldTreeIndex = ioContext.getGenotypeIndex();
-	ioContext.setGenotypeIndex(0);
-	ioContext.setGenotypeHandle((*this)[0]);
+	Tree::Handle  lTree = (*this)[0];
+	GenotypeScope lGenotypeScope(ioContext, lTree, 0);
 	Beagle_LogVerboseM(
 		ioContext.getSystem().getLogger(),
 		std::string("Running the ") + uint2ordinal(ioContext.getIndividualIndex() + 1) +
@@ -288,8 +327,6 @@ void GP::Individual::run(GP::Datum& outResult, GP::Context& ioContext)
 		ioContext.getSystem().getLogger(),
 		std::string("Result of executing the ") + uint2ordinal(ioContext.getIndividualIndex() + 1) +
 			std::string(" individual: ") + outResult.serialize());
-	ioContext.setGenotypeIndex(lOldTreeIndex);
-	ioContext.setGenotypeHandle(lOldTreeHandle);
 	Beagle_StackTraceEndM();
 }
 

@@ -303,6 +303,23 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
+	/*!
+	 *  \brief Exchanges the objects of two pointers, without changing any reference count.
+	 *  \param ioOther Pointer that receives this pointer's object and gives its own.
+	 *
+	 *  Each object keeps the same number of pointers to it, so the two plain
+	 *  pointers are exchanged and no count is touched (no atomic operation). Used
+	 *  to save and restore a handle where a copy and an assignment would cost four
+	 *  count updates. A typed handle (Beagle::PointerT) has its own swap, which
+	 *  only takes a handle of the same type.
+	 */
+	inline void swap(Pointer& ioOther) noexcept
+	{
+		Object* lObjectPointer = mObjectPointer;
+		mObjectPointer = ioOther.mObjectPointer;
+		ioOther.mObjectPointer = lObjectPointer;
+	}
+
 private:
 
 	Object* mObjectPointer;  //!< Object pointed to, or NULL; counted in its reference count.
