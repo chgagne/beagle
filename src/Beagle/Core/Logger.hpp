@@ -64,16 +64,23 @@
  *  \param inLog Message: one value, or several joined with `<<`.
  *  \ingroup Sys
  *
- *  Builds a Beagle::Logger::Entry, streams the message into it with `<<` (so
+ *  Tests Beagle::Logger::isLogged() first: when no device shows \p inLevel, the
+ *  macro does nothing more, and \p inLog is not evaluated (since 4.1.0; before,
+ *  its operands were evaluated and the entry discarded them). Otherwise it
+ *  builds a Beagle::Logger::Entry, streams the message into it with `<<` (so
  *  that \p inLog can chain several values, as in `"Size " << lSize`), and lets the
  *  entry write the line when it goes out of scope at the end of the macro's
  *  block. Before the logger is initialized the message is buffered; see
- *  Beagle::Logger.
+ *  Beagle::Logger. \p ioLogger and \p inLevel are evaluated once.
  */
 #define Beagle_LogM(ioLogger, inLevel, inLog) \
 	{ \
-		Beagle::Logger::Entry lEntry(ioLogger, inLevel, __FILE__, __PRETTY_FUNCTION__); \
-		lEntry << inLog; \
+		Beagle::Logger&                lBeagleLogger = (ioLogger); \
+		const Beagle::Logger::LogLevel lBeagleLevel = (inLevel); \
+		if(lBeagleLogger.isLogged(lBeagleLevel)) { \
+			Beagle::Logger::Entry lEntry(lBeagleLogger, lBeagleLevel, __FILE__, __PRETTY_FUNCTION__); \
+			lEntry << inLog; \
+		} \
 	}
 
 /*!
@@ -106,8 +113,11 @@
  */
 #define Beagle_LogBasicM(ioLogger, inLog) \
 	{ \
-		Beagle::Logger::Entry lEntry(ioLogger, Beagle::Logger::eBasic, __FILE__, __PRETTY_FUNCTION__); \
-		lEntry << inLog; \
+		Beagle::Logger& lBeagleLogger = (ioLogger); \
+		if(lBeagleLogger.isLogged(Beagle::Logger::eBasic)) { \
+			Beagle::Logger::Entry lEntry(lBeagleLogger, Beagle::Logger::eBasic, __FILE__, __PRETTY_FUNCTION__); \
+			lEntry << inLog; \
+		} \
 	}
 
 /*!
@@ -121,8 +131,11 @@
  */
 #define Beagle_LogStatsM(ioLogger, inLog) \
 	{ \
-		Beagle::Logger::Entry lEntry(ioLogger, Beagle::Logger::eStats, __FILE__, __PRETTY_FUNCTION__); \
-		lEntry << inLog; \
+		Beagle::Logger& lBeagleLogger = (ioLogger); \
+		if(lBeagleLogger.isLogged(Beagle::Logger::eStats)) { \
+			Beagle::Logger::Entry lEntry(lBeagleLogger, Beagle::Logger::eStats, __FILE__, __PRETTY_FUNCTION__); \
+			lEntry << inLog; \
+		} \
 	}
 
 /*!
@@ -136,8 +149,11 @@
  */
 #define Beagle_LogInfoM(ioLogger, inLog) \
 	{ \
-		Beagle::Logger::Entry lEntry(ioLogger, Beagle::Logger::eInfo, __FILE__, __PRETTY_FUNCTION__); \
-		lEntry << inLog; \
+		Beagle::Logger& lBeagleLogger = (ioLogger); \
+		if(lBeagleLogger.isLogged(Beagle::Logger::eInfo)) { \
+			Beagle::Logger::Entry lEntry(lBeagleLogger, Beagle::Logger::eInfo, __FILE__, __PRETTY_FUNCTION__); \
+			lEntry << inLog; \
+		} \
 	}
 
 /*!
@@ -151,8 +167,11 @@
  */
 #define Beagle_LogDetailedM(ioLogger, inLog) \
 	{ \
-		Beagle::Logger::Entry lEntry(ioLogger, Beagle::Logger::eDetailed, __FILE__, __PRETTY_FUNCTION__); \
-		lEntry << inLog; \
+		Beagle::Logger& lBeagleLogger = (ioLogger); \
+		if(lBeagleLogger.isLogged(Beagle::Logger::eDetailed)) { \
+			Beagle::Logger::Entry lEntry(lBeagleLogger, Beagle::Logger::eDetailed, __FILE__, __PRETTY_FUNCTION__); \
+			lEntry << inLog; \
+		} \
 	}
 
 /*!
@@ -166,8 +185,11 @@
  */
 #define Beagle_LogTraceM(ioLogger, inLog) \
 	{ \
-		Beagle::Logger::Entry lEntry(ioLogger, Beagle::Logger::eTrace, __FILE__, __PRETTY_FUNCTION__); \
-		lEntry << inLog; \
+		Beagle::Logger& lBeagleLogger = (ioLogger); \
+		if(lBeagleLogger.isLogged(Beagle::Logger::eTrace)) { \
+			Beagle::Logger::Entry lEntry(lBeagleLogger, Beagle::Logger::eTrace, __FILE__, __PRETTY_FUNCTION__); \
+			lEntry << inLog; \
+		} \
 	}
 
 /*!
@@ -184,8 +206,11 @@
 #ifndef BEAGLE_NDEBUG
 #define Beagle_LogVerboseM(ioLogger, inLog) \
 	{ \
-		Beagle::Logger::Entry lEntry(ioLogger, Beagle::Logger::eVerbose, __FILE__, __PRETTY_FUNCTION__); \
-		lEntry << inLog; \
+		Beagle::Logger& lBeagleLogger = (ioLogger); \
+		if(lBeagleLogger.isLogged(Beagle::Logger::eVerbose)) { \
+			Beagle::Logger::Entry lEntry(lBeagleLogger, Beagle::Logger::eVerbose, __FILE__, __PRETTY_FUNCTION__); \
+			lEntry << inLog; \
+		} \
 	}
 #else  // BEAGLE_NDEBUG
 #define Beagle_LogVerboseM(ioLogger, inLog)
@@ -206,8 +231,11 @@
 #if defined(BEAGLE_FULL_DEBUG) && !defined(BEAGLE_NDEBUG)
 #define Beagle_LogDebugM(ioLogger, inLog) \
 	{ \
-		Beagle::Logger::Entry lEntry(ioLogger, Beagle::Logger::eDebug, __FILE__, __PRETTY_FUNCTION__); \
-		lEntry << inLog; \
+		Beagle::Logger& lBeagleLogger = (ioLogger); \
+		if(lBeagleLogger.isLogged(Beagle::Logger::eDebug)) { \
+			Beagle::Logger::Entry lEntry(lBeagleLogger, Beagle::Logger::eDebug, __FILE__, __PRETTY_FUNCTION__); \
+			lEntry << inLog; \
+		} \
 	}
 #else  // defined (BEAGLE_FULL_DEBUG) && ! defined (BEAGLE_NDEBUG)
 #define Beagle_LogDebugM(ioLogger, inLog)
@@ -399,6 +427,28 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
+	/*!
+	 *  \brief Returns whether a message of a level would be written or buffered.
+	 *  \param inLevel Level of the message.
+	 *  \return True if the logger is not initialized yet (the message is then
+	 *    buffered, whatever its level), or if the console level or the file level
+	 *    is at least \p inLevel; false if no device shows the level.
+	 *
+	 *  The Beagle_Log*M macros call it before they build a Logger::Entry, so that
+	 *  a message no device shows costs one test: neither the entry nor the
+	 *  message's operands are evaluated. It reads the current levels, so a level
+	 *  changed during the run (on the command line, by a configuration file or by
+	 *  Beagle::EC::RegisterReadOp) applies to the next message. It is the
+	 *  negation of the skipping condition of Logger::Entry.
+	 */
+	inline bool isLogged(unsigned int inLevel) const
+	{
+		Beagle_StackTraceBeginM();
+		if(isInitialized() == false) return true;
+		return (mConsoleLevel->getWrappedValue() >= inLevel) || (mFileLevel->getWrappedValue() >= inLevel);
+		Beagle_StackTraceEndM();
+	}
+
 	void         addToBuffer(std::string  inMessage,
 	                         unsigned int inLevel,
 	                         std::string  inFile,
@@ -487,9 +537,11 @@ namespace Beagle
  *  When the logger is initialized and neither device shows the entry's level,
  *  the entry is marked to skip: the `<<` operators return at once, without
  *  formatting their argument (an object is not serialized), and the destructor
- *  writes nothing. The expressions written in the macro's argument are still
- *  evaluated. Before initialization nothing is skipped, since the levels are not
- *  known yet.
+ *  writes nothing; the expressions streamed into it are still evaluated. The
+ *  Beagle_Log*M macros test the same condition with Beagle::Logger::isLogged()
+ *  before they build the entry, so their message is not evaluated at all; the
+ *  skipping matters for entries built directly. Before initialization nothing is
+ *  skipped, since the levels are not known yet.
  *
  *  \par Text and objects
  *  An entry is either a text line or one object. When an object is streamed into

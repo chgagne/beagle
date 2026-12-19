@@ -97,7 +97,10 @@ namespace XML
     \endverbatim
  *  So log entries reach the stream as they close, and an interrupted output holds
  *  complete elements. The stream is flushed after insertHeader() and after each
- *  closeTag() that prints something. PACC wrote each opening tag as soon as it
+ *  closeTag() that prints something, unless auto-flush is turned off with
+ *  setAutoFlush(false); the bytes written are the same either way, only the
+ *  flushes are left to the caller (Beagle::LoggerXML flushes once per message,
+ *  milestones are flushed when their file closes). PACC wrote each opening tag as soon as it
  *  was opened; this Streamer does not. Attributes must therefore be inserted
  *  before the element's opening tag is printed, that is, before an element
  *  inside it is printed (insertAttribute() throws otherwise). Destroying a Streamer
@@ -127,6 +130,9 @@ public:
 
 	void closeAll();
 	void closeTag();
+
+	bool getAutoFlush() const;
+	void setAutoFlush(bool inAutoFlush);
 
 	/*!
 	 *  \brief Returns the precision of the output stream.

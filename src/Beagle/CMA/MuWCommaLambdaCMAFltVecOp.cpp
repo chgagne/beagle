@@ -138,8 +138,8 @@ void CMA::MuWCommaLambdaCMAFltVecOp::generateChildren(Deme&         ioDeme,
 
 	Beagle_LogTraceM(
 		ioContext.getSystem().getLogger(),
-		std::string("Using CMA-ES (mu_w,lambda) replacement strategy to process the ") +
-			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
+		"Using CMA-ES (mu_w,lambda) replacement strategy to process the "
+	        << uint2ordinal(ioContext.getDemeIndex() + 1) << " deme");
 	Beagle_LogTraceM(ioContext.getSystem().getLogger(), (*this));
 	const Factory& lFactory = ioContext.getSystem().getFactory();
 
@@ -578,18 +578,18 @@ void CMA::MuWCommaLambdaCMAFltVecOp::updateValues(Deme&           ioDeme,
 	// Log updated parameters.
 	Beagle_LogTraceM(
 		ioContext.getSystem().getLogger(),
-		std::string("CMA-ES updated B matrix (principal components): ") + ioCMAValues.mB.serialize());
+		"CMA-ES updated B matrix (principal components): " << ioCMAValues.mB);
 	Beagle_LogTraceM(
 		ioContext.getSystem().getLogger(),
-		std::string("CMA-ES updated D vector (standard deviations): ") + ioCMAValues.mD.serialize());
+		"CMA-ES updated D vector (standard deviations): " << ioCMAValues.mD);
 	Beagle_LogTraceM(
 		ioContext.getSystem().getLogger(),
-		std::string("CMA-ES updated sigma: ") + ioCMAValues.mSigma.serialize());
+		"CMA-ES updated sigma: " << ioCMAValues.mSigma);
 	Beagle_LogVerboseM(
 		ioContext.getSystem().getLogger(),
-		std::string("CMA-ES updated p_c vector (covariance cumulation path): ") + ioCMAValues.mPC.serialize());
+		"CMA-ES updated p_c vector (covariance cumulation path): " << ioCMAValues.mPC);
 	Beagle_LogVerboseM(
 		ioContext.getSystem().getLogger(),
-		std::string("CMA-ES updated p_s vector (sigma cumulation path): ") + ioCMAValues.mPS.serialize());
+		"CMA-ES updated p_s vector (sigma cumulation path): " << ioCMAValues.mPS);
 	Beagle_StackTraceEndM();
 }
