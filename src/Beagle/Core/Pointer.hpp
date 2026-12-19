@@ -72,6 +72,12 @@ namespace Beagle
  *  A pointer built from a \c const \c Object* gives non-const access to the
  *  object: the constructor and the assignment cast the constness away.
  *
+ *  Moving a pointer (move constructor, move assignment, \c std::move) hands its
+ *  object over without touching the reference count and leaves the source NULL.
+ *  Code that reads a handle after passing it on as an rvalue therefore sees
+ *  NULL (before 4.1.0, Pointer had no move operations and the source kept its
+ *  object).
+ *
  *  \par Threading
  *  Reference counts are atomic, so pointers in different threads may point to
  *  the same object, be copied and be destroyed concurrently. One Pointer
@@ -107,6 +113,21 @@ public:
 	inline Pointer(const Pointer& inPointer) :
 		mObjectPointer((inPointer.getPointer() != NULL) ? (const_cast<Beagle::Object*>(inPointer.getPointer())->refer()) : NULL)
 	{ }
+
+	/*!
+	 *  \brief Constructs a pointer that takes the object of another one, without counting.
+	 *  \param ioPointer Pointer moved from; it is NULL afterwards.
+	 *
+	 *  The object keeps the same number of pointers to it, so its reference count
+	 *  is not touched (no atomic operation). A moved-from pointer is NULL; it may
+	 *  be assigned or destroyed. Containers and algorithms of the standard library
+	 *  (\c std::vector growth, \c std::sort, \c std::swap) use this constructor.
+	 */
+	inline Pointer(Pointer&& ioPointer) noexcept :
+		mObjectPointer(ioPointer.mObjectPointer)
+	{
+		ioPointer.mObjectPointer = NULL;
+	}
 
 	/*!
 	 *  \brief Releases the object, which is deleted if this was its last pointer.
@@ -164,6 +185,26 @@ public:
 		if(lOldPointer != NULL) lOldPointer->unrefer();
 		return *this;
 		Beagle_StackTraceEndM();
+	}
+
+	/*!
+	 *  \brief Takes the object of another pointer without counting it, releasing the current one.
+	 *  \param ioPointer Pointer moved from; it is NULL afterwards, unless it is this pointer.
+	 *  \return This pointer.
+	 *
+	 *  The object taken keeps its reference count; only the object released is
+	 *  unrefered (and deleted if that was its last pointer). It is unrefered after
+	 *  the move, so the assignment is safe when the object taken is owned only by
+	 *  the one released. Moving a pointer into itself changes nothing.
+	 */
+	inline Pointer& operator=(Pointer&& ioPointer) noexcept
+	{
+		if(this == &ioPointer) return *this;
+		Object* lOldPointer = mObjectPointer;
+		mObjectPointer = ioPointer.mObjectPointer;
+		ioPointer.mObjectPointer = NULL;
+		if(lOldPointer != NULL) lOldPointer->unrefer();
+		return *this;
 	}
 
 	/*!

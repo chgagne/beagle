@@ -28,15 +28,21 @@
 
 // 4.1.0 wave 1, task 1: Pointer::swap, the genotype save and restore of
 // GP::Individual::run and GP::ADF::invoke, and the protected division.
+// 4.1.0 wave 2, task 1: move operations on Pointer and PointerT, the moving
+// Context setters and the element exchange of the EC crossover templates.
 
 #include "doctest.h"
 
 #include "Beagle/Core.hpp"
 #include "Beagle/GP.hpp"
+#include "Beagle/LinGP.hpp"
 
+#include <algorithm>
 #include <climits>
 #include <functional>
 #include <string>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace
@@ -273,4 +279,291 @@ TEST_CASE("GP::DivideT on integers has zero bounds and protects only the divisio
 	CHECK(divide<Int, IntDivide>(Int(7), Int(0)).getWrappedValue() == 1);
 	CHECK(divide<Int, IntDivide>(Int(7), Int(-1)).getWrappedValue() == -7);
 	CHECK(divide<Int, IntDivide>(Int(-9), Int(3)).getWrappedValue() == -3);
+}
+
+TEST_CASE("Pointer and PointerT have noexcept move operations, and so do the structs that hold handles")
+{
+	CHECK(std::is_nothrow_move_constructible<Beagle::Pointer>::value);
+	CHECK(std::is_nothrow_move_assignable<Beagle::Pointer>::value);
+	CHECK(std::is_nothrow_move_constructible<Beagle::GP::Tree::Handle>::value);
+	CHECK(std::is_nothrow_move_assignable<Beagle::GP::Tree::Handle>::value);
+	CHECK(std::is_nothrow_move_constructible<Beagle::GP::Node>::value);
+	CHECK(std::is_nothrow_move_assignable<Beagle::GP::Node>::value);
+	CHECK(std::is_nothrow_move_constructible<Beagle::HallOfFame::Entry>::value);
+	CHECK(std::is_nothrow_move_assignable<Beagle::HallOfFame::Entry>::value);
+}
+
+TEST_CASE("Pointer move construction and move assignment steal the object without counting")
+{
+	Beagle::Pointer lSource = new Beagle::Object;
+	Beagle::Object* lObject = lSource.getPointer();
+	REQUIRE(lObject->getRefCounter() == 1);
+
+	Beagle::Pointer lTarget(std::move(lSource));
+	CHECK(lSource.getPointer() == nullptr);
+	CHECK(lTarget.getPointer() == lObject);
+	CHECK(lObject->getRefCounter() == 1);
+
+	// Move assignment releases the target's object (here kept alive by a copy).
+	Beagle::Pointer lOther = new Beagle::Object;
+	Beagle::Pointer lOtherCopy = lOther;
+	Beagle::Object* lOtherObject = lOther.getPointer();
+	REQUIRE(lOtherObject->getRefCounter() == 2);
+	lOther = std::move(lTarget);
+	CHECK(lTarget.getPointer() == nullptr);
+	CHECK(lOther.getPointer() == lObject);
+	CHECK(lObject->getRefCounter() == 1);
+	CHECK(lOtherObject->getRefCounter() == 1);
+
+	// A moved-from pointer can be assigned again.
+	lTarget = lOtherCopy;
+	CHECK(lTarget.getPointer() == lOtherObject);
+	CHECK(lOtherObject->getRefCounter() == 2);
+
+	// Moving a NULL pointer gives NULL and releases the target's object.
+	Beagle::Pointer lNull;
+	lTarget = std::move(lNull);
+	CHECK(lTarget.getPointer() == nullptr);
+	CHECK(lOtherObject->getRefCounter() == 1);
+}
+
+TEST_CASE("Pointer self-move-assignment keeps the object")
+{
+	Beagle::Pointer  lHandle = new Beagle::Object;
+	Beagle::Object*  lObject = lHandle.getPointer();
+	Beagle::Pointer& lAlias = lHandle;
+	lHandle = std::move(lAlias);
+	CHECK(lHandle.getPointer() == lObject);
+	CHECK(lObject->getRefCounter() == 1);
+
+	Beagle::GP::Tree::Handle  lTree = new Beagle::GP::Tree;
+	Beagle::GP::Tree*         lTreeObject = lTree.getPointer();
+	Beagle::GP::Tree::Handle& lTreeAlias = lTree;
+	lTree = std::move(lTreeAlias);
+	CHECK(lTree.getPointer() == lTreeObject);
+	CHECK(lTreeObject->getRefCounter() == 1);
+}
+
+TEST_CASE("PointerT move operations steal the object, also into a base handle")
+{
+	Beagle::GP::Tree::Handle lSource = new Beagle::GP::Tree;
+	Beagle::GP::Tree*        lTree = lSource.getPointer();
+	Beagle::GP::Tree::Handle lTarget(std::move(lSource));
+	CHECK(lSource.getPointer() == nullptr);
+	CHECK(lTarget.getPointer() == lTree);
+	CHECK(lTree->getRefCounter() == 1);
+
+	Beagle::GP::Tree::Handle lOther = new Beagle::GP::Tree;
+	lOther = std::move(lTarget);
+	CHECK(lTarget.getPointer() == nullptr);
+	CHECK(lOther.getPointer() == lTree);
+	CHECK(lTree->getRefCounter() == 1);
+
+	Beagle::Genotype::Handle lBase(std::move(lOther));
+	CHECK(lOther.getPointer() == nullptr);
+	CHECK(lBase.getPointer() == lTree);
+	CHECK(lTree->getRefCounter() == 1);
+
+	Beagle::Object::Handle lObject;
+	lObject = std::move(lBase);
+	CHECK(lBase.getPointer() == nullptr);
+	CHECK(lObject.getPointer() == lTree);
+	CHECK(lTree->getRefCounter() == 1);
+}
+
+TEST_CASE("Growing a vector of handles and sorting it leave every count unchanged")
+{
+	std::vector<Beagle::Object*>        lObjects;
+	std::vector<Beagle::Object::Handle> lHandles;
+	for(unsigned int i = 0; i < 100; ++i) {
+		lHandles.push_back(new Beagle::Object);
+		lObjects.push_back(lHandles.back().getPointer());
+	}
+	for(Beagle::Object* lObject : lObjects) CHECK(lObject->getRefCounter() == 1);
+
+	// The comparison sees every object with its single handle: no copy is held
+	// aside while the sort moves the elements.
+	bool lOnlyOne = true;
+	std::sort(lHandles.begin(), lHandles.end(),
+	          [&lOnlyOne](const Beagle::Object::Handle& inLeft, const Beagle::Object::Handle& inRight) {
+				  if((inLeft->getRefCounter() != 1) || (inRight->getRefCounter() != 1)) lOnlyOne = false;
+				  return inRight.getPointer() < inLeft.getPointer();
+			  });
+	CHECK(lOnlyOne);
+	for(Beagle::Object* lObject : lObjects) CHECK(lObject->getRefCounter() == 1);
+	CHECK(std::is_sorted(lHandles.begin(), lHandles.end(),
+	                     [](const Beagle::Object::Handle& inLeft, const Beagle::Object::Handle& inRight) {
+							 return inRight.getPointer() < inLeft.getPointer();
+						 }));
+}
+
+TEST_CASE("Swapping and sorting GP nodes leaves the primitive counts unchanged")
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+	Beagle::GP::Primitive::Handle    lAnd = lSet->getPrimitiveByName("AND");
+	Beagle::GP::Primitive::Handle    lA = lSet->getPrimitiveByName("A");
+	const unsigned int               lAndCount = lAnd->getRefCounter();
+	const unsigned int               lACount = lA->getRefCounter();
+
+	Beagle::GP::Node lFirst(lAnd, 3);
+	Beagle::GP::Node lSecond(lA, 1);
+	REQUIRE(lAnd->getRefCounter() == lAndCount + 1);
+	REQUIRE(lA->getRefCounter() == lACount + 1);
+	std::swap(lFirst, lSecond);
+	CHECK(lFirst.mPrimitive.getPointer() == lA.getPointer());
+	CHECK(lFirst.mSubTreeSize == 1);
+	CHECK(lSecond.mPrimitive.getPointer() == lAnd.getPointer());
+	CHECK(lSecond.mSubTreeSize == 3);
+	CHECK(lAnd->getRefCounter() == lAndCount + 1);
+	CHECK(lA->getRefCounter() == lACount + 1);
+
+	// Twenty nodes on one primitive: no comparison sees a copy held aside.
+	std::vector<Beagle::GP::Node> lNodes;
+	for(unsigned int i = 0; i < 20; ++i) lNodes.push_back(Beagle::GP::Node(lA, 20 - i));
+	const unsigned int lExpected = lA->getRefCounter();
+	bool               lUnchanged = true;
+	std::sort(lNodes.begin(), lNodes.end(),
+	          [&](const Beagle::GP::Node& inLeft, const Beagle::GP::Node& inRight) {
+				  if(lA->getRefCounter() != lExpected) lUnchanged = false;
+				  return inLeft.mSubTreeSize < inRight.mSubTreeSize;
+			  });
+	CHECK(lUnchanged);
+	CHECK(lA->getRefCounter() == lExpected);
+	for(unsigned int i = 0; i < 20; ++i) CHECK(lNodes[i].mSubTreeSize == i + 1);
+	lNodes.erase(lNodes.begin(), lNodes.begin() + 5);
+	CHECK(lA->getRefCounter() == lExpected - 5);
+}
+
+TEST_CASE("Context setters store the handle, from an lvalue or an rvalue")
+{
+	Beagle::System::Handle     lSystem = makeInitializedGPSystem(makeBoolSet());
+	Beagle::Context            lContext;
+	Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+	lContext.setIndividualHandle(lIndividual);
+	CHECK(lContext.getIndividualHandle().getPointer() == lIndividual.getPointer());
+	CHECK(lIndividual->getRefCounter() == 2);
+	Beagle::Individual* lIndividualObject = lIndividual.getPointer();
+	lContext.setIndividualHandle(std::move(lIndividual));
+	CHECK(lContext.getIndividualHandle().getPointer() == lIndividualObject);
+	CHECK(lIndividualObject->getRefCounter() == 1);
+
+	Beagle::Genotype::Handle lGenotype = new Beagle::GP::Tree;
+	Beagle::Genotype*        lGenotypeObject = lGenotype.getPointer();
+	lContext.setGenotypeHandle(std::move(lGenotype));
+	CHECK(lContext.getGenotypeHandle().getPointer() == lGenotypeObject);
+	CHECK(lGenotypeObject->getRefCounter() == 1);
+
+	Beagle::Deme::Handle lDeme = new Beagle::Deme;
+	lContext.setDemeHandle(lDeme);
+	CHECK(lContext.getDemeHandle().getPointer() == lDeme.getPointer());
+	CHECK(lDeme->getRefCounter() == 2);
+
+	lContext.setSystemHandle(lSystem);
+	CHECK(lContext.getSystemHandle().getPointer() == lSystem.getPointer());
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	lContext.setVivariumHandle(lVivarium);
+	CHECK(lContext.getVivariumHandle().getPointer() == lVivarium.getPointer());
+	CHECK(lVivarium->getRefCounter() == 2);
+
+	// Setting the handle already held keeps it.
+	lContext.setDemeHandle(lContext.getDemeHandle());
+	CHECK(lContext.getDemeHandle().getPointer() == lDeme.getPointer());
+	CHECK(lDeme->getRefCounter() == 2);
+}
+
+namespace
+{
+
+// An instruction that does nothing.
+class W2NopInstruction : public Beagle::LinGP::Instruction
+{
+public:
+	explicit W2NopInstruction(std::string inName) :
+		Beagle::LinGP::Instruction(inName)
+	{ }
+	virtual void execute(Beagle::LinGP::Context& ioContext)
+	{
+		execNextInstruction(ioContext);
+	}
+};
+
+// Two individuals with one program of eight instructions each: the first one
+// on the instructions of inFirst, the second on those of inSecond.
+std::pair<Beagle::Individual::Handle, Beagle::Individual::Handle>
+makeProgramPair(Beagle::LinGP::Instruction::Handle inFirst, Beagle::LinGP::Instruction::Handle inSecond)
+{
+	Beagle::Individual::Handle     lIndiv1 = new Beagle::Individual;
+	Beagle::Individual::Handle     lIndiv2 = new Beagle::Individual;
+	Beagle::LinGP::Program::Handle lProgram1 = new Beagle::LinGP::Program;
+	Beagle::LinGP::Program::Handle lProgram2 = new Beagle::LinGP::Program;
+	for(unsigned int i = 0; i < 8; ++i) {
+		lProgram1->push_back(inFirst);
+		lProgram2->push_back(inSecond);
+	}
+	lIndiv1->push_back(lProgram1);
+	lIndiv2->push_back(lProgram2);
+	return std::make_pair(lIndiv1, lIndiv2);
+}
+
+// Checks that every position holds one instruction of each kind, and returns
+// how many positions of the first program now hold the second instruction.
+unsigned int countExchanged(Beagle::Individual& inIndiv1, Beagle::Individual& inIndiv2,
+                            Beagle::LinGP::Instruction* inFirst, Beagle::LinGP::Instruction* inSecond)
+{
+	Beagle::LinGP::Program& lProgram1 = Beagle::castObjectT<Beagle::LinGP::Program&>(*inIndiv1[0]);
+	Beagle::LinGP::Program& lProgram2 = Beagle::castObjectT<Beagle::LinGP::Program&>(*inIndiv2[0]);
+	REQUIRE(lProgram1.size() == 8);
+	REQUIRE(lProgram2.size() == 8);
+	unsigned int lExchanged = 0;
+	for(unsigned int i = 0; i < 8; ++i) {
+		const bool lSwapped = (lProgram1[i].getPointer() == inSecond);
+		CHECK((lSwapped ? lProgram2[i].getPointer() == inFirst : lProgram1[i].getPointer() == inFirst));
+		CHECK((lSwapped ? true : lProgram2[i].getPointer() == inSecond));
+		if(lSwapped) ++lExchanged;
+	}
+	return lExchanged;
+}
+
+} // namespace
+
+TEST_CASE("The EC crossover templates exchange instruction handles and keep their counts")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::LinGP::Package);
+	Beagle::LinGP::CrossoverOnePointOp  lOnePoint;
+	Beagle::LinGP::CrossoverTwoPointsOp lTwoPoints;
+	Beagle::LinGP::CrossoverUniformOp   lUniform;
+	lSystem->replaceComponentsByConcepts();
+	lSystem->registerComponentParams();
+	lOnePoint.registerParams(*lSystem);
+	lTwoPoints.registerParams(*lSystem);
+	lUniform.registerParams(*lSystem);
+	Beagle::Register& lRegister = lSystem->getRegister();
+	entry<Beagle::UInt>(lRegister, "lg.console.level").getWrappedValue() = 0;
+	entry<Beagle::String>(lRegister, "lg.file.name").getWrappedValue() = "";
+	lSystem->initComponents();
+	lOnePoint.init(*lSystem);
+	lTwoPoints.init(*lSystem);
+	lUniform.init(*lSystem);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+
+	Beagle::LinGP::Instruction::Handle    lFirst = new W2NopInstruction("A");
+	Beagle::LinGP::Instruction::Handle    lSecond = new W2NopInstruction("B");
+	std::vector<Beagle::EC::CrossoverOp*> lOps = {&lOnePoint, &lTwoPoints, &lUniform};
+	unsigned int                          lTotalExchanged = 0;
+	for(Beagle::EC::CrossoverOp* lOp : lOps) {
+		for(unsigned int lRun = 0; lRun < 20; ++lRun) {
+			auto lPair = makeProgramPair(lFirst, lSecond);
+			REQUIRE(lFirst->getRefCounter() == 9);
+			REQUIRE(lSecond->getRefCounter() == 9);
+			lOp->mate(*lPair.first, lContext, *lPair.second, lContext);
+			CHECK(lFirst->getRefCounter() == 9);
+			CHECK(lSecond->getRefCounter() == 9);
+			lTotalExchanged += countExchanged(*lPair.first, *lPair.second, lFirst.getPointer(), lSecond.getPointer());
+		}
+		CHECK(lFirst->getRefCounter() == 1);
+		CHECK(lSecond->getRefCounter() == 1);
+	}
+	CHECK(lTotalExchanged > 0);
 }

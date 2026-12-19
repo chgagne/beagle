@@ -234,7 +234,7 @@ public:
 	 */
 	inline void setGenotypeHandle(LinGP::Program::Handle inProgramHandle)
 	{
-		mGenotypeHandle = inProgramHandle;
+		mGenotypeHandle = std::move(inProgramHandle);
 	}
 
 protected:

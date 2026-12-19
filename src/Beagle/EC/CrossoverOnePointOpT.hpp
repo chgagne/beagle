@@ -40,6 +40,7 @@
 #define Beagle_EC_CrossoverOnePointOpT_hpp
 
 #include <string>
+#include <utility>
 
 #include "Beagle/Core.hpp"
 #include "Beagle/EC/CrossoverOp.hpp"
@@ -216,9 +217,8 @@ bool Beagle::EC::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,
 			"Mating individuals before the " << uint2ordinal(lMatingPoint + 1) << " element");
 
 		for(unsigned int i = 0; i < lMatingPoint; ++i) {
-			typename T::value_type lTemp = (*lGenotype1)[i];
-			(*lGenotype1)[i] = (*lGenotype2)[i];
-			(*lGenotype2)[i] = lTemp;
+			using std::swap;
+			swap((*lGenotype1)[i], (*lGenotype2)[i]);
 		}
 
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype1);
@@ -250,9 +250,8 @@ bool Beagle::EC::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,
 
 		// Every genotype before the cut is exchanged whole.
 		for(unsigned int i = 0; i < lMatingGenotype; ++i) {
-			Genotype::Handle lTemp = ioIndiv1[i];
-			ioIndiv1[i] = ioIndiv2[i];
-			ioIndiv2[i] = lTemp;
+			using std::swap;
+			swap(ioIndiv1[i], ioIndiv2[i]);
 		}
 
 		typename T::Handle lGenotype1 = castHandleT<T>(ioIndiv1[lMatingGenotype]);
@@ -262,9 +261,8 @@ bool Beagle::EC::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype2);
 
 		for(unsigned int i = 0; i < lMatingPoint; ++i) {
-			typename T::value_type lTemp = (*lGenotype1)[i];
-			(*lGenotype1)[i] = (*lGenotype2)[i];
-			(*lGenotype2)[i] = lTemp;
+			using std::swap;
+			swap((*lGenotype1)[i], (*lGenotype2)[i]);
 		}
 
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype1);
