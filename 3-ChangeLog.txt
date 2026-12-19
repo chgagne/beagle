@@ -54,6 +54,21 @@ Performance release. Programs written for 4.0.0 build unchanged against
   non-dominated sort loop forever on a dominance cycle (the remaining
   individuals now form the last front).
 
+- Less reference counting and locking in hot loops
+  Beagle::Pointer and PointerT have move operations (noexcept), so handles
+  move without touching reference counts in containers, sorts and GP tree
+  nodes; the Context handle setters and the crossover templates move or
+  swap. Vector, SA-ES and LinGP operators read the randomizer and their
+  probabilities once per call and take genotypes by reference.
+  GP::PrimitiveSet::select() reads stable roulettes without the global
+  critical section (new protected member mStableRoulettes, published
+  outside parallel regions); the GP and STGP initialization operators look
+  the primitive set up once per tree.
+  Behaviour changes: a handle moved from is NULL. LinGP::Program::interpret()
+  restores the context's genotype, genotype index and execution index after
+  a throwing instruction; in Debug builds, a context without an individual
+  there throws Beagle::RunTimeException instead of an assertion.
+
 - Seeded results
   With a fixed seed, the example and configuration tests write the same
   milestones and logs as 4.0.0 with Apple clang (OpenMP NONE) and with
