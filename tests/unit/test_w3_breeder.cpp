@@ -430,7 +430,9 @@ std::vector<Case> characterizationCases()
 		 "<W3MultiEvalOp><BitStr-MutationFlipBitOp><SelectRandomOp/></BitStr-MutationFlipBitOp></W3MultiEvalOp></NSGA2Op>",
 		 // nsga2: recorded again in 4.1.0 W5 (E2), whose two-objective sort lists
 		 // each front after the first in increasing index (4.0.0, with its order of
-		 // discovery: 0x274e7542bcd6a810 with both libraries).
+		 // discovery: 0x274e7542bcd6a810 with both libraries). The two libraries now
+		 // differ because the new front order reaches ties of the unstable std::sort
+		 // of the crowding distance, which libc++ and libstdc++ order differently.
 		 concat(lCommon, {"-OBec.pop.size=24"}), true, 0x7874c4549715f23eULL, 0x2ec8e010fc5f0f7eULL},
 	};
 }

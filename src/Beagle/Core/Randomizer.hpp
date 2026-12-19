@@ -108,8 +108,8 @@ class System;
  *  \f$z_2\f$; the next normal draw (whatever its \f$m\f$ and \f$s\f$) returns
  *  \f$m + s z_2\f$ and draws no word. The other methods neither use nor change
  *  the kept value. Up to 4.0.0, \f$z_2\f$ was discarded and every normal draw took
- *  two words: the first value of each pair is the one 4.0.0 returned, but from
- *  the second normal draw on, the sequence differs (half as many words are drawn,
+ *  two words: the first normal draw after seeding gives the value 4.0.0 gave, but
+ *  from the second normal draw on, the sequence differs (half as many words are drawn,
  *  which also shifts the draws of the other methods that follow).
  *
  *  \par Generator and compatibility with earlier versions
