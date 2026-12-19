@@ -35,6 +35,7 @@
 
 #include "Beagle/Core.hpp"
 
+#include <algorithm>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -312,5 +313,39 @@ TEST_CASE("ThreadsGuard restores the thread count, also when the test throws")
 		throw std::runtime_error("test");
 	} catch(const std::runtime_error&) { }
 	CHECK(omp_get_max_threads() == lBefore);
+}
+
+TEST_CASE("RandomizerMulti: a milestone keeps the normal value each thread's randomizer holds")
+{
+	// Since 4.1.0, a randomizer keeps the second value of a Box-Muller pair. Each
+	// thread's randomizer keeps its own, and the milestone restores each one.
+	ThreadsGuard                    lGuard;
+	Beagle::System::Handle          lSystem = makeSystem(4, {"-OBec.rand.seed=5"});
+	Beagle::RandomizerMulti::Handle lMulti = getMulti(*lSystem);
+	const unsigned int              lNormalDraws[4] = {0, 1, 2, 3};
+	for(unsigned int i = 0; i < 4; ++i)
+		for(unsigned int j = 0; j < lNormalDraws[i]; ++j) (*lMulti)[i]->rollGaussian();
+	std::ostringstream lOut;
+	{
+		Beagle::XML::Streamer lStreamer(lOut);
+		lMulti->write(lStreamer, false);
+	}
+
+	Beagle::System::Handle          lRestartSystem = makeSystem(4, {"-OBec.rand.seed=5"});
+	Beagle::RandomizerMulti::Handle lRestored = getMulti(*lRestartSystem);
+	std::istringstream              lIn(lOut.str());
+	Beagle::XML::Document           lDocument(lIn);
+	lRestored->readWithSystem(lDocument.getFirstRoot(), *lRestartSystem);
+	lRestored->init(*lRestartSystem);  // same seeds: the restored states are kept
+	for(unsigned int i = 0; i < 4; ++i) {
+		CAPTURE(i);
+		const std::string lState = (*lRestored)[i]->getState();
+		// A kept value adds a 626th field: threads 1 and 3 made an odd number of normal draws.
+		const bool lKept = (std::count(lState.begin(), lState.end(), ',') == 625);
+		CHECK(lKept == ((lNormalDraws[i] % 2) == 1));
+		const bool lSameState = (lState == (*lMulti)[i]->getState());
+		CHECK(lSameState);
+		for(unsigned int j = 0; j < 3; ++j) CHECK((*lRestored)[i]->rollGaussian() == (*lMulti)[i]->rollGaussian());
+	}
 }
 #endif // BEAGLE_HAVE_OPENMP
