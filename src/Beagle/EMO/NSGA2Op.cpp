@@ -732,7 +732,8 @@ void EMO::NSGA2Op::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioS
  *  lists its individuals in increasing index. For the first front this is the
  *  4.0.0 order; 4.0.0 listed the later fronts in order of discovery, so the
  *  order of the individuals copied into the deme, and the crowding tie-break
- *  by index, can differ from 4.0.0 (the same individuals survive).
+ *  by index, can differ from 4.0.0: the fronts kept are the same, but the
+ *  individuals taken from the last front can differ.
  *
  *  If a front comes out empty while individuals are left, the relation of
  *  Beagle::Fitness::isDominated() has a cycle among them (it is not transitive,

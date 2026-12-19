@@ -186,28 +186,31 @@ Performance release. Programs written for 4.0.0 build unchanged against
 
 - Gaussian draws use both values of each Box-Muller pair
   Randomizer::rollGaussian() and getGaussian() keep the second value of each
-  pair for the next call, halving the logarithms, square roots and cosines.
-  The first value of each pair is the 4.0.0 value. The randomizer state
+  pair for the next call, halving the logarithms and square roots (one
+  cosine and one sine per pair instead of two cosines). The first normal
+  draw after seeding gives the 4.0.0 value; later draws differ. The
+  randomizer state
   (getState(), milestones) gains an optional 626th field holding the kept
   value; a 4.0.0 state (625 fields) loads with no value kept, and a
   milestone written in the middle of a pair restarts exactly.
   Behaviour change: every configuration that draws normal numbers gives
-  other seeded results (ES, SA-ES, CMA-ES, Gaussian mutation, SBX, tsp,
-  coev_symbreg); a 4.0.0 build ignores the extra field of a 4.1.0 milestone.
+  other seeded results (ES, SA-ES, CMA-ES, Gaussian mutation,
+  maxfctfloat-sbx, tsp, coev_symbreg); a 4.0.0 build ignores the extra
+  field of a 4.1.0 milestone.
 
 - Seeded results
   With OpenMP NONE, a fixed seed gives the same milestones and logs as
   4.0.0 with Apple clang, except for the configurations that draw normal
-  numbers or run a two-objective NSGA-II (see above). With g++ on arm64, some coev_symbreg fitness
-  values differ in the last bits: g++ fuses floating-point multiply-adds by
-  default (-ffp-contract=fast), and the inlined Object leaves it more of
-  them in the example's own arithmetic; longer runs can then diverge. With
-  OpenMP STATIC, results differ from 4.0.0 (parallel breeder mode, even
-  split) but remain reproducible for a given seed and thread count, the
-  quasi-random configurations included. Over 30 seeds per benchmark (16
-  benchmarks, with and without OpenMP) the results are statistically
-  indistinguishable from 4.0.0 (two-sided Mann-Whitney test, Holm
-  correction).
+  numbers or run a two-objective NSGA-II (see above). With g++ on arm64,
+  some coev_symbreg fitness values differ in the last bits: g++ fuses
+  floating-point multiply-adds by default (-ffp-contract=fast), and the
+  inlined Object leaves it more of them in the example's own arithmetic;
+  longer runs can then diverge. With OpenMP STATIC, results differ from
+  4.0.0 (parallel breeder mode, even split) but remain reproducible for a
+  given seed and thread count, the quasi-random configurations included.
+  Over 30 seeds per benchmark (16 benchmarks, with and without OpenMP), the
+  final results show no significant difference from 4.0.0 (two-sided
+  Mann-Whitney test, Holm correction, 5 % level).
 
 4.0.0 (2026-12-18)
 
