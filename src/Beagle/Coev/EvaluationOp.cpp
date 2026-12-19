@@ -209,9 +209,9 @@ void Coev::EvaluationOp::evaluateSetParallel(EvalSet&                ioSet,
 	const int                    lSize = static_cast<int>(lIndividuals.size());
 	std::vector<Fitness::Handle> lFitnesses(lSize);
 	std::exception_ptr           lException;
-	int                          lExceptionIndex = lSize;
 
 #if defined(BEAGLE_HAVE_OPENMP)
+	int          lExceptionIndex = lSize;
 	unsigned int lNumThreads = mRoundThreads;
 	if(lNumThreads == 0) {
 		EvalSetVector lWork(1);
@@ -243,6 +243,7 @@ void Coev::EvaluationOp::evaluateSetParallel(EvalSet&                ioSet,
 	for(int k = 0; k < lSize; ++k) {
 		try {
 			lFitnesses[k] = inEvaluate(*lIndividuals[k], *lContexts[omp_get_thread_num()]);
+			if(lFitnesses[k].getPointer() == NULL) throwNullFitness(k);
 		} catch(...) {
 #pragma omp critical(Beagle_Coev_EvaluationOp_Exception)
 			{
@@ -256,19 +257,15 @@ void Coev::EvaluationOp::evaluateSetParallel(EvalSet&                ioSet,
 	if(lGPContext != NULL) {
 		for(unsigned int i = 0; i < lNumThreads; ++i) castObjectT<GP::Context&>(*lContexts[i]).endPrimitiveTable();
 	}
+	for(int k = 0; k < lExceptionIndex; ++k) assignFitness(lFitnesses[k], *lIndividuals[k], *ioSet.mContext);
 #else
+	// The serial loop of 4.0.0: each fitness is assigned before the next evaluation.
 	for(int k = 0; k < lSize; ++k) {
-		try {
-			lFitnesses[k] = inEvaluate(*lIndividuals[k], ioWorkContext);
-		} catch(...) {
-			lException = std::current_exception();
-			lExceptionIndex = k;
-			break;
-		}
+		Fitness::Handle lFitness = inEvaluate(*lIndividuals[k], ioWorkContext);
+		if(lFitness.getPointer() == NULL) throwNullFitness(k);
+		assignFitness(lFitness, *lIndividuals[k], *ioSet.mContext);
 	}
 #endif
-
-	for(int k = 0; k < lExceptionIndex; ++k) assignFitness(lFitnesses[k], *lIndividuals[k], *ioSet.mContext);
 	if(lException) std::rethrow_exception(lException);
 	Beagle_StackTraceEndM();
 }
@@ -513,4 +510,16 @@ void Coev::EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 bool Coev::EvaluationOp::isBreedParallelSafe() const
 {
 	return false;
+}
+
+
+/*!
+ *  \brief Throws the exception of evaluateSetParallel() for an evaluation that returned NULL.
+ *  \param inIndex Index of the individual in the set.
+ *  \throw Beagle::RunTimeException Always.
+ */
+void Coev::EvaluationOp::throwNullFitness(int inIndex)
+{
+	throw Beagle_RunTimeExceptionM(std::string("The evaluation function of evaluateSetParallel() returned NULL for the ") +
+	                               uint2ordinal(inIndex + 1) + " individual of the set.");
 }

@@ -146,7 +146,8 @@ Performance release. Programs written for 4.0.0 build unchanged against
   RandomizerMulti and an OpenMP component, there is no Randomizer
   component, milestones of a build without OpenMP are not read, and a
   user Randomizer concept is ignored (as in 4.0.0 OpenMP builds). See the
-  building page.
+  building page. A build directory configured before 4.1.0 keeps NONE in its
+  CMake cache.
 
 - Cores shared among Systems that run at the same time
   With OpenMP STATIC and OMP_NUM_THREADS unset, the default of
@@ -158,14 +159,19 @@ Performance release. Programs written for 4.0.0 build unchanged against
   Island::LocalNetwork::getNumberAttached(). A value in a configuration, on
   the command line or in a milestone is used as given. The coev_symbreg and
   ipd examples give their population count. On a 12-core machine,
-  island_maxfct runs 13 threads instead of 37.
+  island_maxfct runs 13 threads instead of 37. Each System must be
+  initialized in the thread that evolves it (the OpenMP thread count is a
+  per-thread setting); Beagle::System::getRandomizer() now throws a
+  RunTimeException for an OpenMP thread without a randomizer (out of range,
+  undefined behaviour before; new RandomizerMulti::size()).
 
 - Parallel co-evolution evaluation on request
   New protected Coev::EvaluationOp::evaluateSetParallel() evaluates the
   individuals of a set in an OpenMP loop, one context per thread, with the
   threads of all the populations of the round; fitnesses are assigned and
   counters updated afterwards in index order. coev_symbreg uses it; a
-  user's evaluateSets() stays serial unless it calls it.
+  user's evaluateSets() stays serial unless it calls it. The function must not
+  draw from the System's randomizer and must not return NULL.
 
 - Seeded results
   With OpenMP NONE, a fixed seed gives the same milestones and logs as

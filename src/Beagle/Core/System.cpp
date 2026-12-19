@@ -862,3 +862,21 @@ void System::write(Beagle::XML::Streamer& outStreamer, bool inIndent) const
 
 	Beagle_StackTraceEndM();
 }
+
+
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+/*!
+ *  \brief Throws the exception of getRandomizerIndex() for a thread without a randomizer.
+ *  \param inThread Number of the calling OpenMP thread.
+ *  \throw Beagle::RunTimeException Always.
+ */
+void System::throwRandomizerOutOfRange(unsigned int inThread) const
+{
+	throw Beagle_RunTimeExceptionM(
+		std::string("OpenMP thread ") + uint2str(inThread) + " has no randomizer: the System has " +
+		uint2str(mRandomizer->size()) +
+		" (ec.omp.threads). A parallel region with more threads than ec.omp.threads must not draw from the "
+		"System's randomizer (see Beagle::Coev::EvaluationOp::evaluateSetParallel()), and a System must be "
+		"initialized and evolved in the same thread.");
+}
+#endif

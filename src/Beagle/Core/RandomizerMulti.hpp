@@ -160,6 +160,15 @@ public:
 		return (*mRandomizers)[inIndex];
 	}
 
+	/*!
+	 *  \brief Returns the number of randomizers (one per thread once init() has run).
+	 *  \return The number of randomizers; 0 before init() when none were given.
+	 */
+	inline unsigned int size() const
+	{
+		return (mRandomizers.getPointer() == NULL) ? 0 : mRandomizers->size();
+	}
+
 	virtual void registerParams(System& ioSystem);
 	virtual void init(System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
