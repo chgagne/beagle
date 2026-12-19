@@ -129,8 +129,8 @@ bool Beagle::IntVec::CrossoverCycleOp::mate(Beagle::Individual&               io
 		"Individuals mated (before integer vector cycle crossover): " << ioIndiv1 << ", " << ioIndiv2);
 
 	for(unsigned int i = 0; i < lNbGenotypes; ++i) {
-		IntVec::IntegerVector::Handle lIndividual1 = castHandleT<IntegerVector>(ioIndiv1[i]);
-		IntVec::IntegerVector::Handle lIndividual2 = castHandleT<IntegerVector>(ioIndiv2[i]);
+		IntVec::IntegerVector* lIndividual1 = &castObjectT<IntegerVector&>(*ioIndiv1[i]);
+		IntVec::IntegerVector* lIndividual2 = &castObjectT<IntegerVector&>(*ioIndiv2[i]);
 
 		unsigned int lSize = minOf<unsigned int>(lIndividual1->size(), lIndividual2->size());
 		if(lSize == 0) continue;

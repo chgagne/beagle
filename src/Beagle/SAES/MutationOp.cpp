@@ -147,8 +147,9 @@ bool SAES::MutationOp::mutate(Beagle::Individual& ioIndividual, Context& ioConte
 		ioContext.getSystem().getLogger(),
 		"Applying evolution strategy mutation to an individual");
 
+	Randomizer& lRandom = ioContext.getSystem().getRandomizer();
 	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
-		SAES::PairVector::Handle lVector = castHandleT<SAES::PairVector>(ioIndividual[i]);
+		SAES::PairVector* lVector = &castObjectT<SAES::PairVector&>(*ioIndividual[i]);
 		Beagle_LogVerboseM(
 			ioContext.getSystem().getLogger(),
 			"Mutating the " << uint2ordinal(i + 1) << " ES vector");
@@ -156,14 +157,14 @@ bool SAES::MutationOp::mutate(Beagle::Individual& ioIndividual, Context& ioConte
 
 		const double lT = 1.0 / std::sqrt(2.0 * std::sqrt(double(lVector->size())));
 		const double lTPrime = 1.0 / std::sqrt(2.0 * lVector->size());
-		const double lN = ioContext.getSystem().getRandomizer().rollGaussian(0.0, 1.0);
+		const double lN = lRandom.rollGaussian(0.0, 1.0);
 		for(unsigned int j = 0; j < lVector->size(); j++) {
 			const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
 			const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
 			const double lMinStrategy = j < mMinStrategy->size() ? (*mMinStrategy)[j] : mMinStrategy->back();
-			const double lNi = ioContext.getSystem().getRandomizer().rollGaussian(0.0, 1.0);
+			const double lNi = lRandom.rollGaussian(0.0, 1.0);
 			// The step uses a draw independent of the one in the strategy update (Schwefel).
-			const double lZi = ioContext.getSystem().getRandomizer().rollGaussian(0.0, 1.0);
+			const double lZi = lRandom.rollGaussian(0.0, 1.0);
 
 			(*lVector)[j].mStrategy *= std::exp((lTPrime * lN) + (lT * lNi));
 			if((*lVector)[j].mStrategy < lMinStrategy) (*lVector)[j].mStrategy = lMinStrategy;

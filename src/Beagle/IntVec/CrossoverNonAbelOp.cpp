@@ -99,8 +99,8 @@ bool Beagle::IntVec::CrossoverNonAbelOp::mate(Beagle::Individual&               
 		"Individuals mated (before integer vector non-Abel group crossover): " << ioIndiv1 << "," << ioIndiv2);
 
 	for(unsigned int i = 0; i < lNbGenotypes; ++i) {
-		IntVec::IntegerVector::Handle lIndividual1 = castHandleT<IntegerVector>(ioIndiv1[i]);
-		IntVec::IntegerVector::Handle lIndividual2 = castHandleT<IntegerVector>(ioIndiv2[i]);
+		IntVec::IntegerVector* lIndividual1 = &castObjectT<IntegerVector&>(*ioIndiv1[i]);
+		IntVec::IntegerVector* lIndividual2 = &castObjectT<IntegerVector&>(*ioIndiv2[i]);
 
 		std::vector<int> lInd1Copy(*lIndividual1);
 		std::vector<int> lInd2Copy(*lIndividual2);

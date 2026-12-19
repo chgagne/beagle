@@ -114,15 +114,17 @@ bool BitStr::MutationFlipBitOp::mutate(Beagle::Individual& ioIndividual, Context
 		ioContext.getSystem().getLogger(),
 		std::string("Bit flip mutation probability is: ") + dbl2str(mBitMutateProba->getWrappedValue()));
 
+	Randomizer& lRandom = ioContext.getSystem().getRandomizer();
+	const float lBitMutateProba = mBitMutateProba->getWrappedValue();
 	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
-		BitStr::BitString::Handle lBS = castHandleT<BitStr::BitString>(ioIndividual[i]);
+		BitStr::BitString* lBS = &castObjectT<BitStr::BitString&>(*ioIndividual[i]);
 		Beagle_LogVerboseM(
 			ioContext.getSystem().getLogger(),
 			std::string("Flip mutating the ") + uint2ordinal(i + 1) + " bitstring");
 		Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lBS);
 		for(unsigned int j = 0; j < lBS->size(); j++) {
-			double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
-			if(lRolledPb <= mBitMutateProba->getWrappedValue()) {
+			double lRolledPb = lRandom.rollUniform();
+			if(lRolledPb <= lBitMutateProba) {
 				(*lBS)[j] = !(*lBS)[j];
 				lMutated = true;
 			}

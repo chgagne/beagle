@@ -155,14 +155,15 @@ bool Beagle::FltVec::CrossoverSBXOp::mate(Beagle::Individual& ioIndiv1,
 		ioIndiv2);
 
 	const double lNu = mNu->getWrappedValue();
+	Randomizer&  lRandom = ioContext1.getSystem().getRandomizer();
 	for(unsigned int i = 0; i < lNbGenotypes; ++i) {
-		FltVec::FloatVector::Handle lFloatVector1 = castHandleT<FltVec::FloatVector>(ioIndiv1[i]);
-		FltVec::FloatVector::Handle lFloatVector2 = castHandleT<FltVec::FloatVector>(ioIndiv2[i]);
-		const unsigned int          lSize = minOf<unsigned int>(lFloatVector1->size(), lFloatVector2->size());
+		FltVec::FloatVector* lFloatVector1 = &castObjectT<FltVec::FloatVector&>(*ioIndiv1[i]);
+		FltVec::FloatVector* lFloatVector2 = &castObjectT<FltVec::FloatVector&>(*ioIndiv2[i]);
+		const unsigned int   lSize = minOf<unsigned int>(lFloatVector1->size(), lFloatVector2->size());
 		for(unsigned int j = 0; j < lSize; ++j) {
 			const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
 			const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
-			const double lU_i = ioContext1.getSystem().getRandomizer().rollUniform();
+			const double lU_i = lRandom.rollUniform();
 			const double lX1_i = (*lFloatVector1)[j];
 			const double lX2_i = (*lFloatVector2)[j];
 			double       lBeta_i = (lU_i <= 0.5) ? (2.0 * lU_i) : (1.0 / (2.0 * (1.0 - lU_i)));

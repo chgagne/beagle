@@ -109,9 +109,11 @@ bool Beagle::IntVec::CrossoverUPMXOp::mate(Beagle::Individual& ioIndiv1,
 		ioContext1.getSystem().getLogger(),
 		"Individuals mated (before uniform partially matched crossover): " << ioIndiv1 << ", " << ioIndiv2);
 
+	Randomizer&  lRandom = ioContext1.getSystem().getRandomizer();
+	const double lDistribProba = mDistribProba->getWrappedValue();
 	for(unsigned int i = 0; i < lNbGenotypes; ++i) {
-		IntVec::IntegerVector::Handle lIndividual1 = castHandleT<IntegerVector>(ioIndiv1[i]);
-		IntVec::IntegerVector::Handle lIndividual2 = castHandleT<IntegerVector>(ioIndiv2[i]);
+		IntVec::IntegerVector* lIndividual1 = &castObjectT<IntegerVector&>(*ioIndiv1[i]);
+		IntVec::IntegerVector* lIndividual2 = &castObjectT<IntegerVector&>(*ioIndiv2[i]);
 
 		if(lIndividual1->size() != lIndividual2->size()) {
 			std::ostringstream lOSS;
@@ -133,8 +135,8 @@ bool Beagle::IntVec::CrossoverUPMXOp::mate(Beagle::Individual& ioIndiv1,
 		}
 
 		for(unsigned int j = 0; j < lSize; ++j) {
-			const double lRndNum = ioContext1.getSystem().getRandomizer().rollUniform();
-			if(lRndNum <= mDistribProba->getWrappedValue()) {
+			const double lRndNum = lRandom.rollUniform();
+			if(lRndNum <= lDistribProba) {
 				// Keep track of the matched values
 				int lTemp1 = (*lIndividual1)[j];
 				int lTemp2 = (*lIndividual2)[j];
