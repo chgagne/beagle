@@ -477,7 +477,7 @@ public:
 	inline void setGenotypeHandle(GP::Tree::Handle inTreeHandle)
 	{
 		Beagle_StackTraceBeginM();
-		mGenotypeHandle = inTreeHandle;
+		mGenotypeHandle = std::move(inTreeHandle);
 		Beagle_StackTraceEndM();
 	}
 
@@ -505,7 +505,7 @@ public:
 	inline void setIndividualHandle(GP::Individual::Handle inIndividualHandle)
 	{
 		Beagle_StackTraceBeginM();
-		mIndividualHandle = inIndividualHandle;
+		mIndividualHandle = std::move(inIndividualHandle);
 		Beagle_StackTraceEndM();
 	}
 

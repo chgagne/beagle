@@ -53,6 +53,8 @@
 #include "Beagle/Core/Evolver.hpp"
 #include "Beagle/Core/RunTimeException.hpp"
 
+#include <utility>
+
 namespace Beagle
 {
 
@@ -563,7 +565,7 @@ public:
 	inline void setDemeHandle(Deme::Handle inDemeHandle)
 	{
 		Beagle_StackTraceBeginM();
-		mDemeHandle = inDemeHandle;
+		mDemeHandle = std::move(inDemeHandle);
 		Beagle_StackTraceEndM();
 	}
 
@@ -587,7 +589,7 @@ public:
 	inline void setEvolverHandle(Evolver::Handle inEvolverHandle)
 	{
 		Beagle_StackTraceBeginM();
-		mEvolverHandle = inEvolverHandle;
+		mEvolverHandle = std::move(inEvolverHandle);
 		Beagle_StackTraceEndM();
 	}
 
@@ -598,7 +600,7 @@ public:
 	inline void setIndividualHandle(Individual::Handle inIndividualHandle)
 	{
 		Beagle_StackTraceBeginM();
-		mIndividualHandle = inIndividualHandle;
+		mIndividualHandle = std::move(inIndividualHandle);
 		Beagle_StackTraceEndM();
 	}
 
@@ -620,7 +622,7 @@ public:
 	inline void setGenotypeHandle(Genotype::Handle inGenotypeHandle)
 	{
 		Beagle_StackTraceBeginM();
-		mGenotypeHandle = inGenotypeHandle;
+		mGenotypeHandle = std::move(inGenotypeHandle);
 		Beagle_StackTraceEndM();
 	}
 
@@ -711,7 +713,7 @@ public:
 	inline void setSystemHandle(System::Handle inSystemHandle)
 	{
 		Beagle_StackTraceBeginM();
-		mSystemHandle = inSystemHandle;
+		mSystemHandle = std::move(inSystemHandle);
 		Beagle_StackTraceEndM();
 	}
 
@@ -736,7 +738,7 @@ public:
 	inline void setVivariumHandle(Vivarium::Handle inVivariumHandle)
 	{
 		Beagle_StackTraceBeginM();
-		mVivariumHandle = inVivariumHandle;
+		mVivariumHandle = std::move(inVivariumHandle);
 		Beagle_StackTraceEndM();
 	}
 

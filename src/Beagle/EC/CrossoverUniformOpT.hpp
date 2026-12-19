@@ -40,6 +40,7 @@
 #define Beagle_EC_CrossoverUniformOpT_hpp
 
 #include <string>
+#include <utility>
 
 #include "Beagle/Core.hpp"
 #include "Beagle/EC/CrossoverOp.hpp"
@@ -231,9 +232,8 @@ bool Beagle::EC::CrossoverUniformOpT<T>::mate(Beagle::Individual& ioIndiv1,
 		for(unsigned int j = 0; j < lSize; ++j) {
 			double lRolledPb = ioContext1.getSystem().getRandomizer().rollUniform();
 			if(lRolledPb <= mDistribProba->getWrappedValue()) {
-				typename T::value_type lTemp = (*lGenotype1)[j];
-				(*lGenotype1)[j] = (*lGenotype2)[j];
-				(*lGenotype2)[j] = lTemp;
+				using std::swap;
+				swap((*lGenotype1)[j], (*lGenotype2)[j]);
 			}
 		}
 	}

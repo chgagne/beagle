@@ -40,6 +40,7 @@
 #define Beagle_EC_CrossoverTwoPointsOpT_hpp
 
 #include <string>
+#include <utility>
 
 #include "Beagle/Core.hpp"
 #include "Beagle/EC/CrossoverOp.hpp"
@@ -231,9 +232,8 @@ bool Beagle::EC::CrossoverTwoPointsOpT<T>::mate(Beagle::Individual& ioIndiv1,
 			"Mating individuals after the " << uint2ordinal(lMatingPoint1) << " element and before the " << uint2ordinal(lMatingPoint2 + 1) << " element");
 
 		for(unsigned int i = lMatingPoint1; i < lMatingPoint2; ++i) {
-			typename T::value_type lTemp = (*lGenotype1)[i];
-			(*lGenotype1)[i] = (*lGenotype2)[i];
-			(*lGenotype2)[i] = lTemp;
+			using std::swap;
+			swap((*lGenotype1)[i], (*lGenotype2)[i]);
 		}
 
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype1);
@@ -269,9 +269,8 @@ bool Beagle::EC::CrossoverTwoPointsOpT<T>::mate(Beagle::Individual& ioIndiv1,
 			const unsigned int lEnd = lStart + lSizes[g];
 			if((lStart >= lMatingPoint1) && (lEnd <= lMatingPoint2) && (lStart < lMatingPoint2)) {
 				// Inside the segment: the genotype is exchanged whole.
-				Genotype::Handle lTemp = ioIndiv1[g];
-				ioIndiv1[g] = ioIndiv2[g];
-				ioIndiv2[g] = lTemp;
+				using std::swap;
+				swap(ioIndiv1[g], ioIndiv2[g]);
 			} else if((lEnd > lMatingPoint1) && (lStart < lMatingPoint2)) {
 				// A cut falls in the genotype: its elements inside the segment are exchanged.
 				typename T::Handle lGenotype1 = castHandleT<T>(ioIndiv1[g]);
@@ -281,9 +280,8 @@ bool Beagle::EC::CrossoverTwoPointsOpT<T>::mate(Beagle::Individual& ioIndiv1,
 				Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype1);
 				Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype2);
 				for(unsigned int i = lFirst; i < lLast; ++i) {
-					typename T::value_type lTemp = (*lGenotype1)[i];
-					(*lGenotype1)[i] = (*lGenotype2)[i];
-					(*lGenotype2)[i] = lTemp;
+					using std::swap;
+					swap((*lGenotype1)[i], (*lGenotype2)[i]);
 				}
 				Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype1);
 				Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype2);

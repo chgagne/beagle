@@ -44,6 +44,8 @@
 #include "Beagle/Core/Object.hpp"
 #include "Beagle/Core/Pointer.hpp"
 
+#include <utility>
+
 
 namespace Beagle
 {
@@ -111,6 +113,16 @@ public:
 	{ }
 
 	/*!
+	 *  \brief Constructs a pointer that takes the object of another one, without counting.
+	 *  \param ioPointerT Pointer moved from; it is NULL afterwards.
+	 *
+	 *  See Beagle::Pointer::Pointer(Pointer&&).
+	 */
+	inline PointerT(PointerT<T, BaseType>&& ioPointerT) noexcept :
+		BaseType(std::move(ioPointerT))
+	{ }
+
+	/*!
 	 *  \brief Releases the object (in Beagle::Pointer's destructor).
 	 */
 	inline ~PointerT()
@@ -140,6 +152,19 @@ public:
 		BaseType::operator=(inPointerT);
 		return *this;
 		Beagle_StackTraceEndM();
+	}
+
+	/*!
+	 *  \brief Takes the object of another pointer without counting it, releasing the current one.
+	 *  \param ioPointerT Pointer moved from; it is NULL afterwards, unless it is this pointer.
+	 *  \return This pointer.
+	 *
+	 *  See Beagle::Pointer::operator=(Pointer&&).
+	 */
+	inline PointerT<T, BaseType>& operator=(PointerT<T, BaseType>&& ioPointerT) noexcept
+	{
+		BaseType::operator=(std::move(ioPointerT));
+		return *this;
 	}
 
 	/*!
