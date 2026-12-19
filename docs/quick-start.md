@@ -220,7 +220,9 @@ By default (`BEAGLE_OMP_MODE=AUTO`), Open BEAGLE is built with OpenMP in
 `STATIC` mode when the compiler supports it (GCC on Linux, for example), and
 without OpenMP otherwise (Apple clang without libomp); the configure prints
 which. In a `STATIC` build the parameter `ec.omp.threads` sets the number of
-threads, and one seed in `ec.rand.seed` fixes the seed of every thread, so
+threads (by default all the cores, shared among the islands or populations of
+a program that runs several at once), and one seed in `ec.rand.seed` fixes the
+seed of every thread, so
 `-OBec.omp.threads=4 -OBec.rand.seed=1` repeats the same run. A restart needs
 the thread count of the milestone.
 

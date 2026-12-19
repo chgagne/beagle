@@ -207,6 +207,9 @@ below.
 
 ## The evaluation operator
 
+As in the [GA tutorial](ga.md#the-evaluation-operator), `evaluate` runs on
+several threads at once in a build with OpenMP; `setValue` sets the calling
+thread's value of a terminal, so the code below is thread-safe.
 `SymbRegEvalOp.hpp`:
 
 ```cpp

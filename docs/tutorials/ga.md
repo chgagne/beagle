@@ -37,7 +37,10 @@ order) and the parameter values, without recompiling.
 ## The evaluation operator
 
 An evaluation operator is a class derived from `Beagle::EvaluationOp` that
-defines the method `evaluate`. Its declaration, in `OneMaxEvalOp.hpp`:
+defines the method `evaluate`. In a build with OpenMP (the default with GCC),
+`evaluate` is called from several threads at once, on different individuals:
+it must not modify shared data (see [OpenMP](../building.md#openmp)). Its
+declaration, in `OneMaxEvalOp.hpp`:
 
 ```cpp
 class OneMaxEvalOp : public Beagle::EvaluationOp

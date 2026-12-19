@@ -132,6 +132,41 @@ Performance release. Programs written for 4.0.0 build unchanged against
   no longer share base-class Memory objects with the original: a user
   program that relied on that sharing sees a change.
 
+- OpenMP by default when the compiler supports it
+  BEAGLE_OMP_MODE has a new default, AUTO: STATIC when CMake finds OpenMP
+  (GCC on Linux, for example), NONE otherwise (Apple clang without
+  libomp); the configure prints the mode. Explicit NONE, STATIC and DYNAMIC
+  are unchanged; the package config finds OpenMP exactly when the library
+  was built with it.
+  Behaviour change: in a default build with OpenMP, evaluation code runs on
+  several threads at once and must be thread-safe; set ec.omp.threads to 1
+  or build with -DBEAGLE_OMP_MODE=NONE otherwise. A program written for a
+  4.0.0 build without OpenMP is source compatible with a 4.1.0 build
+  without OpenMP; in an OpenMP build, the System constructor takes a
+  RandomizerMulti and an OpenMP component, there is no Randomizer
+  component, milestones of a build without OpenMP are not read, and a
+  user Randomizer concept is ignored (as in 4.0.0 OpenMP builds). See the
+  building page.
+
+- Cores shared among Systems that run at the same time
+  With OpenMP STATIC and OMP_NUM_THREADS unset, the default of
+  ec.omp.threads is max(1, cores / k) when k Systems evolve at once: islands
+  on an Island::LocalNetwork, or populations sharing a Coev::Exchange built
+  with its number of populations (new constructor
+  Exchange(trigger, populations, name)). New Beagle::ConcurrentSystemsHint
+  interface, OpenMP::getDefaultNumThreads(),
+  Island::LocalNetwork::getNumberAttached(). A value in a configuration, on
+  the command line or in a milestone is used as given. The coev_symbreg and
+  ipd examples give their population count. On a 12-core machine,
+  island_maxfct runs 13 threads instead of 37.
+
+- Parallel co-evolution evaluation on request
+  New protected Coev::EvaluationOp::evaluateSetParallel() evaluates the
+  individuals of a set in an OpenMP loop, one context per thread, with the
+  threads of all the populations of the round; fitnesses are assigned and
+  counters updated afterwards in index order. coev_symbreg uses it; a
+  user's evaluateSets() stays serial unless it calls it.
+
 - Seeded results
   With OpenMP NONE, a fixed seed gives the same milestones and logs as
   4.0.0 with Apple clang. With g++ on arm64, some coev_symbreg fitness

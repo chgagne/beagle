@@ -161,8 +161,15 @@ OpenMP), `STATIC` and `DYNAMIC`.
   - Seeded runs give other results than in a `NONE` build, unless
     `ec.omp.threads` is 1.
 - **Thread count.** In `STATIC` mode the parameter `ec.omp.threads` sets the
-  number of threads. The parameter does not exist in `DYNAMIC` mode, where the
-  OpenMP runtime chooses (for example with `OMP_NUM_THREADS`).
+  number of threads. Its default is the OpenMP runtime's (`OMP_NUM_THREADS`, or
+  the number of cores), except that, when `OMP_NUM_THREADS` is unset, a
+  program that evolves k Systems at once (islands on an
+  `Island::LocalNetwork`, populations sharing a `Coev::Exchange` built with
+  its number of populations) gives each `max(1, cores / k)` threads, so that
+  the teams do not oversubscribe the machine. A value in a configuration file,
+  on the command line or in a milestone always wins. The parameter does not
+  exist in `DYNAMIC` mode, where the OpenMP runtime chooses (for example with
+  `OMP_NUM_THREADS`).
 - **Reproducibility.** `STATIC` with a fixed seed and a fixed thread count gives
   repeatable results; `DYNAMIC` does not, because the order in which threads
   receive the work depends on timing.
@@ -194,8 +201,9 @@ OpenMP), `STATIC` and `DYNAMIC`.
   names both counts; in `DYNAMIC` mode a restart with a different
   `OMP_NUM_THREADS` stops the same way.
 - **Quasi-random operators.** The `QR` operators draw from a single sequence
-  shared by all threads, under a critical section: the sequence is not
-  corrupted, but the order in which threads draw from it is not reproducible.
+  shared by all threads. Since 4.1.0 the quasi-random mutations run in one
+  thread (in a deme loop and in a breeder tree), so `STATIC` runs that use them
+  are reproducible; the initialization operators always ran in one thread.
 - **GP primitives and evaluators with state.** The values of GP primitives
   (`GP::TokenT`) and the argument stacks of ADFs and modules are kept per
   thread, in `Beagle::PerThreadT` (`src/Beagle/Core/PerThreadT.hpp`).
