@@ -35,7 +35,10 @@
 
 #include "Beagle/Coev.hpp"
 
+#include <algorithm>
+#include <exception>
 #include <string>
+#include <vector>
 
 using namespace Beagle;
 
@@ -71,8 +74,43 @@ Coev::EvaluationOp::EvalSet::EvalSet(Individual::Bag& inIndividuals,
  *  here: it is given to the Coev::Exchange added to the System.
  */
 Coev::EvaluationOp::EvaluationOp(std::string inName) :
-	Beagle::EvaluationOp(inName)
+	Beagle::EvaluationOp(inName),
+	mRoundThreads(0)
 { }
+
+
+/*!
+ *  \brief Returns the number of threads of a parallel evaluation of a round.
+ *  \param ioSets Sets of the round (not modified).
+ *  \return The sum of the thread counts of the distinct Systems of the sets'
+ *    contexts (Beagle::OpenMP::getMaxNumThreads, omp_get_max_threads() for a
+ *    System without an OpenMP component), at most omp_get_num_procs() and at
+ *    least 1; 1 without OpenMP.
+ *
+ *  See the class description, Parallel evaluation.
+ */
+unsigned int Coev::EvaluationOp::countThreads(EvalSetVector& ioSets)
+{
+	Beagle_StackTraceBeginM();
+	unsigned int lCount = 0;
+#if defined(BEAGLE_HAVE_OPENMP)
+	std::vector<const System*> lSystems;
+	for(std::size_t i = 0; i < ioSets.size(); ++i) {
+		if((ioSets[i].mContext == NULL) || (ioSets[i].mContext->getSystemHandle() == NULL)) continue;
+		System& lSystem = ioSets[i].mContext->getSystem();
+		if(std::find(lSystems.begin(), lSystems.end(), &lSystem) != lSystems.end()) continue;
+		lSystems.push_back(&lSystem);
+		OpenMP::Handle lOpenMP = castHandleT<OpenMP>(lSystem.haveComponent("OpenMP"));
+		lCount += (lOpenMP != NULL) ? lOpenMP->getMaxNumThreads() : omp_get_max_threads();
+	}
+	const unsigned int lProcessors = omp_get_num_procs();
+	if((lProcessors > 0) && (lCount > lProcessors)) lCount = lProcessors;
+#else
+	(void)ioSets;
+#endif
+	return (lCount == 0) ? 1 : lCount;
+	Beagle_StackTraceEndM();
+}
 
 
 /*!
@@ -82,13 +120,156 @@ Coev::EvaluationOp::EvaluationOp(std::string inName) :
  *  Called by Coev::Exchange::addSet, with the exchange locked, in place of a
  *  direct call of evaluateSets(), so that a derived operator can prepare the
  *  sets' contexts before the problem-specific evaluation and clean them up
- *  after it (Coev::GPEvaluationOp does). An override must call evaluateSets()
- *  once and let its exceptions through. The default only calls evaluateSets().
+ *  after it (Coev::GPEvaluationOp does). An override must call this method
+ *  (which calls evaluateSets()) once and let its exceptions through. This
+ *  method records the number of threads of the round, used by
+ *  evaluateSetParallel() (see the class description, Parallel evaluation),
+ *  calls evaluateSets(), and clears the count when it returns or throws.
  */
 void Coev::EvaluationOp::evaluatePendingSets(EvalSetVector& ioSets)
 {
 	Beagle_StackTraceBeginM();
-	evaluateSets(ioSets);
+	mRoundThreads = countThreads(ioSets);
+	try {
+		evaluateSets(ioSets);
+	} catch(...) {
+		mRoundThreads = 0;
+		throw;
+	}
+	mRoundThreads = 0;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Evaluates the individuals of a set in parallel, with the set's context as work context.
+ *  \param ioSet Set whose individuals are evaluated; its context
+ *    (EvalSet::mContext) is the work context and gets the evaluation counts.
+ *  \param inEvaluate Function that evaluates one individual with a context of
+ *    the calling thread.
+ *  \throw Beagle::RunTimeException As the other overload.
+ *
+ *  Same as evaluateSetParallel(EvalSet&, Beagle::Context&, const EvaluateFunction&)
+ *  with *ioSet.mContext as the work context.
+ */
+void Coev::EvaluationOp::evaluateSetParallel(EvalSet& ioSet, const EvaluateFunction& inEvaluate)
+{
+	Beagle_StackTraceBeginM();
+	if(ioSet.mContext == NULL) {
+		throw Beagle_RunTimeExceptionM(std::string("co-evolution evaluation operator '") + getName() +
+		                               "': the evaluation set has no context!");
+	}
+	evaluateSetParallel(ioSet, *ioSet.mContext, inEvaluate);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Evaluates the individuals of a set in parallel under OpenMP and assigns their fitnesses.
+ *  \param ioSet Set whose individuals are evaluated; each gets its fitness
+ *    with assignFitness() and the set's context (EvalSet::mContext), which
+ *    must not be NULL.
+ *  \param ioWorkContext Context copied for each thread and given to \p
+ *    inEvaluate; it must have a System. In an OMP NONE build, it is given as
+ *    is.
+ *  \param inEvaluate Function that evaluates one individual with a context of
+ *    the calling thread and returns its fitness.
+ *  \throw Beagle::RunTimeException If the set has no context, or the work
+ *    context no System; any exception of \p inEvaluate is rethrown (the one of
+ *    the lowest index).
+ *
+ *  Call it from evaluateSets(), once per set to evaluate in parallel; see the
+ *  class description, Parallel evaluation, for the contract of \p inEvaluate
+ *  and the number of threads. Under OpenMP, the work context is cloned once
+ *  per thread with the Context allocator of its System's factory; when it is a
+ *  Beagle::GP::Context, the primitive super set of its System (if any) gets
+ *  one slot per thread, and each copy starts its own primitive table (see
+ *  Beagle::GP::Context, Primitive table of an evaluation), ended after the
+ *  loop. The loop (schedule static, or dynamic in DYNAMIC mode) stores the
+ *  fitnesses; then assignFitness() is called in index order, in the calling
+ *  thread, for every individual before the first one whose evaluation threw,
+ *  so the evaluation counters equal those of the serial loop. Without OpenMP,
+ *  the individuals are evaluated in index order with \p ioWorkContext and the
+ *  loop stops at the first exception.
+ */
+void Coev::EvaluationOp::evaluateSetParallel(EvalSet&                ioSet,
+                                             Beagle::Context&        ioWorkContext,
+                                             const EvaluateFunction& inEvaluate)
+{
+	Beagle_StackTraceBeginM();
+	if(ioSet.mContext == NULL) {
+		throw Beagle_RunTimeExceptionM(std::string("co-evolution evaluation operator '") + getName() +
+		                               "': the evaluation set has no context!");
+	}
+	if(ioWorkContext.getSystemHandle() == NULL) {
+		throw Beagle_RunTimeExceptionM(std::string("co-evolution evaluation operator '") + getName() +
+		                               "': the work context of a parallel evaluation has no System!");
+	}
+	Individual::Bag&             lIndividuals = ioSet.mIndividuals;
+	const int                    lSize = static_cast<int>(lIndividuals.size());
+	std::vector<Fitness::Handle> lFitnesses(lSize);
+	std::exception_ptr           lException;
+	int                          lExceptionIndex = lSize;
+
+#if defined(BEAGLE_HAVE_OPENMP)
+	unsigned int lNumThreads = mRoundThreads;
+	if(lNumThreads == 0) {
+		EvalSetVector lWork(1);
+		lWork[0].mContext = &ioWorkContext;
+		lNumThreads = countThreads(lWork);
+	}
+	System&      lSystem = ioWorkContext.getSystem();
+	GP::Context* lGPContext = dynamic_cast<GP::Context*>(&ioWorkContext);
+	if(lGPContext != NULL) {
+		GP::PrimitiveSuperSet::Handle lSuperSet =
+			castHandleT<GP::PrimitiveSuperSet>(lSystem.haveComponent("GP-PrimitiveSuperSet"));
+		if(lSuperSet != NULL) lSuperSet->setNumberOfThreads(lNumThreads);
+	}
+	const Factory&         lFactory = lSystem.getFactory();
+	Context::Alloc::Handle lContextAlloc =
+		castHandleT<Context::Alloc>(lFactory.getAllocator(lFactory.getConceptTypeName("Context")));
+	Context::Bag lContexts(lNumThreads);
+	for(unsigned int i = 0; i < lNumThreads; ++i) {
+		lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioWorkContext));
+		if(lGPContext != NULL) castObjectT<GP::Context&>(*lContexts[i]).beginPrimitiveTable();
+	}
+	// An exception must not leave the parallel region: each iteration catches
+	// it and the one of the lowest index is kept (see Beagle::EvaluationOp::operate).
+#if defined(BEAGLE_USE_OMP_NR)
+#pragma omp parallel for schedule(dynamic) num_threads(lNumThreads)
+#else
+#pragma omp parallel for schedule(static) num_threads(lNumThreads)
+#endif
+	for(int k = 0; k < lSize; ++k) {
+		try {
+			lFitnesses[k] = inEvaluate(*lIndividuals[k], *lContexts[omp_get_thread_num()]);
+		} catch(...) {
+#pragma omp critical(Beagle_Coev_EvaluationOp_Exception)
+			{
+				if(k < lExceptionIndex) {
+					lException = std::current_exception();
+					lExceptionIndex = k;
+				}
+			}
+		}
+	}
+	if(lGPContext != NULL) {
+		for(unsigned int i = 0; i < lNumThreads; ++i) castObjectT<GP::Context&>(*lContexts[i]).endPrimitiveTable();
+	}
+#else
+	for(int k = 0; k < lSize; ++k) {
+		try {
+			lFitnesses[k] = inEvaluate(*lIndividuals[k], ioWorkContext);
+		} catch(...) {
+			lException = std::current_exception();
+			lExceptionIndex = k;
+			break;
+		}
+	}
+#endif
+
+	for(int k = 0; k < lExceptionIndex; ++k) assignFitness(lFitnesses[k], *lIndividuals[k], *ioSet.mContext);
+	if(lException) std::rethrow_exception(lException);
 	Beagle_StackTraceEndM();
 }
 

@@ -107,9 +107,12 @@ double CoSymEvalOp::evaluateRMS(FltVec::FloatVector& inTrainSet,
  *  Finds each set by its ID, then gives each expression of set 0 a
  *  Beagle::EC::FitnessSimpleMin holding its RMS error on the training set of
  *  set 3, and each training set of set 2 a Beagle::EC::FitnessSimple holding
- *  the RMS error of the expression of set 1 on it. The fitnesses are set with
- *  assignFitness(), which also counts the evaluations in each population's
- *  context. Debug builds check that there are four sets, that sets 1 and 3
+ *  the RMS error of the expression of set 1 on it. Each of the two loops is
+ *  evaluateSetParallel() (since 4.1.0): under OpenMP the individuals are
+ *  evaluated in parallel, each thread running the expressions with its own copy
+ *  of the GP population's context; the results are those of the serial loop.
+ *  The fitnesses are set with assignFitness(), which also counts the
+ *  evaluations in each population's context. Debug builds check that there are four sets, that sets 1 and 3
  *  hold one individual, and that the training sets have 20 values.
  */
 void CoSymEvalOp::evaluateSets(Beagle::Coev::GPEvaluationOp::EvalSetVector& ioSets)
@@ -160,29 +163,27 @@ void CoSymEvalOp::evaluateSets(Beagle::Coev::GPEvaluationOp::EvalSetVector& ioSe
 	Beagle_AssertM(lBestTrainIndiv.size() == 1);
 	FltVec::FloatVector::Handle lFVBestTrain = castHandleT<FltVec::FloatVector>(lBestTrainIndiv[0]);
 	Beagle_AssertM(lFVBestTrain->size() == 20);
-	GP::Context& lGPContext = castObjectT<GP::Context&>(*ioSets[lGPSet].mContext);
 
-	unsigned int lGPSetSize = ioSets[lGPSet].mIndividuals.size();
-	for(unsigned int i = 0; i < lGPSetSize; ++i) {
-		GP::Individual& lGPIndividual =
-			castObjectT<GP::Individual&>(*ioSets[lGPSet].mIndividuals[i]);
-		double lRMS = evaluateRMS(*lFVBestTrain, lGPIndividual, lGPContext);
-		assignFitness(new EC::FitnessSimpleMin(lRMS), lGPIndividual, lGPContext);
-	}
+	// Each GP individual is evaluated in parallel under OpenMP, with a copy of
+	// the GP context per thread (see Coev::EvaluationOp::evaluateSetParallel).
+	evaluateSetParallel(ioSets[lGPSet], [&](Individual& ioIndividual, Context& ioContext) -> Fitness::Handle {
+		GP::Individual& lGPIndividual = castObjectT<GP::Individual&>(ioIndividual);
+		double          lRMS = evaluateRMS(*lFVBestTrain, lGPIndividual, castObjectT<GP::Context&>(ioContext));
+		return new EC::FitnessSimpleMin(lRMS);
+	});
 
 	// Match training set with best symbolic regression function
 	GP::Individual& lBestGPIndiv =
 		castObjectT<GP::Individual&>(*ioSets[lBestGPSet].mIndividuals[0]);
 	GP::Context& lGPContext2 = castObjectT<GP::Context&>(*ioSets[lBestGPSet].mContext);
 
-	unsigned int lTrainSetSize = ioSets[lTrainSet].mIndividuals.size();
-	for(unsigned int i = 0; i < lTrainSetSize; ++i) {
-		Individual& lTrainIndiv = *ioSets[lTrainSet].mIndividuals[i];
-		Beagle_AssertM(lTrainIndiv.size() == 1);
-		FltVec::FloatVector::Handle lFVTrain = castHandleT<FltVec::FloatVector>(lTrainIndiv[0]);
+	// Each training set is evaluated in parallel under OpenMP; the threads run
+	// the best tree with their own copy of the GP context (lGPContext2).
+	evaluateSetParallel(ioSets[lTrainSet], lGPContext2, [&](Individual& ioTrainIndiv, Context& ioContext) -> Fitness::Handle {
+		Beagle_AssertM(ioTrainIndiv.size() == 1);
+		FltVec::FloatVector::Handle lFVTrain = castHandleT<FltVec::FloatVector>(ioTrainIndiv[0]);
 		Beagle_AssertM(lFVTrain->size() == 20);
-
-		double lRMS = evaluateRMS(*lFVTrain, lBestGPIndiv, lGPContext2);
-		assignFitness(new EC::FitnessSimple(lRMS), lTrainIndiv, *ioSets[lTrainSet].mContext);
-	}
+		double lRMS = evaluateRMS(*lFVTrain, lBestGPIndiv, castObjectT<GP::Context&>(ioContext));
+		return new EC::FitnessSimple(lRMS);
+	});
 }

@@ -63,6 +63,7 @@ namespace Beagle
 
 namespace Coev
 {
+class EvaluationOp;
 class GPEvaluationOp;
 }
 
@@ -144,7 +145,9 @@ class EvaluationOp;
  *  the primitive sets cannot change, so primitive sets replaced between two
  *  evaluations (a milestone read at a restart) are looked up again. Outside an
  *  evaluation, setValue() looks up the names as before. A copy of a context
- *  starts with no table.
+ *  starts with no table; the copies that
+ *  Beagle::Coev::EvaluationOp::evaluateSetParallel() gives its threads start
+ *  their own, for the time of the parallel loop.
  *
  *  \par Threading
  *  A context is used by one thread at a time. The evaluation and variation
@@ -536,6 +539,7 @@ protected:
 private:
 
 	friend class Beagle::GP::EvaluationOp;
+	friend class Beagle::Coev::EvaluationOp;
 	friend class Beagle::Coev::GPEvaluationOp;
 
 	/*!
