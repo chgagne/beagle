@@ -48,3 +48,44 @@ GP::Context::Context() :
 	mNodesExecutionCount(0),
 	mAllowedNodesExecution(UINT_MAX)
 { }
+
+
+/*!
+ *  \brief Throws if the execution timer is past the allowed execution time.
+ *  \throw Beagle::GP::MaxTimeExecutionException If the time elapsed since the
+ *    timer's last reset is greater than the allowed time.
+ *
+ *  The out-of-line part of checkExecutionTime(), called only when a time limit
+ *  is set, so that the inline test stays small in the interpreter.
+ */
+void GP::Context::checkExecutionTimeLimit() const
+{
+	Beagle_StackTraceBeginM();
+	const double lTimeElapsed = mExecutionTimer.getValue();
+	if(lTimeElapsed > mAllowedExecutionTime) {
+		throw GP::MaxTimeExecutionException(
+			std::string("Elapsed for the individual execution is more than allowed time"),
+			lTimeElapsed,
+			mAllowedExecutionTime);
+	}
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Throws the exception for a run that executed too many nodes.
+ *  \throw Beagle::GP::MaxNodesExecutionException Always, with the current count
+ *    and the allowed number of nodes.
+ *
+ *  The out-of-line part of incrementNodesExecuted(), called once the count goes
+ *  over the limit, so that the inline test stays small in the interpreter.
+ */
+void GP::Context::throwMaxNodesExecution() const
+{
+	Beagle_StackTraceBeginM();
+	throw Beagle::GP::MaxNodesExecutionException(
+		std::string("Number of GP nodes executed exceeded maximum allowed"),
+		mNodesExecutionCount,
+		mAllowedNodesExecution);
+	Beagle_StackTraceEndM();
+}

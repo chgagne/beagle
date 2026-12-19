@@ -158,11 +158,54 @@ public:
 	//! Object bag type.
 	typedef Container Bag;
 
-	Object();
-	Object(const Object& inOriginal);
-	virtual ~Object();
+	/*!
+	 *  \brief Constructs an object with a reference count of 0.
+	 *
+	 *  Defined inline, as are the copy, the assignment and the destructor, so that
+	 *  the objects that primitives build on the stack for each executed node cost
+	 *  no function call.
+	 */
+	inline Object() :
+		mRefCounter(0)
+	{ }
 
-	Object& operator=(const Object& inOriginal);
+	/*!
+	 *  \brief Constructs a copy; the reference count of the copy starts at 0.
+	 *  \param inOriginal Object copied; Object itself has nothing to copy from it.
+	 */
+	inline Object(const Object& inOriginal) :
+		mRefCounter(0)
+	{
+		(void)inOriginal;
+	}
+
+	/*!
+	 *  \brief Destroys the object; in Debug builds, checks that no pointer refers to it.
+	 *
+	 *  An object deleted while pointers still refer to it (deleted by hand, or
+	 *  living on the stack after being put into a handle) is a programming error.
+	 *  Debug builds detect it in checkNoReferenceAtDestruction(), which throws
+	 *  Beagle::InternalException; since a destructor is implicitly \c noexcept,
+	 *  the throw ends the program with std::terminate. Release builds do not check,
+	 *  and the destructor is empty.
+	 */
+	inline virtual ~Object()
+	{
+#ifndef BEAGLE_NDEBUG
+		checkNoReferenceAtDestruction();
+#endif // BEAGLE_NDEBUG
+	}
+
+	/*!
+	 *  \brief Assigns an object; the reference count of this object is kept.
+	 *  \param inOriginal Object assigned; Object itself has nothing to copy from it.
+	 *  \return This object.
+	 */
+	inline Object& operator=(const Object& inOriginal)
+	{
+		(void)inOriginal;
+		return *this;
+	}
 
 	virtual const std::string& getName() const;
 	virtual bool               isEqual(const Object& inRightObj) const;
@@ -208,6 +251,8 @@ public:
 	}
 
 private:
+
+	void checkNoReferenceAtDestruction() const;
 
 	std::atomic<unsigned int> mRefCounter;  //!< Number of smart pointers that refer to this object.
 };

@@ -39,6 +39,45 @@
 using namespace Beagle;
 
 
+namespace
+{
+
+/*
+ *  Puts a tree and its index in a GP context for the length of a scope, and
+ *  restores the previous ones when the scope ends, also when an exception goes
+ *  through. The trees are exchanged with GP::Context::swapGenotypeHandle(), so
+ *  no reference count changes.
+ */
+class GenotypeScope
+{
+public:
+	GenotypeScope(Beagle::GP::Context& ioContext, Beagle::GP::Tree::Handle& ioTree, unsigned int inIndex) :
+		mContext(ioContext),
+		mTree(ioTree),
+		mOldIndex(ioContext.getGenotypeIndex())
+	{
+		mContext.swapGenotypeHandle(mTree);
+		mContext.setGenotypeIndex(inIndex);
+	}
+
+	~GenotypeScope()
+	{
+		mContext.swapGenotypeHandle(mTree);
+		mContext.setGenotypeIndex(mOldIndex);
+	}
+
+	GenotypeScope(const GenotypeScope&) = delete;
+	GenotypeScope& operator=(const GenotypeScope&) = delete;
+
+private:
+	Beagle::GP::Context&      mContext;   // Context changed.
+	Beagle::GP::Tree::Handle& mTree;      // The tree put in, then the context's previous tree.
+	unsigned int              mOldIndex;  // Context's previous genotype index.
+};
+
+}
+
+
 /*!
  *  \brief Constructs an ADF primitive.
  *  \param inIndex Index of the called tree in the individual;
@@ -156,22 +195,19 @@ GP::Tree::Handle GP::ADF::getInvokedTree(GP::Context& ioContext) const
  *  Called by Beagle::GP::Invoker::execute() once the argument frame is in place.
  *  Counts the root as one executed node, pushes node 0 on the call stack,
  *  executes the root's primitive with the called tree as the context's genotype,
- *  then pops the stack and checks the execution time.
+ *  then pops the stack and checks the execution time. The previous genotype and
+ *  genotype index are restored also when an exception goes through (since 4.1.0).
  */
 void GP::ADF::invoke(GP::Datum& outResult, GP::Tree::Handle ioTree, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	GP::Tree::Handle lOldGenotypeHandle = ioContext.getGenotypeHandle();
-	unsigned int     lOldGenotypeIndex = ioContext.getGenotypeIndex();
-	ioContext.setGenotypeHandle(ioTree);
-	ioContext.setGenotypeIndex(mIndex);
+	GP::Tree&     lTree = *ioTree;
+	GenotypeScope lGenotypeScope(ioContext, ioTree, mIndex);
 	ioContext.incrementNodesExecuted();
 	ioContext.pushCallStack(0);
-	(*ioTree)[0].mPrimitive->execute(outResult, ioContext);
+	lTree[0].mPrimitive->execute(outResult, ioContext);
 	ioContext.popCallStack();
 	ioContext.checkExecutionTime();
-	ioContext.setGenotypeHandle(lOldGenotypeHandle);
-	ioContext.setGenotypeIndex(lOldGenotypeIndex);
 	Beagle_StackTraceEndM();
 }
 
