@@ -61,7 +61,7 @@ out with `-LE <label>`:
 ## Options
 
 Pass options to the first command, for example
-`cmake -S . -B build -DBEAGLE_OMP_MODE=STATIC`.
+`cmake -S . -B build -DBEAGLE_OMP_MODE=NONE`.
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -71,7 +71,7 @@ Pass options to the first command, for example
 | `BEAGLE_PUGIXML` | `AUTO` | pugixml source: `AUTO` (system pugixml 1.11 or later if found, else the bundled copy), `SYSTEM` (require the system one) or `VENDORED` (always the bundled copy) |
 | `BEAGLE_EIGEN` | `AUTO` | Eigen 5 source: `AUTO` (system Eigen 5.x if found, else download the pinned release), `SYSTEM` (require the system one) or `FETCH` (always download) |
 | `BEAGLE_USE_ZLIB` | ON | Use zlib for compressed milestones and registers, if found |
-| `BEAGLE_OMP_MODE` | `NONE` | OpenMP: `NONE` (off), `STATIC` (reproducible with a fixed seed and thread count) or `DYNAMIC` (not reproducible); see [OpenMP](#openmp) |
+| `BEAGLE_OMP_MODE` | `AUTO` | OpenMP: `AUTO` (`STATIC` if the compiler supports OpenMP, else `NONE`), `NONE` (off), `STATIC` (reproducible with a fixed seed and thread count) or `DYNAMIC` (not reproducible); see [OpenMP](#openmp) |
 | `BEAGLE_MPI` | OFF | Build the MPI transport of the island model (`Beagle::IslandMPI`); see [MPI](#mpi) |
 | `BEAGLE_BUILD_DOCS` | OFF | Add the `beagle_doc` target, which generates the reference manual with Doxygen; see [Reference manual](#reference-manual) |
 | `BEAGLE_WERROR` | OFF | Add `-Werror` to Open BEAGLE's own targets, on top of `-Wall -Wextra` (the continuous integration uses it) |
@@ -122,9 +122,44 @@ Open BEAGLE with `BEAGLE_PUGIXML=SYSTEM`.
 `BEAGLE_OMP_MODE` turns on OpenMP in the parts of a run that process
 individuals one by one: the evaluation loop (`Beagle::EvaluationOp`), selection
 (`EC::SelectionOp`), crossover, mutation, and the fitness statistics (`EC` and
-`EMO` `StatsCalcFitness*`). The values are `NONE` (default, no OpenMP),
-`STATIC` and `DYNAMIC`. The configure stops if OpenMP is not found.
+`EMO` `StatsCalcFitness*`). The values are `AUTO` (the default), `NONE` (no
+OpenMP), `STATIC` and `DYNAMIC`.
 
+- **Default.** `AUTO` looks for OpenMP: if the compiler supports it, the build
+  is `STATIC`, otherwise `NONE`. The configure prints the mode it chose, for
+  example `BEAGLE_OMP_MODE=AUTO: OpenMP found, building with STATIC`. GCC on
+  Linux gives `STATIC`; Apple clang gives `NONE` unless libomp is found (see
+  macOS below). With an explicit `STATIC` or `DYNAMIC`, the configure stops if
+  OpenMP is not found. Before 4.1.0 the default was `NONE`.
+- **Thread safety.** In an OpenMP build, the evaluation of the individuals,
+  selection and variation run on several threads at once. A fitness function,
+  an evaluation operator or any other operator of your own must then be
+  thread-safe: no unprotected writes to shared state (members, globals, static
+  variables) during evaluation or variation. Code that is not thread-safe can
+  give wrong results, usually without any error message, or crash. There are two ways out: set
+  `ec.omp.threads` to 1 at run time (`-OBec.omp.threads=1`, or in the
+  configuration file), or build without OpenMP with `-DBEAGLE_OMP_MODE=NONE`.
+- **From a 4.0.0 build.** 4.1.0 keeps the source interface of a 4.0.0 build
+  of the same mode. A program written for a 4.0.0 build with the old default
+  (`NONE`) and built with 4.1.0 in `STATIC` meets these differences, which
+  `-DBEAGLE_OMP_MODE=NONE` removes:
+  - The `System` constructor that takes the components takes a
+    `RandomizerMulti::Handle` and an `OpenMP::Handle` instead of a
+    `Randomizer::Handle` (the default constructor is the same).
+  - The system has no component named `Randomizer`: the randomizer is a
+    `RandomizerMulti` named `RandomizerMulti`. `getRandomizer()` still returns
+    the calling thread's `Randomizer`, but `getComponent("Randomizer")` throws.
+  - `ec.rand.seed` is a `ULongArray` (one seed, or one per thread), not a
+    `ULong`; a default set in C++ with `new ULong(...)` has the wrong type (set
+    it as text, `setEntryDefaultValue("ec.rand.seed", "1")`).
+  - A milestone written by a `NONE` build (4.0.0 or 4.1.0) cannot be read: it
+    holds a `Randomizer` element, which the system does not have, and the
+    restart stops with an `ObjectException` ("unknown component named
+    'Randomizer'").
+  - A `Randomizer` concept in the factory (a randomizer class of your own) is
+    ignored: every thread uses `Beagle::Randomizer`.
+  - Seeded runs give other results than in a `NONE` build, unless
+    `ec.omp.threads` is 1.
 - **Thread count.** In `STATIC` mode the parameter `ec.omp.threads` sets the
   number of threads. The parameter does not exist in `DYNAMIC` mode, where the
   OpenMP runtime chooses (for example with `OMP_NUM_THREADS`).
@@ -182,10 +217,11 @@ individuals one by one: the evaluation loop (`Beagle::EvaluationOp`), selection
   and only the calling thread's value when called inside one.
   `GP::PrimitiveSet::select` runs under a critical section, because the
   roulette it rebuilds is shared.
-- **macOS.** Apple clang has no OpenMP. Install `libomp` with Homebrew and
-  configure with `-DOpenMP_ROOT=$(brew --prefix libomp)`. A downstream project
-  that uses the installed package with OpenMP on macOS needs the same hint, in
-  its environment or CMake cache.
+- **macOS.** Apple clang has no OpenMP, so the default `AUTO` gives `NONE`.
+  For an OpenMP build, install `libomp` with Homebrew and configure with
+  `-DOpenMP_ROOT=$(brew --prefix libomp)` (with `AUTO` or `STATIC`). A
+  downstream project that uses the installed package with OpenMP on macOS
+  needs the same hint, in its environment or CMake cache.
 
 ## MPI
 

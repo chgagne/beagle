@@ -31,7 +31,8 @@ names quoted below are those of that entry.
   `BEAGLE_HAVE_GNUCXX_HASHMAP`, `BEAGLE_HAVE_GNUCXX_HASHSET`.
   `BEAGLE_OMP_MODE` keeps its meaning (`NONE`, `STATIC`, `DYNAMIC`), but the
   configure now stops when OpenMP is not found instead of falling back to
-  `NONE`.
+  `NONE`. Since 4.1.0 the default is `AUTO`: `STATIC` when the compiler
+  supports OpenMP, `NONE` otherwise (see [From 4.0 to 4.1](#from-40-to-41)).
 - **Using the library.** Downstream projects use `find_package(OpenBEAGLE 4)`
   and the `Beagle::` targets (for example `Beagle::GP`) instead of pkg-config
   files or include and library paths; see
@@ -300,3 +301,25 @@ changes") adds these:
   `Beagle::IOException`, and the 3.x genotype names `GA-BitString`,
   `GA-FloatVector` and `GA-IntegerVector` are read.
 - LinGP runs (it could not before) and has an example, `lingp_symbreg`.
+
+## From 4.0 to 4.1
+
+4.1.0 keeps the source interface of 4.0.0, compared with a 4.0.0 build of the
+same OpenMP mode; programs are recompiled, not changed. One default changes:
+`BEAGLE_OMP_MODE` is `AUTO`, so a build with a compiler that supports OpenMP
+(GCC on Linux, for example) is now a `STATIC` build, where 4.0.0 built
+without OpenMP by default. In such a build:
+
+- Evaluation and variation run on several threads, so a fitness function or
+  operator of your own must be thread-safe. Otherwise, set `ec.omp.threads`
+  to 1 at run time or configure with `-DBEAGLE_OMP_MODE=NONE`.
+- The `System` constructor that takes the components takes a
+  `RandomizerMulti` and an `OpenMP` component instead of a `Randomizer`.
+- There is no component named `Randomizer` (it is `RandomizerMulti`), and a
+  `Randomizer` concept of your own in the factory is ignored.
+- `ec.rand.seed` is a `ULongArray`, not a `ULong`.
+- Milestones written by a build without OpenMP (4.0.0 by default) cannot be
+  read.
+
+`-DBEAGLE_OMP_MODE=NONE` gives the 4.0.0 default build back, with none of
+these differences. [OpenMP](building.md#openmp) has the details.

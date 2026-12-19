@@ -71,7 +71,8 @@ replaced by Open BEAGLE code or by the C++ standard library:
 The [migration page](migration-3x.md#pacc-removed) lists what code written for
 PACC must change.
 
-**OpenMP.** In a build with `BEAGLE_OMP_MODE` set to `STATIC` or `DYNAMIC`,
+**OpenMP.** In a build with `BEAGLE_OMP_MODE` set to `STATIC` or `DYNAMIC`
+(the default `AUTO` gives `STATIC` when the compiler supports OpenMP),
 the system has an `OpenMP` component, which registers `ec.omp.threads`, and a
 `RandomizerMulti` with one random number generator per thread, seeded from
 `ec.rand.seed`. State that operators or primitives write during evaluation is

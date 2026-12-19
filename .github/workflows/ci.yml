@@ -25,27 +25,35 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
+      # OpenMP coverage: ubuntu gcc and ubuntu clang build without OpenMP
+      # (explicit NONE, the 4.0.0 default); ubuntu gcc shared libs and macOS
+      # keep the default AUTO, which must resolve to STATIC with GCC and to
+      # NONE with Apple clang (no libomp). omp_expect is the resolved mode.
       matrix:
         include:
           - name: ubuntu gcc
             os: ubuntu-latest
             cc: gcc
             cxx: g++
-            extra: -DBEAGLE_WERROR=ON -DBEAGLE_PUGIXML=VENDORED
+            extra: -DBEAGLE_WERROR=ON -DBEAGLE_PUGIXML=VENDORED -DBEAGLE_OMP_MODE=NONE
+            omp_expect: NONE
             extended: true
           - name: ubuntu clang
             os: ubuntu-latest
             cc: clang
             cxx: clang++
-            extra: -DBEAGLE_WERROR=ON
+            extra: -DBEAGLE_WERROR=ON -DBEAGLE_OMP_MODE=NONE
+            omp_expect: NONE
           - name: ubuntu gcc shared libs
             os: ubuntu-latest
             cc: gcc
             cxx: g++
             extra: -DBUILD_SHARED_LIBS=ON
+            omp_expect: STATIC
           - name: macos AppleClang
             os: macos-latest
             extra: -DBEAGLE_EIGEN=SYSTEM
+            omp_expect: NONE
     steps:
       - uses: actions/checkout@v4
 
@@ -61,6 +69,16 @@ jobs:
           CC: ${{ matrix.cc }}
           CXX: ${{ matrix.cxx }}
         run: cmake -S . -B "build dir" -DCMAKE_BUILD_TYPE=Release ${{ matrix.extra }}
+
+      - name: Check the OpenMP mode
+        shell: bash
+        run: |
+          config="build dir/include/Beagle/config.hpp"
+          if grep -q '^#define BEAGLE_USE_OMP_R' "$config"; then mode=STATIC
+          elif grep -q '^#define BEAGLE_USE_OMP_NR' "$config"; then mode=DYNAMIC
+          else mode=NONE; fi
+          echo "OpenMP mode: $mode (expected ${{ matrix.omp_expect }})"
+          test "$mode" = "${{ matrix.omp_expect }}"
 
       - name: Build
         shell: bash
@@ -98,6 +116,10 @@ jobs:
           CXX: g++
         run: cmake -S . -B "build dir" -DCMAKE_BUILD_TYPE=Release
 
+      # The default AUTO must find OpenMP with GCC on the minimum CMake.
+      - name: Check the OpenMP mode
+        run: grep -q '^#define BEAGLE_USE_OMP_R' "build dir/include/Beagle/config.hpp"
+
       - name: Build
         run: cmake --build "build dir" --parallel 4
 
@@ -117,6 +139,7 @@ jobs:
         env:
           CC: gcc
           CXX: g++
+        # BEAGLE_OMP_MODE stays AUTO (STATIC with gcc).
         run: cmake -S . -B "build dir" -DCMAKE_BUILD_TYPE=Release -DBEAGLE_PUGIXML=SYSTEM -DBEAGLE_WERROR=ON
 
       - name: Build
@@ -174,6 +197,8 @@ jobs:
       - name: Install Open MPI
         run: sudo apt-get update && sudo apt-get install -y libopenmpi-dev openmpi-bin
 
+      # BEAGLE_OMP_MODE stays AUTO (STATIC with gcc): the MPI islands run
+      # with OpenMP threads, as in a default build.
       - name: Configure
         env:
           CC: gcc
