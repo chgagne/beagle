@@ -72,6 +72,17 @@ Representations and algorithms, one library per module:
 - [Reference manual](refman/index.html): the classes and methods, generated
   from the headers by Doxygen.
 
+## Questions, reports and announcements
+
+Everything happens on GitHub:
+
+- [Discussions](https://github.com/chgagne/beagle/discussions): questions
+  (Q&A), ideas, and release announcements. Search them before asking.
+- [Issues](https://github.com/chgagne/beagle/issues): bugs and build problems,
+  with the version, the platform and the commands that show the problem.
+- [Releases](https://github.com/chgagne/beagle/releases): to hear about new
+  versions, watch the repository with *Custom > Releases*.
+
 ## How to cite
 
 If you publish work that uses Open BEAGLE, please cite:
@@ -111,9 +122,10 @@ with the contributions of many collaborators.
 
 Open BEAGLE has been developed since 1999 at Université Laval.
 
-- Every release, from 0.16.1 to 4.0.0-alpha2, is on the
+- Every release, from 0.16.1 to 4.0.0, is on the
   [releases page](https://github.com/chgagne/beagle/releases), with its source
-  archive; the sources are also on the branch `legacy`, one tag per release.
+  archive; the sources up to 4.0.0-alpha2 are also on the branch `legacy`, one
+  tag per release.
   Some releases carry their manuals: 3.0.0 has the user manual
   (`beagle-manual-3.0.0-r1.pdf`), a compilation how-to and its reference manual
   in HTML.
