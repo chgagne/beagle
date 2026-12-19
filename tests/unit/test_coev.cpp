@@ -732,3 +732,26 @@ TEST_CASE("Coev::GPEvaluationOp::setValue reaches each System's current primitiv
 	CHECK(tokenValue(*lXA) == 15.0);
 	CHECK(tokenValue(*lXB) == 21.0);
 }
+
+TEST_CASE("Coev::Exchange: the number of populations is a hint of concurrent Systems (V6)")
+{
+	// The 4.0.0 constructor does not know it: no share of the threads.
+	Exchange lUnknown(4);
+	CHECK(lUnknown.getConcurrentSystems() == 0);
+	Exchange lKnown(4, 2);
+	CHECK(lKnown.getConcurrentSystems() == 2);
+	CHECK(lKnown.getTrigger() == 4);
+	CHECK(lKnown.getName() == "Coev-Exchange");
+	Exchange lNamed(2, 2, "Other-Exchange");
+	CHECK(lNamed.getName() == "Other-Exchange");
+	CHECK(lNamed.getConcurrentSystems() == 2);
+	// Every population adds at least one set per evaluation.
+	CHECK_THROWS_AS(Exchange(2, 0), Beagle::RunTimeException);
+	CHECK_THROWS_AS(Exchange(2, 3), Beagle::RunTimeException);
+	CHECK_THROWS_AS(Exchange(0, 1), Beagle::RunTimeException);
+
+	// Found among the components of a System.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addComponent(new Exchange(4, 2));
+	CHECK(Beagle::ConcurrentSystemsHint::findConcurrentSystems(*lSystem) == 2);
+}

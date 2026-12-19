@@ -42,6 +42,8 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdlib>
+#include <filesystem>
 #include <map>
 #include <set>
 #include <sstream>
@@ -49,6 +51,8 @@
 #include <thread>
 #include <utility>
 #include <vector>
+
+#include <unistd.h>
 
 namespace
 {
@@ -685,3 +689,177 @@ TEST_CASE("A quasi-random mutation runs its operate() loop in one thread")
 	CHECK(lOp.mOwners == Owners(12, 0));
 }
 #endif
+
+// Shared cores among concurrent Systems (4.1.0, decision V6). In STATIC mode,
+// a System holding a Beagle::ConcurrentSystemsHint of k Systems registers
+// ec.omp.threads = max(1, omp_get_max_threads() / k) when OMP_NUM_THREADS is
+// not set; any explicit value (environment, command line, milestone) wins.
+#if defined(BEAGLE_USE_OMP_R)
+
+namespace
+{
+
+// A component that says k Systems run at the same time.
+class HintComponent : public Beagle::Component, public Beagle::ConcurrentSystemsHint
+{
+public:
+	explicit HintComponent(unsigned int inCount) :
+		Beagle::Component("TestConcurrentSystemsHint"),
+		mCount(inCount)
+	{ }
+	virtual unsigned int getConcurrentSystems() const
+	{
+		return mCount;
+	}
+	unsigned int mCount;
+};
+
+class OneMaxEvalOp : public Beagle::EvaluationOp
+{
+public:
+	typedef Beagle::AllocatorT<OneMaxEvalOp, Beagle::EvaluationOp::Alloc> Alloc;
+	OneMaxEvalOp() :
+		Beagle::EvaluationOp("OneMaxEvalOp")
+	{ }
+	virtual Beagle::Fitness::Handle evaluate(Beagle::Individual& inIndividual, Beagle::Context&)
+	{
+		Beagle::BitStr::BitString::Handle lBits = Beagle::castHandleT<Beagle::BitStr::BitString>(inIndividual[0]);
+		unsigned int                      lCount = 0;
+		for(unsigned int i = 0; i < lBits->size(); ++i)
+			if((*lBits)[i]) ++lCount;
+		return new Beagle::EC::FitnessSimple(float(lCount));
+	}
+};
+
+// omp_get_max_threads() that threadsWithHint() sets before each run: the
+// OpenMP::init() of every System calls omp_set_num_threads() in this thread.
+int gMaxThreads = 0;
+
+// Sets or unsets OMP_NUM_THREADS and the omp_get_max_threads() of the runs for
+// the lifetime of the object; restores both afterwards.
+class OmpEnvironment
+{
+public:
+	OmpEnvironment(const char* inValue, int inMaxThreads) :
+		mSavedMax(omp_get_max_threads()),
+		mSavedGlobal(gMaxThreads)
+	{
+		gMaxThreads = inMaxThreads;
+		const char* lOld = std::getenv("OMP_NUM_THREADS");
+		mHadValue = (lOld != NULL);
+		if(mHadValue) mSavedValue = lOld;
+		if(inValue == NULL)
+			::unsetenv("OMP_NUM_THREADS");
+		else
+			::setenv("OMP_NUM_THREADS", inValue, 1);
+		omp_set_num_threads(inMaxThreads);
+	}
+	~OmpEnvironment()
+	{
+		if(mHadValue)
+			::setenv("OMP_NUM_THREADS", mSavedValue.c_str(), 1);
+		else
+			::unsetenv("OMP_NUM_THREADS");
+		omp_set_num_threads(mSavedMax);
+		gMaxThreads = mSavedGlobal;
+	}
+	int         mSavedMax;
+	int         mSavedGlobal;
+	bool        mHadValue;
+	std::string mSavedValue;
+};
+
+// Builds a onemax System (with a hint of inHint Systems if inHint is not 0),
+// initializes an evolver with the arguments, evolves it if asked, and returns
+// the value of ec.omp.threads after the initialization.
+unsigned int threadsWithHint(unsigned int inHint, std::vector<std::string> inArgs, bool inEvolve = false)
+{
+	std::vector<std::string> lArgs = {"test_openmp", "-OBlg.console.level=0", "-OBlg.file.name="};
+	lArgs.insert(lArgs.end(), inArgs.begin(), inArgs.end());
+	std::vector<char*> lArgv;
+	for(std::string& lArg : lArgs) lArgv.push_back(&lArg[0]);
+	if(gMaxThreads > 0) omp_set_num_threads(gMaxThreads);
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::BitStr::Package(20));
+	lSystem->setEvaluationOp("OneMaxEvalOp", new OneMaxEvalOp::Alloc);
+	if(inHint != 0) lSystem->addComponent(new HintComponent(inHint));
+	Beagle::Evolver::Handle lEvolver = new Beagle::Evolver;
+	lEvolver->initialize(lSystem, int(lArgv.size()), &lArgv[0]);
+	const unsigned int lThreads = Beagle::castHandleT<Beagle::UInt>(lSystem->getRegister()["ec.omp.threads"])->getWrappedValue();
+	if(inEvolve) {
+		Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+		lEvolver->evolve(lVivarium, lSystem);
+	}
+	return lThreads;
+}
+
+}
+
+TEST_CASE("V6: with OMP_NUM_THREADS unset, a hint of k Systems shares the threads")
+{
+	OmpEnvironment lEnv(NULL, 12);
+	CHECK(threadsWithHint(3, {}) == 4);
+	CHECK(threadsWithHint(2, {}) == 6);
+	CHECK(threadsWithHint(5, {}) == 2);
+	// Never below one thread.
+	CHECK(threadsWithHint(24, {}) == 1);
+}
+
+TEST_CASE("V6: an empty OMP_NUM_THREADS counts as unset")
+{
+	OmpEnvironment lEnv("", 12);
+	CHECK(threadsWithHint(3, {}) == 4);
+}
+
+TEST_CASE("V6: no hint, an unknown count (0) or a count of 1 leaves the default")
+{
+	OmpEnvironment lEnv(NULL, 12);
+	CHECK(threadsWithHint(0, {}) == 12);
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addComponent(new HintComponent(0));
+	CHECK(Beagle::ConcurrentSystemsHint::findConcurrentSystems(*lSystem) == 0);
+	CHECK(threadsWithHint(1, {}) == 12);
+}
+
+TEST_CASE("V6: with OMP_NUM_THREADS set, the hint is ignored")
+{
+	OmpEnvironment lEnv("12", 12);
+	CHECK(threadsWithHint(3, {}) == 12);
+}
+
+TEST_CASE("V6: ec.omp.threads on the command line wins over the share")
+{
+	OmpEnvironment lEnv(NULL, 12);
+	CHECK(threadsWithHint(3, {"-OBec.omp.threads=7"}) == 7);
+}
+
+TEST_CASE("V6: the largest hint of a System is used")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addComponent(new HintComponent(2));
+	Beagle::Component::Handle lOther = new HintComponent(3);
+	lOther->setName("TestConcurrentSystemsHint2");
+	lSystem->addComponent(lOther);
+	CHECK(Beagle::ConcurrentSystemsHint::findConcurrentSystems(*lSystem) == 3);
+}
+
+TEST_CASE("V6: a restart uses the thread count recorded in the milestone, not the share")
+{
+	OmpEnvironment              lEnv(NULL, 12);
+	const std::filesystem::path lPrefix =
+		std::filesystem::temp_directory_path() / ("beagle-test-v6-" + std::to_string(::getpid()));
+	const std::string lMilestone = lPrefix.string() + ".obm";
+	std::filesystem::remove(lMilestone);
+	// The first run records 5 threads (the share would be 4).
+	CHECK(threadsWithHint(3, {"-OBec.omp.threads=5", "-OBec.term.maxgen=1", "-OBec.pop.size=20", "-OBms.write.interval=1", "-OBms.write.compress=0", "-OBms.write.prefix=" + lPrefix.string()}, true) == 5);
+	REQUIRE(std::filesystem::exists(lMilestone));
+	CHECK(threadsWithHint(3, {"-OBrestart=" + lMilestone, "-OBms.write.interval=0"}) == 5);
+	// A milestone written with the share restarts with it, whatever the machine.
+	std::filesystem::remove(lMilestone);
+	CHECK(threadsWithHint(3, {"-OBec.term.maxgen=1", "-OBec.pop.size=20", "-OBms.write.interval=1", "-OBms.write.compress=0", "-OBms.write.prefix=" + lPrefix.string()}, true) == 4);
+	OmpEnvironment lOtherMachine(NULL, 6);
+	CHECK(threadsWithHint(3, {"-OBrestart=" + lMilestone, "-OBms.write.interval=0"}) == 4);
+	std::filesystem::remove(lMilestone);
+}
+
+#endif // BEAGLE_USE_OMP_R

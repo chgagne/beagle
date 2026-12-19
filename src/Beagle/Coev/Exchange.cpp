@@ -62,6 +62,7 @@ using namespace Beagle;
 Coev::Exchange::Exchange(unsigned int inTrigger, std::string inName) :
 	Beagle::Component(inName),
 	mTrigger(inTrigger),
+	mPopulations(0),
 	mEvalGeneration(0),
 	mFailedGeneration(0),
 	mTermCount(0),
@@ -78,6 +79,34 @@ Coev::Exchange::Exchange(unsigned int inTrigger, std::string inName) :
 	}
 	mRegistered = true;
 	mInitialized = true;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Constructs a co-evolution exchange that knows its number of populations.
+ *  \param inTrigger Number of evaluation sets that start an evaluation, as in
+ *    Exchange(unsigned int, std::string).
+ *  \param inPopulations Number of populations (Systems) that share the
+ *    exchange and evolve at the same time; returned by getConcurrentSystems().
+ *    Must be from 1 to \p inTrigger, since every population adds at least one
+ *    set per evaluation.
+ *  \param inName Name of the component, as in Exchange(unsigned int, std::string).
+ *  \throw Beagle::RunTimeException If \p inTrigger is zero, or \p inPopulations
+ *    is zero or greater than \p inTrigger.
+ *
+ *  In an OpenMP STATIC build, the populations then share the cores by
+ *  default; see the class description.
+ */
+Coev::Exchange::Exchange(unsigned int inTrigger, unsigned int inPopulations, std::string inName) :
+	Exchange(inTrigger, inName)
+{
+	Beagle_StackTraceBeginM();
+	if((inPopulations == 0) || (inPopulations > inTrigger)) {
+		throw Beagle_RunTimeExceptionM("the number of populations of a Coev::Exchange (" + uint2str(inPopulations) +
+		                               ") must be from 1 to the trigger (" + uint2str(inTrigger) + ")!");
+	}
+	mPopulations = inPopulations;
 	Beagle_StackTraceEndM();
 }
 

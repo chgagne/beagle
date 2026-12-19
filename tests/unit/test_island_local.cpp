@@ -763,3 +763,21 @@ TEST_CASE("CommunicationsLocal reads, writes and checks its addresses")
 	CHECK(lQueue[0].mRecipient == "R");
 	CHECK(lQueue[0].mBody == "hello");
 }
+
+TEST_CASE("CommunicationsLocal gives the number of attached islands as its hint of concurrent Systems (V6)")
+{
+	LocalNetwork::Handle lNet = new LocalNetwork;
+	CHECK(lNet->getNumberAttached() == 0);
+	TestIsland lA = makeIsland(lNet, "a", "1000");
+	CHECK(lNet->getNumberAttached() == 1);
+	TestIsland lB = makeIsland(lNet, "b", "0100");
+	TestIsland lC = makeIsland(lNet, "c", "0010");
+	CHECK(lNet->getNumberAttached() == 3);
+	CHECK(lA.mComms->getConcurrentSystems() == 3);
+	CHECK(Beagle::ConcurrentSystemsHint::findConcurrentSystems(*lB.mSystem) == 3);
+	lNet->detach("c");
+	CHECK(lNet->getNumberAttached() == 2);
+	CHECK(lB.mComms->getConcurrentSystems() == 2);
+	lNet->attach("c");
+	CHECK(lNet->getNumberAttached() == 3);
+}

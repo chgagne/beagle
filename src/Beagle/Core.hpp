@@ -183,6 +183,7 @@
 #include "Beagle/Core/ComponentMap.hpp"
 #include "Beagle/Core/Factory.hpp"
 #include "Beagle/Core/System.hpp"
+#include "Beagle/Core/ConcurrentSystemsHint.hpp"
 #include "Beagle/Core/QuasiRandom.hpp"
 #include "Beagle/Core/Randomizer.hpp"
 #include "Beagle/Core/Timer.hpp"

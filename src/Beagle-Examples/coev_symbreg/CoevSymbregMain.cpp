@@ -213,7 +213,8 @@ int main(int argc, char** argv)
 		}
 
 		// One exchange shared by the two populations: 4 sets (2 per population) start an evaluation.
-		Coev::Exchange::Handle lExchange = new Coev::Exchange(4);
+		// The count of populations (2) lets them share the cores in an OpenMP build (Beagle::ConcurrentSystemsHint).
+		Coev::Exchange::Handle lExchange = new Coev::Exchange(4, 2);
 		std::atomic<bool>      lFailed1(false);
 		std::atomic<bool>      lFailed2(false);
 		std::thread            lThread1(evolvePopulation, buildSymGPSystem, lExchange, lArgs1,
