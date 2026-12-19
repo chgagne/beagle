@@ -48,3 +48,65 @@ GP::Context::Context() :
 	mNodesExecutionCount(0),
 	mAllowedNodesExecution(UINT_MAX)
 { }
+
+
+/*!
+ *  \brief Starts the primitive table of an evaluation (see the class description).
+ *  \return True if this call started the table, and the caller must end it with
+ *    endPrimitiveTable(); false if a table is already in progress (a nested
+ *    evaluation, which then uses it) or if the context has no system.
+ */
+bool GP::Context::beginPrimitiveTable()
+{
+	Beagle_StackTraceBeginM();
+	if((mPrimitiveTable.mSystem != NULL) || (mSystemHandle == NULL)) return false;
+	mPrimitiveTable.mSystem = mSystemHandle.getPointer();
+	return true;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Ends the primitive table of an evaluation: empties it and makes it inactive.
+ */
+void GP::Context::endPrimitiveTable()
+{
+	Beagle_StackTraceBeginM();
+	mPrimitiveTable.mSystem = NULL;
+	mPrimitiveTable.mPrimitives.clear();
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Returns the primitives named \p inName in every primitive set, from the
+ *    table of the evaluation in progress.
+ *  \param inName Name of the primitives, as given to setValue().
+ *  \return The primitives of that name, in the order of the primitive sets of the
+ *    super set; NULL if no table is in progress for the context's current system,
+ *    if the system has no primitive super set, or if no set has a primitive of
+ *    that name (the caller then takes its usual path, which throws).
+ *
+ *  A name not yet in the table is looked up as setValue() did in 4.0.0
+ *  (Beagle::GP::PrimitiveSet::getPrimitiveByName() in each set, aliases
+ *  included) and the result is stored.
+ */
+const std::vector<GP::Primitive*>* GP::Context::findPrimitives(const std::string& inName)
+{
+	Beagle_StackTraceBeginM();
+	if((mPrimitiveTable.mSystem == NULL) || (mPrimitiveTable.mSystem != mSystemHandle.getPointer())) return NULL;
+	std::unordered_map<std::string, std::vector<GP::Primitive*>>::const_iterator lIter =
+		mPrimitiveTable.mPrimitives.find(inName);
+	if(lIter != mPrimitiveTable.mPrimitives.end()) return &lIter->second;
+	GP::PrimitiveSuperSet::Handle lSuperSet =
+		castHandleT<GP::PrimitiveSuperSet>(mSystemHandle->haveComponent("GP-PrimitiveSuperSet"));
+	if(lSuperSet == NULL) return NULL;
+	std::vector<GP::Primitive*> lPrimitives;
+	for(unsigned int i = 0; i < lSuperSet->size(); ++i) {
+		GP::Primitive::Handle lPrimitive = (*lSuperSet)[i]->getPrimitiveByName(inName);
+		if(lPrimitive != NULL) lPrimitives.push_back(lPrimitive.getPointer());
+	}
+	if(lPrimitives.empty()) return NULL;
+	return &mPrimitiveTable.mPrimitives.emplace(inName, std::move(lPrimitives)).first->second;
+	Beagle_StackTraceEndM();
+}

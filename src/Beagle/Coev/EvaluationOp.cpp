@@ -76,6 +76,24 @@ Coev::EvaluationOp::EvaluationOp(std::string inName) :
 
 
 /*!
+ *  \brief Evaluates the pending sets of the exchange: calls evaluateSets().
+ *  \param ioSets Pending sets of the exchange, sorted by EvalSet::mID.
+ *
+ *  Called by Coev::Exchange::addSet, with the exchange locked, in place of a
+ *  direct call of evaluateSets(), so that a derived operator can prepare the
+ *  sets' contexts before the problem-specific evaluation and clean them up
+ *  after it (Coev::GPEvaluationOp does). An override must call evaluateSets()
+ *  once and let its exceptions through. The default only calls evaluateSets().
+ */
+void Coev::EvaluationOp::evaluatePendingSets(EvalSetVector& ioSets)
+{
+	Beagle_StackTraceBeginM();
+	evaluateSets(ioSets);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Adds an evaluation set to the co-evolution exchange.
  *  \param inEvalSet Evaluation set to add (copied by the exchange).
  *  \param inBlocking If true, returns only once the set is evaluated. Otherwise

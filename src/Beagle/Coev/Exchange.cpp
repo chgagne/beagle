@@ -189,7 +189,8 @@ void Coev::Exchange::abort()
 /*!
  *  \brief Adds an evaluation set, evaluating the pending sets when the trigger is reached.
  *  \param inEvaluator Evaluation operator whose evaluateSets method is called
- *    if this set reaches the trigger.
+ *    (through Coev::EvaluationOp::evaluatePendingSets) if this set reaches the
+ *    trigger.
  *  \param inSet Evaluation set to add. The set is copied, but the copy shares
  *    the individuals and the context, which evaluateSets modifies.
  *  \param inBlocking If true, returns only once the set is evaluated. The call
@@ -237,7 +238,7 @@ void Coev::Exchange::addSet(EvaluationOp& inEvaluator, EvaluationOp::EvalSet& in
 						 });
 		mEvaluatingThread.store(std::this_thread::get_id());
 		try {
-			inEvaluator.evaluateSets(mPendingSets);
+			inEvaluator.evaluatePendingSets(mPendingSets);
 		} catch(...) {
 			// Release the waiting threads (they throw: their sets were not
 			// evaluated), then stop the co-evolution.

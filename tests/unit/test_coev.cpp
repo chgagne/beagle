@@ -608,3 +608,127 @@ TEST_CASE("coev-island-01: Coev operators reject a population with several demes
 	}
 	CHECK(lMessage.find("must have one deme") != std::string::npos);
 }
+
+namespace
+{
+
+// An initialized system with the GP package on one set holding X (silent logger).
+Beagle::System::Handle makeGPSystemX(Beagle::GP::Primitive::Handle inX)
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
+	lSet->insert(new Beagle::GP::Add);
+	lSet->insert(inX);
+	Beagle::GP::PrimitiveSuperSet::Handle lSuperSet = new Beagle::GP::PrimitiveSuperSet;
+	lSuperSet->insert(lSet);
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::GP::PackageBase(lSuperSet));
+	lSystem->replaceComponentsByConcepts();
+	lSystem->registerComponentParams();
+	Beagle::castObjectT<Beagle::UInt&>(*lSystem->getRegister()["lg.console.level"]).getWrappedValue() = 0;
+	Beagle::castObjectT<Beagle::String&>(*lSystem->getRegister()["lg.file.name"]).getWrappedValue() = "";
+	lSystem->initComponents();
+	return lSystem;
+}
+
+double tokenValue(Beagle::GP::Primitive& ioPrimitive)
+{
+	Beagle::Double lValue;
+	ioPrimitive.getValue(lValue);
+	return lValue.getWrappedValue();
+}
+
+// Sets X (and, if asked, an unknown name Z) on the context of each set.
+class SetValueEvalOp : public Beagle::Coev::GPEvaluationOp
+{
+public:
+	SetValueEvalOp() :
+		Beagle::Coev::GPEvaluationOp("SetValueEvalOp")
+	{ }
+
+	virtual void evaluateSets(EvalSetVector& ioSets)
+	{
+		for(EvalSet& lSet : ioSets) {
+			Beagle::GP::Context& lContext = Beagle::castObjectT<Beagle::GP::Context&>(*lSet.mContext);
+			setValue("X", Beagle::Double(mValue), lContext);
+			setValue("X", Beagle::Double(mValue + lSet.mID), lContext);
+			if(mSetUnknown) {
+				try {
+					setValue("Z", Beagle::Double(0.0), lContext);
+				} catch(Beagle::RunTimeException& inException) {
+					mMessages.push_back(inException.getMessage());
+				}
+			}
+		}
+		if(mThrow) throw Beagle_RunTimeExceptionM("evaluateSets failed on purpose");
+	}
+
+	virtual void makeSets(Beagle::Individual::Bag&, Beagle::Context::Handle)
+	{ }
+
+	double                   mValue = 0.0;
+	bool                     mSetUnknown = false;
+	bool                     mThrow = false;
+	std::vector<std::string> mMessages;
+};
+
+} // namespace
+
+TEST_CASE("Coev::GPEvaluationOp::setValue reaches each System's current primitives and keeps the 4.0.0 message")
+{
+	// Two populations with their own System, as in a co-evolution.
+	Beagle::GP::Primitive::Handle lXA = new Beagle::GP::TokenT<Beagle::Double>("X", Beagle::Double(0.0));
+	Beagle::GP::Primitive::Handle lXB = new Beagle::GP::TokenT<Beagle::Double>("X", Beagle::Double(0.0));
+	Beagle::System::Handle        lSystemA = makeGPSystemX(lXA);
+	Beagle::System::Handle        lSystemB = makeGPSystemX(lXB);
+	Beagle::GP::Context::Handle   lContextA = new Beagle::GP::Context;
+	Beagle::GP::Context::Handle   lContextB = new Beagle::GP::Context;
+	lContextA->setSystemHandle(lSystemA);
+	lContextB->setSystemHandle(lSystemB);
+	Exchange::Handle lExchange = new Exchange(3);
+	SetValueEvalOp   lOp;
+	lOp.mSetUnknown = true;
+
+	// Round 1: sets 0 and 2 share context A.
+	Beagle::Individual::Bag lNone;
+	EvaluationOp::EvalSet   lSet0(lNone, lContextA, 0), lSet1(lNone, lContextB, 1), lSet2(lNone, lContextA, 2);
+	lOp.mValue = 10.0;
+	lExchange->addSet(lOp, lSet0, false);
+	lExchange->addSet(lOp, lSet1, false);
+	lExchange->addSet(lOp, lSet2, true);
+	CHECK(tokenValue(*lXA) == 12.0);
+	CHECK(tokenValue(*lXB) == 11.0);
+	REQUIRE(lOp.mMessages.size() == 3);
+	for(const std::string& lMessage : lOp.mMessages) {
+		CHECK(lMessage == "The primitive named 'Z' was not found in any of the primitive sets. Maybe the primitive "
+		                  "was not properly inserted or the name is mispelled.");
+	}
+
+	// Round 2 throws: the tables are ended all the same.
+	lOp.mSetUnknown = false;
+	lOp.mThrow = true;
+	lOp.mValue = 15.0;
+	Exchange::Handle lFailing = new Exchange(2);
+	lFailing->addSet(lOp, lSet0, false);
+	CHECK_THROWS_AS(lFailing->addSet(lOp, lSet1, true), Beagle::RunTimeException);
+	CHECK(tokenValue(*lXA) == 15.0);
+	CHECK(tokenValue(*lXB) == 16.0);
+	lOp.mThrow = false;
+
+	// System A's set is read again with a new X object, as at a restart.
+	Beagle::GP::Primitive::Handle  lNewXA = new Beagle::GP::TokenT<Beagle::Double>("X", Beagle::Double(0.0));
+	Beagle::GP::PrimitiveSuperSet& lSuperSetA =
+		Beagle::castObjectT<Beagle::GP::PrimitiveSuperSet&>(*lSystemA->getComponent("GP-PrimitiveSuperSet"));
+	lSuperSetA.getPrimitiveMap()["X"] = lNewXA;
+	std::istringstream    lISS("<GP-PrimitiveSuperSet><GP-PrimitiveSet><GP-Primitive name=\"X\"/></GP-PrimitiveSet></GP-PrimitiveSuperSet>");
+	Beagle::XML::Document lDocument;
+	lDocument.parse(lISS, "test");
+	lSuperSetA.readWithSystem(lDocument.getFirstDataTag(), *lSystemA);
+
+	lOp.mValue = 20.0;
+	lExchange->addSet(lOp, lSet0, false);
+	lExchange->addSet(lOp, lSet1, false);
+	lExchange->addSet(lOp, lSet2, true);
+	CHECK(tokenValue(*lNewXA) == 22.0);
+	CHECK(tokenValue(*lXA) == 15.0);
+	CHECK(tokenValue(*lXB) == 21.0);
+}
