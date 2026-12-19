@@ -237,6 +237,23 @@ public:
 		mGenotypeHandle = std::move(inProgramHandle);
 	}
 
+	/*!
+	 *  \brief Exchanges the context's current program with a handle, without changing any reference count.
+	 *  \param ioHandle Handle that receives the context's current genotype (NULL if
+	 *    none is set) and gives the new current program.
+	 *
+	 *  LinGP::Program::interpret() puts its program in the context and restores
+	 *  the previous genotype with two swaps, where getGenotypeHandle() and
+	 *  setGenotypeHandle() would update both reference counts several times per
+	 *  interpretation. The genotype index is not changed. Like
+	 *  getGenotypeHandle(), it assumes that the context's genotype, if any, is a
+	 *  Beagle::LinGP::Program (unchecked).
+	 */
+	inline void swapGenotypeHandle(LinGP::Program::Handle& ioHandle) noexcept
+	{
+		mGenotypeHandle.Beagle::Pointer::swap(ioHandle);
+	}
+
 protected:
 
 	Memory::Bag  mSharedMemories;    //!< Memories shared by the instructions using this context; empty unless the user fills it.

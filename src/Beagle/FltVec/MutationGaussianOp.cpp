@@ -211,16 +211,18 @@ bool FltVec::MutationGaussianOp::mutate(Beagle::Individual& ioIndividual, Contex
 			string(", and standard deviation of ") +
 			mMutateGaussSigma->serialize());
 
+	Randomizer& lRandom = ioContext.getSystem().getRandomizer();
+	const float lMutateFloatPb = mMutateFloatPb->getWrappedValue();
 	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
-		FltVec::FloatVector::Handle lVector = castHandleT<FltVec::FloatVector>(ioIndividual[i]);
+		FltVec::FloatVector* lVector = &castObjectT<FltVec::FloatVector&>(*ioIndividual[i]);
 		Beagle_LogVerboseM(
 			ioContext.getSystem().getLogger(),
 			string("Gaussian mutation the ") + uint2ordinal(i + 1) + " float vector");
 		Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);
 		bool lGenotypeMutated = false;
 		for(unsigned int j = 0; j < lVector->size(); j++) {
-			const double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
-			if(lRolledPb <= mMutateFloatPb->getWrappedValue()) {
+			const double lRolledPb = lRandom.rollUniform();
+			if(lRolledPb <= lMutateFloatPb) {
 				const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
 				const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
 				const double lIncVal = j < mIncValue->size() ? (*mIncValue)[j] : mIncValue->back();
@@ -229,7 +231,7 @@ bool FltVec::MutationGaussianOp::mutate(Beagle::Individual& ioIndividual, Contex
 				const double lSigma =
 					j < mMutateGaussSigma->size() ? (*mMutateGaussSigma)[j] : mMutateGaussSigma->back();
 				Beagle_ValidateParameterM(lSigma >= 0.0, mMutateGaussSigmaName, "<0");
-				const double lMValue = ioContext.getSystem().getRandomizer().rollGaussian(lMu, lSigma);
+				const double lMValue = lRandom.rollGaussian(lMu, lSigma);
 				(*lVector)[j] += lMValue;
 				if((*lVector)[j] > lMaxVal) (*lVector)[j] = lMaxVal;
 				if((*lVector)[j] < lMinVal) (*lVector)[j] = lMinVal;

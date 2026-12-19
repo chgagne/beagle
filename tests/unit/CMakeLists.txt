@@ -46,7 +46,8 @@ add_executable(beagle_unit_tests
   test_core_run.cpp
   test_core_data.cpp
   test_lingp.cpp
-  test_w1_core.cpp)
+  test_w1_core.cpp
+  test_w2_operators.cpp)
 if(BEAGLE_HAVE_OPENMP)
   target_sources(beagle_unit_tests PRIVATE test_openmp.cpp)
 endif()

@@ -105,16 +105,17 @@ bool Beagle::IntVec::CrossoverOrderedOp::mate(Beagle::Individual& ioIndiv1,
 		ioContext1.getSystem().getLogger(),
 		"Individuals mated (before IntVec ordered crossover): " << ioIndiv1 << ", " << ioIndiv2);
 
+	Randomizer& lRandom = ioContext1.getSystem().getRandomizer();
 	for(unsigned int i = 0; i < lNbGenotypes; ++i) {
-		IntVec::IntegerVector::Handle lIndividual1 = castHandleT<IntegerVector>(ioIndiv1[i]);
-		IntVec::IntegerVector::Handle lIndividual2 = castHandleT<IntegerVector>(ioIndiv2[i]);
+		IntVec::IntegerVector* lIndividual1 = &castObjectT<IntegerVector&>(*ioIndiv1[i]);
+		IntVec::IntegerVector* lIndividual2 = &castObjectT<IntegerVector&>(*ioIndiv2[i]);
 
 		unsigned int lSize = minOf<unsigned int>(lIndividual1->size(), lIndividual2->size());
 		if(lSize == 0) continue;
 		checkPermutation(*lIndividual1, lSize, "IntVec::CrossoverOrderedOp");
 		checkPermutation(*lIndividual2, lSize, "IntVec::CrossoverOrderedOp");
-		unsigned int a = ioContext1.getSystem().getRandomizer().rollInteger(0, lSize - 1);
-		unsigned int b = ioContext1.getSystem().getRandomizer().rollInteger(0, lSize - 1);
+		unsigned int a = lRandom.rollInteger(0, lSize - 1);
+		unsigned int b = lRandom.rollInteger(0, lSize - 1);
 
 		if(a > b) { std::swap(a, b); }
 		bool* lHoleSet1 = new bool[lSize];

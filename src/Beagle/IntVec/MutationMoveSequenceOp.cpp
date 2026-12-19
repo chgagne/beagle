@@ -65,8 +65,8 @@ bool IntVec::MutationMoveSequenceOp::mutate(Beagle::Individual& ioIndividual, Co
 {
 	Beagle_StackTraceBeginM();
 
-	bool lMutated = false;
-
+	bool        lMutated = false;
+	Randomizer& lRandom = ioContext.getSystem().getRandomizer();
 	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
 		if(ioIndividual[i]->getSize() == 0) continue;
 		bool lGenotypeMutated = false;
@@ -77,10 +77,10 @@ bool IntVec::MutationMoveSequenceOp::mutate(Beagle::Individual& ioIndividual, Co
 			ioContext.getSystem().getLogger(),
 			"The individual's genotype before IntVec move sequence mutation: " << *ioIndividual[i]);
 
-		unsigned int a = ioContext.getSystem().getRandomizer().rollInteger(0, ioIndividual[i]->getSize() - 1);
-		unsigned int b = ioContext.getSystem().getRandomizer().rollInteger(0, ioIndividual[i]->getSize() - 1);
+		unsigned int a = lRandom.rollInteger(0, ioIndividual[i]->getSize() - 1);
+		unsigned int b = lRandom.rollInteger(0, ioIndividual[i]->getSize() - 1);
 		if(a > b) std::swap(a, b);
-		unsigned int c = ioContext.getSystem().getRandomizer().rollInteger(0, ioIndividual[i]->getSize() - (b - a) - 1);
+		unsigned int c = lRandom.rollInteger(0, ioIndividual[i]->getSize() - (b - a) - 1);
 		//If c > a then rotate X X X A Y Y Y B Z Z C X X X --> X X X Z Z C A Y Y Y B X X X
 		//ElseIf c < a then rotate X X X C Y Y Y A Z Z B X X X --> X X X A Z Z B C Y Y Y X X X
 		//Else c == a then no mutation occurs since A Z Z B rotate wth itself

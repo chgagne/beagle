@@ -150,8 +150,10 @@ bool FltVec::MutationGaussianQROp::mutate(Beagle::Individual& ioIndividual, Cont
 		ioContext.getSystem().getLogger(),
 		"Derandomized Gaussian mutations with mean of " << *mMutateGaussMu << ", and standard deviation of " << *mMutateGaussSigma);
 
+	Randomizer& lRandom = ioContext.getSystem().getRandomizer();
+	const float lMutateFloatPb = mMutateFloatPb->getWrappedValue();
 	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
-		FltVec::FloatVector::Handle lVector = castHandleT<FltVec::FloatVector>(ioIndividual[i]);
+		FltVec::FloatVector* lVector = &castObjectT<FltVec::FloatVector&>(*ioIndividual[i]);
 		Beagle_LogVerboseM(
 			ioContext.getSystem().getLogger(),
 			"Gaussian derandomized mutation the " << uint2ordinal(i + 1) << " float vector");
@@ -173,8 +175,8 @@ bool FltVec::MutationGaussianQROp::mutate(Beagle::Individual& ioIndividual, Cont
 
 		bool lGenotypeMutated = false;
 		for(unsigned int j = 0; j < lVector->size(); j++) {
-			const double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
-			if(lRolledPb <= mMutateFloatPb->getWrappedValue()) {
+			const double lRolledPb = lRandom.rollUniform();
+			if(lRolledPb <= lMutateFloatPb) {
 				const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
 				const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
 				const double lIncVal = j < mIncValue->size() ? (*mIncValue)[j] : mIncValue->back();

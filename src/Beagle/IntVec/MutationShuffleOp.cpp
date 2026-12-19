@@ -76,8 +76,10 @@ bool IntVec::MutationShuffleOp::mutate(Beagle::Individual& ioIndividual, Context
 		ioContext.getSystem().getLogger(),
 		"Integer shuffle mutation probability is: " << dbl2str(mIntMutateProba->getWrappedValue()));
 
+	Randomizer&  lRandom = ioContext.getSystem().getRandomizer();
+	const double lIntMutateProba = mIntMutateProba->getWrappedValue();
 	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
-		IntVec::IntegerVector::Handle lIV = castHandleT<IntVec::IntegerVector>(ioIndividual[i]);
+		IntVec::IntegerVector* lIV = &castObjectT<IntVec::IntegerVector&>(*ioIndividual[i]);
 		if(lIV->size() <= 1) continue;
 		Beagle_LogVerboseM(
 			ioContext.getSystem().getLogger(),
@@ -86,10 +88,10 @@ bool IntVec::MutationShuffleOp::mutate(Beagle::Individual& ioIndividual, Context
 			ioContext.getSystem().getLogger(),
 			"The integer vector before shuffle mutation: " << *lIV);
 		for(unsigned int j = 0; j < lIV->size(); j++) {
-			double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
-			if(lRolledPb <= mIntMutateProba->getWrappedValue()) {
+			double lRolledPb = lRandom.rollUniform();
+			if(lRolledPb <= lIntMutateProba) {
 				unsigned int lSwapIndex =
-					ioContext.getSystem().getRandomizer().rollInteger(0, lIV->size() - 2);
+					lRandom.rollInteger(0, lIV->size() - 2);
 				if(lSwapIndex >= j) ++lSwapIndex;
 				const int lTmpVal = (*lIV)[lSwapIndex];
 				(*lIV)[lSwapIndex] = (*lIV)[j];
