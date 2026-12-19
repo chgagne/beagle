@@ -166,10 +166,15 @@ OpenMP), `STATIC` and `DYNAMIC`.
   program that evolves k Systems at once (islands on an
   `Island::LocalNetwork`, populations sharing a `Coev::Exchange` built with
   its number of populations) gives each `max(1, cores / k)` threads, so that
-  the teams do not oversubscribe the machine. A value in a configuration file,
+  the teams do not oversubscribe the machine. Each System must then be initialized in
+  the thread that evolves it, as the shipped examples do (the OpenMP thread
+  count is a setting of each thread). A value in a configuration file,
   on the command line or in a milestone always wins. The parameter does not
   exist in `DYNAMIC` mode, where the OpenMP runtime chooses (for example with
   `OMP_NUM_THREADS`).
+  A build directory configured before 4.1.0 keeps `BEAGLE_OMP_MODE=NONE` in
+  its CMake cache; a new build directory, or `-DBEAGLE_OMP_MODE=AUTO`, gets the
+  new default.
 - **Reproducibility.** `STATIC` with a fixed seed and a fixed thread count gives
   repeatable results; `DYNAMIC` does not, because the order in which threads
   receive the work depends on timing.

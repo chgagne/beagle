@@ -112,6 +112,8 @@ namespace Island
  *  parameters are registered, so it is the number of islands only if every
  *  CommunicationsLocal is constructed before the island threads start, as
  *  required above.
+ *  Each System sharing it must be initialized in the thread that evolves it
+ *  (see Beagle::ConcurrentSystemsHint).
  *
  *  \sa LocalNetwork, Communications
  */

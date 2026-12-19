@@ -167,6 +167,8 @@ namespace Coev
  *  component registered and initialized, so that the Systems sharing it, which
  *  may be initialized in different threads at the same time, never write its
  *  flags.
+ *  Each System sharing it must be initialized in the thread that evolves it
+ *  (see Beagle::ConcurrentSystemsHint).
  *
  *  \sa Beagle::Coev::EvaluationOp, Beagle::Coev::TermBroadcastOp
  */

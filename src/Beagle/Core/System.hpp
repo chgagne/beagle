@@ -332,7 +332,7 @@ public:
 	{
 		Beagle_StackTraceBeginM();
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-		return *((*mRandomizer)[mOpenMP->getThreadNum()]);
+		return *((*mRandomizer)[getRandomizerIndex()]);
 #else
 		return *mRandomizer;
 #endif
@@ -344,7 +344,7 @@ public:
 	{
 		Beagle_StackTraceBeginM();
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-		return *((*mRandomizer)[mOpenMP->getThreadNum()]);
+		return *((*mRandomizer)[getRandomizerIndex()]);
 #else
 		return *mRandomizer;
 #endif
@@ -356,7 +356,7 @@ public:
 	{
 		Beagle_StackTraceBeginM();
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-		return (*mRandomizer)[mOpenMP->getThreadNum()];
+		return (*mRandomizer)[getRandomizerIndex()];
 #else
 		return mRandomizer;
 #endif
@@ -390,6 +390,25 @@ public:
 protected:
 
 	friend class Evolver;
+
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+	/*!
+	 *  \brief Returns the number of the calling OpenMP thread, which indexes its randomizer.
+	 *  \return The thread number.
+	 *  \throw Beagle::RunTimeException If the System has no randomizer for that thread
+	 *    (a parallel region with more threads than `ec.omp.threads`, for example
+	 *    Beagle::Coev::EvaluationOp::evaluateSetParallel() drawing from the System's
+	 *    randomizer, or a System evolved in another thread than the one that
+	 *    initialized it).
+	 */
+	inline unsigned int getRandomizerIndex(void) const
+	{
+		const unsigned int lThread = mOpenMP->getThreadNum();
+		if(lThread >= mRandomizer->size()) throwRandomizerOutOfRange(lThread);
+		return lThread;
+	}
+	[[noreturn]] void throwRandomizerOutOfRange(unsigned int inThread) const;
+#endif
 
 	void parseCommandLine(int inArgc, char** inArgv);
 	void showHelp(const std::string& inProgram, std::ostream& outStream = std::cerr) const;

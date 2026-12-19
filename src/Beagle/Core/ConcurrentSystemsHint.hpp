@@ -82,6 +82,13 @@ class System;
  *  several Systems: an implementation must be safe to call concurrently, and
  *  its answer must be final by then (the islands are all attached before
  *  any island thread starts, the population count is fixed at construction).
+ *  Each System must be initialized in the thread that evolves it: the share is
+ *  computed from the calling thread's OpenMP thread count, which the
+ *  initialization of a System sets for that thread (omp_set_num_threads()), so
+ *  k Systems initialized one after the other in one thread would get smaller
+ *  and smaller shares, and a System evolved in another thread would run its
+ *  parallel regions with that thread's count, beyond its randomizers. The
+ *  shipped Coev and Island examples initialize each System in its own thread.
  *
  *  \sa Beagle::OpenMP
  */

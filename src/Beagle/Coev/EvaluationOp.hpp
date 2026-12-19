@@ -141,7 +141,12 @@ class Exchange;
  *  the context it is given, the values of Beagle::GP::TokenT variables (one
  *  per thread, set with Beagle::Coev::GPEvaluationOp::setValue) and the value
  *  it returns; it must not call assignFitness(), addSet()
- *  or Coev::Exchange::broadcastTermination. When the work context is a
+ *  or Coev::Exchange::broadcastTermination, and it must not draw from the
+ *  System's randomizer: the loop runs more threads than one System has
+ *  randomizers (`ec.omp.threads`), and the draws would depend on the thread
+ *  count (Beagle::System::getRandomizer() throws for a thread without one).
+ *  It must not return NULL (a Beagle::RunTimeException is then thrown for
+ *  that individual). When the work context is a
  *  Beagle::GP::Context, the primitive super set of its System gets one slot per
  *  thread (Beagle::GP::PrimitiveSuperSet::setNumberOfThreads) before the loop,
  *  so that Beagle::Coev::GPEvaluationOp::setValue and the Beagle::GP::TokenT
@@ -155,7 +160,8 @@ class Exchange;
  *  The count is at most omp_get_num_procs() and at least 1. It does not change
  *  the results: the fitness of an individual depends on the individual alone,
  *  so a run gives the same fitnesses with any number of threads, and in an
- *  OMP NONE build the helper is the serial loop. An exception thrown by the
+ *  OMP NONE build the helper is the serial loop of 4.0.0 (each fitness is
+ *  assigned before the next evaluation). An exception thrown by the
  *  function is rethrown after the loop, the one of the lowest individual index;
  *  the individuals before it get their fitness, as in a serial loop.
  *
@@ -270,8 +276,9 @@ protected:
 
 private:
 
-	static unsigned int     countThreads(EvalSetVector& ioSets);
-	virtual Fitness::Handle evaluate(Individual& inIndividual, Context& ioContext);
+	static unsigned int      countThreads(EvalSetVector& ioSets);
+	[[noreturn]] static void throwNullFitness(int inIndex);
+	virtual Fitness::Handle  evaluate(Individual& inIndividual, Context& ioContext);
 
 	unsigned int mRoundThreads; //!< Threads of the round being evaluated (evaluatePendingSets()), 0 outside a round.
 };
