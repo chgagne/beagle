@@ -38,8 +38,151 @@
 #include <cfloat>
 #include <float.h>     // To get FLT_MAX on Borland C++ Builder
 #include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <limits>
+#include <typeinfo>
 
 using namespace Beagle;
+
+
+namespace
+{
+
+/*
+ *  Dominance relations found by NSGA2Op::sortFastND(), stored as a P x P bit
+ *  matrix: bit j of row i is set when individual i dominates individual j.
+ *  Row i is read in increasing j, which is the order in which Open BEAGLE 4.0.0
+ *  appended the dominated individuals of i to its list (entries j < i at outer
+ *  iteration j, then entries j > i at iteration i), so the fronts keep the
+ *  4.0.0 order. Rows are separate words, so threads that fill different rows
+ *  never write the same word.
+ */
+class DominanceBits
+{
+public:
+	// A P x P matrix with no relation set.
+	explicit DominanceBits(unsigned int inSize) :
+		mWords((inSize + 63) / 64),
+		mBits(std::size_t(inSize) * mWords, 0)
+	{ }
+	// Records that individual inI dominates individual inJ.
+	inline void set(unsigned int inI, unsigned int inJ)
+	{
+		mBits[std::size_t(inI) * mWords + (inJ >> 6)] |= (std::uint64_t(1) << (inJ & 63));
+	}
+	// Calls ioFunc(j) for each j dominated by inI, in increasing j.
+	template <class F>
+	inline void forEach(unsigned int inI, F& ioFunc) const
+	{
+		const std::uint64_t* lRow = &mBits[std::size_t(inI) * mWords];
+		for(std::size_t w = 0; w < mWords; ++w) {
+			std::uint64_t lWord = lRow[w];
+			while(lWord != 0) {
+				ioFunc((unsigned int)(w * 64 + lowestBit(lWord)));
+				lWord &= (lWord - 1);
+			}
+		}
+	}
+
+private:
+	// Index of the lowest set bit of a non-zero word.
+	static inline unsigned int lowestBit(std::uint64_t inWord)
+	{
+#if defined(__GNUC__) || defined(__clang__)
+		return (unsigned int)__builtin_ctzll(inWord);
+#else
+		unsigned int lIndex = 0;
+		while((inWord & 1) == 0) {
+			inWord >>= 1;
+			++lIndex;
+		}
+		return lIndex;
+#endif
+	}
+
+	std::size_t                mWords;  // Words per row.
+	std::vector<std::uint64_t> mBits;   // Row-major bits.
+};
+
+/*
+ *  Largest pool stored in a DominanceBits (P^2 / 8 bytes, 128 MiB at this
+ *  size). A larger pool keeps the per-individual lists of 4.0.0, whose size
+ *  follows the number of dominance relations.
+ */
+const unsigned int gMaxBitMatrixSize = 32768;
+
+/*
+ *  Smallest pool for which the fast path of NSGA2Op::sortFastND() fills the
+ *  rows of the matrix in an OpenMP parallel loop. Each row is computed in full
+ *  (P - 1 tests instead of (P - 1) / 2), so the loop pays off only for large
+ *  pools; the result does not depend on the number of threads.
+ */
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+const unsigned int gMinParallelSize = 512;
+#endif
+
+/*
+ *  Objectives of a pool whose fitnesses are all exactly EMO::FitnessMultiObj
+ *  or all exactly EMO::FitnessMultiObjMin, valid, of the same size and without
+ *  NaN, copied row by row (P x M doubles). Objectives of FitnessMultiObjMin
+ *  are negated, which is exact, so that one test serves both types: i
+ *  dominates j when it is at least as large on every objective and larger on
+ *  one, which is what FitnessMultiObj::isDominated() and
+ *  FitnessMultiObjMin::isDominated() compute for these pools. Returns false,
+ *  and leaves outObjectives unspecified, for any other pool (the generic path
+ *  then calls Fitness::isDominated()).
+ */
+bool copyObjectives(std::vector<double>&               outObjectives,
+                    unsigned int&                      outNbObjectives,
+                    const std::vector<const Fitness*>& inFitnesses)
+{
+	if(inFitnesses.empty() || (inFitnesses[0] == NULL)) return false;
+	const Fitness&        lFirst = *inFitnesses[0];
+	const std::type_info& lType = typeid(lFirst);
+	double                lSign = 1.0;
+	if(lType == typeid(EMO::FitnessMultiObjMin))
+		lSign = -1.0;
+	else if(lType != typeid(EMO::FitnessMultiObj))
+		return false;
+	outNbObjectives = (unsigned int)static_cast<const EMO::FitnessMultiObj*>(inFitnesses[0])->size();
+	outObjectives.resize(inFitnesses.size() * std::size_t(outNbObjectives));
+	for(std::size_t i = 0; i < inFitnesses.size(); ++i) {
+		if(inFitnesses[i] == NULL) return false;
+		const Fitness& lAny = *inFitnesses[i];
+		if(typeid(lAny) != lType) return false;
+		const EMO::FitnessMultiObj& lFitness = static_cast<const EMO::FitnessMultiObj&>(lAny);
+		if((lFitness.isValid() == false) || (lFitness.size() != outNbObjectives)) return false;
+		for(unsigned int k = 0; k < outNbObjectives; ++k) {
+			if(std::isnan(lFitness[k])) return false;
+			outObjectives[i * outNbObjectives + k] = lSign * lFitness[k];
+		}
+	}
+	return true;
+}
+
+/*
+ *  Dominance between rows inA and inB of the objectives of copyObjectives():
+ *  1 if inA dominates inB, -1 if inB dominates inA, 0 otherwise (equal
+ *  vectors, or each better on some objective).
+ */
+inline int compareRows(const double* inA, const double* inB, unsigned int inNbObjectives)
+{
+	bool lGreater = false;
+	bool lLess = false;
+	for(unsigned int k = 0; k < inNbObjectives; ++k) {
+		if(inA[k] > inB[k])
+			lGreater = true;
+		else if(inA[k] < inB[k])
+			lLess = true;
+		if(lGreater && lLess) return 0;
+	}
+	if(lGreater) return 1;
+	if(lLess) return -1;
+	return 0;
+}
+
+}
 
 
 namespace Beagle
@@ -85,6 +228,38 @@ public:
 	}
 private:
 	unsigned int mSortingObj;  //!< Index of the objective compared.
+};
+
+/*!
+ *  \brief Orders crowding distances by decreasing distance, then decreasing
+ *    index, with NaN distances last.
+ *
+ *  Internal to NSGA2Op::evalCrowdingDistance(). Without NaN it is
+ *  `std::greater<std::pair<double, unsigned int>>`, the order of 4.0.0; a NaN
+ *  distance (an individual with a NaN objective) goes after every number, and
+ *  NaN distances are ordered by decreasing index, so that the order is a strict
+ *  weak ordering, as `std::sort` requires.
+ */
+class IsGreaterDistancePredicate
+{
+public:
+	/*!
+	 *  \brief Compares two (distance, index) pairs.
+	 *  \param inLeft Left pair.
+	 *  \param inRight Right pair.
+	 *  \return True if \p inLeft comes before \p inRight.
+	 */
+	inline bool operator()(const std::pair<double, unsigned int>& inLeft,
+	                       const std::pair<double, unsigned int>& inRight) const
+	{
+		const bool lLeftNaN = std::isnan(inLeft.first);
+		const bool lRightNaN = std::isnan(inRight.first);
+		if(lLeftNaN || lRightNaN) {
+			if(lLeftNaN && lRightNaN) return inLeft.second > inRight.second;
+			return lRightNaN;
+		}
+		return inLeft > inRight;
+	}
 };
 
 }
@@ -253,6 +428,8 @@ void EMO::NSGA2Op::applyAsStandardOperator(Deme& ioDeme, Context& ioContext)
  *  \param outDistances Cleared, then filled with one pair (distance, index in
  *    \p inIndividualPool) per individual, by decreasing distance; equal
  *    distances by decreasing index. Infinite distances are `DBL_MAX`.
+ *    Individuals with a NaN objective come last, by decreasing index, with a
+ *    NaN distance.
  *  \param inIndividualPool Individuals of the front; their fitnesses must be
  *    valid and have the same number of objectives.
  *
@@ -260,6 +437,12 @@ void EMO::NSGA2Op::applyAsStandardOperator(Deme& ioDeme, Context& ioContext)
  *  described in the class description. With one or two individuals, all
  *  distances are infinite; an empty pool gives an empty result. The number of
  *  objectives is read from the last individual's fitness.
+ *
+ *  Since 4.1.0, an individual with a NaN objective takes no part in the
+ *  computation: the other individuals get the distances they would get without
+ *  it, and it is placed after all of them. In 4.0.0 a NaN made the comparisons
+ *  of `std::sort` inconsistent (undefined behaviour). Pools without NaN give
+ *  the 4.0.0 result.
  */
 void EMO::NSGA2Op::evalCrowdingDistance(NSGA2Op::Distances&    outDistances,
                                         const Individual::Bag& inIndividualPool) const
@@ -268,15 +451,27 @@ void EMO::NSGA2Op::evalCrowdingDistance(NSGA2Op::Distances&    outDistances,
 	outDistances.clear();
 	if(inIndividualPool.size() == 0) return;
 	outDistances.resize(inIndividualPool.size());
-	std::vector<CrowdingPair> lCrowdingSet(inIndividualPool.size());
+	const unsigned int lNumberObjectives = inIndividualPool.back()->getFitness()->getNumberOfObjectives();
+	// Individuals with a NaN objective take no part (their distance is NaN).
+	std::vector<CrowdingPair> lCrowdingSet;
+	lCrowdingSet.reserve(inIndividualPool.size());
 	for(unsigned int i = 0; i < inIndividualPool.size(); ++i) {
 		outDistances[i].first = 0.;
 		outDistances[i].second = i;
-		lCrowdingSet[i].first = i;
-		lCrowdingSet[i].second = inIndividualPool[i]->getFitness();
+		Fitness::Handle lFitness = inIndividualPool[i]->getFitness();
+		bool            lHasNaN = false;
+		for(unsigned int j = 0; j < lNumberObjectives; ++j) {
+			if(std::isnan(lFitness->getObjective(j))) {
+				lHasNaN = true;
+				break;
+			}
+		}
+		if(lHasNaN)
+			outDistances[i].first = std::numeric_limits<double>::quiet_NaN();
+		else
+			lCrowdingSet.push_back(CrowdingPair(i, lFitness));
 	}
-	const unsigned int lNumberObjectives = lCrowdingSet.back().second->getNumberOfObjectives();
-	for(unsigned int j = 0; j < lNumberObjectives; ++j) {
+	for(unsigned int j = 0; (j < lNumberObjectives) && (lCrowdingSet.empty() == false); ++j) {
 		std::sort(lCrowdingSet.begin(), lCrowdingSet.end(), IsLessCrowdingPairPredicate(j));
 		outDistances[lCrowdingSet.front().first].first = DBL_MAX;
 		outDistances[lCrowdingSet.back().first].first = DBL_MAX;
@@ -293,8 +488,7 @@ void EMO::NSGA2Op::evalCrowdingDistance(NSGA2Op::Distances&    outDistances,
 			}
 		}
 	}
-	std::sort(outDistances.begin(), outDistances.end(),
-	          std::greater<std::pair<double, unsigned int>>());
+	std::sort(outDistances.begin(), outDistances.end(), IsGreaterDistancePredicate());
 	Beagle_StackTraceEndM();
 }
 
@@ -455,6 +649,27 @@ void EMO::NSGA2Op::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioS
  *  Fast non-dominated sorting of Deb et al. (2002), as described in the class
  *  description. The last front returned is the one that reaches
  *  \p inSortStop; it can hold more individuals than are needed.
+ *
+ *  \par Implementation (since 4.1.0)
+ *  The fitnesses are read once. When every fitness of the pool is exactly a
+ *  Beagle::EMO::FitnessMultiObj, or every one exactly a
+ *  Beagle::EMO::FitnessMultiObjMin, all valid, with the same number of
+ *  objectives and no NaN objective, the objectives are copied into one
+ *  contiguous array and each pair is compared in one pass that gives both
+ *  directions; any other pool (a subclass, an invalid fitness, a NaN, mixed
+ *  sizes) calls Beagle::Fitness::isDominated() as before. The sets
+ *  \f$S_p\f$ are a bit matrix of \f$N^2/8\f$ bytes (lists, as before 4.1.0,
+ *  above 32768 individuals), read in increasing index, which is the order in
+ *  which 4.0.0 filled its lists: the fronts and their order are those of 4.0.0.
+ *  In an OpenMP build, the fast path fills the matrix in a parallel loop over
+ *  its rows for pools of 512 individuals or more; each row is computed by one
+ *  thread, so the result does not depend on the number of threads.
+ *
+ *  If a front comes out empty while individuals are left, the relation of
+ *  Beagle::Fitness::isDominated() has a cycle among them (it is not transitive,
+ *  as with NaN objectives, whose comparisons are skipped). The individuals left
+ *  then form the last front, in increasing index, and the sort ends; 4.0.0
+ *  looped forever in that case.
  */
 void EMO::NSGA2Op::sortFastND(NSGA2Op::Fronts&          outParetoFronts,
                               unsigned int              inSortStop,
@@ -465,30 +680,95 @@ void EMO::NSGA2Op::sortFastND(NSGA2Op::Fronts&          outParetoFronts,
 	outParetoFronts.clear();
 	if(inSortStop == 0) return;
 	outParetoFronts.resize(1);
-	unsigned int lParetoSorted = 0;
+	unsigned int       lParetoSorted = 0;
+	const unsigned int lPoolSize = inIndividualPool.size();
 	// N: Number of dominating individuals
-	std::vector<unsigned int> lN(inIndividualPool.size(), 0);
-	// S: Set of dominated individuals
-	Fronts lS(inIndividualPool.size());
+	std::vector<unsigned int> lN(lPoolSize, 0);
+	// S: Set of dominated individuals, as a bit matrix (rows read in increasing
+	// index), or as lists for very large pools. Both give the 4.0.0 order.
+	const bool    lUseBits = (lPoolSize <= gMaxBitMatrixSize);
+	DominanceBits lBits(lUseBits ? lPoolSize : 0);
+	Fronts        lS(lUseBits ? 0 : lPoolSize);
+
+	// Fitnesses taken once, without a handle copy per pair.
+	std::vector<const Fitness*> lFitnesses(lPoolSize);
+	for(unsigned int i = 0; i < lPoolSize; ++i) lFitnesses[i] = inIndividualPool[i]->getFitness().getPointer();
+	std::vector<double> lObjectives;
+	unsigned int        lNbObjectives = 0;
+	const bool          lFastPath = copyObjectives(lObjectives, lNbObjectives, lFitnesses);
 
 	// First pass to get first Pareto front and domination sets
-	for(unsigned int i = 0; i < inIndividualPool.size(); ++i) {
-		Fitness::Handle lFitI = inIndividualPool[i]->getFitness();
-		for(unsigned int j = (i + 1); j < inIndividualPool.size(); ++j) {
-			Fitness::Handle lFitJ = inIndividualPool[j]->getFitness();
-			if(lFitJ->isDominated(*lFitI)) {
-				lS[i].push_back(j);  // Add index j to dominated set of i
-				++lN[j];             // Increment domination counter of j
-			} else if(lFitI->isDominated(*lFitJ)) {
-				lS[j].push_back(i);  // Add index i to dominated set of j
-				++lN[i];             // Increment domination counter of i
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	if(lFastPath && lUseBits && (lPoolSize >= gMinParallelSize)) {
+		// Row i alone: the individuals i dominates and the number that dominate i.
+		const int lSize = (int)lPoolSize;
+#pragma omp parallel for schedule(static)
+		for(int i = 0; i < lSize; ++i) {
+			const double* lRowI = &lObjectives[std::size_t(i) * lNbObjectives];
+			unsigned int  lDominators = 0;
+			for(int j = 0; j < lSize; ++j) {
+				if(j == i) continue;
+				const int lRelation = compareRows(lRowI, &lObjectives[std::size_t(j) * lNbObjectives], lNbObjectives);
+				if(lRelation > 0)
+					lBits.set(i, j);
+				else if(lRelation < 0)
+					++lDominators;
+			}
+			lN[i] = lDominators;
+		}
+	} else
+#endif
+	{
+		for(unsigned int i = 0; i < lPoolSize; ++i) {
+			for(unsigned int j = (i + 1); j < lPoolSize; ++j) {
+				int lRelation = 0;
+				if(lFastPath) {
+					lRelation = compareRows(&lObjectives[std::size_t(i) * lNbObjectives],
+					                        &lObjectives[std::size_t(j) * lNbObjectives], lNbObjectives);
+				} else if(lFitnesses[j]->isDominated(*lFitnesses[i])) {
+					lRelation = 1;
+				} else if(lFitnesses[i]->isDominated(*lFitnesses[j])) {
+					lRelation = -1;
+				}
+				if(lRelation > 0) {
+					// Add index j to dominated set of i, increment domination counter of j
+					if(lUseBits)
+						lBits.set(i, j);
+					else
+						lS[i].push_back(j);
+					++lN[j];
+				} else if(lRelation < 0) {
+					// Add index i to dominated set of j, increment domination counter of i
+					if(lUseBits)
+						lBits.set(j, i);
+					else
+						lS[j].push_back(i);
+					++lN[i];
+				}
 			}
 		}
-		if(lN[i] == 0) {         // If i is non-dominated
+	}
+	// A front that comes out empty while individuals are left means that the
+	// relation has a cycle (a fitness whose isDominated() is not transitive, such
+	// as one with NaN objectives); 4.0.0 then added empty fronts forever. The
+	// individuals left form the front, in increasing index, and the sort ends.
+	auto lTakeCycles = [&](std::vector<unsigned int>& ioFront) {
+		if(ioFront.empty() && (lParetoSorted < lPoolSize)) {
+			for(unsigned int i = 0; i < lPoolSize; ++i) {
+				if(lN[i] != 0) ioFront.push_back(i);
+			}
+			lParetoSorted = lPoolSize;
+		}
+	};
+
+	// Non-dominated individuals, in increasing index.
+	for(unsigned int i = 0; i < lPoolSize; ++i) {
+		if(lN[i] == 0) {
 			outParetoFronts.back().push_back(i);
 			++lParetoSorted;
 		}
 	}
+	lTakeCycles(outParetoFronts.back());
 
 	Beagle_LogVerboseM(
 		ioContext.getSystem().getLogger(),
@@ -496,19 +776,25 @@ void EMO::NSGA2Op::sortFastND(NSGA2Op::Fronts&          outParetoFronts,
 			uint2str(outParetoFronts.back().size()) + " individuals");
 
 	// Continue ranking until individual pool is empty or stop criterion reach
-	while((lParetoSorted < inIndividualPool.size()) && (lParetoSorted < inSortStop)) {
+	while((lParetoSorted < lPoolSize) && (lParetoSorted < inSortStop)) {
 		unsigned int lIndexLastFront = outParetoFronts.size() - 1;
 		outParetoFronts.resize(outParetoFronts.size() + 1);
+		std::vector<unsigned int>& lNewFront = outParetoFronts.back();
+		auto                       lRelease = [&](unsigned int inIndexSl) {
+			if(--lN[inIndexSl] == 0) {
+				lNewFront.push_back(inIndexSl);
+				++lParetoSorted;
+			}
+		};
 		for(unsigned int k = 0; k < outParetoFronts[lIndexLastFront].size(); ++k) {
 			unsigned int lIndexPk = outParetoFronts[lIndexLastFront][k];
-			for(unsigned int l = 0; l < lS[lIndexPk].size(); ++l) {
-				unsigned int lIndexSl = lS[lIndexPk][l];
-				if(--lN[lIndexSl] == 0) {
-					outParetoFronts.back().push_back(lIndexSl);
-					++lParetoSorted;
-				}
+			if(lUseBits) {
+				lBits.forEach(lIndexPk, lRelease);
+			} else {
+				for(unsigned int l = 0; l < lS[lIndexPk].size(); ++l) lRelease(lS[lIndexPk][l]);
 			}
 		}
+		lTakeCycles(lNewFront);
 		Beagle_LogVerboseM(
 			ioContext.getSystem().getLogger(),
 			uint2ordinal(outParetoFronts.size()) + std::string(" Pareto front consists of ") +
