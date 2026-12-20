@@ -63,7 +63,7 @@ replaced by Open BEAGLE code or by the C++ standard library:
 |---|---|
 | XML parsing and writing | `Beagle::XML` (`Beagle/Core/XML.hpp`): `Document`, `Node`, `ConstIterator`, `ConstFinder` and `Streamer`, on pugixml. The API keeps the names of PACC's XML classes. |
 | Matrices and vectors | `Beagle::Matrix` and `Beagle::Vector`, which hold an Eigen matrix and vector, reached with `eigen()`. |
-| Random numbers | `Beagle::Randomizer` holds a `std::mt19937`, with the same sequences and state format as before. |
+| Random numbers | `Beagle::Randomizer` is a 32-bit Mersenne Twister that computes its words by blocks of 624, as MTRand did (they are the words of `std::mt19937`), with the same sequences and state format as before. |
 | Quasi-random sequences | `Beagle::QuasiRandom`. |
 | Timing | `Beagle::Timer`, on `std::chrono::steady_clock`. |
 | Threads | `std::thread` and `std::mutex` (Coev, Island). Parallel evaluation and variation use OpenMP (`BEAGLE_OMP_MODE`). |
