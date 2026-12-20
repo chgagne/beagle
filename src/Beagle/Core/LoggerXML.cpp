@@ -37,6 +37,7 @@
 
 #include <cstddef>
 #include <ctime>
+#include <mutex>
 #include <string>
 
 #ifdef BEAGLE_HAVE_OPENMP
@@ -247,9 +248,10 @@ void LoggerXML::openFileDocument()
  *  Before init(), the message is added to the buffer instead (see Beagle::Logger).
  *  The file device is used only when `lg.file.name` is not empty. A device whose
  *  document is not open yet (turned on after init()) has it opened first, unless
- *  terminate() has been called. Each device is written inside its own OpenMP
- *  critical section, and its stream is flushed once, when the message is
- *  complete (not after each element, see Beagle::XML::Streamer::setAutoFlush()).
+ *  terminate() has been called. The console is written inside the OpenMP
+ *  critical section `Beagle_Logger_Log_Console`, the file under #mFileMutex;
+ *  each device's stream is flushed once, when the message is complete (not
+ *  after each element, see Beagle::XML::Streamer::setAutoFlush()).
  */
 void LoggerXML::logMessage(const std::string& inMessage,
                            unsigned int       inLevel,
@@ -283,10 +285,10 @@ void LoggerXML::logMessage(const std::string& inMessage,
 	// log to file
 	if(mFileLevel->getWrappedValue() >= inLevel && !mFileName->getWrappedValue().empty()) {
 		std::string lOpenError;
-#pragma omp critical(Beagle_Logger_Log_File)
 		{
-			MessageFlushGuard lFlush(mStreamerFile, mStream);
-			// An exception must not leave the critical section: it is thrown after it.
+			std::lock_guard<std::mutex> lLock(mFileMutex);
+			MessageFlushGuard           lFlush(mStreamerFile, mStream);
+			// An error opening the file is thrown after the lock is released.
 			if(!mFileOpen && !mTerminated) {
 				try {
 					openFileDocument();
@@ -319,8 +321,8 @@ void LoggerXML::logMessage(const std::string& inMessage,
  *
  *  Before init(), the object's serialize() text is added to the buffer instead,
  *  and is logged later by logMessage(). Otherwise the same filtering,
- *  attributes, opening of a device turned on after init() and single flush per
- *  device as logMessage().
+ *  attributes, opening of a device turned on after init(), locks and single
+ *  flush per device as logMessage().
  *  \throw Beagle::RunTimeException If the log file must be opened and cannot be.
  */
 void LoggerXML::logObject(const Object& inObject, unsigned int inLevel, const std::string& inFile, const std::string& inFunction)
@@ -352,10 +354,10 @@ void LoggerXML::logObject(const Object& inObject, unsigned int inLevel, const st
 	// Log to file
 	if(mFileLevel->getWrappedValue() >= inLevel && !mFileName->getWrappedValue().empty()) {
 		std::string lOpenError;
-#pragma omp critical(Beagle_Logger_Log_File)
 		{
-			MessageFlushGuard lFlush(mStreamerFile, mStream);
-			// An exception must not leave the critical section: it is thrown after it.
+			std::lock_guard<std::mutex> lLock(mFileMutex);
+			MessageFlushGuard           lFlush(mStreamerFile, mStream);
+			// An error opening the file is thrown after the lock is released.
 			if(!mFileOpen && !mTerminated) {
 				try {
 					openFileDocument();
@@ -398,10 +400,13 @@ void LoggerXML::terminate()
 		mStreamerConsole.closeAll();
 		mConsoleOpen = false;
 	}
-	if(mFileOpen) {
-		mStreamerFile.closeAll();
-		mStream.close();
-		mFileOpen = false;
+	{
+		std::lock_guard<std::mutex> lLock(mFileMutex);
+		if(mFileOpen) {
+			mStreamerFile.closeAll();
+			mStream.close();
+			mFileOpen = false;
+		}
 	}
 	if(isInitialized()) mTerminated = true;
 	Beagle_StackTraceEndM();

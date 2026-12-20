@@ -43,6 +43,8 @@
 #include "Beagle/macros.hpp"
 #include "Beagle/Core/Logger.hpp"
 
+#include <mutex>
+
 
 namespace Beagle
 {
@@ -101,13 +103,16 @@ namespace Beagle
  *
  *  \par Threading and life cycle
  *  Beagle::System::initComponents() calls init() first among the components.
- *  Writes to each device are serialized by an OpenMP critical section of its own
- *  (`Beagle_Logger_Log_Console`, `Beagle_Logger_Log_File`), so OpenMP threads can
- *  log concurrently. The sections are named, so they are shared by every
- *  LoggerXML of the program, not held per instance. In a build without OpenMP
- *  the pragmas are ignored and nothing serializes the writes: loggers of
- *  systems run in separate std::thread (Beagle::Coev) then write to std::cout
- *  without a lock. The library never calls terminate() during a run: the destructor
+ *  Writes to the log file are serialized by #mFileMutex, a mutex of this
+ *  logger: OpenMP threads of one system can log concurrently, and loggers of
+ *  systems run in separate std::thread (Beagle::Coev, Beagle::Island) write
+ *  their own files without waiting for each other. Writes to the console are
+ *  serialized by the named OpenMP critical section `Beagle_Logger_Log_Console`,
+ *  shared by every LoggerXML of the program since std::cout is shared; in a
+ *  build without OpenMP the pragma is ignored and nothing serializes the console
+ *  writes of loggers run in separate std::thread. A message must not be logged
+ *  to a logger from inside the write() of an object that logger is writing:
+ *  the locks are not recursive. The library never calls terminate() during a run: the destructor
  *  does, which closes the documents and the file when the system is destroyed.
  *  The logger cannot be copied.
  *
@@ -147,6 +152,7 @@ protected:
 	bool                  mConsoleOpen;      //!< True while the console document is open.
 	bool                  mFileOpen;         //!< True while the log file and its document are open.
 	bool                  mTerminated;       //!< True after terminate(): no document is opened until the next init().
+	std::mutex            mFileMutex;        //!< Serializes the writes to the log file of this logger.
 
 	void openConsoleDocument();
 	void openFileDocument();
