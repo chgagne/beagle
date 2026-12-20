@@ -52,6 +52,10 @@
 #include "Beagle/Core/Logger.hpp"
 #include "Beagle/Core/HallOfFame.hpp"
 #include "Beagle/Core/Deme.hpp"
+#include "Beagle/EMO/FitnessMultiObj.hpp"
+
+#include <cstddef>
+#include <vector>
 
 namespace Beagle
 {
@@ -95,6 +99,37 @@ namespace EMO
  *  offered individuals must have valid fitnesses: an invalid fitness neither
  *  dominates nor is dominated, and would be added.
  *
+ *  \par Implementation
+ *  When the offered individual's fitness and every entry's fitness are valid,
+ *  all of the exact type Beagle::EMO::FitnessMultiObj, or all of the exact type
+ *  Beagle::EMO::FitnessMultiObjMin, with the same number of objectives (the
+ *  case of every shipped EMO example), the dominance tests run inline on a
+ *  contiguous copy of the entries' objectives (the mirror), with the
+ *  comparisons of FitnessMultiObj::isDominated() or
+ *  FitnessMultiObjMin::isDominated() in the same order, so NaN objectives give
+ *  the same answers, and without virtual calls or handle copies. Any other case
+ *  (a subclass of these fitnesses, mixed types, an invalid fitness, different
+ *  sizes) takes the virtual Beagle::Fitness::isDominated() path; the results
+ *  are the same either way. For an offered individual of the exact type
+ *  Beagle::Individual, Beagle::Individual::isIdentical() is called only for the
+ *  entries whose objectives all compare equal to the offered ones, the only ones
+ *  it can accept (it starts with the fitnesses' isEqual()); a subclass of
+ *  Beagle::Individual may override isIdentical() or isEqual(), so it is compared
+ *  with every entry.
+ *
+ *  \par Rule for code that changes the entries
+ *  The mirror is checked at each update against the entries' individuals
+ *  (their addresses, in order) and rebuilt when they differ, so every change
+ *  that gives an entry another individual is seen: clear(), reading a
+ *  milestone, copying, sorting the entries, assigning a new individual to an
+ *  entry's `mIndividual`, adding or removing entries. An individual must not be
+ *  modified in place while it is an entry (its fitness values changed, or its
+ *  fitness replaced): the mirror would keep the old objectives. To change an
+ *  entry, give it a new individual. Debug builds check the mirror against the
+ *  entries' fitnesses at each update and throw Beagle::RunTimeException if this
+ *  rule was broken. (Checking it in every build would read each entry's
+ *  fitness at each update, which costs most of the gain on large fronts.)
+ *
  *  \par XML
  *  Read and written by Beagle::HallOfFame, with `type="ParetoFrontHOF"`. The
  *  entries are kept in insertion order and written sorted from best to worst by
@@ -129,6 +164,16 @@ public:
 	virtual const std::string& getType() const;
 	virtual bool               updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Context& ioContext);
 	virtual bool               updateWithIndividual(unsigned int inSizeHOF, const Individual& inIndividual, Context& ioContext);
+
+private:
+
+	bool syncMirror(int inKind, unsigned int inSize);
+	bool offerInline(const Individual& inIndividual, Context& ioContext, unsigned int& ioAdded, unsigned int& ioRemoved);
+
+	std::vector<double>             mMirrorObjectives;  //!< Objectives of the entries, entry after entry, in entry order (the mirror; see Implementation).
+	std::vector<Individual::Handle> mMirrorKeys;        //!< Individuals the mirror was built for, in entry order; the handles keep their addresses from being reused.
+	unsigned int                    mMirrorSize = 0;    //!< Number of objectives per entry in #mMirrorObjectives.
+	int                             mMirrorKind = 0;    //!< Kind of the mirror: 1 FitnessMultiObj, 2 FitnessMultiObjMin, 0 none.
 };
 
 }
