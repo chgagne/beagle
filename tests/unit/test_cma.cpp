@@ -774,3 +774,37 @@ TEST_CASE("CMA-ES mutation finds a CMAHolder added after init(), and refuses one
 	lContext.setSystemHandle(lOtherSystem);
 	CHECK_THROWS_WITH_AS(lOther.mutate(lIndividual, lContext), doctest::Contains("CMAHolder"), Beagle::RunTimeException);
 }
+
+TEST_CASE("CMA-ES mutation uses the holder kept by init() only with contexts of that System")
+{
+	// An operator shared between Systems (or reused for another run) must not
+	// mutate with the strategy of the System it was initialized with.
+	Beagle::CMA::MutationCMAFltVecOp lOp;
+	Beagle::System::Handle           lSystemA = mutationSystem(lOp, true);
+	Beagle::CMA::MutationCMAFltVecOp lOtherOp;
+	Beagle::System::Handle           lSystemB = mutationSystem(lOtherOp, true);
+	Beagle::CMA::CMAHolder::Handle   lHolderA =
+		Beagle::castHandleT<Beagle::CMA::CMAHolder>(lSystemA->getComponent("CMAHolder"));
+	Beagle::CMA::CMAHolder::Handle lHolderB =
+		Beagle::castHandleT<Beagle::CMA::CMAHolder>(lSystemB->getComponent("CMAHolder"));
+	(*lHolderA)[0].initialize(2, 0.5);
+	Beagle::Individual lIndividual;
+	lIndividual.push_back(new Beagle::FltVec::FloatVector(2, 0.0));
+	Beagle::Context lContextB;
+	lContextB.setSystemHandle(lSystemB);
+	lContextB.setDemeIndex(0);
+	// System B has no entry for deme 0: A's must not be used.
+	CHECK_THROWS_WITH_AS(lOp.mutate(lIndividual, lContextB), doctest::Contains("not found in CMA holder"), Beagle::RunTimeException);
+	// With B's entry, the step is B's: sigma 0 there leaves the vector unchanged.
+	(*lHolderB)[0].initialize(2, 0.0);
+	CHECK(lOp.mutate(lIndividual, lContextB));
+	const Beagle::FltVec::FloatVector& lVector = Beagle::castObjectT<const Beagle::FltVec::FloatVector&>(*lIndividual[0]);
+	CHECK(lVector[0] == 0.0);
+	CHECK(lVector[1] == 0.0);
+	// With A's context, A's holder (sigma 0.5) moves it.
+	Beagle::Context lContextA;
+	lContextA.setSystemHandle(lSystemA);
+	lContextA.setDemeIndex(0);
+	CHECK(lOp.mutate(lIndividual, lContextA));
+	CHECK(((lVector[0] != 0.0) || (lVector[1] != 0.0)));
+}

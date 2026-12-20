@@ -108,8 +108,8 @@ void CMA::MutationCMAFltVecOp::registerParams(System& ioSystem)
  *
  *  Calls Beagle::EC::MutationOp::init(), then keeps the component named
  *  `CMAHolder` if it is a Beagle::CMA::CMAHolder, or a null handle otherwise
- *  (getDemeValues() then looks it up at each call). See "Threading and life
- *  cycle" in the class description.
+ *  (getDemeValues() then looks it up at each call), and the address of
+ *  \p ioSystem. See "Threading and life cycle" in the class description.
  */
 void CMA::MutationCMAFltVecOp::init(System& ioSystem)
 {
@@ -117,6 +117,7 @@ void CMA::MutationCMAFltVecOp::init(System& ioSystem)
 	EC::MutationOp::init(ioSystem);
 	Component::Handle lComponent = ioSystem.haveComponent("CMAHolder");
 	mHolder = dynamic_cast<CMA::CMAHolder*>(lComponent.getPointer());
+	mHolderSystem = &ioSystem;
 	Beagle_StackTraceEndM();
 }
 
@@ -129,13 +130,14 @@ void CMA::MutationCMAFltVecOp::init(System& ioSystem)
  *    or it is not a Beagle::CMA::CMAHolder, or if the holder has no entry for the
  *    deme (no CMA replacement strategy has run on it).
  *
- *  Uses the component kept by init() when there is one; otherwise looks it up by
- *  name. Writes nothing (see the class description, Threading).
+ *  Uses the component kept by init() when there is one and the context's system
+ *  is the one given to init(); otherwise looks it up by name in the context's
+ *  system. Writes nothing (see the class description, Threading).
  */
 CMA::CMAValues& CMA::MutationCMAFltVecOp::getDemeValues(Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	CMA::CMAHolder* lCMAHolder = mHolder.getPointer();
+	CMA::CMAHolder* lCMAHolder = (&ioContext.getSystem() == mHolderSystem) ? mHolder.getPointer() : NULL;
 	if(lCMAHolder == NULL) {
 		// getComponent() throws if the system has no component of that name.
 		Component::Handle lHolderComponent = ioContext.getSystem().getComponent("CMAHolder");
