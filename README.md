@@ -36,9 +36,9 @@ The architecture is object oriented: abstractions are loosely coupled objects, a
 
 ## Download
 
-**Releases.** Historical releases, from 0.16.1 to 4.0.0-alpha2, are listed at [github.com/chgagne/beagle/releases](https://github.com/chgagne/beagle/releases). Their sources are on the branch `legacy`, with one tag per release.
+**Releases.** The current release is 4.0.0, on the branch `master` (tag `v4.0.0`). Every release is listed at [github.com/chgagne/beagle/releases](https://github.com/chgagne/beagle/releases); the historical ones, from 0.16.1 to 4.0.0-alpha2, have their sources on the branch `legacy`, with one tag per release.
 
-**Development version.** The version 4.0.0-dev is on the branch `devel`.
+**Development version.** The version 4.1.0-dev, a performance release in preparation, is on the branch `devel`.
 
 ## Building
 
