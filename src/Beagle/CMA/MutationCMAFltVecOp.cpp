@@ -103,6 +103,62 @@ void CMA::MutationCMAFltVecOp::registerParams(System& ioSystem)
 
 
 /*!
+ *  \brief Keeps a handle to the system's `CMAHolder` component.
+ *  \param ioSystem System of the evolution.
+ *
+ *  Calls Beagle::EC::MutationOp::init(), then keeps the component named
+ *  `CMAHolder` if it is a Beagle::CMA::CMAHolder, or a null handle otherwise
+ *  (getDemeValues() then looks it up at each call). See "Threading and life
+ *  cycle" in the class description.
+ */
+void CMA::MutationCMAFltVecOp::init(System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+	EC::MutationOp::init(ioSystem);
+	Component::Handle lComponent = ioSystem.haveComponent("CMAHolder");
+	mHolder = dynamic_cast<CMA::CMAHolder*>(lComponent.getPointer());
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Returns the strategy values of the deme of a context.
+ *  \param ioContext Evolutionary context; gives the system and the deme index.
+ *  \return The entry of the deme in the `CMAHolder` component.
+ *  \throw Beagle::RunTimeException If the system has no `CMAHolder` component
+ *    or it is not a Beagle::CMA::CMAHolder, or if the holder has no entry for the
+ *    deme (no CMA replacement strategy has run on it).
+ *
+ *  Uses the component kept by init() when there is one; otherwise looks it up by
+ *  name. Writes nothing (see the class description, Threading).
+ */
+CMA::CMAValues& CMA::MutationCMAFltVecOp::getDemeValues(Context& ioContext)
+{
+	Beagle_StackTraceBeginM();
+	CMA::CMAHolder* lCMAHolder = mHolder.getPointer();
+	if(lCMAHolder == NULL) {
+		// getComponent() throws if the system has no component of that name.
+		Component::Handle lHolderComponent = ioContext.getSystem().getComponent("CMAHolder");
+		lCMAHolder = dynamic_cast<CMA::CMAHolder*>(lHolderComponent.getPointer());
+		if(lCMAHolder == NULL)
+			throw Beagle_RunTimeExceptionM("Component named 'CMAHolder' found is not of the good type!");
+	}
+	// The component kept by init() must still be the system's (see the class description).
+	Beagle_AssertM(lCMAHolder == ioContext.getSystem().haveComponent("CMAHolder").getPointer());
+	CMA::CMAHolder::iterator lIterVal = lCMAHolder->find(ioContext.getDemeIndex());
+	if(lIterVal == lCMAHolder->end()) {
+		std::ostringstream lOSS;
+		lOSS << "CMA values of index '" << ioContext.getDemeIndex() << "' not found in CMA holder ";
+		lOSS << "component. Consider having a breeding pipeline with an appropriate CMA replacement ";
+		lOSS << "strategy that would correctly initialize the CMA values at the given index.";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+	return lIterVal->second;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Adds a CMA-ES step \f$\sigma B D z\f$ to the float vector of an individual.
  *  \param ioIndividual Individual to mutate; must hold one
  *    Beagle::FltVec::FloatVector, which is changed in place.
@@ -111,9 +167,10 @@ void CMA::MutationCMAFltVecOp::registerParams(System& ioSystem)
  *  \return Always true.
  *  \throw Beagle::RunTimeException If the individual does not hold exactly one
  *    genotype, if the system has no `CMAHolder` component or it is not a
- *    Beagle::CMA::CMAHolder, or if the holder has no entry for the deme (no CMA
- *    replacement strategy has run on it), or if the vector size differs from
- *    the dimension of the deme's strategy.
+ *    Beagle::CMA::CMAHolder, if the holder has no entry for the deme (no CMA
+ *    replacement strategy has run on it), if the vector size differs from
+ *    the dimension of the deme's strategy, or if \f$B\f$ is not a square matrix
+ *    of that dimension (since 4.1.0; Debug builds asserted it before).
  *
  *  See the class description for the draw and the bounds.
  */
@@ -127,21 +184,7 @@ bool CMA::MutationCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioConte
 	if(ioIndividual.size() != 1) throw Beagle_RunTimeExceptionM(
 		"CMA-ES mutation can't be applied on individuals composed by more than one float vector");
 
-	// Get the appropriate CMA values from the CMA holder component.
-	// getComponent() throws if the system has no component of that name.
-	Component::Handle      lHolderComponent = ioContext.getSystem().getComponent("CMAHolder");
-	CMA::CMAHolder::Handle lCMAHolder = dynamic_cast<CMA::CMAHolder*>(lHolderComponent.getPointer());
-	if(lCMAHolder == NULL)
-		throw Beagle_RunTimeExceptionM("Component named 'CMAHolder' found is not of the good type!");
-	CMA::CMAHolder::iterator lIterVal = lCMAHolder->find(ioContext.getDemeIndex());
-	if(lIterVal == lCMAHolder->end()) {
-		std::ostringstream lOSS;
-		lOSS << "CMA values of index '" << ioContext.getDemeIndex() << "' not found in CMA holder ";
-		lOSS << "component. Consider having a breeding pipeline with an appropriate CMA replacement ";
-		lOSS << "strategy that would correctly initialize the CMA values at the given index.";
-		throw Beagle_RunTimeExceptionM(lOSS.str());
-	}
-	CMA::CMAValues& lValues = lIterVal->second;
+	CMA::CMAValues& lValues = getDemeValues(ioContext);
 
 	FltVec::FloatVector::Handle lVector = castHandleT<FltVec::FloatVector>(ioIndividual[0]);
 	if(lVector->size() != (unsigned int)lValues.mD.eigen().size()) {
@@ -150,10 +193,34 @@ bool CMA::MutationCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioConte
 		lOSS << lValues.mD.eigen().size() << " (deme " << ioContext.getDemeIndex() << ")!";
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
+	if((lValues.mB.eigen().rows() != lValues.mD.eigen().size()) || (lValues.mB.eigen().cols() != lValues.mD.eigen().size())) {
+		std::ostringstream lOSS;
+		lOSS << "CMA-ES mutation with a matrix B of " << lValues.mB.eigen().rows() << " x " << lValues.mB.eigen().cols();
+		lOSS << " and a vector D of " << lValues.mD.eigen().size() << " values (deme " << ioContext.getDemeIndex() << ")!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+	const unsigned int     lN = lVector->size();
 	const double           lSigma = lValues.mSigma.getWrappedValue();
 	const Eigen::VectorXd& lD = lValues.mD.eigen();
-	Eigen::VectorXd        lArz(lVector->size());
-	for(unsigned int i = 0; i < lVector->size(); ++i) {
+	Randomizer&            lRandom = ioContext.getSystem().getRandomizer();
+	// The draw z (scaled by sigma D) and the step B D z: on the stack up to
+	// MaxStackDimension elements, so that no heap vector is made per child, and
+	// in vectors local to the call above. Eigen::Map keeps the product of the
+	// Eigen::VectorXd operands it replaces (same kernel, same summation order).
+	double          lStackArz[MaxStackDimension];
+	double          lStackMutFactor[MaxStackDimension];
+	Eigen::VectorXd lHeapArz, lHeapMutFactor;
+	double*         lArzData = lStackArz;
+	double*         lMutFactorData = lStackMutFactor;
+	if(lN > MaxStackDimension) {
+		lHeapArz.resize(lN);
+		lHeapMutFactor.resize(lN);
+		lArzData = lHeapArz.data();
+		lMutFactorData = lHeapMutFactor.data();
+	}
+	Eigen::Map<Eigen::VectorXd> lArz(lArzData, lN);
+	Eigen::Map<Eigen::VectorXd> lMutFactor(lMutFactorData, lN);
+	for(unsigned int i = 0; i < lN; ++i) {
 		double lStdErr = lSigma * lD[i];
 		if(isNaN(lStdErr) || (lStdErr < 0.)) {
 			lArz[i] = 0.0;
@@ -163,12 +230,11 @@ bool CMA::MutationCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioConte
 			lOSS << "Mutation of this component has been cancelled.";
 			Beagle_LogBasicM(ioContext.getSystem().getLogger(), lOSS.str());
 		} else
-			lArz[i] = ioContext.getSystem().getRandomizer().rollGaussian(0.0, lStdErr);
+			lArz[i] = lRandom.rollGaussian(0.0, lStdErr);
 	}
 	// B D z: column i of B goes with D[i], whatever the order of the eigenvalues.
-	const Eigen::VectorXd lMutFactor = lValues.mB.eigen() * lArz;
-	Beagle_AssertM((unsigned int)lMutFactor.size() == lVector->size());
-	for(unsigned int i = 0; i < lVector->size(); ++i) {
+	lMutFactor.noalias() = lValues.mB.eigen() * lArz;
+	for(unsigned int i = 0; i < lN; ++i) {
 		const double lMaxVal = i < mMaxValue->size() ? (*mMaxValue)[i] : mMaxValue->back();
 		const double lMinVal = i < mMinValue->size() ? (*mMinValue)[i] : mMinValue->back();
 		(*lVector)[i] += lMutFactor[i];
