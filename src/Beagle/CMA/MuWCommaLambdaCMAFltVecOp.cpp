@@ -206,20 +206,7 @@ void CMA::MuWCommaLambdaCMAFltVecOp::generateChildren(Deme&         ioDeme,
 	// Generate the children
 	Individual::Bag lBagWithMeanInd;
 	lBagWithMeanInd.push_back(lMeanInd);
-	for(unsigned int i = 0; i < inNbChildren; ++i) {
-		unsigned int        lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
-		BreederNode::Handle lSelectedBreeder = getRootNode();
-		for(unsigned int j = 0; j < lIndexBreeder; ++j)
-			lSelectedBreeder = lSelectedBreeder->getNextSibling();
-		Beagle_NonNullPointerAssertM(lSelectedBreeder);
-		Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
-		Individual::Handle lBredIndiv =
-			lSelectedBreeder->getBreederOp()->breed(lBagWithMeanInd,
-			                                        lSelectedBreeder->getFirstChild(),
-			                                        ioContext);
-		Beagle_NonNullPointerAssertM(lBredIndiv);
-		ioDeme.push_back(lBredIndiv);
-	}
+	breedOffspring(lBagWithMeanInd, inNbChildren, lRoulette, ioDeme, ioContext);
 
 	Beagle_StackTraceEndM();
 }

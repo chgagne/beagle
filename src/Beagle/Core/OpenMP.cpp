@@ -37,13 +37,17 @@
 
 #include "Beagle/Core.hpp"
 
+#include <algorithm>
+#include <cstdlib>
+
 
 /*!
  *  \brief Constructs the component, named "OpenMP", with no registered thread count.
  */
 Beagle::OpenMP::OpenMP() :
 	Beagle::Component("OpenMP"),
-	mNumThreads(NULL)
+	mNumThreads(NULL),
+	mBreedParallel(NULL)
 { }
 
 /*!
@@ -101,18 +105,49 @@ void Beagle::OpenMP::readWithSystem([[maybe_unused]] Beagle::XML::ConstIterator 
 }
 
 /*!
- *  \brief Registers `ec.omp.threads` (STATIC mode only).
- *  \param ioSystem System whose register receives the parameter.
+ *  \brief Returns the default value of `ec.omp.threads` for a System.
+ *  \param inSystem System whose components may give the number of concurrent Systems.
+ *  \return omp_get_max_threads() of the calling thread; when the environment
+ *    variable \c OMP_NUM_THREADS is not set (or empty) and
+ *    Beagle::ConcurrentSystemsHint::findConcurrentSystems() gives k > 1
+ *    Systems that evolve at the same time, max(1, omp_get_max_threads() / k).
  *
- *  The default value is omp_get_max_threads() at the time of the call; see the
- *  class description.
+ *  Each System of such a program runs in its own std::thread, which opens its
+ *  own team of OpenMP threads, so k Systems with omp_get_max_threads() each
+ *  would put k threads on every core. A count given in \c OMP_NUM_THREADS is
+ *  the user's choice and is kept for each System, as in 4.0.0. A count of 0
+ *  (unknown) or 1 leaves the default unchanged. With the share,
+ *  omp_get_max_threads() modulo k cores stay idle. registerParams() uses it in
+ *  STATIC mode only; DYNAMIC mode has no `ec.omp.threads`.
+ */
+unsigned int Beagle::OpenMP::getDefaultNumThreads(const Beagle::System& inSystem) const
+{
+	Beagle_StackTraceBeginM();
+	const unsigned int lMaxThreads = omp_get_max_threads();
+	const char*        lEnvironment = std::getenv("OMP_NUM_THREADS");
+	if((lEnvironment != NULL) && (*lEnvironment != '\0')) return lMaxThreads;
+	const unsigned int lConcurrent = Beagle::ConcurrentSystemsHint::findConcurrentSystems(inSystem);
+	if(lConcurrent <= 1) return lMaxThreads;
+	return std::max(1u, lMaxThreads / lConcurrent);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Registers `ec.omp.threads` (STATIC mode only) and `ec.omp.breed`.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  The default value of `ec.omp.threads` is omp_get_max_threads() at the time of
+ *  the call, divided among the concurrent Systems when \c OMP_NUM_THREADS is
+ *  not set and a component of \p ioSystem gives their number (see
+ *  getDefaultNumThreads() and the class description).
  */
 void Beagle::OpenMP::registerParams(Beagle::System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	Beagle::Component::registerParams(ioSystem);
 #if defined(BEAGLE_USE_OMP_R)
-	const unsigned int            lNumThreads = getMaxNumThreads();
+	const unsigned int            lNumThreads = getDefaultNumThreads(ioSystem);
 	Beagle::Register::Description lDescription(
 		"Number of threads to use in parallel sections.",
 		"UInt",
@@ -121,10 +156,24 @@ void Beagle::OpenMP::registerParams(Beagle::System& ioSystem)
 			std::string("variable sets the number of threads to use. To reproduce a run, set it to the same ") +
 			std::string("value, which may exceed the number of processors of the machine. If not set, the ") +
 			std::string("default value is omp_get_max_threads() (OMP_NUM_THREADS if set, else usually the ") +
-			std::string("number of logical processors)."));
+			std::string("number of logical processors); when OMP_NUM_THREADS is not set and k Systems of the ") +
+			std::string("program evolve at the same time (islands, co-evolving populations), each one gets ") +
+			std::string("max(1, omp_get_max_threads() / k)."));
 	mNumThreads = Beagle::castHandleT<Beagle::UInt>(
 		ioSystem.getRegister().insertEntry("ec.omp.threads", new Beagle::UInt(lNumThreads), lDescription));
 #endif
+	{
+		Beagle::Register::Description lDescription(
+			"Breed offspring in parallel.",
+			"Bool",
+			"1",
+			std::string("If true, the replacement strategies (generational, (mu,lambda), (mu+lambda), oversize, ") +
+				std::string("(1,lambda) adapted, NSGA-II, CMA-ES) breed their offspring in parallel when every ") +
+				std::string("operator of the breeder tree allows it and the system has no History; if false, they ") +
+				std::string("breed them one after the other, as in 4.0.0."));
+		mBreedParallel = Beagle::castHandleT<Beagle::Bool>(
+			ioSystem.getRegister().insertEntry("ec.omp.breed", new Beagle::Bool(true), lDescription));
+	}
 	Beagle_StackTraceEndM();
 }
 

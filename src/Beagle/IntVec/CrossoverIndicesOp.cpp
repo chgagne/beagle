@@ -104,16 +104,17 @@ bool Beagle::IntVec::CrossoverIndicesOp::mate(Beagle::Individual& ioIndiv1,
 		ioContext1.getSystem().getLogger(),
 		"Individuals mated (before indices integer vector crossover): " << ioIndiv1 << ", " << ioIndiv2);
 
+	Randomizer& lRandom = ioContext1.getSystem().getRandomizer();
 	for(unsigned int i = 0; i < lNbGenotypes; ++i) {
-		IntVec::IntegerVector::Handle lIntVector1 = castHandleT<IntegerVector>(ioIndiv1[i]);
-		std::deque<int>               lIntVecCopy1(lIntVector1->begin(), lIntVector1->end());
-		std::vector<bool>             lSelected1(lIntVecCopy1.size(), false);
-		IntVec::IntegerVector::Handle lIntVector2 = castHandleT<IntegerVector>(ioIndiv2[i]);
-		std::deque<int>               lIntVecCopy2(lIntVector2->begin(), lIntVector2->end());
-		std::vector<bool>             lSelected2(lIntVecCopy2.size(), false);
-		const unsigned int            lSumSize = lIntVector1->size() + lIntVector2->size();
-		unsigned int                  lCount1 = 0;
-		unsigned int                  lCount2 = 0;
+		IntVec::IntegerVector* lIntVector1 = &castObjectT<IntegerVector&>(*ioIndiv1[i]);
+		std::deque<int>        lIntVecCopy1(lIntVector1->begin(), lIntVector1->end());
+		std::vector<bool>      lSelected1(lIntVecCopy1.size(), false);
+		IntVec::IntegerVector* lIntVector2 = &castObjectT<IntegerVector&>(*ioIndiv2[i]);
+		std::deque<int>        lIntVecCopy2(lIntVector2->begin(), lIntVector2->end());
+		std::vector<bool>      lSelected2(lIntVecCopy2.size(), false);
+		const unsigned int     lSumSize = lIntVector1->size() + lIntVector2->size();
+		unsigned int           lCount1 = 0;
+		unsigned int           lCount2 = 0;
 		while((lIntVecCopy1.empty() == false) || (lIntVecCopy2.empty() == false)) {
 			// Get next selected index.
 			unsigned int lSelectedIndex = 0;
@@ -124,7 +125,7 @@ bool Beagle::IntVec::CrossoverIndicesOp::mate(Beagle::Individual& ioIndiv1,
 				lSelectedIndex = lIntVecCopy1.front();
 				lIntVecCopy1.pop_front();
 			} else {
-				if(ioContext1.getSystem().getRandomizer().rollInteger(0, lSumSize - 1) >= lIntVector1->size()) {
+				if(lRandom.rollInteger(0, lSumSize - 1) >= lIntVector1->size()) {
 					lSelectedIndex = lIntVecCopy2.front();
 					lIntVecCopy2.pop_front();
 				} else {
@@ -147,7 +148,7 @@ bool Beagle::IntVec::CrossoverIndicesOp::mate(Beagle::Individual& ioIndiv1,
 				Beagle_AssertM(lCount1 < lIntVector1->size());
 				(*lIntVector1)[lCount1++] = lSelectedIndex;
 				lSelected1[lSelectedIndex] = true;
-			} else if(ioContext1.getSystem().getRandomizer().rollUniform(0.0, 1.0) >= 0.5) {
+			} else if(lRandom.rollUniform(0.0, 1.0) >= 0.5) {
 				Beagle_AssertM(lCount1 < lIntVector1->size());
 				(*lIntVector1)[lCount1++] = lSelectedIndex;
 				lSelected1[lSelectedIndex] = true;

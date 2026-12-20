@@ -161,6 +161,13 @@ protected:
 	                                        GP::Context& ioContext) const;
 
 	UInt::Handle mNumberAttempts;   //!< Number of primitives tried at each node (`gp.try`).
+
+private:
+
+	unsigned int initConstrainedSubTreeFullInSet(GP::Tree&         ioTree,
+	                                             GP::PrimitiveSet& ioPrimitSet,
+	                                             unsigned int      inSubTreeDepth,
+	                                             GP::Context&      ioContext) const;
 };
 
 }

@@ -38,6 +38,7 @@
 #include <atomic>
 #include <climits>
 #include <cmath>
+#include <locale>
 #include <sstream>
 
 using namespace std;
@@ -128,6 +129,8 @@ private:
 Randomizer::Randomizer(unsigned long inSeed) :
 	Component("Randomizer"),
 	mLeft(0),
+	mGaussian(0.0),
+	mHasGaussian(false),
 	mRegisteredSeed(NULL),
 	mSeed(0)
 {
@@ -146,13 +149,17 @@ Randomizer::Randomizer(unsigned long inSeed) :
  *
  *  The seed saved by writeContent() and compared by init() is set to \c inSeed as given,
  *  not masked, as init() already keeps the full value it draws or reads. (The
- *  constructor then replaces it with the first state word, see above.)
+ *  constructor then replaces it with the first state word, see above.) A kept
+ *  normal value (second value of a Box-Muller pair) is dropped, so that the
+ *  sequence of a seed does not depend on earlier draws.
  */
 void Randomizer::seed(unsigned long inSeed)
 {
 	mEngine.seed(static_cast<std::mt19937::result_type>(inSeed & 0xffffffffUL));
 	reload();
 	mSeed = inSeed;
+	mHasGaussian = false;
+	mGaussian = 0.0;
 }
 
 
@@ -172,32 +179,45 @@ void Randomizer::reload()
  *  \brief Returns the state of the generator, in the text format of PACC::Randomizer.
  *  \return The 624 untempered words of MTRand's current block, then the number of
  *    them not yet drawn, separated by commas (PACC/Util/Randomizer.cpp,
- *    Randomizer::getState()). setState() restores it.
+ *    Randomizer::getState()); then, if a normal value is kept (the second value of
+ *    a Box-Muller pair, since 4.1.0), a comma and that value with 17 significant
+ *    digits, in the classic locale. setState() restores it.
  */
 string Randomizer::getState() const
 {
 	ostringstream lStream;
+	lStream.imbue(std::locale::classic());
 	for(unsigned int i = 0; i < N; ++i) lStream << untemper(mBlock[i]) << ",";
 	lStream << mLeft;
+	if(mHasGaussian) {
+		lStream.precision(17);
+		lStream << "," << mGaussian;
+	}
 	return lStream.str();
 }
 
 
 /*!
  *  \brief Sets the state of the generator from the text format of PACC::Randomizer.
- *  \param inState State text, as getState() and the 2017 code write it.
- *  \throw Beagle::RunTimeException If the text cannot be parsed or the count of
- *    words not yet drawn exceeds 624.
+ *  \param inState State text, as getState(), 4.0.0 and the 2017 code write it.
+ *  \throw Beagle::RunTimeException If the text cannot be parsed, the count of
+ *    words not yet drawn exceeds 624, or a kept normal value is given that is
+ *    not a finite number. The generator is unchanged then.
  *
  *  Parsed as PACC::Randomizer::setState() did: each word followed by one separator
  *  character, then the count of words not yet drawn. The words are tempered
  *  into mBlock and given to the engine as its last 624 outputs (see the class
- *  description). The seed is not changed.
+ *  description). If the count is followed by a comma, the rest of the text
+ *  (surrounding white space aside) is the kept normal value (since 4.1.0);
+ *  otherwise no value is kept, so that the next normal draw starts a new
+ *  Box-Muller pair, and any other text after the count is ignored, as before.
+ *  The seed is not changed.
  */
 void Randomizer::setState(const string& inState)
 {
 	Beagle_StackTraceBeginM();
 	istringstream lStream(inState);
+	lStream.imbue(std::locale::classic());
 	std::uint32_t lWords[N];
 	for(unsigned int i = 0; i < N; ++i) {
 		unsigned long lWord = 0;
@@ -211,10 +231,24 @@ void Randomizer::setState(const string& inState)
 		throw Beagle_RunTimeExceptionM(std::string("invalid randomizer state: expected ") +
 		                               uint2str(N) + " words and a count of at most " + uint2str(N));
 	}
+	// The kept normal value, the optional 626th field.
+	bool   lHasGaussian = false;
+	double lGaussian = 0.0;
+	if(lStream.peek() == ',') {
+		lStream.get();
+		lStream >> lGaussian;
+		const bool lRead = !lStream.fail();
+		if(lRead) lStream >> std::ws;
+		if(!lRead || !lStream.eof() || !std::isfinite(lGaussian))
+			throw Beagle_RunTimeExceptionM("invalid randomizer state: the field after the count of words not yet drawn must be a finite number (the kept normal value)");
+		lHasGaussian = true;
+	}
 	for(unsigned int i = 0; i < N; ++i) mBlock[i] = temper(lWords[i]);
 	BlockSeedSequence lSequence(lWords);
 	mEngine.seed(lSequence);
 	mLeft = lLeft;
+	mGaussian = lGaussian;
+	mHasGaussian = lHasGaussian;
 	Beagle_StackTraceEndM();
 }
 

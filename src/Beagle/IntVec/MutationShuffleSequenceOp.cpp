@@ -90,8 +90,8 @@ bool IntVec::MutationShuffleSequenceOp::mutate(Beagle::Individual& ioIndividual,
 {
 	Beagle_StackTraceBeginM();
 
-	bool lMutated = false;
-
+	bool        lMutated = false;
+	Randomizer& lRandom = ioContext.getSystem().getRandomizer();
 	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
 		if(ioIndividual[i]->getSize() == 0) continue;
 		bool lGenotypeMutated = false;
@@ -102,13 +102,13 @@ bool IntVec::MutationShuffleSequenceOp::mutate(Beagle::Individual& ioIndividual,
 			ioContext.getSystem().getLogger(),
 			"The individual's genotype before IntVec shuffle sequence mutation: " << *ioIndividual[i]);
 
-		unsigned int a = ioContext.getSystem().getRandomizer().rollInteger(0, ioIndividual[i]->getSize() - 1);
-		unsigned int b = ioContext.getSystem().getRandomizer().rollInteger(0, ioIndividual[i]->getSize() - 1);
+		unsigned int a = lRandom.rollInteger(0, ioIndividual[i]->getSize() - 1);
+		unsigned int b = lRandom.rollInteger(0, ioIndividual[i]->getSize() - 1);
 		if(a > b) std::swap(a, b);
 		IntVec::IntegerVector& lVector = castObjectT<IntVec::IntegerVector&>(*ioIndividual[i]);
 		const std::vector<int> lBefore(lVector.begin() + a, lVector.begin() + b + 1);
 		for(unsigned int j = a; j <= b; ++j) {
-			unsigned int lRndIndex = ioContext.getSystem().getRandomizer().rollInteger(a, b);
+			unsigned int lRndIndex = lRandom.rollInteger(a, b);
 			ioIndividual[i]->swap(j, lRndIndex);
 		}
 		if(!std::equal(lBefore.begin(), lBefore.end(), lVector.begin() + a)) lGenotypeMutated = true;

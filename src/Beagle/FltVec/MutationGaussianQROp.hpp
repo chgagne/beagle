@@ -99,12 +99,13 @@ namespace FltVec
  *  read from a milestone). The component is shared by all the quasi-random
  *  operators of the System, and each point is taken inside the OpenMP critical
  *  section `Beagle_QuasiRandom`. As a deme operator, Beagle::EC::MutationOp::operate()
- *  mutates individuals in parallel under OpenMP: the threads then take the
- *  points in the order in which they reach the critical section, so which
- *  individual receives which point varies from run to run, even with
- *  `BEAGLE_OMP_MODE=STATIC`. In a breeder tree, which the replacement
- *  strategies run on one thread, and as a deme operator without OpenMP or with
- *  one thread, runs are reproducible for a given seed.
+ *  mutates the individuals in the calling thread, in index order, also under
+ *  OpenMP (isOperateSerial() returns true): in parallel, the threads would take
+ *  the points in the order in which they reach the critical section, and which
+ *  individual receives which point would vary from run to run (4.0.0 did so).
+ *  In a breeder tree it is not parallel-safe (Beagle::EC::MutationOp::isBreedParallelSafe()
+ *  follows isOperateSerial()), so the replacement strategy breeds serially; in both
+ *  uses, runs are reproducible for a given seed and thread count.
  *
  *  \sa Beagle::FltVec::MutationGaussianOp, Beagle::QuasiRandom,
  *      Beagle::FltVec::InitGaussianQROp
@@ -136,6 +137,18 @@ public:
 	virtual void registerParams(System& ioSystem);
 	virtual void init(System& ioSystem);
 	virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
+
+protected:
+	/*!
+	 *  \brief Makes Beagle::EC::MutationOp::operate() mutate the deme in the calling thread.
+	 *  \return True: the points of the shared quasi-random sequence then go to the
+	 *    individuals in index order, so that a run is reproducible for a given seed
+	 *    and thread count.
+	 */
+	virtual bool isOperateSerial() const
+	{
+		return true;
+	}
 };
 
 }

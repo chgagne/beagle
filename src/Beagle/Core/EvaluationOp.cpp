@@ -37,6 +37,7 @@
 #include <algorithm>
 #include <exception>
 #include <string>
+#include <vector>
 #ifdef BEAGLE_HAVE_OPENMP
 #include <omp.h>
 #endif //BEAGLE_HAVE_OPENMP
@@ -69,6 +70,15 @@ EvaluationOp::EvaluationOp(std::string inName) :
  *  the four evaluation counters of the context and updates the halls-of-fame
  *  with the individual. An individual with a valid fitness (for example a plain
  *  reproduction) is returned as is.
+ *
+ *  In a parallel breeding (Beagle::BreederOp::isBreedingInParallel(), see
+ *  Beagle::ReplacementStrategyOp::breedOffspring()), the statistics were
+ *  prepared before the loop, and the hall-of-fame update is deferred: the
+ *  individual is recorded with the index of the offspring being bred, and the
+ *  replacement strategy calls updateHallOfFameWithIndividual() after the loop.
+ *  When this operator is the top-level node of the alternative, the individual
+ *  is the offspring itself, which nothing changes before the update; deeper in
+ *  the tree, an operator above it may still change it, so a copy is recorded.
  */
 Individual::Handle EvaluationOp::breed(Individual::Bag&    inBreedingPool,
                                        BreederNode::Handle inChild,
@@ -94,10 +104,13 @@ Individual::Handle EvaluationOp::breed(Individual::Bag&    inBreedingPool,
 
 		lBredIndividual->setFitness(evaluate(*lBredIndividual, ioContext));
 		lBredIndividual->getFitness()->setValid();
-		History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
-		if(lHistory != NULL) {
-			lHistory->allocateID(*lBredIndividual);
-			lHistory->trace(ioContext, std::vector<HistoryID>(), lBredIndividual, getName(), "evaluation");
+		ParallelBreedState* lParallelState = getParallelBreedState();
+		if(lParallelState == NULL) {
+			History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
+			if(lHistory != NULL) {
+				lHistory->allocateID(*lBredIndividual);
+				lHistory->trace(ioContext, std::vector<HistoryID>(), lBredIndividual, getName(), "evaluation");
+			}
 		}
 
 		ioContext.setProcessedDeme(ioContext.getProcessedDeme() + 1);
@@ -107,7 +120,19 @@ Individual::Handle EvaluationOp::breed(Individual::Bag&    inBreedingPool,
 
 		Beagle_LogVerboseM(ioContext.getSystem().getLogger(), *lBredIndividual->getFitness());
 
-		updateHallOfFameWithIndividual(*lBredIndividual, ioContext);
+		if(lParallelState == NULL) {
+			updateHallOfFameWithIndividual(*lBredIndividual, ioContext);
+		} else {
+			Individual::Handle lRecorded = lBredIndividual;
+			if(inChild.getPointer() != lParallelState->mAlternativeChild) {
+				const Factory&            lFactory = ioContext.getSystem().getFactory();
+				Individual::Alloc::Handle lIndividualAlloc =
+					castHandleT<Individual::Alloc>(lFactory.getAllocator(lBredIndividual->getType()));
+				lRecorded = castHandleT<Individual>(lIndividualAlloc->allocate());
+				lRecorded->copy(*lBredIndividual, ioContext.getSystem());
+			}
+			lParallelState->mDeferred.push_back(DeferredHallOfFameUpdate{this, lRecorded, lParallelState->mOffspring});
+		}
 	}
 
 	return lBredIndividual;
@@ -159,8 +184,19 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 	prepareStats(ioDeme, ioContext);
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 
-	int       lNbrEvaluations = 0; // Used to count how many evaluations have been done.
-	const int lSize = ioDeme.size();
+	int lNbrEvaluations = 0; // Used to count how many evaluations have been done.
+
+	// The individuals to evaluate, in index order. Splitting this list rather
+	// than the whole deme shares the evaluations, the only costly iterations,
+	// evenly between the threads under OpenMP.
+	std::vector<unsigned int> lToEvaluate;
+	lToEvaluate.reserve(ioDeme.size());
+	for(unsigned int i = 0; i < ioDeme.size(); ++i) {
+		if((ioDeme[i]->getFitness() == NULL) || (ioDeme[i]->getFitness()->isValid() == false)) {
+			lToEvaluate.push_back(i);
+		}
+	}
+	const int lSize = lToEvaluate.size();
 
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 	OpenMP::Handle         lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
@@ -181,17 +217,19 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 #if defined(BEAGLE_USE_OMP_NR)
 #pragma omp parallel for reduction(+ : lNbrEvaluations) schedule(dynamic)
 #elif defined(BEAGLE_USE_OMP_R)
-	const int lChunkSize = std::max((int)(lSize / lOpenMP->getMaxNumThreads()), 1);
-#pragma omp parallel for reduction(+ : lNbrEvaluations) schedule(static, lChunkSize)
+	// Without a chunk size, the static schedule gives each thread one contiguous
+	// block of the list, the blocks differing in size by at most one.
+#pragma omp parallel for reduction(+ : lNbrEvaluations) schedule(static)
 #endif
 #endif
-	for(int i = 0; i < lSize; ++i) {
+	for(int k = 0; k < lSize; ++k) {
+		const unsigned int i = lToEvaluate[k];
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 		try {
 #endif
-			if((ioDeme[i]->getFitness() == NULL) ||
-			   (ioDeme[i]->getFitness()->isValid() == false)) {
-
+			// Checked again, as 4.0.0 did: an evaluation may give another individual
+			// of the deme a valid fitness (group evaluation), which is then skipped.
+			if((ioDeme[i]->getFitness() == NULL) || (ioDeme[i]->getFitness()->isValid() == false)) {
 				Beagle_LogVerboseM(
 					ioContext.getSystem().getLogger(),
 					std::string("Evaluating the fitness of the ") + uint2ordinal(i + 1) +
@@ -228,9 +266,9 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 		} catch(...) {
 #pragma omp critical(Beagle_EvaluationOp_Exception)
 			{
-				if(i < lExceptionIndex) {
+				if(k < lExceptionIndex) {
 					lException = std::current_exception();
-					lExceptionIndex = i;
+					lExceptionIndex = k;
 				}
 			}
 		}
@@ -529,5 +567,38 @@ void EvaluationOp::updateStats(unsigned int inNumProcessed, Context& ioContext)
 	ioContext.setTotalProcessedDeme(ioContext.getTotalProcessedDeme() + inNumProcessed);
 	ioContext.setProcessedVivarium(ioContext.getProcessedVivarium() + inNumProcessed);
 	ioContext.setTotalProcessedVivarium(ioContext.getTotalProcessedVivarium() + inNumProcessed);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Tells whether breed() can be called from several threads at once.
+ *  \return True: breed() writes only its context, the individual it breeds and,
+ *    once before a parallel breeding, the statistics (see
+ *    Beagle::BreederOp::isBreedParallelSafe()). evaluate() must then be safe to
+ *    call from several threads at once, as operate() already requires.
+ */
+bool EvaluationOp::isBreedParallelSafe() const
+{
+	return true;
+}
+
+
+/*!
+ *  \brief Prepares the deme statistics before a parallel breeding.
+ *  \param inNumThreads Number of threads (unused here).
+ *  \param ioContext Context of the replacement strategy; its deme handle must be set.
+ *
+ *  Calls prepareStats() when the deme statistics are missing or still valid, as
+ *  the first breed() of the generation does, so that the threads find them
+ *  prepared and do not write them. See Beagle::BreederOp::prepareParallelBreeding().
+ */
+void EvaluationOp::prepareParallelBreeding(unsigned int /*inNumThreads*/, Context& ioContext)
+{
+	Beagle_StackTraceBeginM();
+	Deme& lDeme = *ioContext.getDemeHandle();
+	if((lDeme.getStats() == NULL) || lDeme.getStats()->isValid()) {
+		prepareStats(lDeme, ioContext);
+	}
 	Beagle_StackTraceEndM();
 }

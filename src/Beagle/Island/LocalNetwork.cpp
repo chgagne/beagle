@@ -224,6 +224,26 @@ bool Island::LocalNetwork::isAborted() const
 
 
 /*!
+ *  \brief Returns the number of islands attached now.
+ *  \return Number of islands attached and not detached since.
+ *
+ *  Beagle::Island::CommunicationsLocal::getConcurrentSystems() returns it. It
+ *  is final once the program has constructed the CommunicationsLocal of every
+ *  island, which must happen before any island thread starts (see the class
+ *  description).
+ */
+unsigned int Island::LocalNetwork::getNumberAttached() const
+{
+	std::lock_guard<std::mutex> lLock(mMutex);
+	unsigned int                lCount = 0;
+	for(MailboxMap::const_iterator lItr = mMailboxes.begin(); lItr != mMailboxes.end(); ++lItr) {
+		if(lItr->second->mAttached) ++lCount;
+	}
+	return lCount;
+}
+
+
+/*!
  *  \brief Tells whether an island is attached now.
  *  \param inIsland Name of the island.
  *  \return True if \p inIsland was attached and not detached since.

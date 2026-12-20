@@ -47,6 +47,7 @@
 #include <functional>
 #include <future>
 #include <mutex>
+#include <set>
 #include <sstream>
 #include <string>
 #include <thread>
@@ -732,3 +733,260 @@ TEST_CASE("Coev::GPEvaluationOp::setValue reaches each System's current primitiv
 	CHECK(tokenValue(*lXA) == 15.0);
 	CHECK(tokenValue(*lXB) == 21.0);
 }
+
+TEST_CASE("Coev::Exchange: the number of populations is a hint of concurrent Systems (V6)")
+{
+	// The 4.0.0 constructor does not know it: no share of the threads.
+	Exchange lUnknown(4);
+	CHECK(lUnknown.getConcurrentSystems() == 0);
+	Exchange lKnown(4, 2);
+	CHECK(lKnown.getConcurrentSystems() == 2);
+	CHECK(lKnown.getTrigger() == 4);
+	CHECK(lKnown.getName() == "Coev-Exchange");
+	Exchange lNamed(2, 2, "Other-Exchange");
+	CHECK(lNamed.getName() == "Other-Exchange");
+	CHECK(lNamed.getConcurrentSystems() == 2);
+	// Every population adds at least one set per evaluation.
+	CHECK_THROWS_AS(Exchange(2, 0), Beagle::RunTimeException);
+	CHECK_THROWS_AS(Exchange(2, 3), Beagle::RunTimeException);
+	CHECK_THROWS_AS(Exchange(0, 1), Beagle::RunTimeException);
+
+	// Found among the components of a System.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addComponent(new Exchange(4, 2));
+	CHECK(Beagle::ConcurrentSystemsHint::findConcurrentSystems(*lSystem) == 2);
+}
+
+namespace
+{
+
+// A tree that adds inLeaves copies of X: ADD(X, ADD(X, ... X)), on primitive set 0.
+Beagle::GP::Tree::Handle makeSumOfX(Beagle::GP::PrimitiveSet& ioSet, unsigned int inLeaves)
+{
+	Beagle::GP::Tree::Handle lTree = new Beagle::GP::Tree;
+	lTree->setPrimitiveSetIndex(0);
+	for(unsigned int i = inLeaves; i > 1; --i) {
+		lTree->push_back(Beagle::GP::Node(ioSet.getPrimitiveByName("ADD"), 2 * i - 1));
+		lTree->push_back(Beagle::GP::Node(ioSet.getPrimitiveByName("X"), 1));
+	}
+	lTree->push_back(Beagle::GP::Node(ioSet.getPrimitiveByName("X"), 1));
+	return lTree;
+}
+
+// Evaluates its first set with evaluateSetParallel: each fitness is the sum of
+// the tree's results for X = 0.25, 0.5, ..., 5 (20 cases), so a tree of k
+// leaves scores k x 52.5 exactly. Records the OpenMP thread numbers seen.
+class ParallelEvalOp : public Beagle::Coev::GPEvaluationOp
+{
+public:
+	ParallelEvalOp() :
+		Beagle::Coev::GPEvaluationOp("ParallelEvalOp")
+	{ }
+
+	virtual void evaluateSets(EvalSetVector& ioSets)
+	{
+		evaluateSetParallel(ioSets[0], [this](Beagle::Individual& ioIndividual, Beagle::Context& ioContext) {
+			return evaluateOne(ioIndividual, ioContext);
+		});
+	}
+
+	Beagle::Fitness::Handle evaluateOne(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
+	{
+		Beagle::GP::Individual& lIndividual = Beagle::castObjectT<Beagle::GP::Individual&>(ioIndividual);
+		Beagle::GP::Context&    lContext = Beagle::castObjectT<Beagle::GP::Context&>(ioContext);
+		{
+			std::lock_guard<std::mutex> lLock(mMutex);
+#if defined(BEAGLE_HAVE_OPENMP)
+			mThreads.push_back(omp_get_thread_num());
+#else
+			mThreads.push_back(0);
+#endif
+			for(std::size_t i = 0; i < mThrowAt.size(); ++i) {
+				if(&ioIndividual == mThrowAt[i]) {
+					throw Beagle_RunTimeExceptionM(std::string("failed on purpose at ") + Beagle::uint2str(i));
+				}
+			}
+		}
+		if(&ioIndividual == mNullAt) return Beagle::Fitness::Handle(NULL);
+		Beagle::GP::Individual::Handle lOld = lContext.getIndividualHandle();
+		lContext.setIndividualHandle(&lIndividual);
+		double lSum = 0.0;
+		for(unsigned int c = 1; c <= 20; ++c) {
+			setValue("X", Beagle::Double(0.25 * c), lContext);
+			Beagle::Double lResult;
+			lIndividual.run(lResult, lContext);
+			lSum += lResult.getWrappedValue();
+		}
+		lContext.setIndividualHandle(lOld);
+		return new Beagle::EC::FitnessSimple(lSum);
+	}
+
+	virtual void makeSets(Beagle::Individual::Bag&, Beagle::Context::Handle)
+	{ }
+
+	std::mutex                       mMutex;
+	std::vector<int>                 mThreads;
+	std::vector<Beagle::Individual*> mThrowAt;
+	Beagle::Individual*              mNullAt = nullptr;
+};
+
+// A population of inSize GP individuals over X and ADD, individual i with (i % 5) + 1 leaves.
+Beagle::Individual::Bag makeSumPopulation(Beagle::GP::PrimitiveSet& ioSet, unsigned int inSize)
+{
+	Beagle::Individual::Bag lBag;
+	for(unsigned int i = 0; i < inSize; ++i) {
+		Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+		lIndividual->push_back(makeSumOfX(ioSet, (i % 5) + 1));
+		lBag.push_back(lIndividual);
+	}
+	return lBag;
+}
+
+// Runs one round of a one-set exchange with ParallelEvalOp; returns the fitness values.
+std::vector<double> runParallelRound(ParallelEvalOp& ioOp, Beagle::Individual::Bag& ioBag, Beagle::Context::Handle ioContext)
+{
+	for(std::size_t i = 0; i < ioBag.size(); ++i) ioBag[i]->setFitness(NULL);
+	Exchange::Handle      lExchange = new Exchange(1);
+	EvaluationOp::EvalSet lSet(ioBag, ioContext, 0);
+	lExchange->addSet(ioOp, lSet, true);
+	std::vector<double> lValues;
+	for(std::size_t i = 0; i < ioBag.size(); ++i) {
+		REQUIRE(ioBag[i]->getFitness().getPointer() != nullptr);
+		CHECK(ioBag[i]->getFitness()->isValid());
+		lValues.push_back(Beagle::castObjectT<Beagle::EC::FitnessSimple&>(*ioBag[i]->getFitness()).getValue());
+	}
+	return lValues;
+}
+
+} // namespace
+
+TEST_CASE("Coev::EvaluationOp::evaluateSetParallel gives the serial fitnesses and counters, with per-thread GP contexts")
+{
+	Beagle::GP::PrimitiveSet::Handle lPrimitives = new Beagle::GP::PrimitiveSet;
+	lPrimitives->insert(new Beagle::GP::Add);
+	lPrimitives->insert(new Beagle::GP::TokenT<Beagle::Double>("X", Beagle::Double(0.0)));
+	Beagle::System::Handle      lSystem = makeGPSystemX(lPrimitives->getPrimitiveByName("X"));
+	Beagle::GP::Context::Handle lContext = Beagle::castHandleT<Beagle::GP::Context>(
+		lSystem->getFactory().getConceptAllocator("Context")->allocate());
+	lContext->setSystemHandle(lSystem);
+
+	const unsigned int      lSize = 64;
+	Beagle::Individual::Bag lBag = makeSumPopulation(*lPrimitives, lSize);
+	ParallelEvalOp          lOp;
+
+	// The serial reference: the same function called in index order on the set's context.
+	std::vector<double> lSerial;
+	for(unsigned int i = 0; i < lSize; ++i) {
+		Beagle::Fitness::Handle lFitness = lOp.evaluateOne(*lBag[i], *lContext);
+		lSerial.push_back(Beagle::castObjectT<Beagle::EC::FitnessSimple&>(*lFitness).getValue());
+		CHECK(lSerial.back() == 52.5 * ((i % 5) + 1));
+	}
+
+	std::vector<unsigned int> lThreadCounts = {1};
+#if defined(BEAGLE_USE_OMP_R)
+	lThreadCounts.push_back(4);
+#endif
+	unsigned int lRounds = 0;
+	for(unsigned int lThreads : lThreadCounts) {
+		CAPTURE(lThreads);
+#if defined(BEAGLE_USE_OMP_R)
+		Beagle::castObjectT<Beagle::UInt&>(*lSystem->getRegister()["ec.omp.threads"]).getWrappedValue() = lThreads;
+#endif
+		lOp.mThreads.clear();
+		CHECK(runParallelRound(lOp, lBag, lContext) == lSerial);
+		++lRounds;
+		CHECK(lContext->getProcessedDeme() == lRounds * lSize);
+		CHECK(lContext->getTotalProcessedDeme() == lRounds * lSize);
+		CHECK(lContext->getProcessedVivarium() == lRounds * lSize);
+		CHECK(lContext->getTotalProcessedVivarium() == lRounds * lSize);
+		CHECK(lOp.mThreads.size() == lSize);
+		std::set<int> lSeen(lOp.mThreads.begin(), lOp.mThreads.end());
+#if defined(BEAGLE_USE_OMP_R)
+		if(omp_get_num_procs() >= static_cast<int>(lThreads)) CHECK(lSeen.size() == lThreads);
+#else
+		CHECK(lSeen.size() == 1);
+#endif
+	}
+}
+
+TEST_CASE("Coev::EvaluationOp::evaluateSetParallel rethrows the exception of the lowest index and assigns the fitnesses before it")
+{
+	Beagle::GP::PrimitiveSet::Handle lPrimitives = new Beagle::GP::PrimitiveSet;
+	lPrimitives->insert(new Beagle::GP::Add);
+	lPrimitives->insert(new Beagle::GP::TokenT<Beagle::Double>("X", Beagle::Double(0.0)));
+	Beagle::System::Handle      lSystem = makeGPSystemX(lPrimitives->getPrimitiveByName("X"));
+	Beagle::GP::Context::Handle lContext = Beagle::castHandleT<Beagle::GP::Context>(
+		lSystem->getFactory().getConceptAllocator("Context")->allocate());
+	lContext->setSystemHandle(lSystem);
+
+	const unsigned int      lSize = 40;
+	Beagle::Individual::Bag lBag = makeSumPopulation(*lPrimitives, lSize);
+	ParallelEvalOp          lOp;
+	lOp.mThrowAt = {lBag[33].getPointer(), lBag[7].getPointer(), lBag[21].getPointer()};
+	std::string lMessage;
+	try {
+		runParallelRound(lOp, lBag, lContext);
+	} catch(Beagle::RunTimeException& inException) {
+		lMessage = inException.getMessage();
+	}
+	CHECK(lMessage == "failed on purpose at 1");
+	for(unsigned int i = 0; i < lSize; ++i) {
+		CAPTURE(i);
+		if(i < 7) {
+			REQUIRE(lBag[i]->getFitness().getPointer() != nullptr);
+			CHECK(Beagle::castObjectT<Beagle::EC::FitnessSimple&>(*lBag[i]->getFitness()).getValue() == 52.5 * ((i % 5) + 1));
+		} else {
+			CHECK(lBag[i]->getFitness().getPointer() == nullptr);
+		}
+	}
+	CHECK(lContext->getProcessedDeme() == 7);
+	CHECK(lContext->getTotalProcessedVivarium() == 7);
+}
+
+TEST_CASE("Coev::EvaluationOp::evaluateSetParallel throws for an evaluation that returns NULL")
+{
+	Beagle::GP::PrimitiveSet::Handle lPrimitives = new Beagle::GP::PrimitiveSet;
+	lPrimitives->insert(new Beagle::GP::Add);
+	lPrimitives->insert(new Beagle::GP::TokenT<Beagle::Double>("X", Beagle::Double(0.0)));
+	Beagle::System::Handle      lSystem = makeGPSystemX(lPrimitives->getPrimitiveByName("X"));
+	Beagle::GP::Context::Handle lContext = Beagle::castHandleT<Beagle::GP::Context>(
+		lSystem->getFactory().getConceptAllocator("Context")->allocate());
+	lContext->setSystemHandle(lSystem);
+	Beagle::Individual::Bag lBag = makeSumPopulation(*lPrimitives, 16);
+	ParallelEvalOp          lOp;
+	lOp.mNullAt = lBag[7].getPointer();
+	std::string lMessage;
+	try {
+		runParallelRound(lOp, lBag, lContext);
+	} catch(Beagle::RunTimeException& inException) {
+		lMessage = inException.getMessage();
+	}
+	CHECK(lMessage.find("returned NULL for the 8th individual") != std::string::npos);
+	CHECK(lBag[6]->getFitness().getPointer() != nullptr);
+	CHECK(lBag[7]->getFitness().getPointer() == nullptr);
+}
+
+#if defined(BEAGLE_USE_OMP_R)
+TEST_CASE("System::getRandomizer throws for an OpenMP thread beyond the System's randomizers")
+{
+	Beagle::GP::PrimitiveSet::Handle lPrimitives = new Beagle::GP::PrimitiveSet;
+	lPrimitives->insert(new Beagle::GP::TokenT<Beagle::Double>("X", Beagle::Double(0.0)));
+	Beagle::System::Handle lSystem = makeGPSystemX(lPrimitives->getPrimitiveByName("X"));
+	const unsigned int     lCount = Beagle::castHandleT<Beagle::RandomizerMulti>(lSystem->getComponent("RandomizerMulti"))->size();
+	REQUIRE(lCount >= 1);
+	std::vector<int> lThrown(lCount + 1, 0);
+#pragma omp parallel num_threads(lCount + 1)
+	{
+		const int lThread = omp_get_thread_num();
+		try {
+			lSystem->getRandomizer().rollUniform();
+		} catch(Beagle::RunTimeException&) {
+			lThrown[lThread] = 1;
+		}
+	}
+	if(omp_get_max_active_levels() >= 1) {
+		for(unsigned int t = 0; t < lCount; ++t) CHECK(lThrown[t] == 0);
+		CHECK(lThrown[lCount] == 1);
+	}
+}
+#endif

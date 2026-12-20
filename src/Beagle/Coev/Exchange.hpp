@@ -52,6 +52,7 @@
 #include "Beagle/Core/PointerT.hpp"
 #include "Beagle/Core/ContainerT.hpp"
 #include "Beagle/Core/Component.hpp"
+#include "Beagle/Core/ConcurrentSystemsHint.hpp"
 #include "Beagle/Core/System.hpp"
 #include "Beagle/Coev/EvaluationOp.hpp"
 
@@ -146,18 +147,32 @@ namespace Coev
  *  A System without an Exchange cannot read a milestone that holds this
  *  element.
  *
+ *  \par Thread count
+ *  The Exchange is a Beagle::ConcurrentSystemsHint. Constructed with the
+ *  number of populations (Exchange(unsigned int, unsigned int, std::string)),
+ *  it returns that number from getConcurrentSystems(), and in an OpenMP
+ *  STATIC build with \c OMP_NUM_THREADS not set the default of
+ *  `ec.omp.threads` of each population is max(1, omp_get_max_threads() /
+ *  populations), so that the populations share the cores (see Beagle::OpenMP).
+ *  The trigger counts sets, not populations, and the Systems register only
+ *  after their parameters, so the Exchange cannot find the number itself:
+ *  constructed with the trigger alone (the 4.0.0 constructor), it returns 0
+ *  (unknown) and each population keeps the whole default.
+ *
  *  \par Threading and life cycle
- *  Every member is protected by mMutex, except mTrigger (constant) and
+ *  Every member is protected by mMutex, except mTrigger and mPopulations (constant) and
  *  mEvaluatingThread (atomic), which tells addSet, abort and
  *  broadcastTermination whether they are called from inside evaluateSets,
  *  where the calling thread already holds the lock. The constructor marks the
  *  component registered and initialized, so that the Systems sharing it, which
  *  may be initialized in different threads at the same time, never write its
  *  flags.
+ *  Each System sharing it must be initialized in the thread that evolves it
+ *  (see Beagle::ConcurrentSystemsHint).
  *
  *  \sa Beagle::Coev::EvaluationOp, Beagle::Coev::TermBroadcastOp
  */
-class Exchange : public Beagle::Component
+class Exchange : public Beagle::Component, public Beagle::ConcurrentSystemsHint
 {
 
 public:
@@ -173,6 +188,7 @@ public:
 		Bag;
 
 	explicit Exchange(unsigned int inTrigger, std::string inName = "Coev-Exchange");
+	Exchange(unsigned int inTrigger, unsigned int inPopulations, std::string inName = "Coev-Exchange");
 	//! Destructor.
 	virtual ~Exchange()
 	{ }
@@ -189,6 +205,16 @@ public:
 		return mTrigger;
 	}
 
+	/*!
+	 *  \brief Returns the number of populations that share the exchange (Beagle::ConcurrentSystemsHint).
+	 *  \return The number given to the constructor; 0 (unknown) if the
+	 *    exchange was constructed with the trigger alone.
+	 */
+	virtual unsigned int getConcurrentSystems() const
+	{
+		return mPopulations;
+	}
+
 	static Handle find(System& ioSystem, const std::string& inOperatorName);
 	static void   checkOneDeme(System& ioSystem, const std::string& inOperatorName);
 
@@ -200,6 +226,7 @@ public:
 protected:
 
 	unsigned int                 mTrigger;          //!< Number of sets that start an evaluation.
+	unsigned int                 mPopulations;      //!< Number of populations sharing the exchange; 0 if unknown.
 	std::mutex                   mMutex;            //!< Protects every member below except mEvaluatingThread.
 	std::condition_variable      mEvalCondition;    //!< Signals the end of an evaluation, or an abort.
 	std::condition_variable      mTermCondition;    //!< Signals the end of a termination round, or an abort.

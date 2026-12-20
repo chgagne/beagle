@@ -77,8 +77,10 @@ bool IntVec::MutationUniformOp::mutate(Beagle::Individual& ioIndividual, Context
 		ioContext.getSystem().getLogger(),
 		"Integer uniform mutation probability is: " << dbl2str(mIntMutateProba->getWrappedValue()));
 
+	Randomizer&  lRandom = ioContext.getSystem().getRandomizer();
+	const double lIntMutateProba = mIntMutateProba->getWrappedValue();
 	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
-		IntVec::IntegerVector::Handle lIV = castHandleT<IntVec::IntegerVector>(ioIndividual[i]);
+		IntVec::IntegerVector* lIV = &castObjectT<IntVec::IntegerVector&>(*ioIndividual[i]);
 		Beagle_LogVerboseM(
 			ioContext.getSystem().getLogger(),
 			"Uniformly mutating the " << uint2ordinal(i + 1) << " integer vector");
@@ -86,15 +88,15 @@ bool IntVec::MutationUniformOp::mutate(Beagle::Individual& ioIndividual, Context
 			ioContext.getSystem().getLogger(),
 			*lIV);
 		for(unsigned int j = 0; j < lIV->size(); j++) {
-			double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
-			if(lRolledPb <= mIntMutateProba->getWrappedValue()) {
+			double lRolledPb = lRandom.rollUniform();
+			if(lRolledPb <= lIntMutateProba) {
 				const int lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
 				const int lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
 				Beagle_ValidateParameterM(lMaxVal >= lMinVal, "intvec.int.maxvalue", "below intvec.int.minvalue");
 				// The range and the sum are computed in 64 bits: with the default bounds,
 				// INT_MIN and INT_MAX, lMaxVal-lMinVal does not fit in an int.
 				const long long lRange = (long long)lMaxVal - (long long)lMinVal;
-				const long long lRandVal = (long long)ioContext.getSystem().getRandomizer().rollInteger(0, (unsigned long)lRange);
+				const long long lRandVal = (long long)lRandom.rollInteger(0, (unsigned long)lRange);
 				(*lIV)[j] = (int)(lRandVal + lMinVal);
 				lMutated = true;
 			}

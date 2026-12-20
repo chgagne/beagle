@@ -22,6 +22,13 @@ How it works
   Island::CommunicationsLocal component is added to its System before any
   thread starts.
 
+  In a build with OpenMP (BEAGLE_OMP_MODE=STATIC), each island thread opens
+  its own team of OpenMP threads. When OMP_NUM_THREADS is not set, each
+  island's ec.omp.threads defaults to the number of processors divided by
+  the number of islands attached to the network (at least 1), so that the
+  three islands share the cores; OMP_NUM_THREADS or -OBec.omp.threads=<n>
+  gives every island n threads instead.
+
   Migration is synchronous by default (register entry ec.transport.sync): at
   each generation an island sends, then waits for the message of its
   predecessor, so that two runs with the same seeds give identical files.

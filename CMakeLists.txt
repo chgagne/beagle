@@ -25,10 +25,11 @@ endif()
 option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
 option(BEAGLE_BUILD_EXAMPLES "Build the Open BEAGLE examples" ${BEAGLE_IS_TOP_LEVEL})
 option(BEAGLE_BUILD_TESTS "Build the Open BEAGLE tests" ${BEAGLE_IS_TOP_LEVEL})
-# Same option and values as the 2017 build.
-set(BEAGLE_OMP_MODE "NONE" CACHE STRING
-  "OpenMP scheduler mode: NONE (no OpenMP), STATIC (reproducible results) or DYNAMIC (non-reproducible results)")
-set_property(CACHE BEAGLE_OMP_MODE PROPERTY STRINGS NONE STATIC DYNAMIC)
+# The values of the 2017 build plus AUTO (the default since 4.1.0): STATIC when
+# the compiler supports OpenMP, NONE otherwise.
+set(BEAGLE_OMP_MODE "AUTO" CACHE STRING
+  "OpenMP scheduler mode: AUTO (STATIC if OpenMP is found, else NONE), NONE (no OpenMP), STATIC (reproducible results) or DYNAMIC (non-reproducible results)")
+set_property(CACHE BEAGLE_OMP_MODE PROPERTY STRINGS AUTO NONE STATIC DYNAMIC)
 option(BEAGLE_USE_ZLIB "Use zlib for compressed milestones and registers, if found" ON)
 option(BEAGLE_FULL_DEBUG "Enable Open BEAGLE full debug checks" OFF)
 option(BEAGLE_INSTALL "Generate install and export rules" ${BEAGLE_IS_TOP_LEVEL})
@@ -75,7 +76,23 @@ unset(BEAGLE_USE_OMP_R CACHE)
 unset(BEAGLE_USE_OMP_NR CACHE)
 unset(BEAGLE_USE_OMP_R)
 unset(BEAGLE_USE_OMP_NR)
+# BEAGLE_OMP_MODE_USED is the resolved mode (NONE, STATIC or DYNAMIC); the rest
+# of the build reads it (and _beagle_omp_mode, its copy) instead of the option.
 string(TOUPPER "${BEAGLE_OMP_MODE}" _beagle_omp_mode)
+if(_beagle_omp_mode STREQUAL "AUTO")
+  find_package(OpenMP COMPONENTS CXX)
+  if(OpenMP_CXX_FOUND)
+    set(_beagle_omp_mode "STATIC")
+    message(STATUS "BEAGLE_OMP_MODE=AUTO: OpenMP found, building with STATIC. "
+      "Evaluation code (fitness functions, user operators) runs on several threads "
+      "and must be thread-safe. For a sequential run, set ec.omp.threads=1 at run "
+      "time, or configure with -DBEAGLE_OMP_MODE=NONE.")
+  else()
+    set(_beagle_omp_mode "NONE")
+    message(STATUS "BEAGLE_OMP_MODE=AUTO: OpenMP not found, building with NONE (no OpenMP).")
+  endif()
+endif()
+set(BEAGLE_OMP_MODE_USED "${_beagle_omp_mode}")
 if(_beagle_omp_mode STREQUAL "NONE")
   set(_beagle_openmp OFF)
 elseif(_beagle_omp_mode STREQUAL "STATIC")
@@ -85,7 +102,7 @@ elseif(_beagle_omp_mode STREQUAL "DYNAMIC")
   set(_beagle_openmp ON)
   set(BEAGLE_USE_OMP_NR 1)
 else()
-  message(FATAL_ERROR "BEAGLE_OMP_MODE is '${BEAGLE_OMP_MODE}'; allowed values: NONE, STATIC, DYNAMIC")
+  message(FATAL_ERROR "BEAGLE_OMP_MODE is '${BEAGLE_OMP_MODE}'; allowed values: AUTO, NONE, STATIC, DYNAMIC")
 endif()
 if(_beagle_openmp)
   find_package(OpenMP REQUIRED COMPONENTS CXX)

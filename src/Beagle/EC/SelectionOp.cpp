@@ -92,7 +92,9 @@ Individual::Handle SelectionOp::breed(Individual::Bag& inBreedingPool,
 	ioContext.setIndividualIndex(lSelectedIndiv);
 	ioContext.setIndividualHandle(lClonedIndiv);
 
-	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
+	// A parallel breeding runs only without History: no need to look for it.
+	History::Handle lHistory;
+	if(isBreedingInParallel() == false) lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 	if(lHistory != NULL) {
 		HistoryID::Handle      lHID = castHandleT<HistoryID>(lOriginalIndiv->getMember("HistoryID"));
 		std::vector<HistoryID> lParent;
@@ -406,4 +408,16 @@ void SelectionOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inInden
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("repropb", mReproProbaName);
 	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Tells whether breed() can be called from several threads at once.
+ *  \return True: breed() writes only its context and the copy it returns, and
+ *    selectOneIndividual() is already called concurrently by operate(). See
+ *    Beagle::BreederOp::isBreedParallelSafe().
+ */
+bool SelectionOp::isBreedParallelSafe() const
+{
+	return true;
 }

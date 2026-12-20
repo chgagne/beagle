@@ -102,7 +102,8 @@ namespace EC
  *
  *  \par Threading and life cycle
  *  readWithSystem() runs before registerParams(), so the key named by
- *  `ratio_name` is the one registered. operate() runs in the evolver's thread.
+ *  `ratio_name` is the one registered. operate() runs in the evolver's thread;
+ *  in an OpenMP build it may breed the offspring in parallel (Beagle::ReplacementStrategyOp::breedOffspring()).
  *
  *  \sa Beagle::ReplacementStrategyOp, Beagle::EC::DecimateOp,
  *      Beagle::EC::MuPlusLambdaOp, Beagle::EC::MuCommaLambdaOp

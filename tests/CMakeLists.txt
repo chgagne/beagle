@@ -43,6 +43,8 @@ if(Python3_Interpreter_FOUND)
   # knapsack-nsga2-gen5.obm.gz, which stays for the XML reader test
   # (test_beagle_xml.cpp); it is compared with the -libcxx (Apple clang) and
   # -libstdcxx (g++) continuations recorded by this version from the same gen3.
+  # Both were recorded again in 4.1.0 (wave 5, E2): the two-objective sort
+  # lists each front after the first in increasing index.
   if(BEAGLE_HAVE_LIBZ AND "${_beagle_omp_mode}" STREQUAL "NONE")
     # <case>:<example>[:<relative tolerance for numbers>|LOAD_ONLY]
     # LOAD_ONLY: the continuation is not compared with a recorded one, only run
@@ -247,6 +249,19 @@ if("${_beagle_omp_mode}" STREQUAL "STATIC")
         ENVIRONMENT "OMP_NUM_THREADS=4")
     endif()
   endforeach()
+  # The quasi-random mutation in operator mode: its loop runs in one thread, so
+  # that the shared sequence is drawn in individual order (4.0.0 drew in the
+  # order the threads reached the critical section, and two runs differed).
+  if(TARGET maxfctfloat)
+    add_test(NAME omp_repeat_maxfctfloat_qr
+      COMMAND ${CMAKE_COMMAND} -DMODE=repeat "-DPROGRAM=$<TARGET_FILE:maxfctfloat>"
+              -DPREFIX=omp_repeat_maxfctfloat_qr
+              "-DPROGRAM_ARGS=-OBconf=maxfctfloat-qr.conf|-OBec.rand.seed=7|-OBec.term.maxgen=5"
+              -P "${CMAKE_CURRENT_SOURCE_DIR}/check_omp_seeding.cmake"
+      WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/maxfctfloat")
+    set_tests_properties(omp_repeat_maxfctfloat_qr PROPERTIES TIMEOUT 120 LABELS "example"
+      ENVIRONMENT "OMP_NUM_THREADS=4")
+  endif()
   if(TARGET maxfct)
     add_test(NAME omp_restart_maxfct
       COMMAND ${CMAKE_COMMAND} -DMODE=restart "-DPROGRAM=$<TARGET_FILE:maxfct>"
@@ -342,7 +357,7 @@ add_test(NAME consumer_subdir
       "-DBEAGLE_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
       -DBUILD_SHARED_LIBS=${BUILD_SHARED_LIBS}
       -DBEAGLE_USE_ZLIB=${BEAGLE_USE_ZLIB}
-      -DBEAGLE_OMP_MODE=${BEAGLE_OMP_MODE}
+      -DBEAGLE_OMP_MODE=${BEAGLE_OMP_MODE_USED}
       -DBEAGLE_PUGIXML=${BEAGLE_PUGIXML}
       -DBEAGLE_EIGEN=${BEAGLE_EIGEN}
       ${_consumer_subdir_mpi}

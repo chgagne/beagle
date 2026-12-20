@@ -32,6 +32,8 @@
 
 #include "doctest.h"
 
+#include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <map>
 #include <random>
@@ -88,6 +90,11 @@ TEST_CASE("randomShuffle: seed 1 gives the recorded permutation of 0..9")
 // (ruling B1, 2026-12-17): getInteger(5000000000UL) now joins two words per try
 // and rejects values above the bound (PACC masked one 32-bit word), so it draws
 // other values and uses more words, which shifts every later draw of the rows.
+// Re-recorded in 4.1.0 wave 5 (decision A3, 2026-12-19): a normal draw keeps the
+// second value of its Box-Muller pair and returns it at the next normal draw,
+// which draws no word. Row 0 is unchanged (the first value of a pair is the
+// 4.0.0 value); from row 1 on, odd rows return a kept value and draw two words
+// fewer, which shifts the later draws.
 
 namespace
 {
@@ -107,25 +114,25 @@ struct DrawRow
 // One row per round of the eight draws above, in that order.
 const DrawRow kDrawRows[20] = {
 	{1791095845UL, 12UL, 491263UL, 0x1.06661c4906662p-3, 0x1.00bf157e20bf1p+2, 0x1.ff823d096472dp-1, 0x1.1d226dc845701p+1, 1UL},
-	{799981516UL, 71UL, 4018109721UL, 0x1.13dfc96513dfdp-1, 0x1.aed1ca5a0ed1dp+2, 0x1.ad4153a81958ap-2, -0x1.009d1867aff5bp+1, 2UL},
-	{3925436996UL, 87UL, 4897924599UL, 0x1.e0d55bbde0d56p-1, 0x1.bec8f2707ec8fp+1, 0x1.8e8908b33f662p-1, 0x1.070fedfbf2dbep+2, 7UL},
-	{1346146623UL, 61UL, 2225448249UL, 0x1.c0b61403c0b61p-1, 0x1.b4ce756114ce7p+2, 0x1.ca09e27510be3p-1, 0x1.6785dad50024p+0, 3UL},
-	{729416111UL, 72UL, 2547196999UL, 0x1.af36d60daf36dp-2, 0x1.76ede73856edfp+2, 0x1.ea707f1a5abb8p-1, 0x1.cc8435254a7ccp+0, 4UL},
-	{1243949848UL, 43UL, 3364310042UL, 0x1.ab540e69ab541p-1, 0x1.24032ea484033p+2, 0x1.2ba29845fb9ap-6, -0x1.5e9f873062e6fp+0, 0UL},
-	{3213347012UL, 25UL, 315096729UL, 0x1.caa499a1caa4ap-2, 0x1.3628051c1628p+2, 0x1.d1336e0627afbp-1, 0x1.2f4ce4601295ep+1, 7UL},
-	{513207677UL, 27UL, 4654125369UL, 0x1.5b9054a75b905p-1, 0x1.c56547d0a5655p+2, 0x1.b16a14e91325p-3, 0x1.0c8a72c835a23p-1, 7UL},
-	{2509932175UL, 87UL, 1120896190UL, 0x1.6646ba5d6646cp-1, 0x1.d3d9911093d99p+1, 0x1.a3296d112029p-4, 0x1.7bb4a19b34dfep+1, 1UL},
-	{2117674829UL, 3UL, 214548472UL, 0x1.87eda9fb87edbp-1, 0x1.4b7ca240eb7cap+2, 0x1.7378e2a7b9c8p-5, -0x1.7ef999d5a7b94p-4, 2UL},
-	{4057003596UL, 91UL, 1924060235UL, 0x1.1d3cea611d3cfp-3, 0x1.bd7bc536dd7bdp+2, 0x1.9d6264182a578p-1, -0x1.e932dd1f918e7p-1, 7UL},
-	{2801602349UL, 68UL, 3224713426UL, 0x1.469280c146928p-1, 0x1.8851c1512851cp+2, 0x1.02b160e22059p-3, -0x1.2eda75d66a0d6p+0, 7UL},
-	{3225273209UL, 24UL, 3278061020UL, 0x1.1467fa511468p-2, 0x1.1217140872171p+2, 0x1.cab199302daf3p-1, 0x1.46d5ab92e9adcp+1, 9UL},
+	{799981516UL, 71UL, 4018109721UL, 0x1.13dfc96513dfdp-1, 0x1.aed1ca5a0ed1dp+2, 0x1.ad4153a81958ap-2, 0x1.cdfaeead3f126p+0, 2UL},
+	{2252917204UL, 11UL, 3771485674UL, 0x1.d62c94e1d62c9p-3, 0x1.51872f0891873p+1, 0x1.119eb32ae8f08p-1, -0x1.6c30715707c6fp+1, 7UL},
+	{2399554537UL, 94UL, 3343156310UL, 0x1.99fb311b99fb3p-1, 0x1.851c4de4251c5p+2, 0x1.efbffb336061p-1, 0x1.998a564a1fef8p+1, 6UL},
+	{2225448249UL, 1UL, 3842306364UL, 0x1.a885f1a3a885fp-1, 0x1.766da494366dap+1, 0x1.a8c1c5827fdfap-1, 0x1.c55e26352fb88p+0, 9UL},
+	{2879896008UL, 30UL, 4114104213UL, 0x1.a5abb8c5a5abcp-2, 0x1.4a9ce687ea9cfp+2, 0x1.949590b11edbcp-3, 0x1.330d9b31e40dcp+1, 8UL},
+	{1355129329UL, 43UL, 3364310042UL, 0x1.ab540e69ab541p-1, 0x1.24032ea484033p+2, 0x1.2ba29845fb9ap-6, -0x1.5e9f873062e6fp+0, 0UL},
+	{3213347012UL, 25UL, 315096729UL, 0x1.caa499a1caa4ap-2, 0x1.3628051c1628p+2, 0x1.d1336e0627afbp-1, -0x1.5745fbd38a82ap+0, 7UL},
+	{3879945342UL, 23UL, 4853435748UL, 0x1.0cb281370cb28p-1, 0x1.4c65151c8c651p+1, 0x1.5685135b90548p-4, 0x1.08548034261dbp+1, 0UL},
+	{1140514210UL, 10UL, 1120896190UL, 0x1.6646ba5d6646cp-1, 0x1.d3d9911093d99p+1, 0x1.a3296d112029p-4, 0x1.553a78421cdb3p+2, 7UL},
+	{4079953217UL, 77UL, 3287733501UL, 0x1.1261039b1261p-1, 0x1.5d05718f1d057p+1, 0x1.53dce448f5347p-1, 0x1.a224bf6b1644ap+0, 5UL},
+	{3792995019UL, 7UL, 4885416648UL, 0x1.cabb512dcabb5p-2, 0x1.9923093e59231p+1, 0x1.c8c60873ac4c8p-1, -0x1.521c639488f92p+0, 4UL},
+	{2312516455UL, 7UL, 3224713426UL, 0x1.469280c146928p-1, 0x1.8851c1512851cp+2, 0x1.02b160e22059p-3, -0x1.2eda75d66a0d6p+0, 7UL},
+	{3225273209UL, 24UL, 3278061020UL, 0x1.1467fa511468p-2, 0x1.1217140872171p+2, 0x1.cab199302daf3p-1, -0x1.259b039508bbp+0, 9UL},
 	{50118808UL, 82UL, 492830188UL, 0x1.92eb4db992eb5p-1, 0x1.cfd62901efd62p+2, 0x1.066b76e65ae2p-4, -0x1.4d710087293e2p-1, 9UL},
-	{1752934226UL, 86UL, 3276716738UL, 0x1.ce87c28fce87cp-1, 0x1.96e90fe1b6e91p+2, 0x1.25b95153497d8p-1, 0x1.058711e29a986p+0, 1UL},
-	{656828586UL, 20UL, 2263697328UL, 0x1.272c8b01272c9p-7, 0x1.bb80605f5b806p+2, 0x1.6b079f16dd81fp-1, 0x1.725c53fd3a1bfp+1, 5UL},
-	{2677311316UL, 10UL, 1155350711UL, 0x1.dbdf327bdbdf3p-1, 0x1.aa2441c70a244p+2, 0x1.61bd3da348e86p-1, 0x1.ce86b104b0d21p+2, 9UL},
-	{2029264851UL, 25UL, 283468587UL, 0x1.d7c87431d7c87p-3, 0x1.91bf888131bf9p+2, 0x1.043905703f81ep-1, 0x1.1b03c37e8c2ccp+1, 9UL},
-	{2228494786UL, 71UL, 4380351813UL, 0x1.95d3269195d32p-2, 0x1.50c6687c90c67p+1, 0x1.b7c4ae0e7e3p-4, 0x1.0e8dc02ede18cp+0, 1UL},
-	{1240033649UL, 47UL, 3616495149UL, 0x1.1cff9d5d1cffap-2, 0x1.8f788e684f789p+1, 0x1.de757c477894cp-3, 0x1.fb5aedc75bfaep-3, 4UL},
+	{1752934226UL, 86UL, 3276716738UL, 0x1.ce87c28fce87cp-1, 0x1.96e90fe1b6e91p+2, 0x1.25b95153497d8p-1, 0x1.d258c3df4ff98p-4, 5UL},
+	{2650617233UL, 42UL, 2485213814UL, 0x1.0dda8f610dda9p-1, 0x1.45c3deb705c3ep+1, 0x1.c59a33ed60f3ep-1, -0x1.b279b4dfad13ep-1, 1UL},
+	{3283900085UL, 84UL, 67951712UL, 0x1.137502dd1375p-2, 0x1.c96b7f8d696b8p+2, 0x1.a9d39c6c37a7bp-1, 0x1.584d3bcf25f37p+0, 5UL},
+	{4283469031UL, 96UL, 824445069UL, 0x1.64c559a964c56p-1, 0x1.3494661194946p+2, 0x1.0e563275f21dp-4, -0x1.2d131cea81011p+1, 8UL},
+	{211760123UL, 9UL, 533739719UL, 0x1.60d379a960d38p-3, 0x1.4cb9292c8cb93p+1, 0x1.95d326835ae1ap-2, 0x1.a6faf656e53dap-1, 8UL},
 };
 
 void checkDrawRows(Beagle::Randomizer& ioRandomizer)
@@ -350,4 +357,138 @@ TEST_CASE("Randomizer::rollInteger: a span below 2^32 draws one word per try, as
 		CHECK(lRand.rollInteger(3, 1000) == lExpected + 3);
 	}
 	CHECK(lRand.getInteger() == lEngine());
+}
+
+// Box-Muller pairs (4.1.0, wave 5, decision A3): a normal draw uses two words
+// u1, u2 and gives two values, r cos(2 pi u2) and r sin(2 pi u2), with
+// r = sqrt(-2 ln(1 - u1)). The first is returned (the value 4.0.0 returned), the
+// second is kept and returned, scaled, at the next normal draw, which draws no word.
+
+namespace
+{
+
+// The standard normal pair that the words inW1, inW2 give (u1 from randDblExc(),
+// u2 from randExc(), as in Randomizer::randNorm()).
+void boxMullerPair(unsigned long inW1, unsigned long inW2, double& outFirst, double& outSecond)
+{
+	const double lU1 = (double(inW1) + 0.5) * (1.0 / 4294967296.0);
+	const double lU2 = double(inW2) * (1.0 / 4294967296.0);
+	const double lR = std::sqrt(-2.0 * std::log(1.0 - lU1));
+	const double lPhi = 2.0 * 3.14159265358979323846264338328 * lU2;
+	outFirst = lR * std::cos(lPhi);
+	outSecond = lR * std::sin(lPhi);
+}
+
+// Number of comma-separated fields in a state text.
+unsigned int countFields(const std::string& inState)
+{
+	return static_cast<unsigned int>(std::count(inState.begin(), inState.end(), ',')) + 1;
+}
+
+} // namespace
+
+TEST_CASE("Randomizer: a normal draw returns both values of a Box-Muller pair, the second at the next draw")
+{
+	std::mt19937        lEngine(1);
+	const unsigned long lW0 = lEngine(), lW1 = lEngine(), lW2 = lEngine(), lW3 = lEngine();
+	double              lZ0, lZ1, lZ2, lZ3;
+	boxMullerPair(lW0, lW1, lZ0, lZ1);
+	boxMullerPair(lW2, lW3, lZ2, lZ3);
+
+	Beagle::Randomizer lRand(1);
+	CHECK(lRand.getGaussian() == doctest::Approx(lZ0).epsilon(1e-14));
+	// The second value, scaled by the mean and standard deviation of this call.
+	CHECK(lRand.getGaussian(1.0, 2.0) == doctest::Approx(1.0 + 2.0 * lZ1).epsilon(1e-14));
+	// Both values used: the next draw takes words 2 and 3.
+	CHECK(lRand.rollGaussian(-3.0, 0.5) == doctest::Approx(-3.0 + 0.5 * lZ2).epsilon(1e-14));
+	// The cached value does not hold back the other draws: getInteger() takes word 4,
+	// and the next normal draw returns the second value of words 2 and 3.
+	CHECK(lRand.getInteger() == lEngine());
+	CHECK(lRand.getGaussian() == doctest::Approx(lZ3).epsilon(1e-14));
+	CHECK(lRand.getInteger() == lEngine());
+}
+
+TEST_CASE("Randomizer: getState() and setState() carry the second value of a pair")
+{
+	Beagle::Randomizer lRand(1);
+	// No value kept: the 4.0.0 text, 624 words and the count.
+	CHECK(countFields(lRand.getState()) == 625);
+	lRand.getGaussian();
+	const std::string lState = lRand.getState();
+	// A value kept: one more field.
+	CHECK(countFields(lState) == 626);
+
+	Beagle::Randomizer lRestored(9);
+	lRestored.setState(lState);
+	CHECK(lRestored.getState() == lState);
+	// Exact equality: the value is written with enough digits to read back the same double.
+	for(unsigned int i = 0; i < 5; ++i) {
+		CAPTURE(i);
+		CHECK(lRestored.getGaussian(0.5, 3.0) == lRand.getGaussian(0.5, 3.0));
+		CHECK(lRestored.getInteger() == lRand.getInteger());
+	}
+	// After an even number of normal draws, no value is kept.
+	Beagle::Randomizer lEven(1);
+	lEven.getGaussian();
+	lEven.getGaussian();
+	CHECK(countFields(lEven.getState()) == 625);
+}
+
+TEST_CASE("Randomizer: a 4.0.0 state text or seed() drops a kept value, and the next normal draw starts a pair")
+{
+	const std::map<std::string, std::string> lStates = readRecordedStates();
+	Beagle::Randomizer                       lFresh(1);
+	const double                             lFirst = lFresh.getGaussian();
+
+	// The recorded 4.0.0 state of seed 1 (no kept value), loaded over a randomizer
+	// that holds one.
+	Beagle::Randomizer lLoaded(3);
+	lLoaded.getGaussian();
+	REQUIRE(countFields(lLoaded.getState()) == 626);
+	lLoaded.setState(lStates.at("seed1-draws0"));
+	CHECK(lLoaded.getState() == lStates.at("seed1-draws0"));
+	CHECK(lLoaded.getGaussian() == lFirst);
+
+	Beagle::Randomizer lReseeded(3);
+	lReseeded.getGaussian();
+	lReseeded.seed(1);
+	CHECK(lReseeded.getState() == lStates.at("seed1-draws0"));
+	CHECK(lReseeded.getGaussian() == lFirst);
+}
+
+TEST_CASE("Randomizer: setState() rejects a kept value that is not a finite number")
+{
+	const std::map<std::string, std::string> lStates = readRecordedStates();
+	Beagle::Randomizer                       lRand(1);
+	CHECK_THROWS_AS(lRand.setState(lStates.at("seed1-draws0") + ",abc"), Beagle::RunTimeException);
+	CHECK_THROWS_AS(lRand.setState(lStates.at("seed1-draws0") + ",inf"), Beagle::RunTimeException);
+	CHECK_THROWS_AS(lRand.setState(lStates.at("seed1-draws0") + ",0.5x"), Beagle::RunTimeException);
+	CHECK_NOTHROW(lRand.setState(lStates.at("seed1-draws0") + ",-0.25"));
+	CHECK(lRand.getGaussian(1.0, 2.0) == 0.5);
+}
+
+TEST_CASE("Randomizer: a milestone written in the middle of a pair restores the kept value")
+{
+	Beagle::System     lSystem;
+	Beagle::Randomizer lOriginal;
+	lOriginal.initWithSeed(7UL, lSystem);
+	for(unsigned int i = 0; i < 5; ++i) lOriginal.rollGaussian();  // odd: a value is kept
+	std::ostringstream lOut;
+	{
+		Beagle::XML::Streamer lStreamer(lOut);
+		lOriginal.write(lStreamer, false);
+	}
+	// The kept value is the last field of the state text.
+	CHECK(lOut.str().find("<Randomizer seed=\"7\">" + lOriginal.getState() + "</Randomizer>") != std::string::npos);
+
+	std::istringstream    lIn(lOut.str());
+	Beagle::XML::Document lDocument(lIn);
+	Beagle::Randomizer    lRestored;
+	lRestored.readWithSystem(lDocument.getFirstRoot(), lSystem);
+	lRestored.initWithSeed(7UL, lSystem);  // same seed: the restored state is kept
+	for(unsigned int i = 0; i < 7; ++i) {
+		CAPTURE(i);
+		CHECK(lRestored.rollGaussian(2.0, 0.1) == lOriginal.rollGaussian(2.0, 0.1));
+	}
+	CHECK(lRestored.getState() == lOriginal.getState());
 }

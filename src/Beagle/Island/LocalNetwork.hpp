@@ -89,6 +89,10 @@ namespace Island
  *    A program whose island thread fails calls it so that the other islands
  *    stop instead of waiting for that island until the timeout. There is no
  *    way back from an abort.
+ *  - getNumberAttached() counts the islands attached now; the
+ *    CommunicationsLocal of each island gives it as its number of
+ *    concurrent Systems (Beagle::ConcurrentSystemsHint), which sets the
+ *    default thread count of an OpenMP build.
  *  - checkMigration() records the migration mode (`ec.transport.sync`),
  *    interval and number of demes of an island and throws if they differ
  *    from those of an island already recorded (CommunicationsLocal::init()
@@ -121,24 +125,25 @@ public:
 	virtual ~LocalNetwork()
 	{ }
 
-	void abort();
-	void attach(const std::string& inIsland);
-	void checkMigration(const std::string& inIsland, bool inSync, unsigned int inInterval,
-	                    unsigned int inDemes = 0);
-	void detach(const std::string& inIsland);
-	void drain(const std::string& inIsland, Communications::MessageQueue& ioQueue);
-	bool isAborted() const;
-	bool isAttached(const std::string& inIsland) const;
-	bool isKnown(const std::string& inIsland) const;
-	void post(const std::string& inFrom,
-	          const std::string& inTo,
-	          const std::string& inRecipient,
-	          std::string        inBody);
-	bool waitFor(const std::string&        inIsland,
-	             const std::string&        inFrom,
-	             const std::string&        inRecipient,
-	             std::chrono::milliseconds inTimeout,
-	             std::string&              outBody);
+	void         abort();
+	void         attach(const std::string& inIsland);
+	void         checkMigration(const std::string& inIsland, bool inSync, unsigned int inInterval,
+	                            unsigned int inDemes = 0);
+	void         detach(const std::string& inIsland);
+	void         drain(const std::string& inIsland, Communications::MessageQueue& ioQueue);
+	unsigned int getNumberAttached() const;
+	bool         isAborted() const;
+	bool         isAttached(const std::string& inIsland) const;
+	bool         isKnown(const std::string& inIsland) const;
+	void         post(const std::string& inFrom,
+	                  const std::string& inTo,
+	                  const std::string& inRecipient,
+	                  std::string        inBody);
+	bool         waitFor(const std::string&        inIsland,
+	                     const std::string&        inFrom,
+	                     const std::string&        inRecipient,
+	                     std::chrono::milliseconds inTimeout,
+	                     std::string&              outBody);
 
 protected:
 

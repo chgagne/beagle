@@ -54,9 +54,15 @@
 #include "Beagle/Core/BreederNode.hpp"
 #include "Beagle/Core/Double.hpp"
 
+#include <vector>
+
 
 namespace Beagle
 {
+
+class Context;
+class EvaluationOp;
+class ReplacementStrategyOp;
 
 /*!
  *  \class BreederOp Beagle/Core/BreederOp.hpp "Beagle/Core/BreederOp.hpp"
@@ -94,6 +100,31 @@ namespace Beagle
  *  attributes (such as the names of the register keys it uses) are written by
  *  writeContent(). Inside a breeder tree, Beagle::BreederNode::write() writes the
  *  element and puts the elements of the child nodes inside it.
+ *
+ *  \par Threading: parallel breeding
+ *  In an OpenMP build, a replacement strategy breeds its offspring in parallel
+ *  (Beagle::ReplacementStrategyOp::breedOffspring()) when every operator of its
+ *  breeder tree answers true to isBreedParallelSafe(), when the System has no
+ *  History component, and when `ec.omp.breed` is true. breed() is then called
+ *  concurrently from several threads, on the same operator objects, each thread
+ *  with its own context (cloned from the strategy's context) and its own
+ *  randomizer (Beagle::System::getRandomizer()). The breeding pool is not
+ *  modified while the offspring are bred. An operator is safe when its breed(),
+ *  and the methods breed() calls (mate(), mutate(), evaluate(),
+ *  selectOneIndividual()...), write no state shared between calls: no member, no
+ *  register value, no component, only the context, the randomizer and the
+ *  individuals it creates. The default is false, so that an operator the library
+ *  does not know keeps the serial loop; the selection, crossover, mutation,
+ *  evaluation and fitness invalidation operators of the library answer true. A
+ *  subclass of one of them that overrides breed() (or one of the methods above)
+ *  with shared state must override isBreedParallelSafe() to return false.
+ *  Before the loop, prepareParallelBreeding() is called on every operator of the
+ *  tree, outside any parallel region, so that an operator can write its shared
+ *  state once (Beagle::EvaluationOp prepares the deme statistics, and
+ *  Beagle::GP::EvaluationOp sizes the per-thread values of the primitives).
+ *  Inside the parallel loop, isBreedingInParallel() is true on the breeding
+ *  thread; Beagle::EvaluationOp then defers its hall-of-fame updates, which the
+ *  strategy applies in offspring order after the loop.
  */
 class BreederOp : public Operator
 {
@@ -150,6 +181,49 @@ public:
 	 *  \param ioContext Evolutionary context of the operation.
 	 */
 	virtual void operate(Deme& ioDeme, Context& ioContext) = 0;
+
+	virtual bool isBreedParallelSafe() const;
+	virtual void prepareParallelBreeding(unsigned int inNumThreads, Context& ioContext);
+
+protected:
+
+	/*!
+	 *  \brief Hall-of-fame update of an evaluation operator, deferred during a
+	 *    parallel breeding (see Beagle::EvaluationOp::breed()).
+	 */
+	struct DeferredHallOfFameUpdate
+	{
+		EvaluationOp*      mOperator;    //!< Evaluation operator whose updateHallOfFameWithIndividual() is called.
+		Individual::Handle mIndividual;  //!< Individual evaluated, or a copy of it taken at the evaluation.
+		unsigned int       mOffspring;   //!< Index of the offspring being bred when the individual was evaluated.
+	};
+
+	/*!
+	 *  \brief State of one thread of a parallel breeding, set by
+	 *    Beagle::ReplacementStrategyOp::breedOffspring() for the duration of its
+	 *    parallel loop.
+	 */
+	struct ParallelBreedState
+	{
+		const BreederNode*                    mAlternativeChild;  //!< First child of the top-level node breeding the current offspring (NULL for a leaf).
+		unsigned int                          mOffspring;         //!< Index of the offspring being bred.
+		std::vector<DeferredHallOfFameUpdate> mDeferred;          //!< Hall-of-fame updates of the thread, in the order of the calls.
+		std::vector<Pointer>                  mScratchContexts;   //!< Contexts lent by acquireScratchContext(), reused from one offspring to the next.
+		unsigned int                          mScratchDepth;      //!< Number of scratch contexts currently lent.
+		Pointer                               mContextAlloc;      //!< Allocator of the `Context` concept, found at the first scratch context.
+	};
+
+	static bool                isBreedingInParallel();
+	static ParallelBreedState* getParallelBreedState();
+	static Context*            acquireScratchContext(const Context& inOriginal);
+	static void                releaseScratchContext();
+
+private:
+
+	// Only ReplacementStrategyOp::breedOffspring() sets the thread's state.
+	static void setParallelBreedState(ParallelBreedState* inState);
+
+	friend class ReplacementStrategyOp;
 };
 
 }

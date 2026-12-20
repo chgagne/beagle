@@ -90,7 +90,9 @@ Individual::Handle MutationOp::breed(Individual::Bag&    inBreedingPool,
 		bool lMutated = mutate(*lIndiv, ioContext);
 		if(lMutated) {
 			if(lIndiv->getFitness() != NULL) lIndiv->getFitness()->setInvalid();
-			History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
+			// A parallel breeding runs only without History: no need to look for it.
+			History::Handle lHistory;
+			if(isBreedingInParallel() == false) lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 			if(lHistory != NULL) {
 				std::vector<HistoryID> lParent;
 				HistoryID::Handle      lHID = castHandleT<HistoryID>(lIndiv->getMember("HistoryID"));
@@ -193,11 +195,16 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 	std::exception_ptr lException;
 	int                lExceptionIndex = lSize;
 #endif
+	// A quasi-random operator draws from one sequence shared by the threads; it
+	// runs the loop in the calling thread (a team of one), so that the points go
+	// to the individuals in index order and the run is reproducible.
+	const bool lParallel = !isOperateSerial();
 #ifdef BEAGLE_USE_OMP_NR
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel for schedule(dynamic) if(lParallel)
 #elif defined(BEAGLE_USE_OMP_R)
-	const int lChunkSize = std::max((int)(lSize / lOpenMP->getMaxNumThreads()), 1);
-#pragma omp parallel for schedule(static, lChunkSize)
+	// Without a chunk size, the static schedule gives each thread one contiguous
+	// block, the blocks differing in size by at most one.
+#pragma omp parallel for schedule(static) if(lParallel)
 #endif
 #endif
 	for(int i = 0; i < lSize; ++i) {
@@ -307,4 +314,18 @@ void MutationOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent
 	ioStreamer.insertAttribute("mutationpb", mMutationPbName);
 
 	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Tells whether breed() can be called from several threads at once.
+ *  \return True unless isOperateSerial() is true: breed() writes only its context
+ *    and the individual it mutates, and mutate() is already called concurrently by
+ *    operate(). An operator that must run serially in operate() (the quasi-random
+ *    mutations) runs serially in a breeder tree too. See
+ *    Beagle::BreederOp::isBreedParallelSafe().
+ */
+bool MutationOp::isBreedParallelSafe() const
+{
+	return !isOperateSerial();
 }

@@ -37,7 +37,30 @@
 
 #include "Beagle/GP.hpp"
 
+#ifdef BEAGLE_HAVE_OPENMP
+#include <omp.h>
+#endif // BEAGLE_HAVE_OPENMP
+
 using namespace Beagle;
+
+
+namespace
+{
+
+/*!
+ *  \brief Tells whether the caller runs inside an active OpenMP parallel region.
+ *  \return omp_in_parallel() in an OpenMP build; false otherwise.
+ */
+inline bool inParallelRegion()
+{
+#ifdef BEAGLE_HAVE_OPENMP
+	return omp_in_parallel() != 0;
+#else  // BEAGLE_HAVE_OPENMP
+	return false;
+#endif // BEAGLE_HAVE_OPENMP
+}
+
+} // namespace
 
 
 #ifdef BEAGLE_HAVE_RTTI
@@ -97,13 +120,53 @@ void GP::PrimitiveSet::registerParams(System& ioSystem)
  *  \brief Sets the number of threads that will execute the primitives of the set.
  *  \param inCount Number of threads of the coming parallel evaluations.
  *
- *  Forwards to every primitive of the set. Call only outside parallel regions.
+ *  Forwards to every primitive of the set, then publishes the stable roulettes built
+ *  so far, so that select() reads them without the critical section in the coming
+ *  parallel regions (see the class description). Call only outside parallel regions.
  */
 void GP::PrimitiveSet::setNumberOfThreads(unsigned int inCount)
 {
 	Beagle_StackTraceBeginM();
 	for(unsigned int i = 0; i < size(); ++i) {
 		(*this)[i]->setNumberOfThreads(inCount);
+	}
+	publishStableRoulettes();
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Discards every roulette, built and published, so that the next selections
+ *    rebuild them from the current primitives and biases.
+ *
+ *  insert() and readWithContext() call it. A subclass that changes the primitives
+ *  or the biases through the protected members calls it too (clearing mRoulettes
+ *  alone is enough outside parallel regions, as in 4.0.0). Call it only outside
+ *  parallel regions: select() reads mStableRoulettes without a lock.
+ */
+void GP::PrimitiveSet::invalidateRoulettes()
+{
+	Beagle_StackTraceBeginM();
+	mRoulettes.clear();
+	mStableRoulettes.clear();
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Copies every stable roulette of mRoulettes that is not yet published into
+ *    mStableRoulettes.
+ *
+ *  A stable roulette is never rebuilt once built, so its copy draws as it does.
+ *  Called only outside parallel regions: mStableRoulettes is read without a lock.
+ */
+void GP::PrimitiveSet::publishStableRoulettes()
+{
+	Beagle_StackTraceBeginM();
+	for(RouletteMap::const_iterator lIter = mRoulettes.begin(); lIter != mRoulettes.end(); ++lIter) {
+		if(lIter->second.first && (mStableRoulettes.find(lIter->first) == mStableRoulettes.end())) {
+			mStableRoulettes[lIter->first] = lIter->second.second;
+		}
 	}
 	Beagle_StackTraceEndM();
 }
@@ -118,8 +181,8 @@ void GP::PrimitiveSet::setNumberOfThreads(unsigned int inCount)
  *  \throw Beagle::AssertException If \p inPrimitive is NULL (Debug builds only).
  *  \throw Beagle::RunTimeException If a primitive of the same name is already in the set.
  *
- *  The roulettes already built are cleared; the next select() rebuilds them. Do not
- *  call it while other threads draw from the set.
+ *  The roulettes already built, published ones included, are cleared; the next
+ *  select() rebuilds them. Do not call it while other threads draw from the set.
  */
 void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive, double inBias)
 {
@@ -138,7 +201,7 @@ void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive, double inBias)
 	mNames[inPrimitive->getName()] = inPrimitive;
 	mSelectionBiases.push_back(inBias);
 	// The cached roulettes do not hold the new primitive: rebuild them at the next selection.
-	mRoulettes.clear();
+	invalidateRoulettes();
 	Beagle_StackTraceEndM();
 }
 
@@ -156,13 +219,30 @@ void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive, double inBias)
  *
  *  Draws primitive \e i with a probability proportional to its selection weight times
  *  its bias; see the class description for the roulettes, their caching and the
- *  critical section. An exception raised inside the critical section is caught and
- *  rethrown after it.
+ *  critical section. A published (stable) roulette is read without the critical
+ *  section. Otherwise the roulette is found or built inside the critical section,
+ *  and, when the call runs outside a parallel region and the roulette is stable, it
+ *  is published for the next draws. An exception raised inside the critical
+ *  section is caught and rethrown after it.
  */
 GP::Primitive::Handle GP::PrimitiveSet::select(unsigned int inNumberArguments,
                                                GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
+	// Lock-free path: mStableRoulettes is written only outside parallel regions.
+	StableRouletteMap::iterator lPublished = mStableRoulettes.find(inNumberArguments);
+	if(lPublished != mStableRoulettes.end()) {
+		// Outside a parallel region, a copy whose roulette is gone from mRoulettes (a
+		// subclass cleared it to force a rebuild, as 4.0.0 allowed) is dropped and the
+		// roulette is rebuilt below, as in 4.0.0.
+		if(!inParallelRegion() && (mRoulettes.find(inNumberArguments) == mRoulettes.end())) {
+			mStableRoulettes.erase(lPublished);
+		} else {
+			if(lPublished->second.empty()) return Primitive::Handle(NULL);
+			return (*this)[lPublished->second.select(ioContext.getSystem().getRandomizer())];
+		}
+	}
+
 	bool               lEmpty = false;
 	unsigned int       lSelected = 0;
 	std::exception_ptr lException;
@@ -201,9 +281,12 @@ GP::Primitive::Handle GP::PrimitiveSet::select(unsigned int inNumberArguments,
 			}
 
 			// Get primitive from roulette
-			RouletteT<unsigned int>& lRoulette = mRoulettes[inNumberArguments].second;
+			RoulettePair&            lPair = mRoulettes[inNumberArguments];
+			RouletteT<unsigned int>& lRoulette = lPair.second;
 			lEmpty = lRoulette.empty();
 			if(!lEmpty) lSelected = lRoulette.select(ioContext.getSystem().getRandomizer());
+			// Publish a stable roulette when no other thread can read mStableRoulettes.
+			if(lPair.first && !inParallelRegion()) mStableRoulettes[inNumberArguments] = lRoulette;
 		} catch(...) {
 			lException = std::current_exception();
 		}
@@ -290,7 +373,7 @@ void GP::PrimitiveSet::readWithContext(Beagle::XML::ConstIterator inIter, GP::Co
 	clear();
 	mSelectionBiases.clear();
 	mNames.clear();
-	mRoulettes.clear();
+	invalidateRoulettes();
 
 	// Read primitives from XML file.
 	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {

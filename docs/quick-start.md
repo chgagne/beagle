@@ -8,8 +8,10 @@ nav_order: 3
 This page runs the `onemax` example: a genetic algorithm on bit strings of 50
 bits whose fitness is the number of ones, so the optimum is 50. It assumes a
 build made as in [Building and installing](building.md). The outputs below
-come from an Apple clang Release build without OpenMP, trimmed where marked
-with `...`.
+come from an Apple clang Release build without OpenMP (the default with Apple
+clang), trimmed where marked with `...`. A default build with GCC uses OpenMP
+(see [OpenMP](#openmp) below): its log gives one seed per thread, and its
+results for a given seed differ unless `-OBec.omp.threads=1` is added.
 
 ## Run an example with a configuration file
 
@@ -214,11 +216,22 @@ logs the same generations 51 to 63, apart from the time stamps.
 
 ## OpenMP
 
-In a build with `BEAGLE_OMP_MODE=STATIC`, the parameter `ec.omp.threads` sets
-the number of threads, and one seed in `ec.rand.seed` fixes the seed of every
-thread, so `-OBec.omp.threads=4 -OBec.rand.seed=1` repeats the same run. A
-restart needs the thread count of the milestone. See
-[OpenMP](building.md#openmp) for the details.
+By default (`BEAGLE_OMP_MODE=AUTO`), Open BEAGLE is built with OpenMP in
+`STATIC` mode when the compiler supports it (GCC on Linux, for example), and
+without OpenMP otherwise (Apple clang without libomp); the configure prints
+which. In a `STATIC` build the parameter `ec.omp.threads` sets the number of
+threads (by default all the cores, shared among the islands or populations of
+a program that runs several at once), and one seed in `ec.rand.seed` fixes the
+seed of every thread, so
+`-OBec.omp.threads=4 -OBec.rand.seed=1` repeats the same run. A restart needs
+the thread count of the milestone.
+
+Your own evaluation code (the fitness function, and any operator you write)
+then runs on several threads at once and must be thread-safe. If it is not,
+run with `-OBec.omp.threads=1`, or build with `-DBEAGLE_OMP_MODE=NONE`. A
+program written for a 4.0.0 build without OpenMP may need small changes in an
+OpenMP build (the `System` constructor, the `Randomizer` component, milestones
+of a build without OpenMP). See [OpenMP](building.md#openmp) for the details.
 
 ## Next
 

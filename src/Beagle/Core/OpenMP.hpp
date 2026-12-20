@@ -58,7 +58,8 @@ namespace Beagle
  *
  *  In a build with OpenMP, each Beagle::System adds one OpenMP component, named
  *  "OpenMP", next to its Beagle::RandomizerMulti. The parallel operators
- *  (evaluation, selection, crossover, mutation) ask it for the thread count,
+ *  (evaluation, selection, crossover, mutation, and the replacement strategies
+ *  that breed in parallel) ask it for the thread count,
  *  to make one context per thread, and for the calling thread's
  *  number; Beagle::System::getRandomizer() uses that number to return the
  *  calling thread's randomizer. Without OpenMP (BEAGLE_OMP_MODE=NONE), the
@@ -67,24 +68,40 @@ namespace Beagle
  *  \par The two OpenMP modes
  *  | Mode | Macro | Thread count | Loop schedule of the parallel operators |
  *  |---|---|---|---|
- *  | STATIC | \c BEAGLE_USE_OMP_R | `ec.omp.threads`, set with omp_set_num_threads() by init() | static, in fixed chunks |
+ *  | STATIC | \c BEAGLE_USE_OMP_R | `ec.omp.threads`, set with omp_set_num_threads() by init() | static, one contiguous block per thread, of sizes that differ by at most one |
  *  | DYNAMIC | \c BEAGLE_USE_OMP_NR | omp_get_max_threads() (\c OMP_NUM_THREADS) | dynamic |
  *  In STATIC mode, the individuals each thread handles depend only on the
  *  thread count, and dynamic adjustment of the team size is turned off
  *  (omp_set_dynamic(0)), so that a run with a given seed and thread count is
- *  reproducible. DYNAMIC mode balances the load at the price of
+ *  reproducible. The OpenMP specification only asks a static schedule without a
+ *  chunk size for blocks of about equal size; the GCC and LLVM runtimes give
+ *  blocks whose sizes differ by at most one, and a run is reproducible for a
+ *  given binary, runtime, seed and thread count. DYNAMIC mode balances the load at the price of
  *  reproducibility: which thread, and so which randomizer, handles an
  *  individual changes from run to run.
  *
  *  \par Register parameters
- *  Registered in STATIC mode only:
  *  | Key | Type | Default | Meaning |
  *  |---|---|---|---|
- *  | `ec.omp.threads` | UInt | omp_get_max_threads() when the parameters are registered | Number of threads of the parallel regions; must be at least 1. |
+ *  | `ec.omp.threads` | UInt | omp_get_max_threads() when the parameters are registered, shared among concurrent Systems (below) | Number of threads of the parallel regions; must be at least 1. STATIC mode only. |
+ *  | `ec.omp.breed` | Bool | 1 | Whether the replacement strategies breed their offspring in parallel (Beagle::ReplacementStrategyOp::breedOffspring()); 0 keeps the serial loop. Both modes. |
  *  The default is therefore \c OMP_NUM_THREADS when it is set, and otherwise
  *  the OpenMP runtime's default (usually the number of processors). Any count
  *  can be given, even above the number of processors; a run is reproduced only
  *  with the same count.
+ *
+ *  \par Concurrent Systems
+ *  A program that evolves k Systems at the same time, one per std::thread
+ *  (the islands of Beagle::Island::LocalNetwork, the populations of a
+ *  Beagle::Coev::Exchange constructed with their number), opens k OpenMP
+ *  teams at once. When \c OMP_NUM_THREADS is not set, registerParams() gives
+ *  `ec.omp.threads` the default max(1, omp_get_max_threads() / k), where k is
+ *  the count given by the System's Beagle::ConcurrentSystemsHint components
+ *  (getDefaultNumThreads()), so that the Systems share the cores (4.1.0). With
+ *  \c OMP_NUM_THREADS set, or a value of `ec.omp.threads` in a configuration
+ *  file, on the command line or in a milestone, that value is used as before.
+ *  The share is the registered default, so milestones record it and a restart
+ *  uses the recorded count on any machine.
  *
  *  \par XML
  *  In STATIC mode the component writes the thread count, and reading it back
@@ -101,7 +118,7 @@ namespace Beagle
  *  count. All the methods are called from the main thread, except the
  *  thread-number queries, which are made inside parallel regions.
  *
- *  \sa Beagle::RandomizerMulti, Beagle::PerThreadT, Beagle::System
+ *  \sa Beagle::RandomizerMulti, Beagle::PerThreadT, Beagle::System, Beagle::ConcurrentSystemsHint
  */
 class OpenMP : public Component
 {
@@ -124,6 +141,7 @@ public:
 
 	virtual void init(System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
+	unsigned int getDefaultNumThreads(const System& inSystem) const;
 	virtual void registerParams(System& ioSystem);
 	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
@@ -156,6 +174,18 @@ public:
 			return omp_get_max_threads();
 		return mNumThreads->getWrappedValue();
 #endif
+		Beagle_StackTraceEndM();
+	}
+
+	/*!
+	 *  \brief Tells whether the replacement strategies may breed their offspring in parallel.
+	 *  \return The value of `ec.omp.breed`, or true before the parameter is registered.
+	 */
+	inline bool isBreedParallel() const
+	{
+		Beagle_StackTraceBeginM();
+		if(mBreedParallel == NULL) return true;
+		return mBreedParallel->getWrappedValue();
 		Beagle_StackTraceEndM();
 	}
 
@@ -206,7 +236,8 @@ protected:
 		Beagle_StackTraceEndM();
 	}
 
-	UInt::Handle mNumThreads;  //!< Value of `ec.omp.threads` (STATIC mode); NULL before registerParams() and in DYNAMIC mode.
+	UInt::Handle mNumThreads;     //!< Value of `ec.omp.threads` (STATIC mode); NULL before registerParams() and in DYNAMIC mode.
+	Bool::Handle mBreedParallel;  //!< Value of `ec.omp.breed`; NULL before registerParams().
 };
 
 }

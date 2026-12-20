@@ -192,8 +192,10 @@ namespace CMA
  *  individual of its pool.
  *
  *  \par Threading and life cycle
- *  Children are bred one after the other, on the thread that processes the
- *  deme. The strategy state lives in the CMAHolder component, which milestones
+ *  Children are bred with Beagle::ReplacementStrategyOp::breedOffspring(): one
+ *  after the other, on the thread that processes the deme, without OpenMP; in
+ *  parallel in an OpenMP build whose breeder tree allows it (not when it holds
+ *  Beagle::ES::AdaptOneFifthRuleOp, which updates shared counters). The strategy state lives in the CMAHolder component, which milestones
  *  save; a restart after generation 1 continues with the saved state.
  *
  *  \par Reference

@@ -118,3 +118,14 @@ void InvalidateFitnessOp::operate(Deme& ioDeme, Context& ioContext)
 	}
 	Beagle_StackTraceEndM();
 }
+
+
+/*!
+ *  \brief Tells whether breed() can be called from several threads at once.
+ *  \return True: breed() only invalidates the fitness of the individual its child
+ *    returns. See Beagle::BreederOp::isBreedParallelSafe().
+ */
+bool InvalidateFitnessOp::isBreedParallelSafe() const
+{
+	return true;
+}

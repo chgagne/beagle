@@ -54,15 +54,163 @@ Performance release. Programs written for 4.0.0 build unchanged against
   non-dominated sort loop forever on a dominance cycle (the remaining
   individuals now form the last front).
 
+- Less reference counting and locking in hot loops
+  Beagle::Pointer and PointerT have move operations (noexcept), so handles
+  move without touching reference counts in containers, sorts and GP tree
+  nodes; the Context handle setters and the crossover templates move or
+  swap. Vector and SA-ES operators read the randomizer and their
+  probabilities once per call and take genotypes by reference;
+  LinGP::Program::interpret() swaps the program into the context instead of
+  copying handles (new LinGP::Context::swapGenotypeHandle()).
+  GP::PrimitiveSet::select() reads stable roulettes without the global
+  critical section (new protected member mStableRoulettes and typedef
+  StableRouletteMap, published outside parallel regions; new protected
+  invalidateRoulettes(), which insert() and readWithContext() call); the GP
+  and STGP initialization operators look the primitive set up once per
+  tree.
+  Behaviour changes: a handle moved from is NULL. LinGP::Program::interpret()
+  restores the context's genotype, genotype index and execution index after
+  a throwing instruction; in Debug builds, a context without an individual
+  there throws Beagle::RunTimeException instead of an assertion. A
+  primitive set must not be shared by Systems that run at the same time in
+  different threads (select() publishes roulettes without a lock; sharing
+  already raced on the per-thread values of tokens in 4.0.0). A subclass
+  of GP::PrimitiveSet that changes primitives or biases through the
+  protected members and clears mRoulettes still gets the new weights at the
+  next selection outside parallel regions; invalidateRoulettes() clears both
+  maps.
+
+- Parallel breeder mode
+  With OpenMP, the replacement strategies that breed through a breeder tree
+  (GenerationalOp, MuCommaLambdaOp, MuPlusLambdaOp, OversizeOp,
+  OneCommaLambdaAdaptedOp, EMO::NSGA2Op, CMA::MuWCommaLambdaCMAFltVecOp)
+  breed and evaluate their offspring in parallel, one context per thread
+  (new protected ReplacementStrategyOp::breedOffspring() and
+  canBreedInParallel()). Halls of fame are updated after the loop in
+  offspring order; counters are summed. The loop stays serial with one
+  thread, with a History component, when ec.omp.breed is 0 (new register
+  parameter in OpenMP builds, default 1), or when an operator of the tree
+  is not parallel-safe: new public virtuals BreederOp::isBreedParallelSafe()
+  (false by default; true for the library's selection, crossover, mutation,
+  evaluation and invalidation operators, false for AdaptBreedingProbaOp,
+  ES::AdaptOneFifthRuleOp, Coev::EvaluationOp and the quasi-random
+  mutations) and BreederOp::prepareParallelBreeding(). SteadyStateOp and
+  HierarchicalFairCompetitionOp stay serial.
+  New protected members of BreederOp for the operators taking part:
+  isBreedingInParallel(), getParallelBreedState(), acquireScratchContext(),
+  releaseScratchContext() and the nested ParallelBreedState and
+  DeferredHallOfFameUpdate; new OpenMP::isBreedParallel().
+  Migration: in 4.0.0, breed() always ran in the calling thread, so a user
+  operator used only in a breeder tree was never called concurrently. A
+  user subclass used in a breeder tree whose breed(), mate(), mutate(),
+  evaluate() or selectOneIndividual() writes state shared between calls
+  must override isBreedParallelSafe() to return false, or the run must set
+  ec.omp.breed to 0. (Evaluation operators were already called
+  concurrently by EvaluationOp::operate() in OpenMP builds.)
+
+- Even OpenMP split, reproducible quasi-random runs, LinGP context copies
+  The evaluation, crossover and mutation loops of the operator mode give
+  each thread one contiguous block (sizes differ by at most one) instead of
+  chunks of floor(n/T) with the remainder on thread 0. The quasi-random
+  mutations run serially (new protected virtual
+  EC::MutationOp::isOperateSerial()), so a STATIC run with them is
+  reproducible for a given seed and thread count (it was not in 4.0.0).
+  Copying a LinGP::Context copies its memories (explicit copy constructor
+  and assignment, protected copyMemories()); LinGP::Memory gets an optional
+  cell allocator (setCellAllocator(), getCellAllocator(), protected
+  cloneCells() and mCellAlloc), with which a copy clones its cells (the
+  lingp_symbreg example uses it). Memories of a Memory subclass are still
+  shared.
+  Behaviour changes: with OpenMP STATIC, results of a fixed seed differ from
+  4.0.0 for breeder-mode configurations and for operator-mode loops whose
+  size is not a multiple of the thread count; they remain reproducible for a
+  given seed and thread count, one thread still gives the OpenMP NONE
+  results, and the NONE results are unchanged. (1,lambda) adapted reports
+  an offspring without a valid fitness after breeding the whole lambda.
+  OpenMP milestones list ec.omp.breed. Copies of a LinGP::Context (for
+  example the second parent's context in a crossover, also without OpenMP)
+  no longer share base-class Memory objects with the original: a user
+  program that relied on that sharing sees a change.
+
+- OpenMP by default when the compiler supports it
+  BEAGLE_OMP_MODE has a new default, AUTO: STATIC when CMake finds OpenMP
+  (GCC on Linux, for example), NONE otherwise (Apple clang without
+  libomp); the configure prints the mode. Explicit NONE, STATIC and DYNAMIC
+  are unchanged; the package config finds OpenMP exactly when the library
+  was built with it.
+  Behaviour change: in a default build with OpenMP, evaluation code runs on
+  several threads at once and must be thread-safe; set ec.omp.threads to 1
+  or build with -DBEAGLE_OMP_MODE=NONE otherwise. A program written for a
+  4.0.0 build without OpenMP is source compatible with a 4.1.0 build
+  without OpenMP; in an OpenMP build, the System constructor takes a
+  RandomizerMulti and an OpenMP component, there is no Randomizer
+  component, milestones of a build without OpenMP are not read, and a
+  user Randomizer concept is ignored (as in 4.0.0 OpenMP builds). See the
+  building page. A build directory configured before 4.1.0 keeps NONE in its
+  CMake cache.
+
+- Cores shared among Systems that run at the same time
+  With OpenMP STATIC and OMP_NUM_THREADS unset, the default of
+  ec.omp.threads is max(1, cores / k) when k Systems evolve at once: islands
+  on an Island::LocalNetwork, or populations sharing a Coev::Exchange built
+  with its number of populations (new constructor
+  Exchange(trigger, populations, name)). New Beagle::ConcurrentSystemsHint
+  interface, OpenMP::getDefaultNumThreads(),
+  Island::LocalNetwork::getNumberAttached(). A value in a configuration, on
+  the command line or in a milestone is used as given. The coev_symbreg and
+  ipd examples give their population count. On a 12-core machine,
+  island_maxfct runs 13 threads instead of 37. Each System must be
+  initialized in the thread that evolves it (the OpenMP thread count is a
+  per-thread setting); Beagle::System::getRandomizer() now throws a
+  RunTimeException for an OpenMP thread without a randomizer (out of range,
+  undefined behaviour before; new RandomizerMulti::size()).
+
+- Parallel co-evolution evaluation on request
+  New protected Coev::EvaluationOp::evaluateSetParallel() evaluates the
+  individuals of a set in an OpenMP loop, one context per thread, with the
+  threads of all the populations of the round; fitnesses are assigned and
+  counters updated afterwards in index order. coev_symbreg uses it; a
+  user's evaluateSets() stays serial unless it calls it. The function must not
+  draw from the System's randomizer and must not return NULL.
+
+- O(P log P) non-dominated sort for two objectives
+  NSGA2Op::sortFastND() sorts two-objective pools of exact
+  FitnessMultiObj or FitnessMultiObjMin fitnesses with ENS-BS (Zhang et al.
+  2015) in O(P log P) instead of O(P^2): same fronts, but the individuals of
+  every front are listed in increasing index (4.0.0 listed fronts 2 and
+  later in their order of discovery). Other pools keep the 4.0.0 order. With
+  OpenMP, the parallel pair loop runs only with three threads or more (with
+  one thread it compared every pair twice).
+  Behaviour change: NSGA-II runs with two objectives give other seeded
+  results (the knapsack legacy continuation milestones were re-recorded).
+
+- Gaussian draws use both values of each Box-Muller pair
+  Randomizer::rollGaussian() and getGaussian() keep the second value of each
+  pair for the next call, halving the logarithms and square roots (one
+  cosine and one sine per pair instead of two cosines). The first normal
+  draw after seeding gives the 4.0.0 value; later draws differ. The
+  randomizer state
+  (getState(), milestones) gains an optional 626th field holding the kept
+  value; a 4.0.0 state (625 fields) loads with no value kept, and a
+  milestone written in the middle of a pair restarts exactly.
+  Behaviour change: every configuration that draws normal numbers gives
+  other seeded results (ES, SA-ES, CMA-ES, Gaussian mutation,
+  maxfctfloat-sbx, tsp, coev_symbreg); a 4.0.0 build ignores the extra
+  field of a 4.1.0 milestone.
+
 - Seeded results
-  With a fixed seed, the example and configuration tests write the same
-  milestones and logs as 4.0.0 with Apple clang (OpenMP NONE) and with
-  g++-16 (OpenMP STATIC, 4 threads), the two builds compared, except the
-  quasi-random configurations under STATIC (not reproducible in 4.0.0
-  either) and coev_symbreg with g++ on arm64: g++ fuses floating-point
-  multiply-adds by default (-ffp-contract=fast), the inlined Object leaves
-  it more of them in the example's own arithmetic, and some fitness values
-  differ in the last bits; longer runs can then diverge.
+  With OpenMP NONE, a fixed seed gives the same milestones and logs as
+  4.0.0 with Apple clang, except for the configurations that draw normal
+  numbers or run a two-objective NSGA-II (see above). With g++ on arm64,
+  some coev_symbreg fitness values differ in the last bits: g++ fuses
+  floating-point multiply-adds by default (-ffp-contract=fast), and the
+  inlined Object leaves it more of them in the example's own arithmetic;
+  longer runs can then diverge. With OpenMP STATIC, results differ from
+  4.0.0 (parallel breeder mode, even split) but remain reproducible for a
+  given seed and thread count, the quasi-random configurations included.
+  Over 30 seeds per benchmark (16 benchmarks, with and without OpenMP), the
+  final results show no significant difference from 4.0.0 (two-sided
+  Mann-Whitney test, Holm correction, 5 % level).
 
 4.0.0 (2026-12-18)
 

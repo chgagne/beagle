@@ -122,18 +122,7 @@ void GenerationalOp::operate(Deme& ioDeme, Context& ioContext)
 		}
 	}
 
-	for(unsigned int i = mElitismKeepSize->getWrappedValue(); i < ioDeme.size(); ++i) {
-		unsigned int        lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
-		BreederNode::Handle lSelectedBreeder = getRootNode();
-		for(unsigned int j = 0; j < lIndexBreeder; ++j)
-			lSelectedBreeder = lSelectedBreeder->getNextSibling();
-		Beagle_NonNullPointerAssertM(lSelectedBreeder);
-		Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
-		Individual::Handle lBredIndiv =
-			lSelectedBreeder->getBreederOp()->breed(ioDeme, lSelectedBreeder->getFirstChild(), ioContext);
-		Beagle_NonNullPointerAssertM(lBredIndiv);
-		lOffsprings.push_back(lBredIndiv);
-	}
+	breedOffspring(ioDeme, ioDeme.size() - mElitismKeepSize->getWrappedValue(), lRoulette, lOffsprings, ioContext);
 
 	for(unsigned int j = 0; j < lOffsprings.size(); ++j) ioDeme[j] = lOffsprings[j];
 	Beagle_StackTraceEndM();

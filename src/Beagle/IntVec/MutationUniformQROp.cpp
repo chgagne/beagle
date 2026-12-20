@@ -115,8 +115,10 @@ bool IntVec::MutationUniformQROp::mutate(Beagle::Individual& ioIndividual, Conte
 		ioContext.getSystem().getLogger(),
 		"Integer uniform mutation probability is: " << dbl2str(mIntMutateProba->getWrappedValue()));
 
+	Randomizer&  lRandom = ioContext.getSystem().getRandomizer();
+	const double lIntMutateProba = mIntMutateProba->getWrappedValue();
 	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
-		IntVec::IntegerVector::Handle lIV = castHandleT<IntVec::IntegerVector>(ioIndividual[i]);
+		IntVec::IntegerVector* lIV = &castObjectT<IntVec::IntegerVector&>(*ioIndividual[i]);
 		Beagle_LogVerboseM(
 			ioContext.getSystem().getLogger(),
 			"Uniformly mutating the " << uint2ordinal(i + 1) << " integer vector");
@@ -149,8 +151,8 @@ bool IntVec::MutationUniformQROp::mutate(Beagle::Individual& ioIndividual, Conte
 #pragma omp critical(Beagle_QuasiRandom)
 		lQRComponent->getIntegerSequence(lQRValues, lMinValue, lMaxValue);
 		for(unsigned int j = 0; j < lIV->size(); j++) {
-			double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
-			if(lRolledPb <= mIntMutateProba->getWrappedValue()) {
+			double lRolledPb = lRandom.rollUniform();
+			if(lRolledPb <= lIntMutateProba) {
 				(*lIV)[j] = lQRValues[j];
 				lMutated = true;
 			}

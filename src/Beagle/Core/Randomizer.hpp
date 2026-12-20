@@ -94,15 +94,23 @@ class System;
  *  | getFloat(x), getFloat(lo, hi) | in \f$[0, x]\f$, \f$[lo, hi]\f$ | 1 |
  *  | rollUniform(lo, hi) | \f$lo + (hi - lo)\, w / 2^{32}\f$, in \f$[lo, hi)\f$ | 1 |
  *  | getFloat53(lo, hi) | in \f$[lo, hi)\f$ with 53 random bits | 2 |
- *  | getGaussian(m, s), rollGaussian(m, s) | normal with mean \f$m\f$ and standard deviation \f$s\f$ | 2 |
+ *  | getGaussian(m, s), rollGaussian(m, s) | normal with mean \f$m\f$ and standard deviation \f$s\f$ | 2, then 0 (pairs) |
  *  Bounded integers use rejection: with the mask \f$2^k - 1\f$, the smallest such
  *  number not below \f$n\f$, a word is masked and redrawn while it exceeds
  *  \f$n\f$, so that every value of \f$[0, n]\f$ is equally likely (fewer than two
  *  draws on average). For \f$n \ge 2^{32}\f$, each try joins two words (the
  *  first one gives the high 32 bits). Normal numbers use the Box-Muller
- *  method, keeping one of the two values it produces:
- *  \f$m + s \sqrt{-2 \ln(1 - u_1)} \cos(2 \pi u_2)\f$, with \f$u_1 \in (0, 1)\f$ and
- *  \f$u_2 \in [0, 1)\f$ drawn from two words.
+ *  method, which turns two words into two independent standard normal values:
+ *  with \f$u_1 \in (0, 1)\f$ and \f$u_2 \in [0, 1)\f$ drawn from the two words and
+ *  \f$\rho = \sqrt{-2 \ln(1 - u_1)}\f$, they are \f$z_1 = \rho \cos(2 \pi u_2)\f$ and
+ *  \f$z_2 = \rho \sin(2 \pi u_2)\f$. Since 4.1.0, both are used: a normal draw that
+ *  finds no value kept draws the two words, returns \f$m + s z_1\f$ and keeps
+ *  \f$z_2\f$; the next normal draw (whatever its \f$m\f$ and \f$s\f$) returns
+ *  \f$m + s z_2\f$ and draws no word. The other methods neither use nor change
+ *  the kept value. Up to 4.0.0, \f$z_2\f$ was discarded and every normal draw took
+ *  two words: the first normal draw after seeding gives the value 4.0.0 gave, but
+ *  from the second normal draw on, the sequence differs (half as many words are drawn,
+ *  which also shifts the draws of the other methods that follow).
  *
  *  \par Generator and compatibility with earlier versions
  *  The generator is the 32-bit Mersenne Twister, std::mt19937. Up to Open BEAGLE
@@ -111,8 +119,10 @@ class System;
  *  the line numbers cited in the comments of this class refer to it, as found in PACC
  *  1.4.1 and in the Open BEAGLE devel history up to commit 093f7d9. The conversions from 32-bit
  *  words to integers, floats and Gaussian numbers are ported from MTRand verbatim, so
- *  that a seed gives the same sequence of every method as before, and the state text
- *  (getState(), setState(), saved in milestones) keeps MTRand's format.
+ *  that a seed gives the same sequence of every method as before (normal draws up to
+ *  4.0.0 only: since 4.1.0 they keep the second value of each pair, see above), and
+ *  the state text (getState(), setState(), saved in milestones) keeps MTRand's format,
+ *  with one optional field added in 4.1.0 for the kept normal value.
  *
  *  MTRand generates the Mersenne Twister words by blocks of 624: seeding computes the
  *  initial block and immediately the first output block, and its state text is that
@@ -148,6 +158,17 @@ class System;
  *  \code{.xml}
  *  <Randomizer seed="5">w0,w1,...,w623,left</Randomizer>
  *  \endcode
+ *  When a normal value is kept (an odd number of normal draws since the last
+ *  pair started, see Draws), it follows as a 626th field, the standard normal
+ *  \f$z_2\f$ written in decimal with 17 significant digits, which read back as
+ *  the same double (here, seed 5 after one normal draw):
+ *  \code{.xml}
+ *  <Randomizer seed="5">w0,w1,...,w623,622,0.24076632664248521</Randomizer>
+ *  \endcode
+ *  A text of 625 fields (written by 4.0.0, or with no value kept) loads with no
+ *  value kept, so that the next normal draw starts a new pair. Open BEAGLE 4.0.0
+ *  reads a 626-field text too: it ignores the last field (and so does not
+ *  continue the sequence exactly).
  *  Reading it (from a milestone given to `-OBrestart`) restores the seed and
  *  the state; init() then keeps the state, so that the run continues the
  *  sequence it had reached.
@@ -273,7 +294,8 @@ public:
 		return inLow + rand53() * (inHigh - inLow);
 	}
 	/*!
-	 *  \brief Draws a normal number (Box-Muller, two words; see the class description).
+	 *  \brief Draws a normal number (Box-Muller pairs: two words for the first
+	 *    value of a pair, none for the second; see the class description).
 	 *  \param inMean Mean.
 	 *  \param inStdDev Standard deviation (not the variance).
 	 *  \return The number drawn.
@@ -289,7 +311,8 @@ public:
 	static unsigned long drawSeed();
 
 	/*!
-	 *  \brief Draws a normal number (Box-Muller, two words; see the class description).
+	 *  \brief Draws a normal number (Box-Muller pairs: two words for the first
+	 *    value of a pair, none for the second; see the class description).
 	 *  \param inMean Mean.
 	 *  \param inStdDev Standard deviation (not the variance); must not be negative,
 	 *    checked in Debug builds.
@@ -393,17 +416,27 @@ protected:
 		return (a * 67108864.0 + b) * (1.0 / 9007199254740992.0);  // by Isaku Wada
 	}
 	/*!
-	 *  \brief Normal number by the Box-Muller method (MTRand.hpp lines 188-197).
+	 *  \brief Normal number by the Box-Muller method (MTRand.hpp lines 188-197), using both values of each pair.
 	 *  \param mean Mean.
 	 *  \param variance Standard deviation, despite its name: as M. Parizeau noted in
 	 *    MTRand, the value multiplies the normal deviate.
-	 *  \return \p mean + \p variance \f$\sqrt{-2 \ln(1 - u_1)} \cos(2 \pi u_2)\f$, with
-	 *    \f$u_1\f$ from randDblExc() and \f$u_2\f$ from randExc().
+	 *  \return If a value is kept (mHasGaussian), \p mean + \p variance mGaussian,
+	 *    and no word is drawn. Otherwise \p mean + \p variance \f$\sqrt{-2 \ln(1 - u_1)} \cos(2 \pi u_2)\f$,
+	 *    with \f$u_1\f$ from randDblExc() and \f$u_2\f$ from randExc(), computed as
+	 *    MTRand did (the same value as 4.0.0), and
+	 *    \f$\sqrt{-2 \ln(1 - u_1)} \sin(2 \pi u_2)\f$ is kept for the next call.
 	 */
 	double randNorm(const double& mean, const double& variance)
 	{
-		double r = std::sqrt(-2.0 * std::log(1.0 - randDblExc())) * variance;
-		double phi = 2.0 * 3.14159265358979323846264338328 * randExc();
+		if(mHasGaussian) {
+			mHasGaussian = false;
+			return mean + variance * mGaussian;
+		}
+		const double lRadius = std::sqrt(-2.0 * std::log(1.0 - randDblExc()));
+		const double phi = 2.0 * 3.14159265358979323846264338328 * randExc();
+		const double r = lRadius * variance;
+		mGaussian = lRadius * std::sin(phi);
+		mHasGaussian = true;
 		return mean + r * std::cos(phi);
 	}
 	/*!
@@ -460,6 +493,8 @@ protected:
 	std::mt19937  mEngine;       //!< Mersenne Twister engine, at the end of MTRand's current block.
 	std::uint32_t mBlock[N];     //!< Tempered words of MTRand's current block.
 	unsigned long mLeft;         //!< Words of the block not yet drawn (MTRand's left).
+	double        mGaussian;     //!< Second standard normal value of the last Box-Muller pair, valid when mHasGaussian is true.
+	bool          mHasGaussian;  //!< Whether mGaussian holds a value not yet returned by randNorm().
 
 	ULong::Handle mRegisteredSeed;  //!< Value of `ec.rand.seed`; NULL under OpenMP, where the key is a ULongArray.
 	unsigned long mSeed;            //!< Seed the generator was last seeded with or read with; written in milestones.

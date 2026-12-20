@@ -168,16 +168,18 @@ bool Beagle::FltVec::CrossoverBlendOp::mate(Beagle::Individual& ioIndiv1,
 	Beagle_LogDebugM(ioContext1.getSystem().getLogger(), ioIndiv1);
 	Beagle_LogDebugM(ioContext1.getSystem().getLogger(), ioIndiv2);
 
+	Randomizer&  lRandom = ioContext1.getSystem().getRandomizer();
+	const double lAlpha = mAlpha->getWrappedValue();
 	for(unsigned int i = 0; i < lNbGenotypes; ++i) {
-		FltVec::FloatVector::Handle lFloatVector1 = castHandleT<FloatVector>(ioIndiv1[i]);
-		FltVec::FloatVector::Handle lFloatVector2 = castHandleT<FloatVector>(ioIndiv2[i]);
-		const unsigned int          lSize = minOf<unsigned int>(lFloatVector1->size(), lFloatVector2->size());
+		FltVec::FloatVector* lFloatVector1 = &castObjectT<FloatVector&>(*ioIndiv1[i]);
+		FltVec::FloatVector* lFloatVector2 = &castObjectT<FloatVector&>(*ioIndiv2[i]);
+		const unsigned int   lSize = minOf<unsigned int>(lFloatVector1->size(), lFloatVector2->size());
 		for(unsigned int j = 0; j < lSize; ++j) {
 			const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
 			const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
 			const double lIncVal = j < mIncValue->size() ? (*mIncValue)[j] : mIncValue->back();
-			const double lU_i = ioContext1.getSystem().getRandomizer().rollUniform();
-			const double lGamma_i = ((1.0 + 2.0 * mAlpha->getWrappedValue()) * lU_i) - mAlpha->getWrappedValue();
+			const double lU_i = lRandom.rollUniform();
+			const double lGamma_i = ((1.0 + 2.0 * lAlpha) * lU_i) - lAlpha;
 			const double lX1_i = (*lFloatVector1)[j];
 			const double lX2_i = (*lFloatVector2)[j];
 			(*lFloatVector1)[j] = ((1.0 - lGamma_i) * lX1_i) + (lGamma_i * lX2_i);

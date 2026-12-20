@@ -68,6 +68,8 @@ Fitness::Handle LinSymbRegEvalOp::evaluate(Individual& inIndividual, LinGP::Cont
 	if(ioContext.getSharedMemories().empty()) {
 		LinGP::Memory::Handle lRegisters = new LinGP::Memory;
 		for(unsigned int i = 0; i < LINGP_SYMBREG_REGISTERS; ++i) lRegisters->push_back(new Double);
+		// Copies of the context (one per OpenMP thread) clone the registers.
+		lRegisters->setCellAllocator(new Double::Alloc);
 		ioContext.getSharedMemories().push_back(lRegisters);
 	}
 	LinGP::Memory& lRegisters = *ioContext.getSharedMemories()[0];

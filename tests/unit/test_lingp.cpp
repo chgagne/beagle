@@ -299,3 +299,209 @@ TEST_CASE("R2-gp: LinGP::MutationOp registers lingp.mut.instructpb as a Double")
 	CHECK(dynamic_cast<Beagle::Double*>(lEntry.getPointer()) != nullptr);
 	CHECK(lSystem->getRegister().getDescription("lingp.mut.instructpb").mType == "Double");
 }
+
+namespace
+{
+
+// What a ProbeInstruction saw in the context when it executed.
+struct ProbeRecord
+{
+	const Beagle::LinGP::Program* mGenotype = nullptr;
+	unsigned int                  mGenotypeIndex = 0;
+	unsigned int                  mExecIndex = 0;
+	unsigned int                  mProgramCount = 0;
+};
+
+// An instruction that records the context's genotype and indices, then executes
+// the next instruction, or throws a RunTimeException if inThrow is true.
+class ProbeInstruction : public Beagle::LinGP::Instruction
+{
+public:
+	ProbeInstruction(std::string inName, ProbeRecord& outRecord, bool inThrow) :
+		Beagle::LinGP::Instruction(inName),
+		mRecord(outRecord),
+		mThrow(inThrow)
+	{ }
+	virtual void execute(Beagle::LinGP::Context& ioContext)
+	{
+		mRecord.mGenotype = &ioContext.getGenotype();
+		mRecord.mGenotypeIndex = ioContext.getGenotypeIndex();
+		mRecord.mExecIndex = ioContext.getExecIndex();
+		mRecord.mProgramCount = mRecord.mGenotype->getRefCounter();
+		if(mThrow) throw Beagle_RunTimeExceptionM("probe");
+		execNextInstruction(ioContext);
+	}
+
+private:
+	ProbeRecord& mRecord;
+	bool         mThrow;
+};
+
+// An individual of two programs; the second one runs a probe, then two no-ops,
+// or a throwing probe.
+Beagle::Individual::Handle makeProbedIndividual(ProbeRecord& outRecord, bool inThrow)
+{
+	Beagle::Individual::Handle     lIndividual = new Beagle::Individual;
+	Beagle::LinGP::Program::Handle lFirst = new Beagle::LinGP::Program;
+	lFirst->push_back(new NopInstruction("A"));
+	Beagle::LinGP::Program::Handle lSecond = new Beagle::LinGP::Program;
+	lSecond->push_back(new ProbeInstruction("P", outRecord, inThrow));
+	lSecond->push_back(new NopInstruction("A"));
+	lSecond->push_back(new NopInstruction("B"));
+	lIndividual->push_back(lFirst);
+	lIndividual->push_back(lSecond);
+	return lIndividual;
+}
+
+} // namespace
+
+TEST_CASE("W2-L2: LinGP::Program::interpret sets the context during the run and restores it after")
+{
+	Beagle::System::Handle         lSystem = makeLinGPSystem();
+	Beagle::LinGP::Context::Handle lContext = makeContext(*lSystem);
+	ProbeRecord                    lRecord;
+	Beagle::Individual::Handle     lIndividual = makeProbedIndividual(lRecord, false);
+	Beagle::LinGP::Program&        lProgram = Beagle::castObjectT<Beagle::LinGP::Program&>(*(*lIndividual)[1]);
+	Beagle::LinGP::Program::Handle lOther = new Beagle::LinGP::Program;
+	lContext->setIndividualHandle(lIndividual);
+	lContext->setGenotypeHandle(lOther);
+	lContext->setGenotypeIndex(7);
+	lContext->setExecIndex(5);
+	const unsigned int lProgramCount = lProgram.getRefCounter();
+	const unsigned int lIndividualCount = lIndividual->getRefCounter();
+
+	lProgram.interpret(*lContext);
+
+	CHECK(lRecord.mGenotype == &lProgram);
+	CHECK(lRecord.mGenotypeIndex == 1);
+	CHECK(lRecord.mExecIndex == 0);
+	CHECK(lRecord.mProgramCount == (lProgramCount + 1));
+	CHECK(lContext->getGenotypeHandle().getPointer() == lOther.getPointer());
+	CHECK(lContext->getGenotypeIndex() == 7);
+	CHECK(lContext->getExecIndex() == 5);
+	CHECK(lContext->getExecCount() == 3);
+	CHECK(lOther->getRefCounter() == 2);
+	CHECK(lProgram.getRefCounter() == lProgramCount);
+	CHECK(lIndividual->getRefCounter() == lIndividualCount);
+}
+
+TEST_CASE("W2-L2: LinGP::Program::interpret restores the context when an instruction throws")
+{
+	// 4.0.0 left this program, its index and the execution index in the context.
+	Beagle::System::Handle         lSystem = makeLinGPSystem();
+	Beagle::LinGP::Context::Handle lContext = makeContext(*lSystem);
+	ProbeRecord                    lRecord;
+	Beagle::Individual::Handle     lIndividual = makeProbedIndividual(lRecord, true);
+	Beagle::LinGP::Program&        lProgram = Beagle::castObjectT<Beagle::LinGP::Program&>(*(*lIndividual)[1]);
+	Beagle::LinGP::Program::Handle lOther = new Beagle::LinGP::Program;
+	lContext->setIndividualHandle(lIndividual);
+	lContext->setGenotypeHandle(lOther);
+	lContext->setGenotypeIndex(7);
+	lContext->setExecIndex(5);
+	const unsigned int lProgramCount = lProgram.getRefCounter();
+
+	CHECK_THROWS_AS(lProgram.interpret(*lContext), Beagle::RunTimeException);
+
+	CHECK(lRecord.mGenotype == &lProgram);
+	CHECK(lContext->getGenotypeHandle().getPointer() == lOther.getPointer());
+	CHECK(lContext->getGenotypeIndex() == 7);
+	CHECK(lContext->getExecIndex() == 5);
+	CHECK(lOther->getRefCounter() == 2);
+	CHECK(lProgram.getRefCounter() == lProgramCount);
+}
+
+TEST_CASE("W2-L2: LinGP::Program::interpret refuses a program that is not in the context's individual")
+{
+	Beagle::System::Handle         lSystem = makeLinGPSystem();
+	Beagle::LinGP::Context::Handle lContext = makeContext(*lSystem);
+	ProbeRecord                    lRecord;
+	lContext->setIndividualHandle(makeProbedIndividual(lRecord, false));
+	Beagle::LinGP::Program::Handle lStranger = new Beagle::LinGP::Program;
+	lStranger->push_back(new NopInstruction("A"));
+	lContext->setGenotypeIndex(7);
+	CHECK_THROWS_AS(lStranger->interpret(*lContext), Beagle::ObjectException);
+	CHECK(lContext->getGenotypeIndex() == 7);
+	CHECK(lStranger->getRefCounter() == 1);
+}
+
+// ==== Copies of a LinGP::Context own their memories (4.1.0 wave 3, review L1)
+
+namespace
+{
+
+// A context holding one memory of three Double registers (0, 1, 2) with index 2;
+// with inCellAlloc, the memory clones its registers when it is copied.
+Beagle::LinGP::Context::Handle makeContextWithRegisters(bool inCellAlloc)
+{
+	Beagle::LinGP::Memory::Handle lRegisters = new Beagle::LinGP::Memory;
+	for(unsigned int i = 0; i < 3; ++i) lRegisters->push_back(new Beagle::Double(double(i)));
+	lRegisters->setIndex(2);
+	if(inCellAlloc) lRegisters->setCellAllocator(new Beagle::Double::Alloc);
+	Beagle::LinGP::Context::Handle lContext = new Beagle::LinGP::Context;
+	lContext->getSharedMemories().push_back(lRegisters);
+	lContext->setExecLimit(7);
+	return lContext;
+}
+
+double registerValue(const Beagle::LinGP::Context& inContext, unsigned int inIndex)
+{
+	return Beagle::castObjectT<const Beagle::Double&>(*(*inContext.getSharedMemories()[0])[inIndex]).getWrappedValue();
+}
+
+void setRegister(Beagle::LinGP::Context& ioContext, unsigned int inIndex, double inValue)
+{
+	Beagle::castObjectT<Beagle::Double&>(*(*ioContext.getSharedMemories()[0])[inIndex]).getWrappedValue() = inValue;
+}
+
+}
+
+TEST_CASE("A copied or cloned LinGP::Context owns its registers")
+{
+	// Under OpenMP each thread evaluates with a clone of the context, made by the
+	// copy constructor. It copied the bag of memories handle by handle, so the
+	// clones of a context whose registers existed wrote the same registers.
+	Beagle::LinGP::Context::Handle lOriginal = makeContextWithRegisters(true);
+
+	Beagle::LinGP::Context         lCopy(*lOriginal);
+	Beagle::LinGP::Context::Alloc  lAlloc;
+	Beagle::LinGP::Context::Handle lClone = Beagle::castHandleT<Beagle::LinGP::Context>(lAlloc.clone(*lOriginal));
+	Beagle::LinGP::Context         lAssigned;
+	lAssigned = *lOriginal;
+
+	for(Beagle::LinGP::Context* lOther : {&lCopy, lClone.getPointer(), &lAssigned}) {
+		REQUIRE(lOther->getSharedMemories().size() == 1);
+		CHECK(lOther->getSharedMemories()[0] != lOriginal->getSharedMemories()[0]);
+		CHECK(lOther->getSharedMemories()[0]->getIndex() == 2);
+		CHECK(lOther->getSharedMemories()[0]->getCellAllocator() == lOriginal->getSharedMemories()[0]->getCellAllocator());
+		CHECK(lOther->getExecLimit() == 7);
+		for(unsigned int i = 0; i < 3; ++i) CHECK(registerValue(*lOther, i) == double(i));
+	}
+	setRegister(lCopy, 0, 10.0);
+	setRegister(*lClone, 1, 11.0);
+	setRegister(lAssigned, 2, 12.0);
+	for(unsigned int i = 0; i < 3; ++i) CHECK(registerValue(*lOriginal, i) == double(i));
+	CHECK(registerValue(lCopy, 0) == 10.0);
+	CHECK(registerValue(*lClone, 0) == 0.0);
+	CHECK(registerValue(lAssigned, 0) == 0.0);
+
+	// Self-assignment keeps the memories.
+	Beagle::LinGP::Context& lSelf = lAssigned;
+	lAssigned = lSelf;
+	CHECK(registerValue(lAssigned, 2) == 12.0);
+}
+
+TEST_CASE("A copied LinGP::Memory without a cell allocator shares its cells")
+{
+	// The library cannot clone an arbitrary Beagle::Object: without a cell
+	// allocator the copy has its own vector and index, but the same cells.
+	Beagle::LinGP::Context::Handle lOriginal = makeContextWithRegisters(false);
+	Beagle::LinGP::Context         lCopy(*lOriginal);
+	REQUIRE(lCopy.getSharedMemories().size() == 1);
+	CHECK(lCopy.getSharedMemories()[0] != lOriginal->getSharedMemories()[0]);
+	lCopy.getSharedMemories()[0]->push_back(new Beagle::Double(3.0));
+	lCopy.getSharedMemories()[0]->setIndex(0);
+	CHECK(lOriginal->getSharedMemories()[0]->size() == 3);
+	CHECK(lOriginal->getSharedMemories()[0]->getIndex() == 2);
+	setRegister(lCopy, 0, 10.0);
+	CHECK(registerValue(*lOriginal, 0) == 10.0);
+}

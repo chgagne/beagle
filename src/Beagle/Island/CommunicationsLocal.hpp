@@ -102,9 +102,22 @@ namespace Island
  *  not in the Factory, since it needs the network: the program constructs
  *  it.
  *
+ *  \par Thread count
+ *  The component is a Beagle::ConcurrentSystemsHint: getConcurrentSystems()
+ *  returns the number of islands attached to the network
+ *  (LocalNetwork::getNumberAttached()). In an OpenMP STATIC build with \c
+ *  OMP_NUM_THREADS not set, the default of `ec.omp.threads` of each island is
+ *  then max(1, omp_get_max_threads() / islands), so that the islands share
+ *  the cores (see Beagle::OpenMP). The count is read when the island's
+ *  parameters are registered, so it is the number of islands only if every
+ *  CommunicationsLocal is constructed before the island threads start, as
+ *  required above.
+ *  Each System sharing it must be initialized in the thread that evolves it
+ *  (see Beagle::ConcurrentSystemsHint).
+ *
  *  \sa LocalNetwork, Communications
  */
-class CommunicationsLocal : public Communications
+class CommunicationsLocal : public Communications, public Beagle::ConcurrentSystemsHint
 {
 
 public:
@@ -132,6 +145,8 @@ public:
 	                            const std::string& inRecipient,
 	                            std::string&       outBody,
 	                            Beagle::Context&   ioContext);
+
+	virtual unsigned int getConcurrentSystems() const;
 
 	virtual void init(Beagle::System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);

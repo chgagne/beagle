@@ -174,7 +174,8 @@ int main(int argc, char** argv)
 		}
 
 		// One exchange shared by the two populations: 2 sets (1 per population) start an evaluation.
-		Coev::Exchange::Handle lExchange = new Coev::Exchange(2);
+		// The count of populations (2) lets them share the cores in an OpenMP build (Beagle::ConcurrentSystemsHint).
+		Coev::Exchange::Handle lExchange = new Coev::Exchange(2, 2);
 		std::atomic<bool>      lFailed1(false);
 		std::atomic<bool>      lFailed2(false);
 		std::cout << "Starting the two threads for co-evolution with configuration files \""

@@ -62,6 +62,7 @@ STGP::InitGrowConstrainedOp::InitGrowConstrainedOp(std::string inReproProbaName,
  *    depths, with backtracking.
  *  \param ioTree Tree the subtree is appended to, at index `ioTree.size()`; the
  *    nodes before it must be in place.
+ *  \param ioPrimitSet The tree's primitive set, looked up once per tree by the caller.
  *  \param inMinDepth Minimum depth of the subtree's leaves, counted from its root
  *    (at depth 1); must be > 0.
  *  \param inMaxDepth Maximum depth of the subtree; must be >= \p inMinDepth.
@@ -74,15 +75,16 @@ STGP::InitGrowConstrainedOp::InitGrowConstrainedOp(std::string inReproProbaName,
  *  Follows the algorithm of the class description: at most `gp.try` primitives
  *  are tried for the subtree's root, each with a full search below it.
  */
-unsigned int STGP::InitGrowConstrainedOp::initConstrainedSubTreeGrow(GP::Tree&    ioTree,
-                                                                     unsigned int inMinDepth,
-                                                                     unsigned int inMaxDepth,
-                                                                     GP::Context& ioContext) const
+unsigned int STGP::InitGrowConstrainedOp::initConstrainedSubTreeGrowInSet(GP::Tree&         ioTree,
+                                                                          GP::PrimitiveSet& ioPrimitSet,
+                                                                          unsigned int      inMinDepth,
+                                                                          unsigned int      inMaxDepth,
+                                                                          GP::Context&      ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	Beagle_AssertM(inMaxDepth >= inMinDepth);
 	Beagle_AssertM(inMinDepth > 0);
-	GP::PrimitiveSet&     lPrimitSet = ioTree.getPrimitiveSet(ioContext);
+	GP::PrimitiveSet&     lPrimitSet = ioPrimitSet;
 	GP::Primitive::Handle lPrimit = NULL;
 	const unsigned int    lNodeIndex = ioTree.size();
 	for(unsigned int lAttempt = 0; lAttempt < mNumberAttempts->getWrappedValue(); ++lAttempt) {
@@ -152,7 +154,7 @@ unsigned int STGP::InitGrowConstrainedOp::initConstrainedSubTreeGrow(GP::Tree&  
 			bool         lGoodInit = true;
 			for(unsigned int i = 0; i < lPrimit->getNumberArguments(); i++) {
 				unsigned int lArgSubTreeSize =
-					initConstrainedSubTreeGrow(ioTree, lMinDepth, inMaxDepth - 1, ioContext);
+					initConstrainedSubTreeGrowInSet(ioTree, ioPrimitSet, lMinDepth, inMaxDepth - 1, ioContext);
 				if(lArgSubTreeSize == 0) {
 					for(unsigned int j = 1; j < lSubTreeSize; j++) ioTree.pop_back();
 					lGoodInit = false;
@@ -170,6 +172,27 @@ unsigned int STGP::InitGrowConstrainedOp::initConstrainedSubTreeGrow(GP::Tree&  
 		ioTree.pop_back();
 	}
 	return 0;  // Could not initialize this node correctly, backtracking instead.
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Same as the overload that takes the primitive set, with the tree's
+ *    primitive set (Beagle::GP::Tree::getPrimitiveSet()).
+ *  \param ioTree Tree the subtree is appended to.
+ *  \param inMinDepth As in the overload.
+ *  \param inMaxDepth As in the overload.
+ *  \param ioContext Context, as in the overload.
+ *  \return As the overload.
+ *  \throw Beagle::RunTimeException If the system has no primitive super set, or as the overload.
+ */
+unsigned int STGP::InitGrowConstrainedOp::initConstrainedSubTreeGrow(GP::Tree&    ioTree,
+                                                                     unsigned int inMinDepth,
+                                                                     unsigned int inMaxDepth,
+                                                                     GP::Context& ioContext) const
+{
+	Beagle_StackTraceBeginM();
+	return initConstrainedSubTreeGrowInSet(ioTree, ioTree.getPrimitiveSet(ioContext), inMinDepth, inMaxDepth, ioContext);
 	Beagle_StackTraceEndM();
 }
 
@@ -250,8 +273,9 @@ unsigned int STGP::InitGrowConstrainedOp::initTree(GP::Tree&    outTree,
 	// A typed primitive set may admit no valid tree at all: give up after a bound
 	// on the restarts instead of looping forever.
 	const unsigned int lMaxRestarts = 1000;
+	GP::PrimitiveSet&  lPrimitSet = outTree.getPrimitiveSet(ioContext);
 	for(unsigned int lRestart = 0; lRestart < lMaxRestarts; ++lRestart) {
-		const unsigned int lSubTreeSize = initConstrainedSubTreeGrow(outTree, inMinDepth, inMaxDepth, ioContext);
+		const unsigned int lSubTreeSize = initConstrainedSubTreeGrowInSet(outTree, lPrimitSet, inMinDepth, inMaxDepth, ioContext);
 		if(lSubTreeSize != 0) return lSubTreeSize;
 	}
 	std::ostringstream lOSS;

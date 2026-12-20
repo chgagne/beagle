@@ -40,6 +40,7 @@
 #define Beagle_EC_CrossoverUniformOpT_hpp
 
 #include <string>
+#include <utility>
 
 #include "Beagle/Core.hpp"
 #include "Beagle/EC/CrossoverOp.hpp"
@@ -224,16 +225,17 @@ bool Beagle::EC::CrossoverUniformOpT<T>::mate(Beagle::Individual& ioIndiv1,
 	Beagle_LogDebugM(ioContext1.getSystem().getLogger(), ioIndiv1);
 	Beagle_LogDebugM(ioContext1.getSystem().getLogger(), ioIndiv2);
 
+	Randomizer&  lRandom = ioContext1.getSystem().getRandomizer();
+	const double lDistribProba = mDistribProba->getWrappedValue();
 	for(unsigned int i = 0; i < lNbGenotypes; ++i) {
-		typename T::Handle lGenotype1 = castHandleT<T>(ioIndiv1[i]);
-		typename T::Handle lGenotype2 = castHandleT<T>(ioIndiv2[i]);
-		unsigned int       lSize = minOf<unsigned int>(lGenotype1->size(), lGenotype2->size());
+		T*           lGenotype1 = &castObjectT<T&>(*ioIndiv1[i]);
+		T*           lGenotype2 = &castObjectT<T&>(*ioIndiv2[i]);
+		unsigned int lSize = minOf<unsigned int>(lGenotype1->size(), lGenotype2->size());
 		for(unsigned int j = 0; j < lSize; ++j) {
-			double lRolledPb = ioContext1.getSystem().getRandomizer().rollUniform();
-			if(lRolledPb <= mDistribProba->getWrappedValue()) {
-				typename T::value_type lTemp = (*lGenotype1)[j];
-				(*lGenotype1)[j] = (*lGenotype2)[j];
-				(*lGenotype2)[j] = lTemp;
+			double lRolledPb = lRandom.rollUniform();
+			if(lRolledPb <= lDistribProba) {
+				using std::swap;
+				swap((*lGenotype1)[j], (*lGenotype2)[j]);
 			}
 		}
 	}

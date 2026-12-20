@@ -62,6 +62,7 @@ STGP::InitFullConstrainedOp::InitFullConstrainedOp(std::string inReproProbaName,
  *    backtracking.
  *  \param ioTree Tree the subtree is appended to, at index `ioTree.size()`; the
  *    nodes before it must be in place.
+ *  \param ioPrimitSet The tree's primitive set, looked up once per tree by the caller.
  *  \param inSubTreeDepth Depth of the subtree; must be > 0.
  *  \param ioContext Context whose genotype is \p ioTree and whose call stack holds
  *    the path from the root to the parent of the new subtree (empty for a root).
@@ -73,14 +74,15 @@ STGP::InitFullConstrainedOp::InitFullConstrainedOp(std::string inReproProbaName,
  *  are tried for the subtree's root, each with a full search below it. The
  *  failures are logged at the debug level.
  */
-unsigned int STGP::InitFullConstrainedOp::initConstrainedSubTreeFull(GP::Tree&    ioTree,
-                                                                     unsigned int inSubTreeDepth,
-                                                                     GP::Context& ioContext) const
+unsigned int STGP::InitFullConstrainedOp::initConstrainedSubTreeFullInSet(GP::Tree&         ioTree,
+                                                                          GP::PrimitiveSet& ioPrimitSet,
+                                                                          unsigned int      inSubTreeDepth,
+                                                                          GP::Context&      ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	Beagle_AssertM(inSubTreeDepth > 0);
 
-	GP::PrimitiveSet&     lPrimitSet = ioTree.getPrimitiveSet(ioContext);
+	GP::PrimitiveSet&     lPrimitSet = ioPrimitSet;
 	GP::Primitive::Handle lPrimit = NULL;
 	const unsigned int    lNodeIndex = ioTree.size();
 	for(unsigned int lAttempt = 0; lAttempt < mNumberAttempts->getWrappedValue(); ++lAttempt) {
@@ -136,7 +138,7 @@ unsigned int STGP::InitFullConstrainedOp::initConstrainedSubTreeFull(GP::Tree&  
 			bool         lGoodInit = true;
 			for(unsigned int i = 0; i < lPrimit->getNumberArguments(); i++) {
 				unsigned int lArgSubTreeSize =
-					initConstrainedSubTreeFull(ioTree, inSubTreeDepth - 1, ioContext);
+					initConstrainedSubTreeFullInSet(ioTree, ioPrimitSet, inSubTreeDepth - 1, ioContext);
 				if(lArgSubTreeSize == 0) {
 					for(unsigned int j = 1; j < lSubTreeSize; j++) ioTree.pop_back();
 					lGoodInit = false;
@@ -161,6 +163,25 @@ unsigned int STGP::InitFullConstrainedOp::initConstrainedSubTreeFull(GP::Tree&  
 		ioContext.getSystem().getLogger(),
 		"Could not correctly initialize this node; backtracking instead.");
 	return 0; // Could not initialize this node correctly, backtracking instead.
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Same as the overload that takes the primitive set, with the tree's
+ *    primitive set (Beagle::GP::Tree::getPrimitiveSet()).
+ *  \param ioTree Tree the subtree is appended to.
+ *  \param inSubTreeDepth As in the overload.
+ *  \param ioContext Context, as in the overload.
+ *  \return As the overload.
+ *  \throw Beagle::RunTimeException If the system has no primitive super set, or as the overload.
+ */
+unsigned int STGP::InitFullConstrainedOp::initConstrainedSubTreeFull(GP::Tree&    ioTree,
+                                                                     unsigned int inSubTreeDepth,
+                                                                     GP::Context& ioContext) const
+{
+	Beagle_StackTraceBeginM();
+	return initConstrainedSubTreeFullInSet(ioTree, ioTree.getPrimitiveSet(ioContext), inSubTreeDepth, ioContext);
 	Beagle_StackTraceEndM();
 }
 
@@ -224,8 +245,9 @@ unsigned int STGP::InitFullConstrainedOp::initTree(GP::Tree& outTree,
 	// A typed primitive set may admit no valid tree at all: give up after a bound
 	// on the restarts instead of looping forever.
 	const unsigned int lMaxRestarts = 1000;
+	GP::PrimitiveSet&  lPrimitSet = outTree.getPrimitiveSet(ioContext);
 	for(unsigned int lRestart = 0; lRestart < lMaxRestarts; ++lRestart) {
-		const unsigned int lSubTreeSize = initConstrainedSubTreeFull(outTree, lDepth, ioContext);
+		const unsigned int lSubTreeSize = initConstrainedSubTreeFullInSet(outTree, lPrimitSet, lDepth, ioContext);
 		if(lSubTreeSize != 0) return lSubTreeSize;
 	}
 	std::ostringstream lOSS;

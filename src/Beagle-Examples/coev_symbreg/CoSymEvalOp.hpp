@@ -133,7 +133,9 @@
  *  population has one deme. evaluateSets() runs in the thread of the
  *  population that added the last set, with the exchange locked; it uses the
  *  context of each set, so an expression is always run with the GP
- *  population's context and System, whichever thread runs it.
+ *  population's context and System, whichever thread runs it. Under OpenMP it
+ *  evaluates each set in parallel with evaluateSetParallel(), on copies of
+ *  that context, one per thread, while the other population waits.
  */
 class CoSymEvalOp : public Beagle::Coev::GPEvaluationOp
 {
