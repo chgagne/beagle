@@ -208,7 +208,7 @@ Performance release. Programs written for 4.0.0 build unchanged against
 
 - Crossover segments exchanged as ranges
   EC::CrossoverOnePointOpT and EC::CrossoverTwoPointsOpT exchange their
-  segments with std::swap_ranges (word-level for bit strings). Same
+  segments with std::swap_ranges (word-level for bit strings with libc++). Same
   results. API change: the genotype type T must have begin() with
   random-access iterators (every library genotype does).
 
@@ -224,7 +224,10 @@ Performance release. Programs written for 4.0.0 build unchanged against
   read into the existing component). A subclass that overrides init()
   without calling MutationCMAFltVecOp::init() keeps the lookup per call.
   mutate() now checks that B is a square matrix of the strategy's dimension
-  in every build (Debug builds only before).
+  in every build and throws RunTimeException otherwise (Debug builds
+  asserted the size of the product before; Release builds read out of
+  bounds). The kept holder is used only with contexts of the System given
+  to init(); with another System, mutate() looks the component up there.
 
 - Seeded results
   With OpenMP NONE, a fixed seed gives the same milestones and logs as
