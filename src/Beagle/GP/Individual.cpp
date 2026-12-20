@@ -278,10 +278,12 @@ const std::string& GP::Individual::getType() const
  *    the context allows.
  *
  *  Sets the context's genotype to tree 0, resets the executed-node count and
- *  counts the root, resets the execution timer, pushes the root (node 0) on the
- *  call stack, executes the root primitive (which executes its children through
- *  Beagle::GP::Primitive::getArgument()), pops the root, checks the elapsed time,
- *  and restores the context's previous genotype and genotype index. The other
+ *  counts the root, resets the execution timer when a time limit is set
+ *  (Beagle::GP::Context::getAllowedExecutionTime() greater than 0; since 4.1.0
+ *  the timer is not touched otherwise, which spares a clock read per run),
+ *  pushes the root (node 0) on the call stack, executes the root primitive
+ *  (which executes its children through Beagle::GP::Primitive::getArgument()),
+ *  pops the root, checks the elapsed time, and restores the context's previous genotype and genotype index. The other
  *  trees are executed only when tree 0 calls them. If an exception is thrown, the
  *  previous genotype and genotype index are restored too (since 4.1.0; 4.0.0 left
  *  them as they were at that point), and the call stack is left as it was at that
@@ -318,7 +320,8 @@ void GP::Individual::run(GP::Datum& outResult, GP::Context& ioContext)
 			(*(*this)[0])[0].mPrimitive->getName() + "'");
 	ioContext.setNodesExecutionCount(0);
 	ioContext.incrementNodesExecuted();
-	ioContext.getExecutionTimer().reset();
+	// The timer is read only when a time limit is set (GP::Context::checkExecutionTime()).
+	if(ioContext.getAllowedExecutionTime() > 0.0) ioContext.getExecutionTimer().reset();
 	ioContext.pushCallStack(0);
 	(*(*this)[0])[0].mPrimitive->execute(outResult, ioContext);
 	ioContext.popCallStack();

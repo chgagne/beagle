@@ -341,8 +341,10 @@ void GP::Tree::swap(unsigned int inI, unsigned int inJ)
  *    the context allows.
  *
  *  Points the context at this tree (genotype index and handle), resets the
- *  context's node counter and execution timer, pushes the root on the call stack
- *  and executes the root primitive, which executes its children as it needs them.
+ *  context's node counter, resets its execution timer when a time limit is set
+ *  (since 4.1.0, not otherwise; see Beagle::GP::Individual::run()), pushes the
+ *  root on the call stack and executes the root primitive, which executes its
+ *  children as it needs them.
  *  The genotype index and handle of the context are restored when the method
  *  returns; when the execution throws, they still point at this tree.
  *  Beagle::GP::Individual::run(), which evaluation operators usually call,
@@ -384,7 +386,8 @@ void GP::Tree::interpret(GP::Datum& outResult, GP::Context& ioContext)
 		std::string("Executing the tree root node '") + (*this)[0].mPrimitive->getName() + "'");
 	ioContext.setNodesExecutionCount(0);
 	ioContext.incrementNodesExecuted();
-	ioContext.getExecutionTimer().reset();
+	// The timer is read only when a time limit is set (GP::Context::checkExecutionTime()).
+	if(ioContext.getAllowedExecutionTime() > 0.0) ioContext.getExecutionTimer().reset();
 	ioContext.pushCallStack(0);
 	(*this)[0].mPrimitive->execute(outResult, ioContext);
 	ioContext.popCallStack();

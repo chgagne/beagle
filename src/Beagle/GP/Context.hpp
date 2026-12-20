@@ -120,7 +120,9 @@ class EvaluationOp;
  *    incrementNodesExecuted(), which throws Beagle::GP::MaxNodesExecutionException
  *    when the count goes over getAllowedNodesExecution() (UINT_MAX by default,
  *    that is no limit);
- *  - a timer: Beagle::GP::Individual::run() resets it, and checkExecutionTime(),
+ *  - a timer: Beagle::GP::Individual::run() resets it when a time limit is set
+ *    (since 4.1.0, not otherwise: a run without a limit spares the clock read,
+ *    and the timer then keeps the time of its last reset), and checkExecutionTime(),
  *    called at each argument fetch, throws Beagle::GP::MaxTimeExecutionException
  *    when the elapsed time goes over getAllowedExecutionTime() seconds (0 by
  *    default, that is no limit).
@@ -302,7 +304,7 @@ public:
 
 	/*!
 	 *  \brief Returns the execution timer, reset at the start of each run of an
-	 *    individual.
+	 *    individual when a time limit is set (see the class description).
 	 *  \return Constant reference to the timer.
 	 */
 	inline const Beagle::Timer& getExecutionTimer() const
