@@ -89,7 +89,7 @@ private:
  *    is used.
  */
 LinGP::Program::Program(unsigned int inSize) :
-	std::vector<Instruction::Handle>(inSize)
+	std::vector<Beagle::UncountedPointerT<Beagle::LinGP::Instruction, Beagle::LinGP::Instruction::Handle>>(inSize)
 { }
 
 

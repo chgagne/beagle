@@ -42,7 +42,8 @@ using namespace Beagle;
 
 /*!
  *  \brief Throws if a pointer still refers to the object being destroyed.
- *  \throw Beagle::InternalException If the reference count is not 0.
+ *  \throw Beagle::InternalException If the reference count is not 0, or if the
+ *    object still has an owner (see addUncountedOwner()).
  *
  *  Called by the destructor in Debug builds only (BEAGLE_NDEBUG not defined).
  *  It is defined in every build, so that a Debug program can use a Release
@@ -52,11 +53,82 @@ using namespace Beagle;
 void Object::checkNoReferenceAtDestruction() const
 {
 	Beagle_StackTraceBeginM();
-	if(mRefCounter != 0) {
+	const unsigned int lValue = mRefCounter.load();
+	if((lValue & eUncountedFlag) != 0) {
+		std::string lMessage = "Object deleted while an owner still marks its references as uncounted (";
+		lMessage += uint2str((lValue & eOwnerMask) / eOwnerUnit);
+		lMessage += " owner(s), ";
+		lMessage += uint2str(lValue & eOwnedCountMask);
+		lMessage += " counted reference(s))";
+		throw Beagle_InternalExceptionM(lMessage);
+	}
+	if(lValue != 0) {
 		std::string lMessage = "Reference counter of actual object is non-zero (value: ";
-		lMessage += int2str(mRefCounter.load());
+		lMessage += uint2str(lValue);
 		lMessage += ")";
 		throw Beagle_InternalExceptionM(lMessage);
+	}
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Adds an owner that keeps this object alive and lets
+ *    Beagle::UncountedPointerT hold it without counting.
+ *  \return True if the object is now marked (isUncounted()); false, with nothing
+ *    changed, if it is not marked and already has 2^24 or more counted references,
+ *    which the marked layout cannot hold (the object then stays counted, which is
+ *    always correct).
+ *  \throw Beagle::RunTimeException If the object already has 127 owners.
+ *
+ *  Each successful call must be matched by one removeUncountedOwner() from the
+ *  same owner. Call it before other threads can reach the object through
+ *  Beagle::UncountedPointerT handles, outside parallel regions. Pointers that
+ *  counted the object before it was marked and are destroyed after leave their
+ *  count behind: the object is then deleted by its last counted pointer, or not
+ *  at all, never too early. See \ref ObjPt, Objects with uncounted references.
+ */
+bool Object::addUncountedOwner()
+{
+	Beagle_StackTraceBeginM();
+	unsigned int lOld = mRefCounter.load(std::memory_order_relaxed);
+	for(;;) {
+		unsigned int lNew = 0;
+		if((lOld & eUncountedFlag) == 0) {
+			if(lOld > eOwnedCountMask) return false;
+			lNew = lOld | eUncountedFlag | eOwnerUnit;
+		} else {
+			if((lOld & eOwnerMask) == eOwnerMask)
+				throw Beagle_RunTimeExceptionM("An object cannot have more than 127 owners of its uncounted references.");
+			lNew = lOld + eOwnerUnit;
+		}
+		if(mRefCounter.compare_exchange_weak(lOld, lNew, std::memory_order_acq_rel, std::memory_order_relaxed)) return true;
+	}
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Removes an owner added by addUncountedOwner().
+ *  \return True if the object has no owner and no counted reference left: the
+ *    caller must then delete it. False otherwise; once the last owner is gone,
+ *    the object is counted again, and its last counted pointer deletes it.
+ *  \throw Beagle::InternalException If the object has no owner.
+ *
+ *  Once the last owner is removed, an Beagle::UncountedPointerT that still holds
+ *  the object would count its release without having counted its reference: the
+ *  trees and programs that hold the object must be destroyed before.
+ */
+bool Object::removeUncountedOwner()
+{
+	Beagle_StackTraceBeginM();
+	unsigned int lOld = mRefCounter.load(std::memory_order_relaxed);
+	for(;;) {
+		if((lOld & eUncountedFlag) == 0)
+			throw Beagle_InternalExceptionM("Object::removeUncountedOwner() called on an object without owner.");
+		unsigned int lNew = lOld - eOwnerUnit;
+		if((lNew & eOwnerMask) == 0) lNew &= ~eUncountedFlag;
+		if(mRefCounter.compare_exchange_weak(lOld, lNew, std::memory_order_acq_rel, std::memory_order_relaxed)) return lNew == 0;
 	}
 	Beagle_StackTraceEndM();
 }

@@ -45,6 +45,7 @@
 #include "Beagle/Core/Object.hpp"
 #include "Beagle/Core/Allocator.hpp"
 #include "Beagle/Core/Pointer.hpp"
+#include "Beagle/Core/UncountedPointerT.hpp"
 #include "Beagle/Core/Container.hpp"
 #include "Beagle/Core/Genotype.hpp"
 #include "Beagle/LinGP/Instruction.hpp"
@@ -88,6 +89,17 @@ namespace LinGP
     \endverbatim
  *  Copying a program (copy(), or the vector copy) copies the handles, not the
  *  instructions, so a copy shares even the private instances of the original.
+ *
+ *  \par
+ *  Since 4.1.0 the elements are Beagle::UncountedPointerT handles: a program
+ *  does not count its references to the instructions of the instruction sets,
+ *  owned for the System (Beagle::LinGP::InstructionSuperSet), so that copying and
+ *  destroying programs in parallel writes no shared count; the private
+ *  instances are still counted. An element reads like a
+ *  Beagle::LinGP::Instruction::Handle and converts to one; assign it directly
+ *  (`(*lProgram)[i] = lInstruction`), never through a reference to an
+ *  Instruction::Handle. A program must be destroyed before the System that
+ *  built it (see Beagle::LinGP::InstructionSuperSet).
  *  The variation operators of the library keep the length of a program: the
  *  crossovers exchange handles position by position (the one-point crossover
  *  also exchanges whole programs between individuals) and the mutation
@@ -114,7 +126,7 @@ namespace LinGP
  *  \sa Beagle::LinGP::Instruction, Beagle::LinGP::InstructionSet,
  *      Beagle::LinGP::Context
  */
-class Program : public Genotype, public std::vector<Instruction::Handle>
+class Program : public Genotype, public std::vector<Beagle::UncountedPointerT<Beagle::LinGP::Instruction, Beagle::LinGP::Instruction::Handle>>
 {
 
 public:

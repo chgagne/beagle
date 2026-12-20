@@ -115,10 +115,32 @@ namespace GP
  *  \endcode
  *  The map of primitives is not written.
  *
+ *  \par Ownership of the primitives
+ *  Since 4.1.0, the primitives of the sets are owned for the System:
+ *  ownSetPrimitives() records each of them in the System's owner
+ *  (Beagle::System::getUncountedOwner()), which marks it
+ *  (Beagle::Object::addUncountedOwner()), so that the nodes of the trees, which
+ *  hold them through Beagle::UncountedPointerT, do not count their references
+ *  (see Beagle::GP::Tree, Primitives in the nodes). It is called by init() and
+ *  readWithSystem(), so the primitives of every set are marked before the first
+ *  tree is built and after a milestone replaces the sets. The owner keeps every
+ *  primitive it marked, also those of sets that were later replaced or cleared,
+ *  since older trees may still hold them. When the System is destroyed, after
+ *  its components (the module vector of evolutionary module acquisition holds
+ *  trees), it removes its marks and deletes the primitives that no counted
+ *  handle holds; a primitive still held elsewhere by a counted handle (a
+ *  Beagle::GP::Primitive::Handle, a set kept by the program) is deleted with its
+ *  last handle, as before. Rule: **trees and individuals must be destroyed
+ *  before the System** that built them. A primitive inserted in a set after
+ *  init() is not marked, and stays counted, until the next call to
+ *  ownSetPrimitives(); both ways are correct.
+ *
  *  \par Threading and life cycle
  *  The System calls registerParams() once, when it registers its components'
  *  parameters (Beagle::Evolver::initialize(), before the configuration file is
- *  read); the sets read from a file later are not registered again. Before each
+ *  read); the sets read from a file later are not registered again. init(),
+ *  called by the System after the configuration is read, marks the primitives
+ *  (ownSetPrimitives()). Before each
  *  evaluation of a deme, Beagle::GP::EvaluationOp calls setNumberOfThreads(), outside
  *  parallel regions. The sets and the map are read concurrently by the threads
  *  (interpretation, Beagle::GP::EvaluationOp::setValue()) and must not be changed
@@ -164,8 +186,10 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
+	virtual void init(Beagle::System& ioSystem);
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual void setNumberOfThreads(unsigned int inCount);
+	void         ownSetPrimitives(Beagle::System& ioSystem);
 	virtual void insert(PrimitiveSet::Handle inPrimitiveSet, bool inReplace = false);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
 	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;

@@ -47,7 +47,7 @@ using namespace Beagle;
  *  \param inSubTreeSize Number of nodes of the subtree rooted at this node, this
  *    node included (1 for a terminal); 0 for a node not yet placed in a tree.
  */
-GP::Node::Node(GP::Primitive::Handle inPrimitive, unsigned int inSubTreeSize) :
+GP::Node::Node(const GP::Primitive::Handle& inPrimitive, unsigned int inSubTreeSize) :
 	mPrimitive(inPrimitive),
 	mSubTreeSize(inSubTreeSize)
 { }

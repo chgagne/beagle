@@ -46,6 +46,7 @@
 #include "Beagle/Core/Object.hpp"
 #include "Beagle/Core/Allocator.hpp"
 #include "Beagle/Core/Pointer.hpp"
+#include "Beagle/Core/UncountedPointerT.hpp"
 #include "Beagle/Core/Container.hpp"
 #include "Beagle/Core/Genotype.hpp"
 #include "Beagle/GP/Primitive.hpp"
@@ -72,13 +73,21 @@ class Context;  // Forward declaration.
  *  A Beagle::GP::Tree stores its nodes in prefix order; each node keeps the number
  *  of nodes of the subtree it roots (itself included), which lets the tree find
  *  the children of a node without pointers (see Beagle::GP::Tree).
+ *
+ *  Since 4.1.0 the primitive is held by a Beagle::UncountedPointerT: a node does
+ *  not count its reference to a primitive of the primitive sets (see
+ *  Beagle::GP::Tree, Primitives in the nodes). It reads like a
+ *  Beagle::GP::Primitive::Handle and converts to one; assign it directly
+ *  (`lNode.mPrimitive = lPrimitive`), never through a reference to a
+ *  Primitive::Handle.
  */
 struct Node
 {
-	Primitive::Handle mPrimitive;    //!< Primitive of the node (often shared with the primitive set).
-	unsigned int      mSubTreeSize;  //!< Number of nodes of the subtree rooted here, this node included.
+	//! Primitive of the node (often shared with the primitive set); not counted when the System owns it.
+	UncountedPointerT<Primitive, Primitive::Handle> mPrimitive;
+	unsigned int                                    mSubTreeSize; //!< Number of nodes of the subtree rooted here, this node included.
 
-	explicit Node(Primitive::Handle inPrimitive = NULL, unsigned int inSubTreeSize = 0);
+	explicit Node(const Primitive::Handle& inPrimitive = Primitive::Handle(), unsigned int inSubTreeSize = 0);
 	bool operator==(const Node& inRightNode) const;
 };
 
@@ -150,6 +159,20 @@ struct Node
  *  primitive set's instances; generators such as ephemeral constants return a new
  *  instance holding the drawn value. Copying a tree copies the handles, not the
  *  primitives.
+ *
+ *  \par
+ *  Since 4.1.0, the primitives of the sets are owned for the System, which
+ *  marks them (Beagle::GP::PrimitiveSuperSet::ownSetPrimitives(),
+ *  Beagle::System::getUncountedOwner()), and the nodes do not count their
+ *  references to them (Beagle::UncountedPointerT): copying or destroying a tree
+ *  then writes no shared reference count, on which the threads of a parallel
+ *  breeding contended for the few primitives every tree uses. The per-node
+ *  instances (ephemeral constants, ADF invokers, arguments) are still counted.
+ *  A tree must therefore be destroyed before the System that built it: the
+ *  System releases the primitives when it is destroyed, and a node that still
+ *  pointed to one would read freed memory. Keep the System
+ *  handle (as the examples' `main()` does) for as long as trees or individuals
+ *  are kept.
  *
  *  \par Arguments and root type
  *  The number of arguments is the arity of a tree used as an ADF (0 for the main

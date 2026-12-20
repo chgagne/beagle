@@ -39,6 +39,47 @@ using namespace Beagle;
 
 
 /*!
+ *  \brief Initializes the super set: marks the instructions of its sets (ownSetInstructions()).
+ *  \param ioSystem System that holds the super set.
+ *
+ *  Called by Beagle::System::initComponents(), after the configuration is read
+ *  and before the first program is built.
+ */
+void LinGP::InstructionSuperSet::init(System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+	Component::init(ioSystem);
+	ownSetInstructions(ioSystem);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Records the instructions of every set in the System's owner of uncounted objects.
+ *  \param ioSystem System that holds the super set; its
+ *    Beagle::System::getUncountedOwner() receives the instructions.
+ *
+ *  Each instruction not yet owned for \p ioSystem is marked with
+ *  Beagle::Object::addUncountedOwner() and recorded: the programs then hold it
+ *  without counting, and the System releases it when it is destroyed (see the
+ *  class description, Ownership of the instructions). An instruction that
+ *  cannot be marked stays counted. Called by init(); call it outside parallel
+ *  regions.
+ */
+void LinGP::InstructionSuperSet::ownSetInstructions(System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+	Beagle::UncountedOwner& lOwner = ioSystem.getUncountedOwner();
+	for(unsigned int i = 0; i < mInstructionSets.size(); ++i) {
+		if(mInstructionSets[i] == NULL) continue;
+		LinGP::InstructionSet& lSet = *mInstructionSets[i];
+		for(unsigned int j = 0; j < lSet.size(); ++j) lOwner.own(lSet[j].getPointer());
+	}
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Registers the parameters of the instructions of every set.
  *  \param ioSystem System whose register receives the parameters.
  *
