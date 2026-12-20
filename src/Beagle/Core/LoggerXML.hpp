@@ -43,6 +43,8 @@
 #include "Beagle/macros.hpp"
 #include "Beagle/Core/Logger.hpp"
 
+#include <chrono>
+#include <memory>
 #include <mutex>
 
 
@@ -87,11 +89,31 @@ namespace Beagle
  *  </Beagle>
  *  \endcode
  *
- *  Each device's stream is flushed once per message, when the `Log` element is
- *  complete: a message is visible on the console and in the file when the call
- *  that logs it returns, even if the program aborts afterwards. Outside the
- *  messages (init(), terminate()) the streamers flush after each element, as
- *  Beagle::XML::Streamer does by default.
+ *  \par Flushing
+ *  Each device's stream is flushed at most once per message, when the `Log`
+ *  element is complete, and only when one of these holds:
+ *  - the message's level is Beagle::Logger::eBasic (1) or lower: the version,
+ *    the seed, the start and the end of the run, warnings, and the
+ *    "Writing milestone file" message, so the log is on disk when a milestone
+ *    is written;
+ *  - `lg.flush.interval` is 0 (a flush after every message, the behaviour of
+ *    4.0);
+ *  - at least `lg.flush.interval` milliseconds (default 100) have passed since
+ *    the device's last flush.
+ *
+ *  Otherwise the message stays in the stream's buffer (64 KiB for the file,
+ *  written out when full) until a later flush. terminate() and flush() write
+ *  everything out, and Beagle::Evolver::evolve() calls flush() when an exception
+ *  leaves the run. A message is therefore written out at the latest by the first
+ *  message logged `lg.flush.interval` milliseconds or more after the last flush,
+ *  or at the end of the logging. A run that ends without unwinding (SIGKILL, a
+ *  crash, a power loss) loses the messages written since the last flush: at
+ *  most those of one interval, and no more than the buffer holds. Set
+ *  `lg.flush.interval` to 0 to keep every message as soon as it is logged.
+ *  Outside the messages (init(), terminate()) the streamers flush after each
+ *  element, as Beagle::XML::Streamer does by default. On the console, std::cout
+ *  passes the text to the C library's stdout, which a terminal shows line by
+ *  line in any case.
  *
  *  \par The log file
  *  init() renames an existing file of the same name to the name followed by `~`
@@ -143,16 +165,22 @@ public:
 	                       const std::string& inFile,
 	                       const std::string& inFunction);
 	virtual void terminate();
+	virtual void flush();
 
 protected:
 
-	std::ofstream         mStream;           //!< Log file, opened by init() or by the first message to the file.
-	Beagle::XML::Streamer mStreamerConsole;  //!< XML streamer on std::cout.
-	Beagle::XML::Streamer mStreamerFile;     //!< XML streamer on the log file, \c mStream.
-	bool                  mConsoleOpen;      //!< True while the console document is open.
-	bool                  mFileOpen;         //!< True while the log file and its document are open.
-	bool                  mTerminated;       //!< True after terminate(): no document is opened until the next init().
-	std::mutex            mFileMutex;        //!< Serializes the writes to the log file of this logger.
+	std::unique_ptr<char[]>               mFileBuffer;       //!< Buffer of the log file stream, 64 KiB, set before each open (declared before #mStream, so destroyed after it).
+	std::ofstream                         mStream;           //!< Log file, opened by init() or by the first message to the file.
+	Beagle::XML::Streamer                 mStreamerConsole;  //!< XML streamer on std::cout.
+	Beagle::XML::Streamer                 mStreamerFile;     //!< XML streamer on the log file, \c mStream.
+	bool                                  mConsoleOpen;      //!< True while the console document is open.
+	bool                                  mFileOpen;         //!< True while the log file and its document are open.
+	bool                                  mTerminated;       //!< True after terminate(): no document is opened until the next init().
+	std::mutex                            mFileMutex;        //!< Serializes the writes to the log file of this logger, and #mLastFlushFile.
+	std::chrono::steady_clock::time_point mLastFlushConsole; //!< Time of the last flush of std::cout by this logger (under the console critical section).
+	std::chrono::steady_clock::time_point mLastFlushFile;    //!< Time of the last flush of the log file (under #mFileMutex).
+
+	bool shouldFlush(std::chrono::steady_clock::time_point& ioLastFlush, unsigned int inLevel);
 
 	void openConsoleDocument();
 	void openFileDocument();

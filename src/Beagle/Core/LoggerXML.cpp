@@ -37,6 +37,7 @@
 
 #include <cstddef>
 #include <ctime>
+#include <chrono>
 #include <mutex>
 #include <string>
 
@@ -69,25 +70,27 @@ std::string currentTimeString(const char* inFormat)
 
 // Writes of one message on one device: turns the streamer's auto-flush off, then,
 // when the message is written (or its writing throws), restores the previous
-// setting and flushes the device's stream once. The message is complete on the
-// device when logMessage() or logObject() returns, as in 4.0.0, which flushed
-// after each closed element (about ten write calls for a Stats object).
+// setting and flushes the device's stream once if inFlush is true (the decision
+// of LoggerXML::shouldFlush(), taken before the message is written).
 class MessageFlushGuard
 {
 public:
-	MessageFlushGuard(Beagle::XML::Streamer& ioStreamer, std::ostream& ioStream) :
+	MessageFlushGuard(Beagle::XML::Streamer& ioStreamer, std::ostream& ioStream, bool inFlush) :
 		mStreamer(ioStreamer),
 		mStream(ioStream),
-		mPrevious(ioStreamer.getAutoFlush())
+		mPrevious(ioStreamer.getAutoFlush()),
+		mFlush(inFlush)
 	{
 		mStreamer.setAutoFlush(false);
 	}
 	~MessageFlushGuard()
 	{
 		mStreamer.setAutoFlush(mPrevious);
-		try {
-			mStream.flush();
-		} catch(...) { }
+		if(mFlush) {
+			try {
+				mStream.flush();
+			} catch(...) { }
+		}
 	}
 	MessageFlushGuard(const MessageFlushGuard&) = delete;
 	MessageFlushGuard& operator=(const MessageFlushGuard&) = delete;
@@ -96,7 +99,13 @@ private:
 	Beagle::XML::Streamer& mStreamer;
 	std::ostream&          mStream;
 	bool                   mPrevious;
+	bool                   mFlush;
 };
+
+// Size of the log file's stream buffer: messages between two flushes are
+// written out in blocks of this size.
+const std::size_t kFileBufferSize = 65536;
+
 
 }
 
@@ -218,7 +227,10 @@ void LoggerXML::openFileDocument()
 	std::string lFilenameBak = mFileName->getWrappedValue() + "~";
 	std::remove(lFilenameBak.c_str());
 	std::rename(mFileName->getWrappedValue().c_str(), lFilenameBak.c_str());
-	// open log file
+	// open log file, with a buffer of kFileBufferSize bytes (set before each
+	// open: the stream is closed here, and the buffer outlives it)
+	if(!mFileBuffer) mFileBuffer.reset(new char[kFileBufferSize]);
+	mStream.rdbuf()->pubsetbuf(mFileBuffer.get(), std::streamsize(kFileBufferSize));
 	mStream.open(mFileName->getWrappedValue().c_str());
 	if(!mStream.good())
 		throw Beagle_RunTimeExceptionM(std::string("Cannot open log file ") + mFileName->getWrappedValue());
@@ -227,6 +239,7 @@ void LoggerXML::openFileDocument()
 	mStreamerFile.insertAttribute("version", BEAGLE_VERSION);
 	mStreamerFile.openTag("Logger");
 	mFileOpen = true;
+	mLastFlushFile = std::chrono::steady_clock::now();
 	Beagle_StackTraceEndM();
 }
 
@@ -249,9 +262,11 @@ void LoggerXML::openFileDocument()
  *  The file device is used only when `lg.file.name` is not empty. A device whose
  *  document is not open yet (turned on after init()) has it opened first, unless
  *  terminate() has been called. The console is written inside the OpenMP
- *  critical section `Beagle_Logger_Log_Console`, the file under #mFileMutex;
- *  each device's stream is flushed once, when the message is complete (not
- *  after each element, see Beagle::XML::Streamer::setAutoFlush()).
+ *  critical section `Beagle_Logger_Log_Console`, the file under #mFileMutex.
+ *  A device's stream is flushed at most once per message, when the message is
+ *  complete (not after each element, see Beagle::XML::Streamer::setAutoFlush()),
+ *  and only if shouldFlush() says so (see `lg.flush.interval` in the class
+ *  description).
  */
 void LoggerXML::logMessage(const std::string& inMessage,
                            unsigned int       inLevel,
@@ -270,7 +285,7 @@ void LoggerXML::logMessage(const std::string& inMessage,
 	if(mConsoleLevel->getWrappedValue() >= inLevel) {
 #pragma omp critical(Beagle_Logger_Log_Console)
 		{
-			MessageFlushGuard lFlush(mStreamerConsole, std::cout);
+			MessageFlushGuard lFlush(mStreamerConsole, std::cout, shouldFlush(mLastFlushConsole, inLevel));
 			if(!mConsoleOpen && !mTerminated) openConsoleDocument();
 			mStreamerConsole.openTag("Log", false);
 			if(mShowLevel->getWrappedValue()) mStreamerConsole.insertAttribute("level", uint2str(inLevel));
@@ -287,7 +302,7 @@ void LoggerXML::logMessage(const std::string& inMessage,
 		std::string lOpenError;
 		{
 			std::lock_guard<std::mutex> lLock(mFileMutex);
-			MessageFlushGuard           lFlush(mStreamerFile, mStream);
+			MessageFlushGuard           lFlush(mStreamerFile, mStream, shouldFlush(mLastFlushFile, inLevel));
 			// An error opening the file is thrown after the lock is released.
 			if(!mFileOpen && !mTerminated) {
 				try {
@@ -321,8 +336,8 @@ void LoggerXML::logMessage(const std::string& inMessage,
  *
  *  Before init(), the object's serialize() text is added to the buffer instead,
  *  and is logged later by logMessage(). Otherwise the same filtering,
- *  attributes, opening of a device turned on after init(), locks and single
- *  flush per device as logMessage().
+ *  attributes, opening of a device turned on after init(), locks and flush
+ *  policy as logMessage().
  *  \throw Beagle::RunTimeException If the log file must be opened and cannot be.
  */
 void LoggerXML::logObject(const Object& inObject, unsigned int inLevel, const std::string& inFile, const std::string& inFunction)
@@ -339,7 +354,7 @@ void LoggerXML::logObject(const Object& inObject, unsigned int inLevel, const st
 	if(mConsoleLevel->getWrappedValue() >= inLevel) {
 #pragma omp critical(Beagle_Logger_Log_Console)
 		{
-			MessageFlushGuard lFlush(mStreamerConsole, std::cout);
+			MessageFlushGuard lFlush(mStreamerConsole, std::cout, shouldFlush(mLastFlushConsole, inLevel));
 			if(!mConsoleOpen && !mTerminated) openConsoleDocument();
 			mStreamerConsole.openTag("Log", true);
 			if(mShowLevel->getWrappedValue()) mStreamerConsole.insertAttribute("level", uint2str(inLevel));
@@ -356,7 +371,7 @@ void LoggerXML::logObject(const Object& inObject, unsigned int inLevel, const st
 		std::string lOpenError;
 		{
 			std::lock_guard<std::mutex> lLock(mFileMutex);
-			MessageFlushGuard           lFlush(mStreamerFile, mStream);
+			MessageFlushGuard           lFlush(mStreamerFile, mStream, shouldFlush(mLastFlushFile, inLevel));
 			// An error opening the file is thrown after the lock is released.
 			if(!mFileOpen && !mTerminated) {
 				try {
@@ -387,18 +402,25 @@ void LoggerXML::logObject(const Object& inObject, unsigned int inLevel, const st
  *
  *  Closes the open elements of the console document and of the file document,
  *  then the file, whatever the current values of `lg.console.level` and
- *  `lg.file.name`. The logger stays marked initialized, but no document is
- *  opened after this call: a later message to a device without an open document
- *  is written as before, outside any document. A second call (the destructor
- *  after an explicit call) finds nothing left to close. init() opens the
- *  documents again.
+ *  `lg.file.name`, and flushes std::cout: everything logged so far is written
+ *  out, whatever `lg.flush.interval`. The logger stays marked initialized, but no
+ *  document is opened after this call: a later message to a device without an
+ *  open document is written as before, outside any document. A second call (the
+ *  destructor after an explicit call) finds nothing left to close. init() opens
+ *  the documents again.
  */
 void LoggerXML::terminate()
 {
 	Beagle_StackTraceBeginM();
-	if(mConsoleOpen) {
-		mStreamerConsole.closeAll();
-		mConsoleOpen = false;
+#pragma omp critical(Beagle_Logger_Log_Console)
+	{
+		if(mConsoleOpen) {
+			mStreamerConsole.closeAll();
+			mConsoleOpen = false;
+		}
+		try {
+			std::cout.flush();
+		} catch(...) { }
 	}
 	{
 		std::lock_guard<std::mutex> lLock(mFileMutex);
@@ -410,4 +432,59 @@ void LoggerXML::terminate()
 	}
 	if(isInitialized()) mTerminated = true;
 	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Decides whether a device is flushed after a message, and records the flush.
+ *  \param ioLastFlush Time of the device's last flush; set to the current time when the answer is true.
+ *  \param inLevel Level of the message.
+ *  \return True for a message of level Beagle::Logger::eBasic or lower, when
+ *    `lg.flush.interval` is 0, or when at least that many milliseconds have
+ *    passed since \p ioLastFlush; false otherwise.
+ *
+ *  Called before the message is written, with the device's lock held (the
+ *  console critical section or #mFileMutex), so that \p ioLastFlush is read and
+ *  written by one thread at a time.
+ */
+bool LoggerXML::shouldFlush(std::chrono::steady_clock::time_point& ioLastFlush, unsigned int inLevel)
+{
+	const unsigned int lInterval = mFlushInterval->getWrappedValue();
+	if((inLevel <= Logger::eBasic) || (lInterval == 0)) {
+		if(lInterval != 0) ioLastFlush = std::chrono::steady_clock::now();
+		return true;
+	}
+	const std::chrono::steady_clock::time_point lNow = std::chrono::steady_clock::now();
+	if((lNow - ioLastFlush) >= std::chrono::milliseconds(lInterval)) {
+		ioLastFlush = lNow;
+		return true;
+	}
+	return false;
+}
+
+
+/*!
+ *  \brief Flushes both devices now, whatever `lg.flush.interval`.
+ *
+ *  Flushes std::cout inside the console critical section and the log file, if
+ *  it is open, under #mFileMutex; errors of the streams are ignored.
+ *  Beagle::Evolver::evolve() calls it when an exception
+ *  leaves the run. It must not be called while the calling thread writes a
+ *  message to this logger (from an object's write() method, for example): the
+ *  file lock is not recursive.
+ */
+void LoggerXML::flush()
+{
+#pragma omp critical(Beagle_Logger_Log_Console)
+	{
+		try {
+			std::cout.flush();
+		} catch(...) { }
+		mLastFlushConsole = std::chrono::steady_clock::now();
+	}
+	std::lock_guard<std::mutex> lLock(mFileMutex);
+	try {
+		if(mStream.is_open()) mStream.flush();
+	} catch(...) { }
+	mLastFlushFile = std::chrono::steady_clock::now();
 }

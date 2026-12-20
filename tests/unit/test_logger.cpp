@@ -34,12 +34,15 @@
 #include "doctest.h"
 
 #include "Beagle/Core.hpp"
+#include "Beagle/EC.hpp"
+#include "Beagle/BitStr.hpp"
 
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include <unistd.h>
 
@@ -432,6 +435,217 @@ TEST_CASE("LoggerXML writes each message completely to the log file before retur
 	CHECK(lAfterObject.find("</Log>", lMin) != std::string::npos);
 	REQUIRE(lAfterTerminate.size() >= 10);
 	CHECK(lAfterTerminate.compare(lAfterTerminate.size() - 10, 10, "</Beagle>\n") == 0);
+}
+
+// 4.1.0 (wave 6, s8a): lg.flush.interval. A message above level basic is flushed
+// only when the interval has passed since the device's last flush; level basic
+// and below, an interval of 0, flush() and terminate() always write out.
+TEST_CASE("LoggerXML flushes a message above level basic only once lg.flush.interval has passed")
+{
+	SyncRecorderBuf        lBuf;
+	Beagle::System::Handle lSystem;
+	{
+		CoutRedirect lRedirect(&lBuf);
+		lSystem = makeConsoleSystem();
+	}
+	Beagle::Logger& lLogger = lSystem->getLogger();
+	CHECK(lLogger.getFlushInterval() == 100);
+	setUIntEntry(*lSystem, "lg.console.level", Beagle::Logger::eInfo);
+	setUIntEntry(*lSystem, "lg.flush.interval", 3600000);
+
+	// The basic message flushes and starts the interval; the next ones wait.
+	{
+		CoutRedirect lRedirect(&lBuf);
+		Beagle_LogBasicM(lLogger, "basic");
+	}
+	CHECK(lBuf.mPending.empty());
+	unsigned lSyncs = lBuf.mSyncs;
+	{
+		CoutRedirect lRedirect(&lBuf);
+		Beagle_LogStatsM(lLogger, "stats");
+		Beagle_LogInfoM(lLogger, "info");
+	}
+	CHECK(lBuf.mSyncs == lSyncs);
+	CHECK(lBuf.mPending.find("<Log>stats</Log>") != std::string::npos);
+	CHECK(lBuf.mPending.find("<Log>info</Log>") != std::string::npos);
+	CHECK(lBuf.mVisible.find("<Log>info</Log>") == std::string::npos);
+
+	// flush() writes them out at once.
+	{
+		CoutRedirect lRedirect(&lBuf);
+		lLogger.flush();
+	}
+	CHECK(lBuf.mPending.empty());
+	CHECK(lBuf.mVisible.find("<Log>info</Log>") != std::string::npos);
+
+	// A basic message flushes what is pending with it.
+	{
+		CoutRedirect lRedirect(&lBuf);
+		Beagle_LogInfoM(lLogger, "info2");
+		Beagle_LogBasicM(lLogger, "basic2");
+	}
+	CHECK(lBuf.mPending.empty());
+	CHECK(lBuf.mVisible.find("<Log>info2</Log>") != std::string::npos);
+
+	// An interval of 0 flushes after every message, as 4.0.0 did.
+	setUIntEntry(*lSystem, "lg.flush.interval", 0);
+	lSyncs = lBuf.mSyncs;
+	{
+		CoutRedirect lRedirect(&lBuf);
+		Beagle_LogInfoM(lLogger, "info3");
+	}
+	CHECK(lBuf.mPending.empty());
+	CHECK(lBuf.mSyncs == lSyncs + 1);
+
+	// With a short interval, the first message after it has passed flushes.
+	setUIntEntry(*lSystem, "lg.flush.interval", 20);
+	{
+		CoutRedirect lRedirect(&lBuf);
+		Beagle_LogBasicM(lLogger, "basic3");
+		Beagle_LogInfoM(lLogger, "info4");
+	}
+	CHECK(lBuf.mPending.find("<Log>info4</Log>") != std::string::npos);
+	::usleep(60000);
+	{
+		CoutRedirect lRedirect(&lBuf);
+		Beagle_LogInfoM(lLogger, "info5");
+	}
+	CHECK(lBuf.mPending.empty());
+	CHECK(lBuf.mVisible.find("<Log>info5</Log>") != std::string::npos);
+
+	// terminate() writes everything out.
+	setUIntEntry(*lSystem, "lg.flush.interval", 3600000);
+	{
+		CoutRedirect lRedirect(&lBuf);
+		Beagle_LogBasicM(lLogger, "basic4");
+		Beagle_LogInfoM(lLogger, "info6");
+		lLogger.terminate();
+	}
+	CHECK(lBuf.mPending.empty());
+	CHECK(lBuf.mVisible.find("<Log>info6</Log>") != std::string::npos);
+}
+
+TEST_CASE("LoggerXML keeps a message above level basic in the log file buffer until a flush")
+{
+	const std::filesystem::path lPath =
+		std::filesystem::temp_directory_path() / ("beagle-test-logger-flush-" + std::to_string(::getpid()) + ".log");
+	std::filesystem::remove(lPath);
+	auto lReadFile = [&lPath]() {
+		std::ifstream      lIn(lPath);
+		std::ostringstream lOut;
+		lOut << lIn.rdbuf();
+		return lOut.str();
+	};
+	std::ostringstream     lCapture;
+	Beagle::System::Handle lSystem = new Beagle::System;
+	{
+		CoutRedirect lRedirect(lCapture.rdbuf());
+		lSystem->registerComponentParams();
+		Beagle::Object::Handle lFileName = lSystem->getRegister().getEntry("lg.file.name");
+		Beagle::castHandleT<Beagle::String>(lFileName)->setWrappedValue(lPath.string());
+		setUIntEntry(*lSystem, "lg.flush.interval", 3600000);
+		lSystem->initComponents();
+		Beagle_LogInfoM(lSystem->getLogger(), "info message");
+	}
+	const std::string lAfterInfo = lReadFile();
+	{
+		CoutRedirect lRedirect(lCapture.rdbuf());
+		lSystem->getLogger().flush();
+	}
+	const std::string lAfterFlush = lReadFile();
+	{
+		CoutRedirect lRedirect(lCapture.rdbuf());
+		Beagle_LogInfoM(lSystem->getLogger(), "second info");
+	}
+	const std::string lAfterSecond = lReadFile();
+	{
+		CoutRedirect lRedirect(lCapture.rdbuf());
+		lSystem->getLogger().terminate();
+	}
+	const std::string lAfterTerminate = lReadFile();
+	std::filesystem::remove(lPath);
+	std::filesystem::remove(lPath.string() + "~");
+
+	// The basic messages of init() are on disk, the info message is not yet.
+	CHECK(lAfterInfo.find("Open BEAGLE, version") != std::string::npos);
+	CHECK(lAfterInfo.find("<Log>info message</Log>") == std::string::npos);
+	CHECK(lAfterFlush.find("<Log>info message</Log>") != std::string::npos);
+	CHECK(lAfterSecond.find("<Log>second info</Log>") == std::string::npos);
+	CHECK(lAfterTerminate.find("<Log>second info</Log>") != std::string::npos);
+	REQUIRE(lAfterTerminate.size() >= 10);
+	CHECK(lAfterTerminate.compare(lAfterTerminate.size() - 10, 10, "</Beagle>\n") == 0);
+}
+
+namespace
+{
+
+// Logs a message at level info, then throws: the message must be in the log
+// file when the exception has left Evolver::evolve().
+class FailingEvalOp : public Beagle::EvaluationOp
+{
+public:
+	typedef Beagle::AllocatorT<FailingEvalOp, Beagle::EvaluationOp::Alloc> Alloc;
+	FailingEvalOp() :
+		Beagle::EvaluationOp("FailingEvalOp")
+	{ }
+	Beagle::Fitness::Handle evaluate(Beagle::Individual& /*inIndividual*/, Beagle::Context& ioContext) override
+	{
+		Beagle_LogInfoM(ioContext.getSystem().getLogger(), "evaluation about to fail");
+		throw Beagle_RunTimeExceptionM("evaluation failed on purpose");
+	}
+};
+
+}
+
+TEST_CASE("Evolver::evolve flushes the log when an exception leaves the run")
+{
+	const std::string           lTag = std::to_string(::getpid());
+	const std::filesystem::path lConf = std::filesystem::temp_directory_path() / ("beagle-test-flush-" + lTag + ".conf");
+	const std::filesystem::path lLog = std::filesystem::temp_directory_path() / ("beagle-test-flush-" + lTag + ".log");
+	{
+		std::ofstream lFile(lConf);
+		lFile << "<?xml version=\"1.0\"?><Beagle><Evolver><BootStrapSet><BitStr-InitUniformOp/><FailingEvalOp/>"
+		      << "</BootStrapSet><MainLoopSet><TermMaxGenOp/></MainLoopSet></Evolver></Beagle>\n";
+	}
+	std::vector<std::string> lArgs = {"test_logger", "-OBconf=" + lConf.string(), "-OBlg.console.level=0",
+	                                  "-OBlg.file.name=" + lLog.string(), "-OBlg.flush.interval=3600000",
+	                                  "-OBec.pop.size=4", "-OBec.rand.seed=1"};
+	std::vector<char*>       lArgv;
+	for(std::string& lArg : lArgs) lArgv.push_back(&lArg[0]);
+	lArgv.push_back(nullptr);
+
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::BitStr::Package(8));
+	lSystem->setEvaluationOp("FailingEvalOp", new FailingEvalOp::Alloc);
+	Beagle::Evolver::Handle  lEvolver = new Beagle::Evolver;
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	std::ostringstream       lCapture;
+	bool                     lThrown = false;
+	{
+		CoutRedirect lRedirect(lCapture.rdbuf());
+		lEvolver->initialize(lSystem, int(lArgs.size()), lArgv.data());
+		try {
+			lEvolver->evolve(lVivarium, lSystem);
+		} catch(Beagle::Exception&) {
+			lThrown = true;
+		}
+	}
+	// Read while the logger is alive: nothing but the guard in evolve() has
+	// flushed the info message (the interval is one hour).
+	std::string lText;
+	{
+		std::ifstream      lIn(lLog);
+		std::ostringstream lOut;
+		lOut << lIn.rdbuf();
+		lText = lOut.str();
+	}
+	std::filesystem::remove(lConf);
+	std::filesystem::remove(lLog);
+	std::filesystem::remove(lLog.string() + "~");
+
+	CHECK(lThrown);
+	INFO(lText);
+	CHECK(lText.find("<Log>evaluation about to fail</Log>") != std::string::npos);
 }
 
 TEST_CASE("Logger::isLogged keeps buffering before init and follows level changes")

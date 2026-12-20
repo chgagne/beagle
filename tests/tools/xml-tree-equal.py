@@ -6,7 +6,7 @@
                                    in directory mode, skip files whose relative
                                    name (without .gz) matches GLOB, e.g. ctest.txt
     xml-tree-equal.py [--rename OLD=NEW]... [--rel-tol R] [--rounded]
-                      [--ignore-version] A B
+                      [--ignore-version] [--ignore-new-entries] A B
                                    on the first side, rename the elements named
                                    OLD, and the name attribute of
                                    <GP-Primitive name="OLD">, to NEW (a GP
@@ -19,7 +19,10 @@
                                    (see below); with --ignore-version, the
                                    version attribute of the two root
                                    elements is not compared (the Open BEAGLE
-                                   version that wrote the file)
+                                   version that wrote the file); with
+                                   --ignore-new-entries, register entries of
+                                   A whose key B does not have are skipped
+                                   (see below)
     xml-tree-equal.py --self-test  run the built-in checks
 
 Two trees are equal when they have the same element names, the same attribute
@@ -51,6 +54,14 @@ written with 17 digits (Open BEAGLE 4.0, so that values read back exactly) with
 one written by earlier versions, which used 6 (Double, Float, arrays, float and
 SA-ES vectors), 12 (fitness, statistics, data sets) or 15 (Vector, Matrix): the
 values must be the same to the digits the earlier file holds.
+
+--ignore-new-entries: in each pair of Register elements (the n-th Register of A
+with the n-th Register of B, in document order), an <Entry key="K"> child of A
+is removed before the comparison when B's Register has no Entry with key K. A
+file written before a register parameter existed then compares with a file
+written after: the entries both files hold are still compared, value and
+order, and an entry of B missing from A is still a difference. Open BEAGLE
+4.1.0 added lg.flush.interval, which every milestone now holds.
 
 With two directories, files with the same relative name are compared, and a
 file present on one side only is reported as missing or extra. A file name is
@@ -114,6 +125,8 @@ ROUNDED = False
 ROUNDED_DIGITS = (6, 9, 12, 15)
 # --ignore-version: skip the version attribute of the root elements.
 IGNORE_VERSION = False
+# --ignore-new-entries: skip register entries of the first side that the second lacks.
+IGNORE_NEW_ENTRIES = False
 _TOKEN = re.compile(r"[^,;\s]+|[,;\s]+")
 
 
@@ -182,6 +195,14 @@ def first_difference(a, b, path=""):
     return None
 
 
+def drop_new_entries(ra, rb):
+    """Remove from each Register of ra the Entry children whose key the matching Register of rb lacks."""
+    for ga, gb in zip(ra.iter("Register"), rb.iter("Register")):
+        keys = {e.get("key") for e in gb if e.tag == "Entry"}
+        for e in [e for e in ga if e.tag == "Entry" and e.get("key") not in keys]:
+            ga.remove(e)
+
+
 def compare_files(pa, pb, rename=None):
     try:
         ra, rb = load(pa, rename), load(pb)
@@ -190,6 +211,8 @@ def compare_files(pa, pb, rename=None):
     if IGNORE_VERSION:
         ra.attrib.pop("version", None)
         rb.attrib.pop("version", None)
+    if IGNORE_NEW_ENTRIES:
+        drop_new_entries(ra, rb)
     return first_difference(ra, rb, "/%s[1]" % ra.tag)
 
 
@@ -388,6 +411,40 @@ def self_test():
         IGNORE_VERSION = False
         print("%s --ignore-version skips the root version attribute only" % ("ok  " if ok else "FAIL"))
         failed += not ok
+    # --ignore-new-entries: entries of the first side's registers that the second lacks.
+    global IGNORE_NEW_ENTRIES
+    with tempfile.TemporaryDirectory() as tmp:
+        pa, pb = os.path.join(tmp, "a.xml"), os.path.join(tmp, "b.xml")
+        new = ('<B><S><Register><Entry key="a">1</Entry><Entry key="lg.new">100</Entry>'
+               '<Entry key="z">2</Entry></Register></S><Register><Entry key="n">3</Entry></Register></B>')
+        old = ('<B><S><Register><Entry key="a">1</Entry>'
+               '<Entry key="z">2</Entry></Register></S><Register><Entry key="n">3</Entry></Register></B>')
+        with open(pa, "w") as f:
+            f.write(new)
+        with open(pb, "w") as f:
+            f.write(old)
+        ok = bool(compare(pa, pb))
+        IGNORE_NEW_ENTRIES = True
+        ok = ok and not compare(pa, pb)
+        # An entry both sides hold is still compared.
+        with open(pb, "w") as f:
+            f.write(old.replace(">2<", ">5<"))
+        ok = ok and bool(compare(pa, pb))
+        # An entry of the second side missing from the first is a difference.
+        with open(pb, "w") as f:
+            f.write(new)
+        with open(pa, "w") as f:
+            f.write(old)
+        ok = ok and bool(compare(pa, pb))
+        # Only Entry children of Register elements are skipped.
+        with open(pa, "w") as f:
+            f.write(new.replace('<Entry key="n">3</Entry></Register>', '<Entry key="n">3</Entry></Register><Entry key="x"/>'))
+        with open(pb, "w") as f:
+            f.write(old)
+        ok = ok and bool(compare(pa, pb))
+        IGNORE_NEW_ENTRIES = False
+        print("%s --ignore-new-entries skips register entries the second side lacks, and only those" % ("ok  " if ok else "FAIL"))
+        failed += not ok
     print("self-test: %s" % ("FAILED (%d)" % failed if failed else "passed"))
     return 1 if failed else 0
 
@@ -398,14 +455,18 @@ def main(argv):
         return self_test()
     exclude = []
     rename = {}
-    global REL_TOL, ROUNDED, IGNORE_VERSION
-    while args and args[0] in ("--rounded", "--ignore-version") or len(args) >= 2 and args[0] in ("--exclude", "--rename", "--rel-tol"):
+    global REL_TOL, ROUNDED, IGNORE_VERSION, IGNORE_NEW_ENTRIES
+    while args and args[0] in ("--rounded", "--ignore-version", "--ignore-new-entries") or len(args) >= 2 and args[0] in ("--exclude", "--rename", "--rel-tol"):
         if args[0] == "--rounded":
             ROUNDED = True
             args = args[1:]
             continue
         if args[0] == "--ignore-version":
             IGNORE_VERSION = True
+            args = args[1:]
+            continue
+        if args[0] == "--ignore-new-entries":
+            IGNORE_NEW_ENTRIES = True
             args = args[1:]
             continue
         if args[0] == "--exclude":
