@@ -198,6 +198,34 @@ Performance release. Programs written for 4.0.0 build unchanged against
   maxfctfloat-sbx, tsp, coev_symbreg); a 4.0.0 build ignores the extra
   field of a 4.1.0 milestone.
 
+- Mersenne Twister blocks computed in place
+  Randomizer keeps MTRand's state array and computes each block of 624
+  words with the MT19937 recurrence, instead of drawing it word by word
+  from a std::mt19937 engine (one twist per call with libc++). The words,
+  every draw and the state text are unchanged; setState() keeps the
+  standard engine's rule for the all-zero state. The gain is with Apple
+  clang (libc++); libstdc++ already generated whole blocks.
+
+- Crossover segments exchanged as ranges
+  EC::CrossoverOnePointOpT and EC::CrossoverTwoPointsOpT exchange their
+  segments with std::swap_ranges (word-level for bit strings). Same
+  results. API change: the genotype type T must have begin() with
+  random-access iterators (every library genotype does).
+
+- CMA-ES mutation without a lookup or an allocation per child
+  CMA::MutationCMAFltVecOp has a new init(), which keeps a handle to the
+  system's CMAHolder component (mutate() looked it up by name for every
+  child), and a new protected getDemeValues(), also used by
+  CMA::MutationQRCMAFltVecOp. Without a CMAHolder at init(), mutate() looks
+  it up at each call, as before. The draw and the step are kept on the
+  stack up to 64 dimensions (no heap vector per child). Same results.
+  New rule: code that replaces the CMAHolder component of a system after
+  init() must call init() again (the library never does: milestones are
+  read into the existing component). A subclass that overrides init()
+  without calling MutationCMAFltVecOp::init() keeps the lookup per call.
+  mutate() now checks that B is a square matrix of the strategy's dimension
+  in every build (Debug builds only before).
+
 - Seeded results
   With OpenMP NONE, a fixed seed gives the same milestones and logs as
   4.0.0 with Apple clang, except for the configurations that draw normal
