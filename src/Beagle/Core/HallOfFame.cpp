@@ -457,6 +457,12 @@ bool HallOfFame::updateWithIndividual(unsigned int      inSizeHOF,
 			return false;
 	}
 
+	// A full hall-of-fame of one entry rejects most candidates: test that first.
+	// make_heap does nothing on one entry, so the result is the same.
+	if((inSizeHOF == 1) && (mEntries.size() == 1) && (mEntries[0].mIndividual->isLess(inIndividual) == false)) {
+		return false;
+	}
+
 	std::make_heap(mEntries.begin(), mEntries.end(), std::greater<HallOfFame::Entry>());
 
 	bool lHOFModified = false;

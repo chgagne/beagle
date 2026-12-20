@@ -37,6 +37,7 @@
 #include <algorithm>
 #include <exception>
 #include <string>
+#include <typeinfo>
 #include <vector>
 #ifdef BEAGLE_HAVE_OPENMP
 #include <omp.h>
@@ -44,6 +45,39 @@
 
 
 using namespace Beagle;
+
+
+namespace
+{
+
+/*!
+ *  \brief Finds the worst entry of a hall-of-fame that the filter of a parallel
+ *    breeding can rely on.
+ *  \param inHoF Hall-of-fame updated by the breeding (may be NULL).
+ *  \param inSize Its target number of entries.
+ *  \param outWorst Set to a worst entry when the function returns true.
+ *  \return True if \p inHoF is of the exact type Beagle::HallOfFame and holds
+ *    exactly \p inSize entries, none NULL; false otherwise (the filter must then
+ *    stay off). Any minimal entry does, Individual::isLess() being a strict
+ *    weak order.
+ */
+bool findFullHallOfFameWorst(const HallOfFame::Handle& inHoF, unsigned int inSize, const Individual*& outWorst)
+{
+	if(inHoF == NULL) return false;
+	const HallOfFame& lHoF = *inHoF;
+	if(typeid(lHoF) != typeid(HallOfFame)) return false;
+	if(lHoF.size() != inSize) return false;
+	const Individual* lWorst = NULL;
+	for(unsigned int i = 0; i < lHoF.size(); ++i) {
+		const Individual* lEntry = lHoF[i].mIndividual.getPointer();
+		if(lEntry == NULL) return false;
+		if((lWorst == NULL) || lEntry->isLess(*lWorst)) lWorst = lEntry;
+	}
+	outWorst = lWorst;
+	return true;
+}
+
+} // namespace
 
 
 /*!
@@ -124,6 +158,14 @@ Individual::Handle EvaluationOp::breed(Individual::Bag&           inBreedingPool
 
 		if(lParallelState == NULL) {
 			updateHallOfFameWithIndividual(*lBredIndividual, ioContext);
+		} else if(mHOFFilter.mOn &&
+		          ((mHOFFilter.mDemeWorst == NULL) || (mHOFFilter.mDemeWorst->isLess(*lBredIndividual) == false)) &&
+		          ((mHOFFilter.mVivaWorst == NULL) || (mHOFFilter.mVivaWorst->isLess(*lBredIndividual) == false))) {
+			// Not better than the worst entry of any hall-of-fame at the start of the
+			// loop, which the replay only raises: it cannot enter (class description).
+			if(mHOFFilter.mMarkers) {
+				lParallelState->mDeferred.push_back(DeferredHallOfFameUpdate{this, Individual::Handle(), lParallelState->mOffspring});
+			}
 		} else {
 			Individual::Handle lRecorded = lBredIndividual;
 			if(inChild.getPointer() != lParallelState->mAlternativeChild) {
@@ -586,13 +628,16 @@ bool EvaluationOp::isBreedParallelSafe() const
 
 
 /*!
- *  \brief Prepares the deme statistics before a parallel breeding.
+ *  \brief Prepares the deme statistics and the hall-of-fame filter before a
+ *    parallel breeding.
  *  \param inNumThreads Number of threads (unused here).
  *  \param ioContext Context of the replacement strategy; its deme handle must be set.
  *
  *  Calls prepareStats() when the deme statistics are missing or still valid, as
  *  the first breed() of the generation does, so that the threads find them
- *  prepared and do not write them. See Beagle::BreederOp::prepareParallelBreeding().
+ *  prepared and do not write them. Then sets up the hall-of-fame filter of the
+ *  loop (mHOFFilter; see "Hall-of-fame updates in a parallel breeding" in the
+ *  class description). See Beagle::BreederOp::prepareParallelBreeding().
  */
 void EvaluationOp::prepareParallelBreeding(unsigned int /*inNumThreads*/, Context& ioContext)
 {
@@ -601,5 +646,53 @@ void EvaluationOp::prepareParallelBreeding(unsigned int /*inNumThreads*/, Contex
 	if((lDeme.getStats() == NULL) || lDeme.getStats()->isValid()) {
 		prepareStats(lDeme, ioContext);
 	}
+
+	mHOFFilter = HallOfFameFilter();
+	if(isHallOfFameUpdateFilterable() == false) return;
+	const unsigned int lDemeSize = mDemeHOFSize->getWrappedValue();
+	const unsigned int lVivaSize = mVivaHOFSize->getWrappedValue();
+	const Individual*  lDemeWorst = NULL;
+	const Individual*  lVivaWorst = NULL;
+	if((lDemeSize > 0) && (findFullHallOfFameWorst(static_cast<const Deme&>(lDeme).getHallOfFame(), lDemeSize, lDemeWorst) == false)) return;
+	if((lVivaSize > 0) && (findFullHallOfFameWorst(ioContext.getVivarium().getHallOfFame(), lVivaSize, lVivaWorst) == false)) return;
+	mHOFFilter.mOn = true;
+	mHOFFilter.mDemeWorst = lDemeWorst;
+	mHOFFilter.mVivaWorst = lVivaWorst;
+	if((lDemeWorst == NULL) && (lVivaWorst == NULL)) return;  // no hall updated: nothing to replay
+	mHOFFilter.mMarkers = (lDemeSize >= 2) || (lVivaSize >= 2) || ioContext.getSystem().getLogger().isLogged(Logger::eVerbose);
+	const Individual* lProbe = lDemeWorst;
+	if((lProbe == NULL) || ((lVivaWorst != NULL) && lVivaWorst->isLess(*lProbe))) lProbe = lVivaWorst;
+	mHOFFilter.mRejectionProbe = const_cast<Individual*>(lProbe);
 	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Clears the hall-of-fame filter at the end of a parallel breeding.
+ *  \param ioContext Context of the replacement strategy (unused here).
+ *
+ *  Releases the rejection probe and the pointers to the entries of the
+ *  halls-of-fame. See Beagle::BreederOp::finishParallelBreeding().
+ */
+void EvaluationOp::finishParallelBreeding(Context& /*ioContext*/)
+{
+	mHOFFilter = HallOfFameFilter();
+}
+
+
+/*!
+ *  \brief Tells whether a parallel breeding may leave out the hall-of-fame
+ *    updates of offspring that cannot enter.
+ *  \return True here.
+ *
+ *  The filter (see "Hall-of-fame updates in a parallel breeding" in the class
+ *  description) assumes the acceptance rule of
+ *  updateHallOfFameWithIndividual() and Beagle::HallOfFame::updateWithIndividual():
+ *  an individual enters a full hall only if the worst entry isLess() than it. A
+ *  subclass that overrides updateHallOfFameWithIndividual() with another rule
+ *  must override this method to return false.
+ */
+bool EvaluationOp::isHallOfFameUpdateFilterable() const
+{
+	return true;
 }

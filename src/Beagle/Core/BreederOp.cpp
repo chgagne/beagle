@@ -122,6 +122,22 @@ void BreederOp::prepareParallelBreeding(unsigned int /*inNumThreads*/, Context& 
 
 
 /*!
+ *  \brief Ends a parallel breeding prepared by prepareParallelBreeding(); does
+ *    nothing here.
+ *  \param ioContext Context of the replacement strategy.
+ *
+ *  Called by Beagle::ReplacementStrategyOp::breedOffspring() on every operator of
+ *  its breeder trees, in the calling thread, after its parallel loop and the
+ *  hall-of-fame updates deferred by the loop, also when the loop or the updates
+ *  threw. An operator releases here the state it set up in
+ *  prepareParallelBreeding() for the loop (Beagle::EvaluationOp clears its
+ *  hall-of-fame filter). It must not throw.
+ */
+void BreederOp::finishParallelBreeding(Context& /*ioContext*/)
+{ }
+
+
+/*!
  *  \brief Tells whether the calling thread is breeding an offspring in the parallel
  *    loop of Beagle::ReplacementStrategyOp::breedOffspring().
  *  \return True inside that loop (false in a serial loop). The System then has

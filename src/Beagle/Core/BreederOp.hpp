@@ -124,6 +124,9 @@ class System;
  *  tree, outside any parallel region, so that an operator can write its shared
  *  state once (Beagle::EvaluationOp prepares the deme statistics, and
  *  Beagle::GP::EvaluationOp sizes the per-thread values of the primitives).
+ *  After the loop and the deferred hall-of-fame updates,
+ *  finishParallelBreeding() is called on the same operators, also when the loop
+ *  threw, so that an operator can release that state.
  *  Inside the parallel loop, isBreedingInParallel() is true on the breeding
  *  thread; Beagle::EvaluationOp then defers its hall-of-fame updates, which the
  *  strategy applies in offspring order after the loop.
@@ -203,17 +206,23 @@ public:
 
 	virtual bool isBreedParallelSafe() const;
 	virtual void prepareParallelBreeding(unsigned int inNumThreads, Context& ioContext);
+	virtual void finishParallelBreeding(Context& ioContext);
 
 protected:
 
 	/*!
 	 *  \brief Hall-of-fame update of an evaluation operator, deferred during a
 	 *    parallel breeding (see Beagle::EvaluationOp::breed()).
+	 *
+	 *  An update without individual is a marker: it stands for an offspring that
+	 *  the hall-of-fame filter of the operator found unable to enter any hall,
+	 *  and is replayed with the operator's rejection probe (see
+	 *  Beagle::EvaluationOp::HallOfFameFilter).
 	 */
 	struct DeferredHallOfFameUpdate
 	{
 		EvaluationOp*      mOperator;    //!< Evaluation operator whose updateHallOfFameWithIndividual() is called.
-		Individual::Handle mIndividual;  //!< Individual evaluated, or a copy of it taken at the evaluation.
+		Individual::Handle mIndividual;  //!< Individual evaluated, or a copy of it taken at the evaluation; NULL for a marker.
 		unsigned int       mOffspring;   //!< Index of the offspring being bred when the individual was evaluated.
 	};
 

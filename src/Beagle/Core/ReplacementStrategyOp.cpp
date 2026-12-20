@@ -47,6 +47,22 @@ using namespace Beagle;
 namespace
 {
 
+// Calls inFunction on the operator of every node of the trees rooted at
+// inRoot and its siblings, depth first.
+template <class Function>
+void forEachBreederOp(const BreederNode* inRoot, Function inFunction)
+{
+	std::vector<const BreederNode*> lStack(1, inRoot);
+	while(lStack.empty() == false) {
+		const BreederNode* lNode = lStack.back();
+		lStack.pop_back();
+		for(; lNode != NULL; lNode = lNode->getNextSibling().getPointer()) {
+			inFunction(*lNode->getBreederOp());
+			if(lNode->getFirstChild() != NULL) lStack.push_back(lNode->getFirstChild().getPointer());
+		}
+	}
+}
+
 // Whether every operator of the trees rooted at inNode and its siblings
 // answers true to isBreedParallelSafe().
 bool isTreeParallelSafe(const BreederNode* inNode)
@@ -291,7 +307,12 @@ bool ReplacementStrategyOp::canBreedInParallel([[maybe_unused]] unsigned int inC
  *  - the evaluation operators do not update the halls-of-fame in the loop: each
  *    update is recorded with its offspring index, and they are applied after the
  *    loop, in offspring order (and in call order within an offspring), with
- *    \p ioContext, which is the sequence of updates of a serial loop;
+ *    \p ioContext, which is the sequence of updates of a serial loop (an
+ *    offspring that the hall-of-fame filter of Beagle::EvaluationOp found
+ *    unable to enter is not recorded, or is replayed as a marker with the
+ *    operator's rejection probe: the updates have the same effect);
+ *  - after the loop and these updates, Beagle::BreederOp::finishParallelBreeding()
+ *    is called on every operator of the trees, also when an exception is passed on;
  *  - the evaluations counted in each thread's context are added to the four
  *    counters of \p ioContext, and its individual handle and index are set to
  *    those the last offspring left in its thread's context;
@@ -313,15 +334,12 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 		const int      lNumThreads = lOpenMP->getMaxNumThreads();
 
 		// Shared state that the operators would write at their first breed().
-		std::vector<const BreederNode*> lStack(1, getRootNode().getPointer());
-		while(lStack.empty() == false) {
-			const BreederNode* lNode = lStack.back();
-			lStack.pop_back();
-			for(; lNode != NULL; lNode = lNode->getNextSibling().getPointer()) {
-				lNode->getBreederOp()->prepareParallelBreeding((unsigned int)lNumThreads, ioContext);
-				if(lNode->getFirstChild() != NULL) lStack.push_back(lNode->getFirstChild().getPointer());
-			}
-		}
+		forEachBreederOp(getRootNode().getPointer(), [&](BreederOp& ioOp) {
+			ioOp.prepareParallelBreeding((unsigned int)lNumThreads, ioContext);
+		});
+		const auto lFinish = [&]() {
+			forEachBreederOp(getRootNode().getPointer(), [&](BreederOp& ioOp) { ioOp.finishParallelBreeding(ioContext); });
+		};
 
 		const Factory&         lFactory = ioContext.getSystem().getFactory();
 		Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getConceptAllocator("Context"));
@@ -382,7 +400,10 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 			BreederOp::setBreedState(NULL);
 		}
 		BreederOp::setBreedState(lCallerState);
-		if(lException) std::rethrow_exception(lException);
+		if(lException) {
+			lFinish();
+			std::rethrow_exception(lException);
+		}
 
 		// Evaluation counters: each thread's context started from those of ioContext.
 		const unsigned int lProcessedDeme = ioContext.getProcessedDeme();
@@ -408,9 +429,18 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 		                 [](const BreederOp::DeferredHallOfFameUpdate& inLeft, const BreederOp::DeferredHallOfFameUpdate& inRight) {
 							 return inLeft.mOffspring < inRight.mOffspring;
 						 });
-		for(BreederOp::DeferredHallOfFameUpdate& lUpdate : lDeferred) {
-			lUpdate.mOperator->updateHallOfFameWithIndividual(*lUpdate.mIndividual, ioContext);
+		// A marker (no individual) stands for an offspring that could not enter:
+		// offering the operator's rejection probe makes the same rejected update.
+		try {
+			for(BreederOp::DeferredHallOfFameUpdate& lUpdate : lDeferred) {
+				Individual& lIndividual = (lUpdate.mIndividual != NULL) ? *lUpdate.mIndividual : *lUpdate.mOperator->mHOFFilter.mRejectionProbe;
+				lUpdate.mOperator->updateHallOfFameWithIndividual(lIndividual, ioContext);
+			}
+		} catch(...) {
+			lFinish();
+			throw;
 		}
+		lFinish();
 
 		ioOffspring.insert(ioOffspring.end(), lBred.begin(), lBred.end());
 		return;

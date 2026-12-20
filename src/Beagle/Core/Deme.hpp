@@ -154,7 +154,8 @@ public:
 	{
 		Beagle_StackTraceBeginM();
 		static const HallOfFame::Handle lNull;
-		MemberMap::const_iterator       lIterMap = mMemberMap.find("HallOfFame");
+		static const std::string        lKey("HallOfFame");
+		MemberMap::const_iterator       lIterMap = mMemberMap.find(lKey);
 		return (lIterMap == mMemberMap.end()) ? lNull : castHandleT<HallOfFame>(lIterMap->second);
 		Beagle_StackTraceEndM();
 	}
@@ -166,7 +167,8 @@ public:
 	inline HallOfFame::Handle getHallOfFame()
 	{
 		Beagle_StackTraceBeginM();
-		MemberMap::const_iterator lIterMap = mMemberMap.find("HallOfFame");
+		static const std::string  lKey("HallOfFame");
+		MemberMap::const_iterator lIterMap = mMemberMap.find(lKey);
 		return (lIterMap == mMemberMap.end()) ? NULL : castHandleT<HallOfFame>(lIterMap->second);
 		Beagle_StackTraceEndM();
 	}
@@ -210,7 +212,8 @@ public:
 	{
 		Beagle_StackTraceBeginM();
 		static const Stats::Handle lNull;
-		MemberMap::const_iterator  lIterMap = mMemberMap.find("Stats");
+		static const std::string   lKey("Stats");
+		MemberMap::const_iterator  lIterMap = mMemberMap.find(lKey);
 		return (lIterMap == mMemberMap.end()) ? lNull : castHandleT<Stats>(lIterMap->second);
 		Beagle_StackTraceEndM();
 	}
@@ -222,7 +225,8 @@ public:
 	inline Stats::Handle getStats()
 	{
 		Beagle_StackTraceBeginM();
-		MemberMap::iterator lIterMap = mMemberMap.find("Stats");
+		static const std::string lKey("Stats");
+		MemberMap::iterator      lIterMap = mMemberMap.find(lKey);
 		return (lIterMap == mMemberMap.end()) ? NULL : castHandleT<Stats>(lIterMap->second);
 		Beagle_StackTraceEndM();
 	}
