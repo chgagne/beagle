@@ -68,7 +68,9 @@
 #include "Beagle/config.hpp"
 
 #include <cstdlib>
+#include <charconv>
 #include <cstdio>
+#include <system_error>
 #include <cmath>
 
 #include <string>
@@ -300,13 +302,16 @@ inline double round(double inValue)
  *  \param  inInteger Integer to write.
  *  \return Decimal text of \p inInteger, with a leading '-' if negative.
  *  \ingroup Utils
+ *
+ *  Written with std::to_chars since 4.1.0 (before, with a std::ostringstream):
+ *  the same text, without the stream, and independent of the locale (a global
+ *  C++ locale with digit grouping no longer inserts separators).
  */
 inline std::string int2str(long inInteger)
 {
-	std::ostringstream lStringOS;
-	lStringOS << inInteger;
-	const std::string lStr = lStringOS.str();
-	return lStr;
+	char                       lBuffer[32];
+	const std::to_chars_result lResult = std::to_chars(lBuffer, lBuffer + sizeof(lBuffer), inInteger);
+	return std::string(lBuffer, lResult.ptr);
 }
 
 
@@ -332,13 +337,14 @@ inline long str2int(const std::string& inString)
  *  \param  inInteger Integer to write.
  *  \return Decimal text of \p inInteger.
  *  \ingroup Utils
+ *
+ *  Written with std::to_chars since 4.1.0, as int2str().
  */
 inline std::string uint2str(unsigned long inInteger)
 {
-	std::ostringstream lStringOS;
-	lStringOS << inInteger;
-	const std::string lStr = lStringOS.str();
-	return lStr;
+	char                       lBuffer[32];
+	const std::to_chars_result lResult = std::to_chars(lBuffer, lBuffer + sizeof(lBuffer), inInteger);
+	return std::string(lBuffer, lResult.ptr);
 }
 
 
@@ -372,22 +378,35 @@ inline unsigned long str2uint(const std::string& inString)
  *  read back (milestones, fitness, data sets) must be written with
  *  std::numeric_limits<double>::max_digits10 (17) digits, the fewest that give back
  *  the same double.
+ *
+ *  Since 4.1.0 the text is made with `snprintf("%.*g")`, the route std::ostream
+ *  takes in both standard libraries, so it is the text of 4.0.0 (written with a
+ *  std::ostringstream) when the global C++ locale is the classic one, the
+ *  default. When the C library's locale writes another decimal point, or the
+ *  text does not fit in 512 characters, the std::ostringstream of 4.0.0 is used.
  */
 inline std::string dbl2str(double inDouble, unsigned int inPrecision = 12)
 {
+	if(isNaN(inDouble)) return std::string("nan");
+	if(isInfinity(inDouble)) return std::string((inDouble < 0.) ? "-inf" : "inf");
+	// The C library's %.*g, which libc++ and libstdc++ both use for std::ostream in
+	// the default floating-point format: the same text, without the stream.
+	// (std::to_chars is not used: on macOS, printf keeps a trailing zero on exact
+	// ties, "5.0e+03" for 5050 at precision 2, where std::to_chars writes "5e+03".)
+	char      lBuffer[512];
+	const int lSize = std::snprintf(lBuffer, sizeof(lBuffer), "%.*g", int(inPrecision), inDouble);
+	bool      lPlain = (lSize > 0) && (lSize < int(sizeof(lBuffer)));
+	// A C locale (setlocale) whose decimal point is not '.' gives another text:
+	// the stream, which follows the global C++ locale as before 4.1.0, writes it.
+	for(int i = 0; lPlain && (i < lSize); ++i) {
+		const char lChar = lBuffer[i];
+		lPlain = ((lChar >= '0') && (lChar <= '9')) || (lChar == '.') || (lChar == '-') || (lChar == '+') || (lChar == 'e');
+	}
+	if(lPlain) return std::string(lBuffer, std::string::size_type(lSize));
 	std::ostringstream lStringOS;
 	lStringOS.precision(inPrecision);
-	if(isNaN(inDouble))
-		lStringOS << "nan";
-	else if(isInfinity(inDouble)) {
-		if(inDouble < 0.)
-			lStringOS << "-inf";
-		else
-			lStringOS << "inf";
-	} else
-		lStringOS << inDouble;
-	const std::string lStr = lStringOS.str();
-	return lStr;
+	lStringOS << inDouble;
+	return lStringOS.str();
 }
 
 
