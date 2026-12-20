@@ -72,9 +72,9 @@ MutationOp::MutationOp(std::string inMutationPbName, std::string inName) :
  *  was changed, its fitness is invalidated and, with a History component, the
  *  mutation is traced.
  */
-Individual::Handle MutationOp::breed(Individual::Bag&    inBreedingPool,
-                                     BreederNode::Handle inChild,
-                                     Context&            ioContext)
+Individual::Handle MutationOp::breed(Individual::Bag&           inBreedingPool,
+                                     const BreederNode::Handle& inChild,
+                                     Context&                   ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);

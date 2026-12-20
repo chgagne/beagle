@@ -176,10 +176,14 @@ public:
 	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \return Root node of the first breeder tree (its siblings are the other
-	 *    alternatives), or a null handle if no tree is set.
+	 *  \brief Returns the root node of the breeder trees.
+	 *  \return Reference to the handle of the root node of the first breeder
+	 *    tree (its siblings are the other alternatives), a null handle if no tree
+	 *    is set; valid until setRootNode() or readWithSystem() replaces it. A
+	 *    reference rather than a copy, so that the breeding threads do not write
+	 *    the node's reference count.
 	 */
-	inline BreederNode::Handle getRootNode() const
+	inline const BreederNode::Handle& getRootNode() const
 	{
 		Beagle_StackTraceBeginM();
 		return mBreederRoot;

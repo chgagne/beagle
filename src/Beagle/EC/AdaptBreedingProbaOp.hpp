@@ -167,12 +167,12 @@ public:
 	virtual ~AdaptBreedingProbaOp()
 	{ }
 
-	virtual Beagle::Individual::Handle breed(Beagle::Individual::Bag&    inBreedingPool,
-	                                         Beagle::BreederNode::Handle inChild,
-	                                         Beagle::Context&            ioContext);
-	virtual double                     getBreedingProba(Beagle::BreederNode::Handle inChild);
-	virtual void                       operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
-	virtual void                       registerParams(Beagle::System& ioSystem);
+	virtual Beagle::Individual::Handle breed(Beagle::Individual::Bag&           inBreedingPool,
+	                                         const Beagle::BreederNode::Handle& inChild,
+	                                         Beagle::Context&                   ioContext) override;
+	virtual double                     getBreedingProba(Beagle::BreederNode::Handle inChild) override;
+	virtual void                       operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext) override;
+	virtual void                       registerParams(Beagle::System& ioSystem) override;
 
 protected:
 

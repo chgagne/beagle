@@ -145,13 +145,17 @@ public:
 
 	/*!
 	 *  \brief Returns the deme's hall-of-fame, the member named `HallOfFame`.
-	 *  \return Handle to the hall-of-fame, a NULL handle if the deme has none.
+	 *  \return Reference to the deme's handle to the hall-of-fame, or to a NULL
+	 *    handle if the deme has none; valid until the member is removed or
+	 *    replaced. A reference rather than a copy, so that the breeding threads
+	 *    that read it do not write its reference count.
 	 */
-	inline const HallOfFame::Handle getHallOfFame() const
+	inline const HallOfFame::Handle& getHallOfFame() const
 	{
 		Beagle_StackTraceBeginM();
-		MemberMap::const_iterator lIterMap = mMemberMap.find("HallOfFame");
-		return (lIterMap == mMemberMap.end()) ? NULL : castHandleT<HallOfFame>(lIterMap->second);
+		static const HallOfFame::Handle lNull;
+		MemberMap::const_iterator       lIterMap = mMemberMap.find("HallOfFame");
+		return (lIterMap == mMemberMap.end()) ? lNull : castHandleT<HallOfFame>(lIterMap->second);
 		Beagle_StackTraceEndM();
 	}
 
@@ -197,13 +201,17 @@ public:
 
 	/*!
 	 *  \brief Returns the deme's statistics, the member named `Stats`.
-	 *  \return Handle to the statistics, a NULL handle if the deme has none.
+	 *  \return Reference to the deme's handle to the statistics, or to a NULL
+	 *    handle if the deme has none; valid until the member is removed or
+	 *    replaced. A reference rather than a copy, so that the breeding threads
+	 *    that read it do not write its reference count.
 	 */
-	inline const Stats::Handle getStats() const
+	inline const Stats::Handle& getStats() const
 	{
 		Beagle_StackTraceBeginM();
-		MemberMap::const_iterator lIterMap = mMemberMap.find("Stats");
-		return (lIterMap == mMemberMap.end()) ? NULL : castHandleT<Stats>(lIterMap->second);
+		static const Stats::Handle lNull;
+		MemberMap::const_iterator  lIterMap = mMemberMap.find("Stats");
+		return (lIterMap == mMemberMap.end()) ? lNull : castHandleT<Stats>(lIterMap->second);
 		Beagle_StackTraceEndM();
 	}
 

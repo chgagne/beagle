@@ -172,15 +172,15 @@ public:
 	 */
 	virtual Fitness::Handle evaluate(Individual& inIndividual, Context& ioContext) = 0;
 
-	virtual Individual::Handle breed(Individual::Bag&    inBreedingPool,
-	                                 BreederNode::Handle inChild,
-	                                 Context&            ioContext);
-	virtual double             getBreedingProba(BreederNode::Handle inChild);
-	virtual void               registerParams(System& ioSystem);
-	virtual void               operate(Deme& ioDeme, Context& ioContext);
+	virtual Individual::Handle breed(Individual::Bag&           inBreedingPool,
+	                                 const BreederNode::Handle& inChild,
+	                                 Context&                   ioContext) override;
+	virtual double             getBreedingProba(BreederNode::Handle inChild) override;
+	virtual void               registerParams(System& ioSystem) override;
+	virtual void               operate(Deme& ioDeme, Context& ioContext) override;
 	virtual Fitness::Handle    test(Individual::Handle inIndividual, System::Handle ioSystem);
-	virtual bool               isBreedParallelSafe() const;
-	virtual void               prepareParallelBreeding(unsigned int inNumThreads, Context& ioContext);
+	virtual bool               isBreedParallelSafe() const override;
+	virtual void               prepareParallelBreeding(unsigned int inNumThreads, Context& ioContext) override;
 
 protected:
 

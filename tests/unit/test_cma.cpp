@@ -379,7 +379,7 @@ public:
 	IdleBreederOp() :
 		Beagle::BreederOp("IdleBreederOp")
 	{ }
-	Beagle::Individual::Handle breed(Beagle::Individual::Bag&, Beagle::BreederNode::Handle, Beagle::Context&) override
+	Beagle::Individual::Handle breed(Beagle::Individual::Bag&, const Beagle::BreederNode::Handle&, Beagle::Context&) override
 	{
 		return NULL;
 	}

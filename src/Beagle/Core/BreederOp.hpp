@@ -172,10 +172,16 @@ public:
 	 *    handle and index.
 	 *  \return The bred individual, which the replacement strategy puts in the new
 	 *    deme.
+	 *
+	 *  The child node is passed by const reference (since 4.1.0; 4.0.0 passed the
+	 *  handle by value), so that walking the tree from several breeding threads
+	 *  writes no reference count. Mark an override `override`: one written with
+	 *  the 4.0.0 signature still compiles, but hides this method instead of
+	 *  overriding it, and is never called by the breeder tree.
 	 */
-	virtual Individual::Handle breed(Individual::Bag&    inBreedingPool,
-	                                 BreederNode::Handle inChild,
-	                                 Context&            ioContext) = 0;
+	virtual Individual::Handle breed(Individual::Bag&           inBreedingPool,
+	                                 const BreederNode::Handle& inChild,
+	                                 Context&                   ioContext) = 0;
 
 	/*!
 	 *  \brief Returns the weight of this operator when its node is chosen among the

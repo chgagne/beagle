@@ -75,7 +75,7 @@ SelectionOp::SelectionOp(std::string inReproProbaName, std::string inName) :
  *  action "selection". The copy keeps the fitness of the original, valid or not.
  */
 Individual::Handle SelectionOp::breed(Individual::Bag& inBreedingPool,
-                                      BreederNode::Handle /*inChild*/,
+                                      const BreederNode::Handle& /*inChild*/,
                                       Context& ioContext)
 {
 	Beagle_StackTraceBeginM();

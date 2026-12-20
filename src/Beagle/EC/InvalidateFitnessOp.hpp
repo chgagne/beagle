@@ -99,12 +99,12 @@ public:
 	virtual ~InvalidateFitnessOp()
 	{ }
 
-	virtual Beagle::Individual::Handle breed(Beagle::Individual::Bag&    inBreedingPool,
-	                                         Beagle::BreederNode::Handle inChild,
-	                                         Beagle::Context&            ioContext);
-	virtual double                     getBreedingProba(Beagle::BreederNode::Handle inChild);
-	virtual bool                       isBreedParallelSafe() const;
-	virtual void                       operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
+	virtual Beagle::Individual::Handle breed(Beagle::Individual::Bag&           inBreedingPool,
+	                                         const Beagle::BreederNode::Handle& inChild,
+	                                         Beagle::Context&                   ioContext) override;
+	virtual double                     getBreedingProba(Beagle::BreederNode::Handle inChild) override;
+	virtual bool                       isBreedParallelSafe() const override;
+	virtual void                       operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext) override;
 };
 
 }

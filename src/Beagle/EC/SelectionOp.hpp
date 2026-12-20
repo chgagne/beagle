@@ -181,15 +181,15 @@ public:
 
 	void convertToList(unsigned int inN, std::vector<unsigned int>& ioSelections);
 
-	virtual Individual::Handle breed(Beagle::Individual::Bag&    inBreedingPool,
-	                                 Beagle::BreederNode::Handle inChild,
-	                                 Beagle::Context&            ioContext);
-	virtual double             getBreedingProba(Beagle::BreederNode::Handle inChild);
-	virtual bool               isBreedParallelSafe() const;
-	virtual void               registerParams(Beagle::System& ioSystem);
-	virtual void               operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
-	virtual void               readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+	virtual Individual::Handle breed(Beagle::Individual::Bag&           inBreedingPool,
+	                                 const Beagle::BreederNode::Handle& inChild,
+	                                 Beagle::Context&                   ioContext) override;
+	virtual double             getBreedingProba(Beagle::BreederNode::Handle inChild) override;
+	virtual bool               isBreedParallelSafe() const override;
+	virtual void               registerParams(Beagle::System& ioSystem) override;
+	virtual void               operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext) override;
+	virtual void               readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem) override;
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const override;
 
 protected:
 

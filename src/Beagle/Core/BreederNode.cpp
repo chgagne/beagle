@@ -39,6 +39,19 @@ using namespace Beagle;
 
 
 /*!
+ *  \brief  Returns the breeder operator of this node.
+ *  \return Pointer to the operator, owned by the node; NULL if none is set. A
+ *    plain pointer rather than a handle copy, so that walking the tree from
+ *    several breeding threads does not write the operator's reference count.
+ *    It stays valid while the node holds the operator.
+ */
+BreederOp* BreederNode::getBreederOp() const
+{
+	return const_cast<BreederOp*>(mBreederOp.getPointer());
+}
+
+
+/*!
  *  \brief Constructs a breeder node.
  *  \param inBreederOp Operator of the node, or NULL.
  *  \param inFirstChild First child, or NULL for a leaf.

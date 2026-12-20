@@ -352,7 +352,7 @@ Fitness::Handle Master::DistribEvalOp::evaluate(Individual& inIndividual, Contex
  *  \throw  Beagle::InternalException This method is undefined.
  */
 Individual::Handle Master::DistribEvalOp::breed(Individual::Bag& inBreedingPool,
-                                                BreederNode::Handle inChild,
+                                                const BreederNode::Handle& inChild,
                                                 Context& ioContext)
 {
 	Beagle_StackTraceBeginM();

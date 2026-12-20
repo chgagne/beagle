@@ -89,7 +89,7 @@ public:
 
 	virtual Fitness::Handle    evaluate(Individual& inIndividual, Context& ioContext);
 	virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
-	                                 BreederNode::Handle inChild,
+	                                 const BreederNode::Handle& inChild,
 	                                 Context& ioContext);
 	virtual float              getBreedingProba(BreederNode::Handle inChild);
 	virtual Fitness::Handle    test(Individual::Handle inIndividual, System::Handle ioSystem);

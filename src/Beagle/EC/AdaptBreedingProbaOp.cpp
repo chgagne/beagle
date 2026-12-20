@@ -159,9 +159,9 @@ void AdaptBreedingProbaOp::registerParams(System& ioSystem)
  *  choice is logged at the verbose level, the new probabilities at the detailed
  *  level.
  */
-Individual::Handle AdaptBreedingProbaOp::breed(Individual::Bag&    inBreedingPool,
-                                               BreederNode::Handle inChild,
-                                               Context&            ioContext)
+Individual::Handle AdaptBreedingProbaOp::breed(Individual::Bag&           inBreedingPool,
+                                               const BreederNode::Handle& inChild,
+                                               Context&                   ioContext)
 {
 	Beagle_StackTraceBeginM();
 

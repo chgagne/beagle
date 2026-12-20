@@ -67,7 +67,7 @@ InitializationOp::InitializationOp(std::string inReproProbaName, std::string inN
  *  component, traces the action `initialization`. Seeds are not used.
  */
 Individual::Handle InitializationOp::breed(Individual::Bag& /*inBreedingPool*/,
-                                           BreederNode::Handle /*inChild*/,
+                                           const BreederNode::Handle& /*inChild*/,
                                            Context& ioContext)
 {
 	Beagle_StackTraceBeginM();

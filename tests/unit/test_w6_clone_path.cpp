@@ -27,7 +27,7 @@
  */
 
 // The copy path of 4.1.0 (wave 6, group A): the allocator lookup cache of
-// Factory::findAllocator(), the breeding states of the serial loops.
+// Factory::findAllocator(), the breeder interface without handle copies.
 
 #include "doctest.h"
 
@@ -37,6 +37,7 @@
 
 #include <string>
 #include <thread>
+#include <type_traits>
 #include <vector>
 
 namespace
@@ -137,9 +138,9 @@ TEST_CASE("W6: findAllocator keys on the factory and on the name, not on the add
 
 TEST_CASE("W6: a factory built at the address of a destroyed one does not reuse its cached lookups")
 {
-	static const std::string  lName("W6Reborn");
-	Beagle::Allocator::Handle lFirst = newAllocator();
-	Beagle::Allocator::Handle lSecond = newAllocator();
+	static const std::string               lName("W6Reborn");
+	Beagle::Allocator::Handle              lFirst = newAllocator();
+	Beagle::Allocator::Handle              lSecond = newAllocator();
 	alignas(Beagle::Factory) unsigned char lStorage[sizeof(Beagle::Factory)];
 	Beagle::Factory*                       lFactory = new(lStorage) Beagle::Factory;
 	lFactory->insertAllocator(lName, lFirst);
@@ -184,4 +185,30 @@ TEST_CASE("W6: the types of the library return their name as a string that outli
 	CHECK(&lIndividual.getType() == &Beagle::Individual().getType());
 	CHECK(&lFitness.getType() == &Beagle::EC::FitnessSimple().getType());
 	CHECK(&lBits.getType() == &Beagle::BitStr::BitString().getType());
+}
+
+// 4.1.0 changed the signature of BreederOp::breed(): the child node is passed by
+// const reference. A user override with the 4.0.0 signature (by value) would
+// hide the method instead of overriding it; `override` makes that an error.
+static_assert(std::is_same<decltype(&Beagle::BreederOp::breed),
+                           Beagle::Individual::Handle (Beagle::BreederOp::*)(Beagle::Individual::Bag&,
+                                                                             const Beagle::BreederNode::Handle&,
+                                                                             Beagle::Context&)>::value,
+              "BreederOp::breed takes the child node by const reference");
+
+TEST_CASE("W6: the breeder tree accessors give the node's own operator and handles")
+{
+	Beagle::BreederNode::Handle lRoot = new Beagle::BreederNode(new Beagle::EC::SelectTournamentOp);
+	Beagle::BreederNode::Handle lChild = new Beagle::BreederNode(new Beagle::EC::SelectRandomOp);
+	Beagle::BreederNode::Handle lSibling = new Beagle::BreederNode;
+	lRoot->setFirstChild(lChild);
+	lRoot->setNextSibling(lSibling);
+	const unsigned int lCount = lChild->getRefCounter();
+	CHECK(dynamic_cast<Beagle::EC::SelectTournamentOp*>(lRoot->getBreederOp()) != nullptr);
+	CHECK(lSibling->getBreederOp() == nullptr);
+	CHECK(&lRoot->getFirstChild() == &lRoot->getFirstChild());
+	CHECK(lRoot->getFirstChild().getPointer() == lChild.getPointer());
+	CHECK(lRoot->getNextSibling().getPointer() == lSibling.getPointer());
+	CHECK(lChild->getRefCounter() == lCount);  // no handle copy
+	CHECK(lChild->getFirstChild().getPointer() == nullptr);
 }

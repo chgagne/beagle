@@ -80,19 +80,21 @@ EvaluationOp::EvaluationOp(std::string inName) :
  *  is the offspring itself, which nothing changes before the update; deeper in
  *  the tree, an operator above it may still change it, so a copy is recorded.
  */
-Individual::Handle EvaluationOp::breed(Individual::Bag&    inBreedingPool,
-                                       BreederNode::Handle inChild,
-                                       Context&            ioContext)
+Individual::Handle EvaluationOp::breed(Individual::Bag&           inBreedingPool,
+                                       const BreederNode::Handle& inChild,
+                                       Context&                   ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);
 
-	Deme& lDeme = *ioContext.getDemeHandle();
-	if((lDeme.getStats() == NULL) || lDeme.getStats()->isValid()) {
+	// The deme and its statistics are shared by all breeding threads: they are
+	// read through references, so that their reference counts are not written.
+	Deme&                lDeme = ioContext.getDeme();
+	const Stats::Handle& lStats = static_cast<const Deme&>(lDeme).getStats();
+	if((lStats == NULL) || lStats->isValid()) {
 		prepareStats(lDeme, ioContext);
 	}
 
-	Beagle_NonNullPointerAssertM(inChild);
 	Beagle_NonNullPointerAssertM(inChild->getBreederOp());
 	Individual::Handle lBredIndividual =
 		inChild->getBreederOp()->breed(inBreedingPool, inChild->getFirstChild(), ioContext);

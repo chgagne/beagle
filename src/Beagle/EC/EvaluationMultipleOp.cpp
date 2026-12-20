@@ -81,7 +81,7 @@ EvaluationMultipleOp::EvaluationMultipleOp(unsigned int inIndisPerCase,
  *  \throw Beagle::InternalException Always (undefined method).
  */
 Individual::Handle EvaluationMultipleOp::breed(Individual::Bag&,
-                                               BreederNode::Handle,
+                                               const BreederNode::Handle&,
                                                Context&)
 {
 	Beagle_StackTraceBeginM();

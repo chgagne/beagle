@@ -72,9 +72,9 @@ CrossoverOp::CrossoverOp(std::string inMatingPbName, std::string inName) :
  *  mate() is called whenever both children return an individual; the mating
  *  probability is not drawn here (see the class description).
  */
-Individual::Handle CrossoverOp::breed(Individual::Bag&    inBreedingPool,
-                                      BreederNode::Handle inChild,
-                                      Context&            ioContext)
+Individual::Handle CrossoverOp::breed(Individual::Bag&           inBreedingPool,
+                                      const BreederNode::Handle& inChild,
+                                      Context&                   ioContext)
 {
 	Beagle_StackTraceBeginM();
 

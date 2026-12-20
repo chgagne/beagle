@@ -170,9 +170,9 @@ void ES::AdaptOneFifthRuleOp::registerParams(System& ioSystem)
  *  description. Logs each success or failure at the verbose level and each
  *  adaptation at the detailed level.
  */
-Individual::Handle ES::AdaptOneFifthRuleOp::breed(Individual::Bag&    inBreedingPool,
-                                                  BreederNode::Handle inChild,
-                                                  Context&            ioContext)
+Individual::Handle ES::AdaptOneFifthRuleOp::breed(Individual::Bag&           inBreedingPool,
+                                                  const BreederNode::Handle& inChild,
+                                                  Context&                   ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);

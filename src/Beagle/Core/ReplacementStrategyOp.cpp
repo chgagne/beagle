@@ -132,7 +132,7 @@ void ReplacementStrategyOp::registerParams(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 
-	if(getRootNode() != NULL) getRootNode()->registerParams(ioSystem);
+	if(mBreederRoot != NULL) mBreederRoot->registerParams(ioSystem);
 
 	Beagle_StackTraceEndM();
 }
@@ -149,7 +149,7 @@ void ReplacementStrategyOp::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 
-	if(getRootNode() != NULL) getRootNode()->init(ioSystem);
+	if(mBreederRoot != NULL) mBreederRoot->init(ioSystem);
 
 	Beagle_StackTraceEndM();
 }
@@ -355,10 +355,12 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 				try {
 					lState.mOffspring = (unsigned int)i;
 					lState.mScratchDepth = 0;
-					unsigned int        lIndexBreeder = inRoulette.select(ioContext.getSystem().getRandomizer());
-					BreederNode::Handle lSelectedBreeder = getRootNode();
+					// Plain pointers: the nodes are shared by all threads, and copying
+					// their handles would write their reference counts.
+					unsigned int       lIndexBreeder = inRoulette.select(ioContext.getSystem().getRandomizer());
+					const BreederNode* lSelectedBreeder = getRootNode().getPointer();
 					for(unsigned int j = 0; j < lIndexBreeder; ++j)
-						lSelectedBreeder = lSelectedBreeder->getNextSibling();
+						lSelectedBreeder = lSelectedBreeder->getNextSibling().getPointer();
 					Beagle_NonNullPointerAssertM(lSelectedBreeder);
 					Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
 					lState.mAlternativeChild = lSelectedBreeder->getFirstChild().getPointer();
@@ -418,10 +420,10 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 	BreederOp::SerialBreedScope lScope(ioContext.getSystem());
 	for(unsigned int i = 0; i < inCount; ++i) {
 		lScope.nextOffspring();
-		unsigned int        lIndexBreeder = inRoulette.select(ioContext.getSystem().getRandomizer());
-		BreederNode::Handle lSelectedBreeder = getRootNode();
+		unsigned int       lIndexBreeder = inRoulette.select(ioContext.getSystem().getRandomizer());
+		const BreederNode* lSelectedBreeder = getRootNode().getPointer();
 		for(unsigned int j = 0; j < lIndexBreeder; ++j)
-			lSelectedBreeder = lSelectedBreeder->getNextSibling();
+			lSelectedBreeder = lSelectedBreeder->getNextSibling().getPointer();
 		Beagle_NonNullPointerAssertM(lSelectedBreeder);
 		Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
 		Individual::Handle lBredIndiv =
