@@ -177,9 +177,9 @@ void GP::EvaluationOp::prepareParallelBreeding(unsigned int inNumThreads, Beagle
  *  of the replaced sets. Sets replaced between evaluations (a milestone
  *  restart, for example) are found again.
  */
-void GP::EvaluationOp::setValue(std::string   inName,
-                                const Object& inValue,
-                                GP::Context&  ioContext) const
+void GP::EvaluationOp::setValue(const std::string& inName,
+                                const Object&      inValue,
+                                GP::Context&       ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	const std::vector<GP::Primitive*>* lPrimitives = ioContext.findPrimitives(inName);

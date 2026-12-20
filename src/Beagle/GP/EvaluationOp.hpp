@@ -51,6 +51,7 @@
 #include "Beagle/GP/Individual.hpp"
 #include "Beagle/GP/Context.hpp"
 #include "Beagle/GP/Datum.hpp"
+#include "Beagle/GP/Primitive.hpp"
 
 
 namespace Beagle
@@ -132,7 +133,47 @@ public:
 	virtual void            operate(Deme& ioDeme, Beagle::Context& ioContext);
 	virtual void            setNumberOfThreads(unsigned int inCount);
 	virtual void            prepareParallelBreeding(unsigned int inNumThreads, Beagle::Context& ioContext);
-	void                    setValue(std::string inName, const Object& inValue, GP::Context& ioContext) const;
+
+	void setValue(const std::string& inName, const Object& inValue, GP::Context& ioContext) const;
+
+	/*!
+	 *  \brief Resolves an input variable once, for the evaluation in progress.
+	 *  \param inName Name of the primitives (for example `X`).
+	 *  \param ioContext Context of the evaluation.
+	 *  \return The slot to give to setValue(const GP::InputSlot&, const Object&, GP::Context&),
+	 *    valid in this evaluation only: bind again at each evaluation (see
+	 *    Beagle::GP::InputSlot).
+	 *  \throw Beagle::RunTimeException If no primitive set holds \p inName.
+	 *
+	 *  Since 4.1.0. Calls Beagle::GP::Context::bindInput().
+	 */
+	inline GP::InputSlot bindInput(const std::string& inName, GP::Context& ioContext) const
+	{
+		return ioContext.bindInput(inName);
+	}
+
+	/*!
+	 *  \brief Sets the value of the primitives of a bound input.
+	 *  \param inSlot Slot returned by bindInput() with the same context, in the same
+	 *    evaluation.
+	 *  \param inValue New value, passed to Beagle::GP::Primitive::setInputValue(); its
+	 *    type must be the one the primitives hold.
+	 *  \param ioContext Context of the evaluation; its thread index selects the
+	 *    thread's value of a Beagle::GP::TokenT, as for setValue() by name.
+	 *  \throw Beagle::RunTimeException In a Debug build, if \p inSlot was not bound
+	 *    by \p ioContext in its current evaluation (Beagle::GP::Context::checkInputSlot()).
+	 *
+	 *  Since 4.1.0. Same effect as setValue() by name, without the lookup of the
+	 *  name; no log message is written.
+	 */
+	inline void setValue(const GP::InputSlot& inSlot, const Object& inValue, GP::Context& ioContext) const
+	{
+#ifndef BEAGLE_NDEBUG
+		ioContext.checkInputSlot(inSlot);
+#endif // BEAGLE_NDEBUG
+		const std::vector<GP::Primitive*>& lPrimitives = inSlot.getPrimitives();
+		for(std::size_t i = 0; i < lPrimitives.size(); ++i) lPrimitives[i]->setInputValue(inValue, ioContext);
+	}
 
 	/*!
 	 *  \brief Computes the fitness of a GP individual; defined by the application.

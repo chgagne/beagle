@@ -103,14 +103,16 @@ void ParityEvalOp::init(System& ioSystem)
  *  \return A new Beagle::EC::FitnessSimple holding the number of right outputs
  *    divided by ParitySizeM, between 0 and 1.
  *  \throw Beagle::RunTimeException If an input token IN0 to IN3 is not in the
- *    primitive sets (from setValue()), for example when a configuration file
+ *    primitive sets (from bindInput()), for example when a configuration file
  *    leaves it out of every set.
  */
 Fitness::Handle ParityEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 {
+	GP::InputSlot lSlots[ParityFanInM];
+	for(unsigned int j = 0; j < ParityFanInM; j++) lSlots[j] = bindInput(mInputNames[j], ioContext);
 	unsigned int lGood = 0;
 	for(unsigned int i = 0; i < ParitySizeM; i++) {
-		for(unsigned int j = 0; j < ParityFanInM; j++) setValue(mInputNames[j], mInputs[i][j], ioContext);
+		for(unsigned int j = 0; j < ParityFanInM; j++) setValue(lSlots[j], mInputs[i][j], ioContext);
 		Bool lResult;
 		inIndividual.run(lResult, ioContext);
 		if(lResult.getWrappedValue() == mOutputs[i].getWrappedValue()) lGood++;

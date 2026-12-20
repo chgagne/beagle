@@ -71,6 +71,90 @@ namespace GP
 {
 
 class EvaluationOp;
+class Primitive;
+
+
+/*!
+ *  \class InputSlot Beagle/GP/Context.hpp "Beagle/GP/Context.hpp"
+ *  \brief An input variable resolved once per evaluation: the primitives of one
+ *    name in every primitive set.
+ *  \ingroup GPF
+ *
+ *  Beagle::GP::EvaluationOp::setValue() by name looks the name up at each call,
+ *  in the context's primitive table (see Beagle::GP::Context, Primitive table of
+ *  an evaluation), a hash lookup per input and per fitness case. An evaluation
+ *  operator that sets the same inputs for many fitness cases binds each name
+ *  once with Beagle::GP::EvaluationOp::bindInput() at the start of evaluate(),
+ *  and passes the slot to Beagle::GP::EvaluationOp::setValue(const InputSlot&,
+ *  const Object&, GP::Context&) in the loop:
+ *  \code
+ *  Fitness::Handle MyEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
+ *  {
+ *    const GP::InputSlot lX = bindInput("X", ioContext);
+ *    for(unsigned int i = 0; i < mCases.size(); ++i) {
+ *      setValue(lX, Double(mCases[i]), ioContext);
+ *      Double lResult;
+ *      inIndividual.run(lResult, ioContext);
+ *      ...
+ *    }
+ *  }
+ *  \endcode
+ *
+ *  \par Validity
+ *  A slot is valid in the evaluation, and for the context, in which it was
+ *  bound. During an evaluation it points into the context's primitive table,
+ *  which is emptied when the evaluation ends; between evaluations, the primitive
+ *  sets may be replaced (a milestone read at a restart). A slot must therefore
+ *  be bound again at each evaluate(), never kept in the operator. A slot bound
+ *  outside an evaluation holds its own copy of the primitive pointers and stays
+ *  valid until the context starts its next evaluation, as long as the primitive
+ *  sets are not replaced. In a Debug build,
+ *  Beagle::GP::EvaluationOp::setValue(const InputSlot&, const Object&, GP::Context&)
+ *  checks this (Beagle::GP::Context::checkInputSlot()) and throws
+ *  Beagle::RunTimeException for a slot used with another context, after its
+ *  evaluation ended, or never bound.
+ *
+ *  \par Threading
+ *  A slot belongs to the thread of its context, like the context itself.
+ *
+ *  \sa Beagle::GP::EvaluationOp::bindInput(), Beagle::Coev::GPEvaluationOp::bindInput()
+ */
+class InputSlot
+{
+public:
+	//! Constructs an empty slot, holding no primitive and bound to no context.
+	InputSlot() :
+		mTable(NULL),
+		mContext(NULL),
+		mEpoch(0)
+	{ }
+
+	/*!
+	 *  \brief Returns the primitives of the slot.
+	 *  \return The primitives of the bound name, in the order of the primitive sets;
+	 *    empty for a slot never bound.
+	 */
+	inline const std::vector<Primitive*>& getPrimitives() const
+	{
+		return (mTable != NULL) ? *mTable : mOwned;
+	}
+
+	/*!
+	 *  \brief Tells whether the slot was bound by Beagle::GP::Context::bindInput().
+	 *  \return True for a bound slot, false for a default-constructed one.
+	 */
+	inline bool isBound() const
+	{
+		return mContext != NULL;
+	}
+
+private:
+	friend class Context;
+	const std::vector<Primitive*>* mTable;   //!< Entry of the context's primitive table; NULL if bound outside an evaluation.
+	std::vector<Primitive*>        mOwned;   //!< Primitives looked up outside an evaluation.
+	const Context*                 mContext; //!< Context that bound the slot; NULL if none.
+	unsigned long                  mEpoch;   //!< Evaluation epoch of that context when it bound the slot.
+};
 
 
 /*!
@@ -151,6 +235,14 @@ class EvaluationOp;
  *  Beagle::Coev::EvaluationOp::evaluateSetParallel() gives its threads start
  *  their own, for the time of the parallel loop.
  *
+ *  \par
+ *  Since 4.1.0, bindInput() resolves a name once per evaluation into a
+ *  Beagle::GP::InputSlot that points to its entry in the table, so that the
+ *  evaluation operators set the inputs of each fitness case without any lookup
+ *  (Beagle::GP::EvaluationOp::bindInput()). The table's epoch, incremented when
+ *  an evaluation starts or ends, lets Debug builds detect a slot used outside
+ *  the evaluation it was bound in (checkInputSlot()).
+ *
  *  \par Threading
  *  A context is used by one thread at a time. The evaluation and variation
  *  operators that run in parallel give each thread its own clone of the context,
@@ -176,6 +268,9 @@ public:
 	Context();
 	virtual ~Context()
 	{ }
+
+	InputSlot bindInput(const std::string& inName);
+	void      checkInputSlot(const InputSlot& inSlot) const;
 
 	/*!
 	 *  \brief Returns an element of the call stack, same as getCallStackElement().
@@ -557,15 +652,19 @@ private:
 		const System* mSystem; //!< System the table was started for; NULL when no evaluation is in progress.
 		//! Primitives of each name looked up, in the order of the primitive sets.
 		std::unordered_map<std::string, std::vector<GP::Primitive*>> mPrimitives;
+		//! Incremented when an evaluation starts or ends, and on assignment: the input slots bound before are no longer valid.
+		unsigned long mEpoch;
 
 		//! Makes an inactive table.
 		PrimitiveTable() :
-			mSystem(NULL)
+			mSystem(NULL),
+			mEpoch(0)
 		{ }
 
 		//! Makes an inactive table (a copy does not inherit the table).
 		PrimitiveTable(const PrimitiveTable&) :
-			mSystem(NULL)
+			mSystem(NULL),
+			mEpoch(0)
 		{ }
 
 		/*!
@@ -576,6 +675,7 @@ private:
 		{
 			mSystem = NULL;
 			mPrimitives.clear();
+			++mEpoch;
 			return *this;
 		}
 	};

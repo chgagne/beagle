@@ -101,13 +101,17 @@ Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Conte
 
 	// Evaluate sampled test cases (all the data set when it has fewer rows than
 	// Spambase_TestSize)
-	unsigned int lCorrectCount = 0;
+	// Inputs bound at their first use in this evaluation (a name is looked up
+	// only if a sample has that feature, as with the by-name setValue()).
+	std::vector<GP::InputSlot> lSlots(mInputNames.size());
+	unsigned int               lCorrectCount = 0;
 	for(unsigned int i = 0; i < lSubSet.size(); ++i) {
 		const bool             lPositiveID = ((*lDataSet)[lSubSet[i]].first == 1);
 		const Eigen::VectorXd& lData = (*lDataSet)[lSubSet[i]].second.eigen();
 		for(unsigned int j = 0; j < lData.size(); ++j) {
 			if(j < mInputNames.size()) {
-				setValue(mInputNames[j], Double(lData[j]), ioContext);
+				if(!lSlots[j].isBound()) lSlots[j] = bindInput(mInputNames[j], ioContext);
+				setValue(lSlots[j], Double(lData[j]), ioContext);
 			} else {
 				// More features than tokens: setValue() throws on this name.
 				std::ostringstream lOSS;

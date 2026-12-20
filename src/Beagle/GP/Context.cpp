@@ -102,6 +102,7 @@ bool GP::Context::beginPrimitiveTable()
 	Beagle_StackTraceBeginM();
 	if((mPrimitiveTable.mSystem != NULL) || (mSystemHandle == NULL)) return false;
 	mPrimitiveTable.mSystem = mSystemHandle.getPointer();
+	++mPrimitiveTable.mEpoch;
 	return true;
 	Beagle_StackTraceEndM();
 }
@@ -115,6 +116,7 @@ void GP::Context::endPrimitiveTable()
 	Beagle_StackTraceBeginM();
 	mPrimitiveTable.mSystem = NULL;
 	mPrimitiveTable.mPrimitives.clear();
+	++mPrimitiveTable.mEpoch;
 	Beagle_StackTraceEndM();
 }
 
@@ -149,5 +151,76 @@ const std::vector<GP::Primitive*>* GP::Context::findPrimitives(const std::string
 	}
 	if(lPrimitives.empty()) return NULL;
 	return &mPrimitiveTable.mPrimitives.emplace(inName, std::move(lPrimitives)).first->second;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Resolves an input variable for the evaluation in progress.
+ *  \param inName Name of the primitives (for example `X`).
+ *  \return A slot holding the primitives of that name in every primitive set, in
+ *    the order of the sets (see Beagle::GP::InputSlot for its validity).
+ *  \throw Beagle::RunTimeException If the system has no primitive super set, or
+ *    if no primitive set holds a primitive named \p inName (the message of
+ *    Beagle::GP::EvaluationOp::setValue() by name).
+ *
+ *  During an evaluation, the slot points to the entry of the context's primitive
+ *  table, filled now if the name was not set yet. Outside an evaluation, the
+ *  primitives are looked up in each set and copied into the slot. Usually
+ *  called through Beagle::GP::EvaluationOp::bindInput().
+ */
+GP::InputSlot GP::Context::bindInput(const std::string& inName)
+{
+	Beagle_StackTraceBeginM();
+	GP::InputSlot lSlot;
+	lSlot.mContext = this;
+	lSlot.mEpoch = mPrimitiveTable.mEpoch;
+	const std::vector<GP::Primitive*>* lPrimitives = findPrimitives(inName);
+	if(lPrimitives != NULL) {
+		lSlot.mTable = lPrimitives;
+		return lSlot;
+	}
+	GP::PrimitiveSuperSet::Handle lSuperSet =
+		castHandleT<GP::PrimitiveSuperSet>(getSystem().getComponent("GP-PrimitiveSuperSet"));
+	for(unsigned int i = 0; i < lSuperSet->size(); i++) {
+		GP::Primitive::Handle lPrimitive = (*lSuperSet)[i]->getPrimitiveByName(inName);
+		if(lPrimitive != NULL) lSlot.mOwned.push_back(lPrimitive.getPointer());
+	}
+	if(lSlot.mOwned.empty()) {
+		std::string lMessage = "The primitive named '";
+		lMessage += inName;
+		lMessage += "' was not found in any ";
+		lMessage += "of the primitive sets. Maybe the primitive was not properly inserted ";
+		lMessage += "or the name is mispelled.";
+		throw Beagle_RunTimeExceptionM(lMessage);
+	}
+	return lSlot;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Checks that an input slot may be used with this context now.
+ *  \param inSlot Slot to check.
+ *  \throw Beagle::RunTimeException If the slot was never bound, was bound by
+ *    another context, or was bound before the start or the end of an evaluation
+ *    of this context (see Beagle::GP::InputSlot, Validity).
+ *
+ *  Called by Beagle::GP::EvaluationOp::setValue(const InputSlot&, const Object&,
+ *  GP::Context&) and its Coev counterpart in Debug builds only.
+ */
+void GP::Context::checkInputSlot(const GP::InputSlot& inSlot) const
+{
+	Beagle_StackTraceBeginM();
+	if(inSlot.mContext == NULL)
+		throw Beagle_RunTimeExceptionM("GP::InputSlot used without being bound: get it from bindInput().");
+	if(inSlot.mContext != this)
+		throw Beagle_RunTimeExceptionM(
+			"GP::InputSlot used with another context than the one that bound it: bind the inputs with "
+			"the context of the evaluation.");
+	if(inSlot.mEpoch != mPrimitiveTable.mEpoch)
+		throw Beagle_RunTimeExceptionM(
+			"GP::InputSlot used after the evaluation in which it was bound: bind the inputs again at "
+			"each evaluation (GP::EvaluationOp::bindInput() in evaluate()).");
 	Beagle_StackTraceEndM();
 }

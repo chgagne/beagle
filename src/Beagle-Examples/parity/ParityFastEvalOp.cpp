@@ -164,21 +164,20 @@ void ParityFastEvalOp::init(System& ioSystem)
  *  \return A new Beagle::EC::FitnessSimple holding the number of right outputs
  *    divided by the number of cases, between 0 and 1.
  *  \throw Beagle::RunTimeException If an input token IN0 to IN3 is not in the
- *    primitive sets (from setValue()).
+ *    primitive sets (from bindInput()).
  *
  *  The algorithm is given in the class description.
  */
 Fitness::Handle ParityFastEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
+	// Inputs bound once per evaluation (GP::InputSlot), then set by slot.
+	GP::InputSlot lSlots[ParitySizeM];
+	for(unsigned int i = 0; i < ParitySizeM; i++) lSlots[i] = bindInput(std::string("IN") + uint2str(i), ioContext);
 	unsigned int lGood = 0;
 	for(unsigned int j = 0; j < mNumInts; ++j) {
 		// Set inputs
-		for(unsigned int i = 0; i < ParitySizeM; i++) {
-			std::string lName = "IN";
-			lName += uint2str(i);
-			setValue(lName, mInputs[i][j], ioContext);
-		}
+		for(unsigned int i = 0; i < ParitySizeM; i++) setValue(lSlots[i], mInputs[i][j], ioContext);
 
 		// Evaluate individual
 		Int lResult;

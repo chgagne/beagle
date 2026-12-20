@@ -108,9 +108,9 @@ void Coev::GPEvaluationOp::evaluatePendingSets(EvalSetVector& ioSets)
  *  each call. Since 4.1.0, evaluateSets() must therefore not replace the
  *  primitive sets of a super set after it has called this method in a round.
  */
-void Coev::GPEvaluationOp::setValue(std::string   inName,
-                                    const Object& inValue,
-                                    GP::Context&  ioContext) const
+void Coev::GPEvaluationOp::setValue(const std::string& inName,
+                                    const Object&      inValue,
+                                    GP::Context&       ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	const std::vector<GP::Primitive*>* lPrimitives = ioContext.findPrimitives(inName);
