@@ -211,10 +211,15 @@ public:
 	inline void setToken(const T& inToken)
 	{
 		Beagle_StackTraceBeginM();
+#ifdef BEAGLE_HAVE_OPENMP
 		if(ThreadIndex::inParallel())
 			mToken.local() = inToken;
 		else
 			mToken.setAll(inToken);
+#else  // BEAGLE_HAVE_OPENMP
+		// One thread, one slot (setNumberOfThreads() keeps a single slot).
+		mToken.local() = inToken;
+#endif // BEAGLE_HAVE_OPENMP
 		Beagle_StackTraceEndM();
 	}
 
@@ -371,7 +376,8 @@ template <class T>
 void Beagle::GP::TokenT<T>::setInputValue(const Beagle::Object& inValue, Beagle::GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	const T&           lValueT = castObjectT<const T&>(inValue);
+	const T& lValueT = castObjectT<const T&>(inValue);
+#ifdef BEAGLE_HAVE_OPENMP
 	const unsigned int lThread = ioContext.getThreadIndex();
 	if(lThread == Beagle::ThreadIndex::None) {
 		setToken(lValueT);
@@ -380,6 +386,11 @@ void Beagle::GP::TokenT<T>::setInputValue(const Beagle::Object& inValue, Beagle:
 	// A bound context belongs to one thread of the region (Beagle::Context::setThreadIndex()).
 	Beagle_AssertM(!Beagle::ThreadIndex::inParallel() || (lThread == Beagle::ThreadIndex::current()));
 	mToken.local(lThread) = lValueT;
+#else  // BEAGLE_HAVE_OPENMP
+	// One thread: every index is slot 0.
+	(void)ioContext;
+	mToken.local() = lValueT;
+#endif // BEAGLE_HAVE_OPENMP
 	Beagle_StackTraceEndM();
 }
 
