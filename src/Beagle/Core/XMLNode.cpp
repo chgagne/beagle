@@ -402,6 +402,118 @@ std::string Beagle::XML::decodeName(const std::string& inName)
 }
 
 
+namespace
+{
+
+/*!
+ *  \brief Tests whether the name `inText[inBegin, inEnd)` is not empty and not a valid XML name.
+ */
+bool isInvalidNameRange(const std::string& inText, std::string::size_type inBegin, std::string::size_type inEnd)
+{
+	if(inEnd <= inBegin) return false;
+	if(!isNameStartChar((unsigned char)inText[inBegin])) return true;
+	for(std::string::size_type i = inBegin + 1; i < inEnd; ++i) {
+		if(!isNameChar((unsigned char)inText[i])) return true;
+	}
+	return false;
+}
+
+/*!
+ *  \brief Scans XML text for tag names that are not valid XML names, as
+ *    Beagle::XML::detail::encodeInvalidTagNames() describes.
+ *  \param inText XML text, in UTF-8.
+ *  \param ioResult With null, nothing is copied and the scan stops at the first
+ *    invalid name; otherwise receives \p inText with each invalid name encoded.
+ *  \return True if a start or end tag has a non-empty name that is not valid.
+ *
+ *  The one scanner of encodeInvalidTagNames() and hasInvalidTagName(), so that
+ *  both find the same names.
+ */
+bool scanInvalidTagNames(const std::string& inText, std::string* ioResult)
+{
+	bool                   lFound = false;
+	std::string::size_type lPos = 0;
+	while(lPos < inText.size()) {
+		const std::string::size_type lOpen = inText.find('<', lPos);
+		if(lOpen == std::string::npos) break;
+		if(ioResult != NULL) ioResult->append(inText, lPos, lOpen - lPos);
+		// Constructs that are not tags are copied unchanged.
+		const char* lEnd = 0;
+		if(startsWith(inText, lOpen, "<!--"))
+			lEnd = "-->";
+		else if(startsWith(inText, lOpen, "<![CDATA["))
+			lEnd = "]]>";
+		else if(startsWith(inText, lOpen, "<?"))
+			lEnd = "?>";
+		if(lEnd != 0) {
+			std::string::size_type lClose = inText.find(lEnd, lOpen + 2);
+			lClose = (lClose == std::string::npos) ? inText.size() : lClose + std::char_traits<char>::length(lEnd);
+			if(ioResult != NULL) ioResult->append(inText, lOpen, lClose - lOpen);
+			lPos = lClose;
+			continue;
+		}
+		if(startsWith(inText, lOpen, "<!")) {
+			// Document type declaration, with an optional internal subset in brackets.
+			std::string::size_type lClose = lOpen + 2;
+			int                    lDepth = 0;
+			for(; lClose < inText.size(); ++lClose) {
+				if(inText[lClose] == '[')
+					++lDepth;
+				else if(inText[lClose] == ']')
+					--lDepth;
+				else if((inText[lClose] == '>') && (lDepth <= 0))
+					break;
+			}
+			lClose = (lClose < inText.size()) ? lClose + 1 : inText.size();
+			if(ioResult != NULL) ioResult->append(inText, lOpen, lClose - lOpen);
+			lPos = lClose;
+			continue;
+		}
+		// Start or end tag: the name ends at white space, '/' or '>', as PACC read it.
+		std::string::size_type lNameBegin = lOpen + 1;
+		if((lNameBegin < inText.size()) && (inText[lNameBegin] == '/')) ++lNameBegin;
+		std::string::size_type lNameEnd = inText.find_first_of(" \t\r\n/>", lNameBegin);
+		if(lNameEnd == std::string::npos) lNameEnd = inText.size();
+		const bool lInvalid = isInvalidNameRange(inText, lNameBegin, lNameEnd);
+		if(lInvalid) {
+			if(ioResult == NULL) return true;
+			lFound = true;
+		}
+		if(ioResult != NULL) {
+			ioResult->append(inText, lOpen, lNameBegin - lOpen);
+			if(lInvalid)
+				*ioResult += Beagle::XML::detail::encodeName(inText.substr(lNameBegin, lNameEnd - lNameBegin));
+			else
+				ioResult->append(inText, lNameBegin, lNameEnd - lNameBegin);
+		}
+		// Copy the rest of the tag unchanged, up to its closing '>': a '<' inside a
+		// quoted attribute value is not the start of another tag.
+		std::string::size_type lTagEnd = lNameEnd;
+		while(lTagEnd < inText.size()) {
+			const char lChar = inText[lTagEnd];
+			if((lChar == '"') || (lChar == '\'')) {
+				const std::string::size_type lQuote = inText.find(lChar, lTagEnd + 1);
+				if(lQuote == std::string::npos) {
+					lTagEnd = inText.size();
+					break;
+				}
+				lTagEnd = lQuote + 1;
+			} else if(lChar == '>') {
+				++lTagEnd;
+				break;
+			} else
+				++lTagEnd;
+		}
+		if(ioResult != NULL) ioResult->append(inText, lNameEnd, lTagEnd - lNameEnd);
+		lPos = lTagEnd;
+	}
+	if((ioResult != NULL) && (lPos < inText.size())) ioResult->append(inText, lPos, std::string::npos);
+	return lFound;
+}
+
+} // namespace
+
+
 /*!
  *  \brief Escapes, in XML text, the element names that are not valid XML names.
  *  \param inText XML text, in UTF-8.
@@ -425,76 +537,25 @@ std::string Beagle::XML::decodeName(const std::string& inName)
  */
 std::string Beagle::XML::detail::encodeInvalidTagNames(const std::string& inText)
 {
-	std::string            lResult;
-	std::string::size_type lPos = 0;
-	while(lPos < inText.size()) {
-		const std::string::size_type lOpen = inText.find('<', lPos);
-		if(lOpen == std::string::npos) break;
-		lResult.append(inText, lPos, lOpen - lPos);
-		// Constructs that are not tags are copied unchanged.
-		const char* lEnd = 0;
-		if(startsWith(inText, lOpen, "<!--"))
-			lEnd = "-->";
-		else if(startsWith(inText, lOpen, "<![CDATA["))
-			lEnd = "]]>";
-		else if(startsWith(inText, lOpen, "<?"))
-			lEnd = "?>";
-		if(lEnd != 0) {
-			std::string::size_type lClose = inText.find(lEnd, lOpen + 2);
-			lClose = (lClose == std::string::npos) ? inText.size() : lClose + std::char_traits<char>::length(lEnd);
-			lResult.append(inText, lOpen, lClose - lOpen);
-			lPos = lClose;
-			continue;
-		}
-		if(startsWith(inText, lOpen, "<!")) {
-			// Document type declaration, with an optional internal subset in brackets.
-			std::string::size_type lClose = lOpen + 2;
-			int                    lDepth = 0;
-			for(; lClose < inText.size(); ++lClose) {
-				if(inText[lClose] == '[')
-					++lDepth;
-				else if(inText[lClose] == ']')
-					--lDepth;
-				else if((inText[lClose] == '>') && (lDepth <= 0))
-					break;
-			}
-			lClose = (lClose < inText.size()) ? lClose + 1 : inText.size();
-			lResult.append(inText, lOpen, lClose - lOpen);
-			lPos = lClose;
-			continue;
-		}
-		// Start or end tag: the name ends at white space, '/' or '>', as PACC read it.
-		std::string::size_type lNameBegin = lOpen + 1;
-		if((lNameBegin < inText.size()) && (inText[lNameBegin] == '/')) ++lNameBegin;
-		std::string::size_type lNameEnd = inText.find_first_of(" \t\r\n/>", lNameBegin);
-		if(lNameEnd == std::string::npos) lNameEnd = inText.size();
-		lResult.append(inText, lOpen, lNameBegin - lOpen);
-		const std::string lName = inText.substr(lNameBegin, lNameEnd - lNameBegin);
-		if(!lName.empty() && !isValidName(lName))
-			lResult += encodeName(lName);
-		else
-			lResult += lName;
-		// Copy the rest of the tag unchanged, up to its closing '>': a '<' inside a
-		// quoted attribute value is not the start of another tag.
-		std::string::size_type lTagEnd = lNameEnd;
-		while(lTagEnd < inText.size()) {
-			const char lChar = inText[lTagEnd];
-			if((lChar == '"') || (lChar == '\'')) {
-				const std::string::size_type lQuote = inText.find(lChar, lTagEnd + 1);
-				if(lQuote == std::string::npos) {
-					lTagEnd = inText.size();
-					break;
-				}
-				lTagEnd = lQuote + 1;
-			} else if(lChar == '>') {
-				++lTagEnd;
-				break;
-			} else
-				++lTagEnd;
-		}
-		lResult.append(inText, lNameEnd, lTagEnd - lNameEnd);
-		lPos = lTagEnd;
-	}
-	if(lPos < inText.size()) lResult.append(inText, lPos, std::string::npos);
+	std::string lResult;
+	lResult.reserve(inText.size());
+	scanInvalidTagNames(inText, &lResult);
 	return lResult;
+}
+
+
+/*!
+ *  \brief Tests whether encodeInvalidTagNames() would change a text.
+ *  \param inText XML text, in UTF-8.
+ *  \return True if a start or end tag of \p inText has a non-empty name that is
+ *    not a valid XML name (the same scan as encodeInvalidTagNames()).
+ *
+ *  Nothing is copied, and the scan stops at the first such name.
+ *  Beagle::XML::Document::parse() calls encodeInvalidTagNames(), which copies the
+ *  whole text, only when this returns true: only texts written before 4.0, with
+ *  GP primitives such as `<0/>`, need it.
+ */
+bool Beagle::XML::detail::hasInvalidTagName(const std::string& inText)
+{
+	return scanInvalidTagNames(inText, NULL);
 }

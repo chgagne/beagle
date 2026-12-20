@@ -276,14 +276,19 @@ void Document::parse(const std::string& inFileName)
 void Document::parse(std::istream& inStream, const std::string& inName)
 {
 	eraseRoots();
-	std::string lText((std::istreambuf_iterator<char>(inStream)), std::istreambuf_iterator<char>());
+	std::string lText;
+	if(std::streambuf* lBuf = inStream.rdbuf()) {
+		char            lBlock[16384];
+		std::streamsize lRead;
+		while((lRead = lBuf->sgetn(lBlock, sizeof(lBlock))) > 0) lText.append(lBlock, std::string::size_type(lRead));
+	}
 
 	pugi::xml_encoding lEncoding = pugi::encoding_auto;
 	if(!isWideEncoding(lText)) {
 		// 8-bit text: convert latin1 to UTF-8 here (so that error offsets count
 		// in this buffer), then escape the element names that are not XML names.
 		if(isDeclaredLatin1(lText)) lText = latin1ToUTF8(lText);
-		lText = detail::encodeInvalidTagNames(lText);
+		if(detail::hasInvalidTagName(lText)) lText = detail::encodeInvalidTagNames(lText);
 		lEncoding = pugi::encoding_utf8;
 	}
 
