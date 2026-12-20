@@ -198,6 +198,78 @@ Performance release. Programs written for 4.0.0 build unchanged against
   maxfctfloat-sbx, tsp, coev_symbreg); a 4.0.0 build ignores the extra
   field of a 4.1.0 milestone.
 
+- GP inputs set by slot
+  New GP::InputSlot, GP::Context::bindInput(), and bindInput() and
+  setValue(const GP::InputSlot&, value, context) on GP::EvaluationOp and
+  Coev::GPEvaluationOp: an evaluation operator resolves each input name
+  once per evaluation and sets it for each fitness case without a lookup.
+  A slot is valid for its context in the evaluation in which it was bound
+  (bind again in each evaluate()); Debug builds check this
+  (GP::Context::checkInputSlot()). The multiplexer, parity (both
+  evaluation operators), spambase, symbreg and coev_symbreg examples use
+  slots. setValue() by name is kept and now takes const std::string&.
+
+- Thread index taken from the context
+  New Beagle::ThreadIndex (current(), resolve(), inParallel()), through
+  which the library reads the calling thread's index and the
+  parallel-region test (OpenMP::getThreadNum() and inParallelSection()
+  included). Beagle::Context holds a thread index (getThreadIndex(),
+  setThreadIndex(), ThreadIndex::None by default, kept by copies), set on
+  the per-thread contexts of every parallel region of the library. New
+  PerThreadT::local(index). GP::TokenT::execute() reads the slot of the
+  context's thread instead of calling omp_get_thread_num() per executed
+  terminal.
+  New virtual GP::Primitive::setInputValue(value, context), called by
+  setValue() by name or by slot; the default calls setValue(value), and
+  GP::TokenT writes the slot of the context's thread. Code built against
+  4.0 must be recompiled (new virtual member); sources compile unchanged.
+  Behaviour change: an input set through a context bound to a thread
+  outside an active parallel region (a team of one thread) writes only
+  that thread's value, where 4.0.0 wrote every thread's value. To set a
+  value for every thread (a constant), use setValue() on the primitive or
+  an unbound context, outside parallel regions.
+
+- GP primitives and LinGP instructions owned by the System
+  GP tree nodes no longer count their references to the primitives of the
+  primitive sets, and LinGP programs to the instructions of the instruction
+  sets, so that threads copying and destroying trees no longer write the
+  same reference counts. The System owns those objects (new
+  System::getUncountedOwner() and Beagle::UncountedOwner), recorded by
+  GP::PrimitiveSuperSet::ownSetPrimitives() and
+  LinGP::InstructionSuperSet::ownSetInstructions(), called by the new
+  init() of both super sets and, for GP, by readWithSystem(). The owner
+  keeps the objects of sets replaced or cleared later, and the System
+  releases them in its destructor, after its components (System::~System()
+  now clears the component map first). GP::Node::mPrimitive and the
+  elements of LinGP::Program are now Beagle::UncountedPointerT handles,
+  which read like and convert to Primitive::Handle and Instruction::Handle
+  (new Core header UncountedPointerT.hpp; new Object::isUncounted(),
+  addUncountedOwner(), removeUncountedOwner(); new protected
+  Pointer::assignUncounted()). GP::Node's constructor takes the primitive
+  handle by const reference. Ephemeral constants, ADF invokers and other
+  per-node instances stay counted, as do all other handles; refer() and
+  unrefer() are unchanged.
+  New rule: trees, programs and the individuals that hold them must be
+  destroyed before the System that built them (keep the System handle as
+  long as individuals are kept, as the examples do); a primitive or
+  instruction still held by an ordinary handle when the System goes is
+  deleted with that handle, as before. Migration: assign a node's
+  primitive or a program element directly, never through a reference to a
+  Primitive::Handle or Instruction::Handle (castHandleT() included), or
+  the counts become unbalanced. Object::getRefCounter() of an owned object
+  counts the ordinary handles only.
+
+- GP execution timer reset only with a time limit
+  GP::Individual::run() and GP::Tree::interpret() reset the context's
+  execution timer only when a time limit is set
+  (getAllowedExecutionTime() > 0), sparing a clock read per run.
+  Behaviour change: without a limit, the timer keeps the time of its last
+  reset.
+
+- GP::Tree::getTreeDepth() without recursion
+  One pass over the subtree with a stack of subtree end indices; same
+  results.
+
 - Seeded results
   With OpenMP NONE, a fixed seed gives the same milestones and logs as
   4.0.0 with Apple clang, except for the configurations that draw normal
