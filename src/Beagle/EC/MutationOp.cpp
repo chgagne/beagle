@@ -185,8 +185,10 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 	const std::string&     lContextName = lFactory.getConceptTypeName("Context");
 	Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getAllocator(lContextName));
 	Context::Bag           lContexts(lOpenMP->getMaxNumThreads());
-	for(unsigned int i = 0; i < lOpenMP->getMaxNumThreads(); ++i)
+	for(unsigned int i = 0; i < lOpenMP->getMaxNumThreads(); ++i) {
 		lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
+		lContexts[i]->setThreadIndex(i);
+	}
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 	// An exception must not leave an OpenMP parallel region: each individual catches
 	// it, the loop runs to its end, and the exception of the lowest individual index

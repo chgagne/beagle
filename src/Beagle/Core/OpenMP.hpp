@@ -46,6 +46,7 @@
 #include <omp.h>
 
 #include "Beagle/Core.hpp"
+#include "Beagle/Core/ThreadIndex.hpp"
 
 namespace Beagle
 {
@@ -192,11 +193,12 @@ public:
 	/*!
 	 *  \brief Returns the number of the calling thread in its team (omp_get_thread_num()).
 	 *  \return From 0 to the team size minus 1; 0 outside a parallel region.
+	 *    Beagle::ThreadIndex::current(), the library's single source of it.
 	 */
 	inline unsigned int getThreadNum() const
 	{
 		Beagle_StackTraceBeginM();
-		return omp_get_thread_num();
+		return ThreadIndex::current();
 		Beagle_StackTraceEndM();
 	}
 
@@ -213,12 +215,13 @@ public:
 
 	/*!
 	 *  \brief Tests whether the caller is inside an active parallel region (omp_in_parallel()).
-	 *  \return True inside a parallel region run by more than one thread.
+	 *  \return True inside a parallel region run by more than one thread:
+	 *    Beagle::ThreadIndex::inParallel(), the library's single source of it.
 	 */
 	inline bool inParallelSection() const
 	{
 		Beagle_StackTraceBeginM();
-		return (omp_in_parallel() > 0) ? true : false;
+		return ThreadIndex::inParallel();
 		Beagle_StackTraceEndM();
 	}
 

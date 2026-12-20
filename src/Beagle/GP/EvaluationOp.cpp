@@ -150,10 +150,11 @@ void GP::EvaluationOp::prepareParallelBreeding(unsigned int inNumThreads, Beagle
 /*!
  *  \brief Sets the value of the primitives of a given name, in every primitive set.
  *  \param inName Name of the primitives (for example `X`).
- *  \param inValue New value, passed to Beagle::GP::Primitive::setValue(); its type
- *    must be the one the primitive holds.
+ *  \param inValue New value, passed to Beagle::GP::Primitive::setInputValue(); its
+ *    type must be the one the primitive holds.
  *  \param ioContext Context of the evaluation; its system gives the primitive
- *    super set.
+ *    super set, and its thread index (Beagle::Context::getThreadIndex()) the
+ *    thread whose value a Beagle::GP::TokenT receives.
  *  \throw Beagle::RunTimeException If the system has no primitive super set
  *    (thrown by Beagle::System::getComponent()), or no primitive set holds a
  *    primitive named \p inName.
@@ -162,8 +163,9 @@ void GP::EvaluationOp::prepareParallelBreeding(unsigned int inNumThreads, Beagle
  *  variable shared by the main tree and the ADF trees is set once. The value is
  *  set on the instance of the primitive set, which the tree nodes share (see
  *  Beagle::GP::Tree); with Beagle::GP::TokenT, the usual input terminal, it is
- *  the calling thread's value that changes, so evaluate() can call this method
- *  from several threads at once. A primitive whose setValue() is not
+ *  the value of the context's thread that changes, so evaluate() can call this
+ *  method from several threads at once (see Beagle::GP::TokenT::setInputValue()
+ *  for a context not bound to a thread). A primitive whose setValue() is not
  *  implemented throws Beagle::InternalException.
  *
  *  During evaluate(), the primitives of each name are looked up once per
@@ -186,7 +188,7 @@ void GP::EvaluationOp::setValue(std::string   inName,
 			ioContext.getSystem().getLogger(),
 			std::string("Setting the primitives named '") + inName +
 				std::string("' to the value: ") + inValue.serialize());
-		for(std::size_t i = 0; i < lPrimitives->size(); ++i) (*lPrimitives)[i]->setValue(inValue);
+		for(std::size_t i = 0; i < lPrimitives->size(); ++i) (*lPrimitives)[i]->setInputValue(inValue, ioContext);
 		return;
 	}
 	GP::PrimitiveSuperSet::Handle lSuperSet =
@@ -200,7 +202,7 @@ void GP::EvaluationOp::setValue(std::string   inName,
 		Primitive::Handle lPrimitive = (*lSuperSet)[i]->getPrimitiveByName(inName);
 		if(!lPrimitive) continue;
 		lValueFound = true;
-		lPrimitive->setValue(inValue);
+		lPrimitive->setInputValue(inValue, ioContext);
 	}
 	if(lValueFound == false) {
 		std::string lMessage = "The primitive named '";

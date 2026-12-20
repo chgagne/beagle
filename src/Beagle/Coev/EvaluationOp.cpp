@@ -231,6 +231,7 @@ void Coev::EvaluationOp::evaluateSetParallel(EvalSet&                ioSet,
 	Context::Bag lContexts(lNumThreads);
 	for(unsigned int i = 0; i < lNumThreads; ++i) {
 		lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioWorkContext));
+		lContexts[i]->setThreadIndex(i);
 		if(lGPContext != NULL) castObjectT<GP::Context&>(*lContexts[i]).beginPrimitiveTable();
 	}
 	// An exception must not leave the parallel region: each iteration catches
@@ -242,7 +243,7 @@ void Coev::EvaluationOp::evaluateSetParallel(EvalSet&                ioSet,
 #endif
 	for(int k = 0; k < lSize; ++k) {
 		try {
-			lFitnesses[k] = inEvaluate(*lIndividuals[k], *lContexts[omp_get_thread_num()]);
+			lFitnesses[k] = inEvaluate(*lIndividuals[k], *lContexts[ThreadIndex::current()]);
 			if(lFitnesses[k].getPointer() == NULL) throwNullFitness(k);
 		} catch(...) {
 #pragma omp critical(Beagle_Coev_EvaluationOp_Exception)

@@ -44,10 +44,7 @@
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
 #include "Beagle/Core/AssertException.hpp"
-
-#ifdef BEAGLE_HAVE_OPENMP
-#include <omp.h>
-#endif // BEAGLE_HAVE_OPENMP
+#include "Beagle/Core/ThreadIndex.hpp"
 
 
 namespace Beagle
@@ -73,8 +70,11 @@ namespace Beagle
     mSlots:  | slot 0 (thread 0) | slot 1 (thread 1) | ... | slot n-1 |
                64-byte aligned, padded to a multiple of 64 bytes
     \endverbatim
- *  local() returns the slot of omp_get_thread_num(); without OpenMP it always
- *  returns slot 0.
+ *  local() returns the slot of the calling thread, Beagle::ThreadIndex::current()
+ *  (omp_get_thread_num()); local(unsigned int) returns the slot of a thread index
+ *  the caller already knows, normally read from its context
+ *  (Beagle::Context::getThreadIndex()), which spares the call into the OpenMP
+ *  runtime. Without OpenMP, both always return slot 0.
  *
  *  \par Protocol
  *  A PerThreadT starts with one slot. Before a parallel region that uses it,
@@ -153,7 +153,7 @@ public:
 
 	/*!
 	 *  \brief Returns the value of the calling thread.
-	 *  \return Slot omp_get_thread_num() (slot 0 without OpenMP).
+	 *  \return Slot Beagle::ThreadIndex::current() (slot 0 without OpenMP).
 	 *
 	 *  The range check is done in every build: a thread without a slot aborts the
 	 *  program with a message (an exception could not leave a parallel region).
@@ -167,13 +167,36 @@ public:
 
 	/*!
 	 *  \brief Returns the value of the calling thread (const version), range checked as the other local().
-	 *  \return Slot omp_get_thread_num() (slot 0 without OpenMP).
+	 *  \return Slot Beagle::ThreadIndex::current() (slot 0 without OpenMP).
 	 */
 	const T& local() const
 	{
 		const unsigned int lIndex = getThreadIndex();
 		if(lIndex >= mSlots.size()) abortOutOfRange(lIndex, mSlots.size());
 		return mSlots[lIndex].mValue;
+	}
+
+	/*!
+	 *  \brief Returns the value of a thread whose index the caller already knows.
+	 *  \param inThreadIndex Index of the calling thread, normally
+	 *    Beagle::Context::getThreadIndex() of the context it works with;
+	 *    Beagle::ThreadIndex::None for an unknown index, which is then
+	 *    Beagle::ThreadIndex::current(), as with local().
+	 *  \return Slot \p inThreadIndex (slot 0 without OpenMP, whatever the index).
+	 *
+	 *  The range check is done in every build, as in local(): an index without a
+	 *  slot aborts the program with a message.
+	 */
+	T& local(unsigned int inThreadIndex)
+	{
+#ifdef BEAGLE_HAVE_OPENMP
+		const unsigned int lIndex = ThreadIndex::resolve(inThreadIndex);
+		if(lIndex >= mSlots.size()) abortOutOfRange(lIndex, mSlots.size());
+		return mSlots[lIndex].mValue;
+#else  // BEAGLE_HAVE_OPENMP
+		(void)inThreadIndex;
+		return mSlots.front().mValue;
+#endif // BEAGLE_HAVE_OPENMP
 	}
 
 	/*!
@@ -211,13 +234,13 @@ private:
 		std::abort();
 	}
 
+	/*!
+	 *  \brief Returns the index of the calling thread.
+	 *  \return Beagle::ThreadIndex::current().
+	 */
 	static unsigned int getThreadIndex()
 	{
-#ifdef BEAGLE_HAVE_OPENMP
-		return omp_get_thread_num();
-#else // BEAGLE_HAVE_OPENMP
-		return 0;
-#endif // BEAGLE_HAVE_OPENMP
+		return ThreadIndex::current();
 	}
 
 	/*!

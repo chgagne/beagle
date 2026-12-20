@@ -164,8 +164,8 @@ void StatsCalcFitnessSimpleOp::calculateStatsDeme(Stats&   outStats,
 			lMaxThread = maxOf<double>(lMaxThread, lIndFitnessValue);
 			lMinThread = minOf<double>(lMinThread, lIndFitnessValue);
 		}
-		lThreadSums[omp_get_thread_num()] = lSumThread;
-		lThreadPow2Sums[omp_get_thread_num()] = lPow2SumThread;
+		lThreadSums[ThreadIndex::current()] = lSumThread;
+		lThreadPow2Sums[ThreadIndex::current()] = lPow2SumThread;
 #pragma omp critical(Beagle_StatsCalcFitnessSimpleOp_Max)
 		lMax = maxOf<double>(lMax, lMaxThread);
 #pragma omp critical(Beagle_StatsCalcFitnessSimpleOp_Min)

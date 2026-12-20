@@ -314,6 +314,30 @@ void GP::Primitive::setValue(const Object& /*inValue*/)
 
 
 /*!
+ *  \brief Sets the value held by the primitive, for the thread of a context.
+ *  \param inValue New value.
+ *  \param ioContext Context of the caller, normally that of the evaluation in
+ *    progress. A context bound to a thread (Beagle::Context::getThreadIndex())
+ *    tells a primitive with per-thread values which slot to write without asking
+ *    the OpenMP runtime.
+ *  \throw Beagle::InternalException If the primitive does not override setValue()
+ *    (the default calls it).
+ *
+ *  Called by Beagle::GP::EvaluationOp::setValue() and
+ *  Beagle::Coev::GPEvaluationOp::setValue(), by name or by input slot, since
+ *  4.1.0. The default calls setValue(inValue), so a primitive that holds one
+ *  value for all threads needs no change; Beagle::GP::TokenT overrides it. A new
+ *  virtual member: code compiled against 4.0 must be recompiled.
+ */
+void GP::Primitive::setInputValue(const Object& inValue, GP::Context& /*ioContext*/)
+{
+	Beagle_StackTraceBeginM();
+	setValue(inValue);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Checks that the node's type fits its place in the tree (strongly typed GP).
  *  \param ioContext Context set to the node: its call stack holds the path from the
  *    root, the node on top.

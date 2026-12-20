@@ -228,8 +228,10 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 		const std::string&     lContextName = lFactory.getConceptTypeName("Context");
 		Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getAllocator(lContextName));
 		Context::Bag           lContexts(lNumThreads);
-		for(int i = 0; i < lNumThreads; ++i)
+		for(int i = 0; i < lNumThreads; ++i) {
 			lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
+			lContexts[i]->setThreadIndex((unsigned int)i);
+		}
 
 		unsigned int lNbIndividualInt = ioDeme.size() / lNumThreads;
 		unsigned int lNbIndividualFrac = ioDeme.size() % lNumThreads;

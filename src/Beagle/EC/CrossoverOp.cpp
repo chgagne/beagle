@@ -234,6 +234,8 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 	for(unsigned int i = 0; i < lOpenMP->getMaxNumThreads(); ++i) {
 		lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
 		lContexts2[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
+		lContexts[i]->setThreadIndex(i);
+		lContexts2[i]->setThreadIndex(i);
 	}
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 	// An exception must not leave an OpenMP parallel region: each pair catches it,

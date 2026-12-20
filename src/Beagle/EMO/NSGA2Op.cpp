@@ -797,7 +797,7 @@ void EMO::NSGA2Op::sortFastND(NSGA2Op::Fronts&          outParetoFronts,
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 	// The team of the loop below has omp_get_max_threads() threads, or one
 	// inside an active parallel region (nested parallelism is off by default).
-	if(lFastPath && lUseBits && (lPoolSize >= gMinParallelSize) && (omp_get_max_threads() >= gMinParallelThreads) && (omp_in_parallel() == 0)) {
+	if(lFastPath && lUseBits && (lPoolSize >= gMinParallelSize) && (omp_get_max_threads() >= gMinParallelThreads) && !ThreadIndex::inParallel()) {
 		// Row i alone: the individuals i dominates and the number that dominate i.
 		const int lSize = (int)lPoolSize;
 #pragma omp parallel for schedule(static)

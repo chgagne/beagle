@@ -85,7 +85,8 @@ void Coev::GPEvaluationOp::evaluatePendingSets(EvalSetVector& ioSets)
 /*!
  *  \brief Sets the value of the primitives with a given name, in every primitive set.
  *  \param inName Name of the primitives to set, such as a variable "X".
- *  \param inValue Value given to each of them with Beagle::GP::Primitive::setValue.
+ *  \param inValue Value given to each of them with
+ *    Beagle::GP::Primitive::setInputValue().
  *  \param ioContext GP context whose System holds the primitive super set
  *    (component "GP-PrimitiveSuperSet").
  *  \throw Beagle::RunTimeException If the System has no component
@@ -95,8 +96,10 @@ void Coev::GPEvaluationOp::evaluatePendingSets(EvalSetVector& ioSets)
  *  Looks the name up in each primitive set of the super set and sets every
  *  primitive found. A primitive that does not override
  *  Beagle::GP::Primitive::setValue throws Beagle::InternalException. For a
- *  Beagle::GP::TokenT, a call outside an OpenMP parallel region sets the value
- *  of every thread.
+ *  Beagle::GP::TokenT, a context bound to a thread (the per-thread contexts of
+ *  Beagle::Coev::EvaluationOp) sets that thread's value; an unbound context sets
+ *  every thread's value outside an OpenMP parallel region, the calling
+ *  thread's inside one.
  *
  *  During a round of evaluation (evaluatePendingSets()), the primitives of each
  *  name are looked up once per round and context and then taken from the
@@ -116,7 +119,7 @@ void Coev::GPEvaluationOp::setValue(std::string   inName,
 			ioContext.getSystem().getLogger(),
 			std::string("Setting the primitives named '") + inName +
 				std::string("' to the value: ") + inValue.serialize());
-		for(std::size_t i = 0; i < lPrimitives->size(); ++i) (*lPrimitives)[i]->setValue(inValue);
+		for(std::size_t i = 0; i < lPrimitives->size(); ++i) (*lPrimitives)[i]->setInputValue(inValue, ioContext);
 		return;
 	}
 	GP::PrimitiveSuperSet::Handle lSuperSet =
@@ -130,7 +133,7 @@ void Coev::GPEvaluationOp::setValue(std::string   inName,
 		GP::Primitive::Handle lPrimitive = (*lSuperSet)[i]->getPrimitiveByName(inName);
 		if(!lPrimitive) continue;
 		lValueFound = true;
-		lPrimitive->setValue(inValue);
+		lPrimitive->setInputValue(inValue, ioContext);
 	}
 	if(lValueFound == false) {
 		std::string lMessage = "The primitive named '";

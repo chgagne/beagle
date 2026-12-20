@@ -37,9 +37,7 @@
 
 #include "Beagle/GP.hpp"
 
-#ifdef BEAGLE_HAVE_OPENMP
-#include <omp.h>
-#endif // BEAGLE_HAVE_OPENMP
+#include "Beagle/Core/ThreadIndex.hpp"
 
 using namespace Beagle;
 
@@ -48,16 +46,12 @@ namespace
 {
 
 /*!
- *  \brief Tells whether the caller runs inside an active OpenMP parallel region.
- *  \return omp_in_parallel() in an OpenMP build; false otherwise.
+ *  \brief Tells whether the caller runs inside an active parallel region.
+ *  \return Beagle::ThreadIndex::inParallel() (false in a build without OpenMP).
  */
 inline bool inParallelRegion()
 {
-#ifdef BEAGLE_HAVE_OPENMP
-	return omp_in_parallel() != 0;
-#else  // BEAGLE_HAVE_OPENMP
-	return false;
-#endif // BEAGLE_HAVE_OPENMP
+	return ThreadIndex::inParallel();
 }
 
 } // namespace
