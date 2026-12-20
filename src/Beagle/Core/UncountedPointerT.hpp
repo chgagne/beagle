@@ -236,8 +236,9 @@ private:
 	{
 		T* lOld = const_cast<T*>(this->getPointer());
 		if(lOld == inObjPtr) return;
-		this->assignUncounted(NULL);
-		acquire(inObjPtr);
+		T* lNew = const_cast<T*>(inObjPtr);
+		if((lNew != NULL) && !lNew->isUncounted()) lNew->refer();
+		this->assignUncounted(lNew);
 		release(lOld);
 	}
 };
