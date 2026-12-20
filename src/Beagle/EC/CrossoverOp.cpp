@@ -67,7 +67,9 @@ CrossoverOp::CrossoverOp(std::string inMatingPbName, std::string inName) :
  *    bred in a clone of it.
  *  \return The first offspring. If mate() changed the pair, its fitness is
  *    invalidated and, with a History component, it is traced with both parents.
- *    The second offspring is dropped.
+ *    The second offspring is dropped; in a breeding loop that recycles, it
+ *    becomes a spare individual (Beagle::BreederOp::giveSpare()) when nothing
+ *    else holds it.
  *
  *  mate() is called whenever both children return an individual; the mating
  *  probability is not drawn here (see the class description).
@@ -123,6 +125,14 @@ Individual::Handle CrossoverOp::breed(Individual::Bag&           inBreedingPool,
 		}
 	}
 
+	// The second offspring is dropped: in a breeding loop that recycles, it
+	// becomes a spare. The scratch context, lent again at the next offspring,
+	// lets go of it first.
+	if(lScratch) {
+		lContext2->setIndividualHandle(NULL);
+		lContext2->setGenotypeHandle(NULL);
+	}
+	if(lIndiv2 != lIndiv1) giveSpare(lIndiv2);
 	if(lScratch) releaseScratchContext();
 	return lIndiv1;
 	Beagle_StackTraceEndM();

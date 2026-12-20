@@ -77,6 +77,24 @@ bool findFullHallOfFameWorst(const HallOfFame::Handle& inHoF, unsigned int inSiz
 	return true;
 }
 
+/*!
+ *  \brief Copies a new fitness value into an individual's fitness, when it can.
+ *  \param ioOld Fitness of the individual (may be NULL).
+ *  \param inNew Fitness returned by the evaluation (may be NULL).
+ *  \param ioSystem Evolutionary system.
+ *  \return True if \p ioOld was overwritten: it is held by its individual only,
+ *    allows copies in place (Beagle::Member::canCopyInPlace()) and is of the
+ *    exact type of \p inNew. False otherwise, nothing done.
+ */
+bool copyFitnessInPlace(Fitness* ioOld, const Fitness::Handle& inNew, System& ioSystem)
+{
+	if((ioOld == NULL) || (inNew == NULL) || (ioOld->getRefCounter() != 1) || (ioOld->canCopyInPlace() == false)) return false;
+	const Fitness& lNew = *inNew;
+	if(typeid(*ioOld) != typeid(lNew)) return false;
+	ioOld->copy(lNew, ioSystem);
+	return true;
+}
+
 } // namespace
 
 
@@ -113,6 +131,16 @@ EvaluationOp::EvaluationOp(std::string inName) :
  *  When this operator is the top-level node of the alternative, the individual
  *  is the offspring itself, which nothing changes before the update; deeper in
  *  the tree, an operator above it may still change it, so a copy is recorded.
+ *
+ *  In a breeding loop that recycles individuals (see "Recycled individuals" in
+ *  Beagle::ReplacementStrategyOp), the fitness returned by evaluate() is copied
+ *  into the individual's fitness when that one is held by the individual only,
+ *  allows it (Beagle::Member::canCopyInPlace()) and has the same exact type;
+ *  the individual then keeps its fitness object, with the new value. Freeing
+ *  in a breeding thread the fitness that another thread allocated, generation
+ *  after generation, made the macOS small-object allocator hold ever more
+ *  memory (a (mu,lambda) ES at 6 threads grew by about 100 MiB per 1000
+ *  generations).
  */
 Individual::Handle EvaluationOp::breed(Individual::Bag&           inBreedingPool,
                                        const BreederNode::Handle& inChild,
@@ -138,7 +166,18 @@ Individual::Handle EvaluationOp::breed(Individual::Bag&           inBreedingPool
 			ioContext.getSystem().getLogger(),
 			"Evaluating the fitness of a new bred individual");
 
-		lBredIndividual->setFitness(evaluate(*lBredIndividual, ioContext));
+		// In a loop that recycles individuals, the new value is copied into the
+		// individual's fitness when it can be, rather than replacing it: the
+		// individual may have been allocated by another breeding thread, and
+		// freeing its fitness here, generation after generation, makes the
+		// macOS small-object allocator hold more and more memory.
+		Fitness::Handle   lFitness = evaluate(*lBredIndividual, ioContext);
+		const BreedState* lLoopState = getBreedState();
+		Fitness* const    lOldFitness = lBredIndividual->getFitness().getPointer();
+		if((lLoopState == NULL) || (lLoopState->mSpares == NULL) ||
+		   (copyFitnessInPlace(lOldFitness, lFitness, ioContext.getSystem()) == false)) {
+			lBredIndividual->setFitness(lFitness);
+		}
 		lBredIndividual->getFitness()->setValid();
 		BreedState* lParallelState = getParallelBreedState();
 		if(lParallelState == NULL) {

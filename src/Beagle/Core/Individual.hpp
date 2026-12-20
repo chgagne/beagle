@@ -85,10 +85,21 @@ class System;
  *  distinct individuals.
  *
  *  \par Copy
- *  copy() makes a deep copy: each member, the fitness and each genotype is
- *  allocated anew through the factory, by the type name of the original, and
- *  copied. The members are copied as they are, so a copy keeps the
- *  Beagle::HistoryID of its original.
+ *  copy() makes a deep copy: each member, the fitness and each genotype of the
+ *  original is copied into a part of this individual. A part is allocated anew
+ *  through the factory, by the type name of the original part, unless this
+ *  individual already has a part at that place of the same type, held by
+ *  nothing else, whose Beagle::Member::canCopyInPlace() is true: that part is
+ *  then overwritten in place (a genotype keeps the capacity of its storage).
+ *  The members are always allocated anew. The members are copied as they are,
+ *  so a copy keeps the Beagle::HistoryID of its original.
+ *
+ *  \par Recycling
+ *  The replacement strategies keep the individuals they replace, when nothing
+ *  else holds them, and the breeding loops copy selected individuals into
+ *  them instead of allocating new ones (see "Recycled individuals" in
+ *  Beagle::ReplacementStrategyOp). isRecyclable() tells whether an individual
+ *  may be reused that way.
  *
  *  \par XML
  *  An `Individual` element whose `type` attribute is getType(), holding the
@@ -137,6 +148,7 @@ public:
 	virtual bool               isEqual(const Object& inRightObj) const;
 	virtual bool               isIdentical(const Individual& inRightIndividual) const;
 	virtual bool               isLess(const Object& inRightObj) const;
+	virtual bool               isRecyclable() const;
 	virtual bool               readFromFile(std::string inFileName, System& ioSystem);
 	virtual void               readFitness(Beagle::XML::ConstIterator inIter, Context& ioContext);
 	virtual void               readGenotypes(Beagle::XML::ConstIterator inIter, Context& ioContext);

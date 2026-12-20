@@ -35,6 +35,8 @@
 
 #include "Beagle/Core.hpp"
 
+#include <typeinfo>
+
 #include <fstream>
 
 using namespace Beagle;
@@ -92,6 +94,21 @@ const Allocator& findPartAllocator(const Factory& inFactory, const Member& inPar
 	return *lAlloc;
 }
 
+/*!
+ *  \brief Tells whether a part of an individual can be overwritten by a copy.
+ *  \param inDestination Part of the destination individual (may be NULL).
+ *  \param inOriginal Part of the original copied into it.
+ *  \return True if \p inDestination is of the exact type of \p inOriginal, is
+ *    held by nothing else, and allows it (Beagle::Member::canCopyInPlace()).
+ */
+bool canCopyPartInPlace(const Member::Handle& inDestination, const Member& inOriginal)
+{
+	if(inDestination == NULL) return false;
+	const Member& lDestination = *inDestination;
+	return (lDestination.getRefCounter() == 1) && (typeid(lDestination) == typeid(inOriginal)) &&
+		lDestination.canCopyInPlace();
+}
+
 } // namespace
 
 
@@ -103,8 +120,11 @@ const Allocator& findPartAllocator(const Factory& inFactory, const Member& inPar
  *    not known to the factory.
  *
  *  Replaces the members, the fitness and the genotypes. A NULL fitness stays
- *  NULL. Each part is allocated by the type name of the original part, which
- *  must be known to the factory. The allocators are found with
+ *  NULL. The members are allocated by the type name of the original member,
+ *  which must be known to the factory; so are the fitness and each genotype,
+ *  unless this individual's part at the same place can be overwritten in place
+ *  (same exact type, held by nothing else, Beagle::Member::canCopyInPlace()
+ *  true; see the class description). The allocators are found with
  *  Beagle::Factory::findAllocator(), and the original's parts are read through
  *  references: the parts and allocators are shared by the breeding threads,
  *  whose copies then write none of their reference counts.
@@ -129,16 +149,21 @@ void Individual::copy(const Individual& inOriginal, System& ioSystem)
 	if(lOrigFitness == NULL) {
 		mFitness = NULL;
 	} else {
-		mFitness = castObjectT<Fitness*>(findPartAllocator(lFactory, *lOrigFitness).allocate());
+		if(canCopyPartInPlace(mFitness, *lOrigFitness) == false) {
+			mFitness = castObjectT<Fitness*>(findPartAllocator(lFactory, *lOrigFitness).allocate());
+		}
 		mFitness->copy(*lOrigFitness, ioSystem);
 	}
 
 	// Copy genotypes
 	resize(inOriginal.size());
 	for(unsigned int i = 0; i < inOriginal.size(); ++i) {
-		const Genotype& lOrigGenotype = *inOriginal[i];
-		(*this)[i] = castObjectT<Genotype*>(findPartAllocator(lFactory, lOrigGenotype).allocate());
-		(*this)[i]->copy(lOrigGenotype, ioSystem);
+		const Genotype&   lOrigGenotype = *inOriginal[i];
+		Genotype::Handle& lGenotype = (*this)[i];
+		if(canCopyPartInPlace(lGenotype, lOrigGenotype) == false) {
+			lGenotype = castObjectT<Genotype*>(findPartAllocator(lFactory, lOrigGenotype).allocate());
+		}
+		lGenotype->copy(lOrigGenotype, ioSystem);
 	}
 
 	Beagle_StackTraceEndM();
@@ -230,6 +255,29 @@ bool Individual::isEqual(const Object& inRightObj) const
 	if((mFitness == NULL) && (lRightIndividual.mFitness == NULL)) return true;
 	if((mFitness == NULL) || (lRightIndividual.mFitness == NULL)) return false;
 	return mFitness->isEqual(*lRightIndividual.mFitness);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Tells whether this individual may be reused as the destination of a
+ *    copy by a breeding loop (see "Recycling" in the class description).
+ *  \return True if the fitness (when there is one) and every genotype allow
+ *    copies in place (Beagle::Member::canCopyInPlace()).
+ *
+ *  A recycled individual is overwritten by copy() and keeps nothing of its
+ *  previous value: copy() replaces the members, the fitness and the genotypes.
+ *  A subclass with state of its own that its copy() does not overwrite must
+ *  override this method to return false.
+ */
+bool Individual::isRecyclable() const
+{
+	Beagle_StackTraceBeginM();
+	if((mFitness != NULL) && (mFitness->canCopyInPlace() == false)) return false;
+	for(unsigned int i = 0; i < size(); ++i) {
+		if(((*this)[i] != NULL) && ((*this)[i]->canCopyInPlace() == false)) return false;
+	}
+	return true;
 	Beagle_StackTraceEndM();
 }
 

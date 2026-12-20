@@ -27,18 +27,28 @@
  */
 
 // The copy path of 4.1.0 (wave 6, group A): the allocator lookup cache of
-// Factory::findAllocator(), the breeder interface without handle copies.
+// Factory::findAllocator(), the breeder interface without handle copies,
+// copies in place and recycled individuals.
 
 #include "doctest.h"
 
 #include "Beagle/Core.hpp"
 #include "Beagle/EC.hpp"
 #include "Beagle/BitStr.hpp"
+#include "Beagle/GP.hpp"
 
+#include <atomic>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <sstream>
 #include <string>
 #include <thread>
 #include <type_traits>
 #include <vector>
+
+#include <unistd.h>
 
 namespace
 {
@@ -211,4 +221,215 @@ TEST_CASE("W6: the breeder tree accessors give the node's own operator and handl
 	CHECK(lRoot->getNextSibling().getPointer() == lSibling.getPointer());
 	CHECK(lChild->getRefCounter() == lCount);  // no handle copy
 	CHECK(lChild->getFirstChild().getPointer() == nullptr);
+}
+
+namespace
+{
+
+// A fitness that refuses copies in place.
+class W6NoInPlaceFitness : public Beagle::EC::FitnessSimple
+{
+public:
+	typedef Beagle::AllocatorT<W6NoInPlaceFitness, Beagle::EC::FitnessSimple::Alloc> Alloc;
+	explicit W6NoInPlaceFitness(double inValue = 0.0) :
+		Beagle::EC::FitnessSimple(inValue)
+	{ }
+	const std::string& getType() const override
+	{
+		static const std::string lType("W6NoInPlaceFitness");
+		return lType;
+	}
+	bool canCopyInPlace() const override
+	{
+		return false;
+	}
+};
+
+// A bit string that counts its constructions, and allows copies in place or not.
+class W6CountedBits : public Beagle::BitStr::BitString
+{
+public:
+	typedef Beagle::AllocatorT<W6CountedBits, Beagle::BitStr::BitString::Alloc> Alloc;
+	static std::atomic<unsigned int>                                            sConstructed;
+	static bool                                                                 sInPlace;
+	explicit W6CountedBits(unsigned int inSize = 0, bool inModel = false) :
+		Beagle::BitStr::BitString(inSize, inModel)
+	{
+		++sConstructed;
+	}
+	W6CountedBits(const W6CountedBits& inOriginal) :
+		Beagle::BitStr::BitString(inOriginal)
+	{
+		++sConstructed;
+	}
+	W6CountedBits&     operator=(const W6CountedBits&) = default;
+	const std::string& getType() const override
+	{
+		static const std::string lType("W6CountedBits");
+		return lType;
+	}
+	bool canCopyInPlace() const override
+	{
+		return sInPlace;
+	}
+};
+std::atomic<unsigned int> W6CountedBits::sConstructed(0);
+bool                      W6CountedBits::sInPlace = true;
+
+Beagle::System::Handle makeBitStrSystem()
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::BitStr::Package(8));
+	lSystem->getFactory().insertAllocator("W6NoInPlaceFitness", new W6NoInPlaceFitness::Alloc);
+	return lSystem;
+}
+
+Beagle::Individual::Handle makeIndividual(Beagle::Fitness::Handle inFitness, const std::string& inBits)
+{
+	Beagle::Individual::Handle        lIndividual = new Beagle::Individual;
+	Beagle::BitStr::BitString::Handle lBits = new Beagle::BitStr::BitString(inBits.size());
+	for(unsigned int i = 0; i < inBits.size(); ++i) (*lBits)[i] = (inBits[i] == '1');
+	lIndividual->push_back(lBits);
+	lIndividual->setFitness(inFitness);
+	return lIndividual;
+}
+
+} // namespace
+
+TEST_CASE("W6: Individual::copy overwrites the destination's fitness and genotypes in place when it can")
+{
+	Beagle::System::Handle     lSystem = makeBitStrSystem();
+	Beagle::Individual::Handle lOriginal = makeIndividual(new Beagle::EC::FitnessSimple(3.0), "10110011");
+	Beagle::Individual::Handle lCopy = makeIndividual(new Beagle::EC::FitnessSimple(1.0), "0101");
+	const Beagle::Fitness*     lFitness = lCopy->getFitness().getPointer();
+	const Beagle::Genotype*    lGenotype = (*lCopy)[0].getPointer();
+	lCopy->copy(*lOriginal, *lSystem);
+	CHECK(lCopy->getFitness().getPointer() == lFitness);
+	CHECK((*lCopy)[0].getPointer() == lGenotype);
+	CHECK(lCopy->isIdentical(*lOriginal));
+	CHECK(lCopy->getFitness()->isEqual(*lOriginal->getFitness()));
+
+	// A part held elsewhere is not overwritten: the copy gets a new one.
+	Beagle::Genotype::Handle lHeld = (*lCopy)[0];
+	lCopy->copy(*makeIndividual(new Beagle::EC::FitnessSimple(2.0), "111"), *lSystem);
+	CHECK((*lCopy)[0].getPointer() != lHeld.getPointer());
+	CHECK(lHeld->getSize() == 8);
+	CHECK((*lCopy)[0]->getSize() == 3);
+
+	// Nor is a part of another type, or one that refuses (canCopyInPlace() false).
+	Beagle::Individual::Handle lRefusing = makeIndividual(new W6NoInPlaceFitness(5.0), "1");
+	Beagle::Individual::Handle lTarget = makeIndividual(new W6NoInPlaceFitness(6.0), "0");
+	const Beagle::Fitness*     lTargetFitness = lTarget->getFitness().getPointer();
+	lTarget->copy(*lRefusing, *lSystem);
+	CHECK(lTarget->getFitness().getPointer() != lTargetFitness);
+	CHECK(lTarget->getFitness()->isEqual(*lRefusing->getFitness()));
+	lTarget->copy(*lOriginal, *lSystem);
+	CHECK(dynamic_cast<const W6NoInPlaceFitness*>(lTarget->getFitness().getPointer()) == nullptr);
+	CHECK(lTarget->isIdentical(*lOriginal));
+}
+
+TEST_CASE("W6: an individual is recyclable when its parts allow copies in place")
+{
+	CHECK(makeIndividual(new Beagle::EC::FitnessSimple(1.0), "01")->isRecyclable());
+	CHECK(makeIndividual(NULL, "01")->isRecyclable());
+	CHECK_FALSE(makeIndividual(new W6NoInPlaceFitness(1.0), "01")->isRecyclable());
+	Beagle::GP::Individual::Handle lGP = new Beagle::GP::Individual;
+	lGP->push_back(new Beagle::GP::Tree);
+	CHECK_FALSE(lGP->isRecyclable());
+}
+
+namespace
+{
+
+// Fitness = number of ones.
+class W6OnesEvalOp : public Beagle::EvaluationOp
+{
+public:
+	typedef Beagle::AllocatorT<W6OnesEvalOp, Beagle::EvaluationOp::Alloc> Alloc;
+	W6OnesEvalOp() :
+		Beagle::EvaluationOp("W6OnesEvalOp")
+	{ }
+	Beagle::Fitness::Handle evaluate(Beagle::Individual& inIndividual, Beagle::Context&) override
+	{
+		const Beagle::BitStr::BitString& lBits = dynamic_cast<const Beagle::BitStr::BitString&>(*inIndividual[0]);
+		unsigned int                     lOnes = 0;
+		for(unsigned int i = 0; i < lBits.size(); ++i)
+			if(lBits[i]) ++lOnes;
+		return new Beagle::EC::FitnessSimple(double(lOnes));
+	}
+};
+
+// Runs inStrategy for 6 generations of 40 W6CountedBits individuals; returns
+// the final vivarium as XML, and the number of bit strings constructed.
+std::string runCounted(const std::string& inStrategy, bool inInPlace, unsigned int& outConstructed)
+{
+	static unsigned int         sCount = 0;
+	const std::filesystem::path lConf = std::filesystem::temp_directory_path() /
+		("beagle_w6_recycle_" + std::to_string(getpid()) + "_" + std::to_string(sCount++) + ".conf");
+	{
+		std::ofstream lFile(lConf);
+		lFile << "<?xml version=\"1.0\"?><Beagle><Evolver><BootStrapSet><BitStr-InitUniformOp/><W6OnesEvalOp/>"
+		      << "<StatsCalcFitnessSimpleOp/><TermMaxGenOp/></BootStrapSet><MainLoopSet>" << inStrategy
+		      << "<StatsCalcFitnessSimpleOp/><TermMaxGenOp/></MainLoopSet></Evolver></Beagle>\n";
+	}
+	std::vector<std::string> lArgs = {"test_w6", "-OBconf=" + lConf.string(), "-OBlg.console.level=0", "-OBlg.file.name=",
+	                                  "-OBec.rand.seed=5", "-OBec.term.maxgen=6", "-OBec.pop.size=40",
+	                                  "-OBec.hof.vivasize=3", "-OBec.hof.demesize=2"};
+	std::vector<char*>       lArgv;
+	for(std::string& lArg : lArgs) lArgv.push_back(&lArg[0]);
+	lArgv.push_back(nullptr);
+
+	W6CountedBits::sInPlace = inInPlace;
+	W6CountedBits::sConstructed = 0;
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::BitStr::Package(16));
+	lSystem->setEvaluationOp("W6OnesEvalOp", new W6OnesEvalOp::Alloc);
+	lSystem->getFactory().insertAllocator("W6CountedBits", new W6CountedBits::Alloc);
+	lSystem->getFactory().setConcept("Genotype", "W6CountedBits");
+	Beagle::Evolver::Handle  lEvolver = new Beagle::Evolver;
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	std::ostringstream       lCapture;
+	std::streambuf*          lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	try {
+		lEvolver->initialize(lSystem, int(lArgs.size()), lArgv.data());
+		lEvolver->evolve(lVivarium, lSystem);
+	} catch(...) {
+		std::cout.rdbuf(lOldBuf);
+		std::filesystem::remove(lConf);
+		W6CountedBits::sInPlace = true;
+		throw;
+	}
+	std::cout.rdbuf(lOldBuf);
+	std::filesystem::remove(lConf);
+	outConstructed = W6CountedBits::sConstructed;
+	W6CountedBits::sInPlace = true;
+	std::string lResult;
+	for(unsigned int d = 0; d < lVivarium->size(); ++d) {
+		for(unsigned int i = 0; i < (*lVivarium)[d]->size(); ++i) lResult += (*(*lVivarium)[d])[i]->serialize() + "\n";
+		lResult += (*lVivarium)[d]->getHallOfFame()->serialize() + "\n";
+	}
+	lResult += lVivarium->getHallOfFame()->serialize();
+	return lResult;
+}
+
+} // namespace
+
+TEST_CASE("W6: the replacement strategies recycle the individuals they replace, with the same results")
+{
+	const std::string lTree =
+		"<W6OnesEvalOp><BitStr-CrossoverOnePointOp><SelectTournamentOp/><SelectTournamentOp/></BitStr-CrossoverOnePointOp></W6OnesEvalOp>"
+		"<W6OnesEvalOp><BitStr-MutationFlipBitOp><SelectTournamentOp/></BitStr-MutationFlipBitOp></W6OnesEvalOp>"
+		"<SelectTournamentOp/>";
+	for(const std::string lStrategy : {"GenerationalOp", "SteadyStateOp", "MuCommaLambdaOp", "MuPlusLambdaOp"}) {
+		CAPTURE(lStrategy);
+		const std::string lXML = "<" + lStrategy + ">" + lTree + "</" + lStrategy + ">";
+		unsigned int      lRecycled = 0;
+		unsigned int      lAllocated = 0;
+		const std::string lWith = runCounted(lXML, true, lRecycled);
+		const std::string lWithout = runCounted(lXML, false, lAllocated);
+		CHECK(lWith == lWithout);
+		// Without recycling, every copy constructs a bit string; with it, most
+		// copies after the first generation reuse one.
+		CHECK(lRecycled * 2 < lAllocated);
+	}
 }

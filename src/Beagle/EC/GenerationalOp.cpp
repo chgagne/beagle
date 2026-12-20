@@ -127,6 +127,13 @@ void GenerationalOp::operate(Deme& ioDeme, Context& ioContext)
 
 	breedOffspring(ioDeme, ioDeme.size() - mElitismKeepSize->getWrappedValue(), lRoulette, lOffsprings, ioContext);
 
-	for(unsigned int j = 0; j < lOffsprings.size(); ++j) ioDeme[j] = lOffsprings[j];
+	// The replaced individuals become spares of the deme's next breeding loop.
+	Individual::Bag lReplaced(lOffsprings.size());
+	for(unsigned int j = 0; j < lOffsprings.size(); ++j) {
+		lReplaced[j] = std::move(ioDeme[j]);
+		ioDeme[j] = std::move(lOffsprings[j]);
+	}
+	lOffsprings.clear();
+	recycle(lReplaced, ioDeme);
 	Beagle_StackTraceEndM();
 }

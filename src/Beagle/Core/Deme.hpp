@@ -55,6 +55,7 @@
 #include "Beagle/Core/Member.hpp"
 #include "Beagle/Core/MemberMap.hpp"
 #include "Beagle/Core/HallOfFame.hpp"
+#include "Beagle/Core/IndividualBag.hpp"
 
 
 namespace Beagle
@@ -234,6 +235,46 @@ public:
 protected:
 
 	MemberMap mMemberMap;     //!< Members of the deme, by name.
+
+private:
+
+	/*!
+	 *  \brief Spare individuals of the deme: individuals replaced by a
+	 *    replacement strategy, kept to be overwritten by the copies of a later
+	 *    breeding loop (see "Recycled individuals" in
+	 *    Beagle::ReplacementStrategyOp).
+	 *
+	 *  Not part of the deme's value: never read or written, not copied (a copy or
+	 *  an assignment of a deme starts with no spares). Every spare is held by
+	 *  this store only.
+	 */
+	struct SpareIndividuals
+	{
+		Individual::Bag mIndividuals;  //!< The spares, each held by nothing else.
+		unsigned int    mDemand = 0;   //!< Number of spares the last breeding loop of the deme asked for; recycling keeps at most that many.
+
+		//! Constructs an empty store.
+		SpareIndividuals() = default;
+		//! Constructs an empty store: spares are not copied with the deme.
+		SpareIndividuals(const SpareIndividuals&)
+		{ }
+		/*!
+		 *  \brief Empties the store: spares are not copied with the deme.
+		 *  \return This store.
+		 */
+		SpareIndividuals& operator=(const SpareIndividuals&)
+		{
+			mIndividuals.clear();
+			mDemand = 0;
+			return *this;
+		}
+	};
+
+	SpareIndividuals mSpares;  //!< Spare individuals of the breeding loops; see SpareIndividuals.
+
+	// The breeding loops and replacement strategies feed and use the spares.
+	friend class BreederOp;
+	friend class ReplacementStrategyOp;
 
 public:
 

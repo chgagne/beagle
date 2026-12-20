@@ -411,6 +411,9 @@ void EMO::NSGA2Op::applyAsReplacementStrategy(Deme& ioDeme, Context& ioContext)
 	for(unsigned int m = 0; lIndexDeme < ioDeme.size(); ++m) {
 		ioDeme[lIndexDeme++] = lLastFrontIndiv[lDistances[m].second];
 	}
+	// The parents and offspring not kept become spares of the deme.
+	lLastFrontIndiv.clear();
+	recycle(lOffsprings, ioDeme);
 	Beagle_StackTraceEndM();
 }
 

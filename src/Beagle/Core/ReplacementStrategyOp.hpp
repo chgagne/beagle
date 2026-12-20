@@ -136,6 +136,31 @@ namespace Beagle
  *  which replaces individuals of the breeding pool as it goes) keeps its own
  *  serial loop.
  *
+ *  \par Recycled individuals
+ *  Most offspring start as a copy of an individual of the breeding pool
+ *  (Beagle::EC::SelectionOp::breed()), and each generation replaces as many
+ *  individuals as it breeds. Rather than freeing the replaced individuals and
+ *  allocating the copies anew, a strategy hands the individuals it replaces to
+ *  recycle(), which keeps those that nothing else holds as spares of the deme;
+ *  the next breeding loop of the deme (breedOffspring(), or a
+ *  Beagle::BreederOp::SerialBreedScope given the deme) lends them to the
+ *  selection operators, which copy into them (Beagle::Individual::copy()
+ *  overwrites the fitness and genotypes in place), and to the crossover
+ *  operators, which give back the second offspring they drop. The spares
+ *  serve the loop after the one that replaced them, never the loop that has
+ *  the replaced individuals in its breeding pool, so they cost one generation
+ *  of replaced individuals in memory; recycle() keeps at most as many spares as
+ *  the last loop of the deme asked for, and none for a loop that copies
+ *  nothing. Under OpenMP, each thread of a parallel loop gets its own share of
+ *  the spares, without locks; which spare an offspring gets does not change
+ *  any value, so the runs are those without recycling. An individual is
+ *  recycled only if its only holder is the strategy, and if it allows it
+ *  (Beagle::Individual::isRecyclable(), Beagle::Member::canCopyInPlace()):
+ *  every individual, fitness and genotype of the library does, except
+ *  Beagle::GP::Tree. GenerationalOp, SteadyStateOp, MuCommaLambdaOp,
+ *  MuPlusLambdaOp and EMO::NSGA2Op recycle; a strategy that does not call
+ *  recycle() frees its replaced individuals as before.
+ *
  *  \par Life cycle
  *  The trees are read with the evolver's configuration, before registerParams()
  *  and init(), which reach every operator of every tree. A replacement strategy
@@ -211,6 +236,7 @@ protected:
 	                    Individual::Bag&               ioOffspring,
 	                    Context&                       ioContext) const;
 	bool canBreedInParallel(unsigned int inCount, Context& ioContext) const;
+	void recycle(Individual::Bag& ioReplaced, Deme& ioDeme) const;
 
 private:
 

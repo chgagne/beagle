@@ -61,6 +61,7 @@ namespace Beagle
 {
 
 class Context;
+class Deme;
 class EvaluationOp;
 class History;
 class ReplacementStrategyOp;
@@ -245,6 +246,8 @@ protected:
 		Pointer                               mContextAlloc;              //!< Allocator of the `Context` concept, found at the first scratch context.
 		const System*                         mSystem = NULL;             //!< System of the loop, whose History component is mHistory.
 		History*                              mHistory = NULL;            //!< History component of mSystem, resolved when the state is set; always NULL in the parallel loop, which runs only without one.
+		Individual::Bag*                      mSpares = NULL;             //!< Spare individuals of the thread (takeSpare(), giveSpare()); NULL when the loop recycles none.
+		unsigned int                          mSpareDemand = 0;           //!< Number of takeSpare() calls of the thread with spares available or not.
 	};
 
 public:
@@ -264,9 +267,14 @@ public:
 	 *  }
 	 *  \endcode
 	 *  The operators of the loop then share one History lookup and reuse their
-	 *  scratch contexts, with the same results as without the scope. When the
-	 *  thread already has a breeding state (a loop nested in another), the scope
-	 *  does nothing and the outer loop's state stays in place.
+	 *  scratch contexts, with the same results as without the scope. Given a
+	 *  deme, the scope also lends its spare individuals to the loop (see
+	 *  "Recycled individuals" in Beagle::ReplacementStrategyOp): the selection
+	 *  operators copy into them, the crossover operators give back the
+	 *  offspring they drop, and recycle() gives back an individual the strategy
+	 *  replaced. When the thread already has a breeding state (a loop nested in
+	 *  another), the scope does nothing and the outer loop's state stays in
+	 *  place.
 	 *
 	 *  \par Threading and life cycle
 	 *  The state belongs to the calling thread; the scope must be destroyed in
@@ -275,9 +283,10 @@ public:
 	class SerialBreedScope
 	{
 	public:
-		explicit SerialBreedScope(System& ioSystem);
+		explicit SerialBreedScope(System& ioSystem, Deme* ioDeme = NULL);
 		~SerialBreedScope();
 		void nextOffspring();
+		void recycle(Individual::Handle& ioIndividual);
 		//! Not copyable: the scope owns the state it installed.
 		SerialBreedScope(const SerialBreedScope&) = delete;
 		//! Not assignable: the scope owns the state it installed.
@@ -286,16 +295,19 @@ public:
 	private:
 		BreedState mState;      //!< State installed on the thread.
 		bool       mInstalled;  //!< True if this scope installed mState (the thread had no state).
+		Deme*      mDeme;       //!< Deme whose spares the loop uses, NULL if none.
 	};
 
 protected:
 
-	static bool        isBreedingInParallel();
-	static BreedState* getBreedState();
-	static BreedState* getParallelBreedState();
-	static History*    getBreedHistory(System& ioSystem);
-	static Context*    acquireScratchContext(const Context& inOriginal);
-	static void        releaseScratchContext();
+	static bool               isBreedingInParallel();
+	static BreedState*        getBreedState();
+	static BreedState*        getParallelBreedState();
+	static History*           getBreedHistory(System& ioSystem);
+	static Context*           acquireScratchContext(const Context& inOriginal);
+	static void               releaseScratchContext();
+	static Individual::Handle takeSpare(const Individual& inLike);
+	static void               giveSpare(Individual::Handle& ioIndividual);
 
 private:
 

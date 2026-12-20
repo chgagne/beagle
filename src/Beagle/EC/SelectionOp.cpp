@@ -67,8 +67,10 @@ SelectionOp::SelectionOp(std::string inReproProbaName, std::string inName) :
  *    a leaf.
  *  \param ioContext Evolutionary context; its individual index and handle are set
  *    to the selected individual's index in the pool and to the copy.
- *  \return A new individual, allocated by the factory with the type of the
- *    selected one and deep-copied from it.
+ *  \return A deep copy of the selected individual (Beagle::Individual::copy()):
+ *    a new individual allocated by the factory with the type of the selected
+ *    one, or, in a breeding loop that recycles, a spare individual of that type
+ *    (see "Recycled individuals" in Beagle::ReplacementStrategyOp).
  *
  *  Calls selectOneIndividual(). With a History component, the copy gets a new
  *  history identifier, whose parent is the selected individual, traced with the
@@ -84,13 +86,17 @@ Individual::Handle SelectionOp::breed(Individual::Bag& inBreedingPool,
 	// The pool individual and its allocator are shared by all breeding threads:
 	// they are read through a reference and a plain pointer, so that their
 	// reference counts are not written.
-	const Individual& lOriginalIndiv = *inBreedingPool[lSelectedIndiv];
-	const Allocator*  lIndividualAlloc = ioContext.getSystem().getFactory().findAllocator(lOriginalIndiv.getType());
-	if(lIndividualAlloc == NULL) {
-		throw Beagle_RunTimeExceptionM(std::string("Type '") + lOriginalIndiv.getType() +
-		                               "' of the selected individual is not in the factory.");
+	// In a breeding loop that recycles, the copy goes into a spare individual.
+	const Individual&  lOriginalIndiv = *inBreedingPool[lSelectedIndiv];
+	Individual::Handle lClonedIndiv = takeSpare(lOriginalIndiv);
+	if(lClonedIndiv == NULL) {
+		const Allocator* lIndividualAlloc = ioContext.getSystem().getFactory().findAllocator(lOriginalIndiv.getType());
+		if(lIndividualAlloc == NULL) {
+			throw Beagle_RunTimeExceptionM(std::string("Type '") + lOriginalIndiv.getType() +
+			                               "' of the selected individual is not in the factory.");
+		}
+		lClonedIndiv = castObjectT<Individual*>(lIndividualAlloc->allocate());
 	}
-	Individual::Handle lClonedIndiv = castObjectT<Individual*>(lIndividualAlloc->allocate());
 	Beagle_NonNullPointerAssertM(lClonedIndiv);
 	lClonedIndiv->copy(lOriginalIndiv, ioContext.getSystem());
 	ioContext.setIndividualIndex(lSelectedIndiv);

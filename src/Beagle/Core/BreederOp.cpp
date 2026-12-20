@@ -35,6 +35,9 @@
 
 #include "Beagle/Core.hpp"
 
+#include <typeinfo>
+#include <utility>
+
 using namespace Beagle;
 
 
@@ -249,18 +252,73 @@ void BreederOp::releaseScratchContext()
 
 
 /*!
+ *  \brief Takes a spare individual of the breeding loop, to be overwritten by a copy.
+ *  \param inLike Individual that will be copied into it; the spare must be of
+ *    its exact type.
+ *  \return A spare individual held by nothing else, or NULL when the loop has
+ *    no spare of that type (the caller then allocates one).
+ *
+ *  Counts a demand in the thread's state whenever the loop recycles
+ *  individuals, so that the replacement strategy keeps as many spares as the
+ *  loop asks for (see "Recycled individuals" in Beagle::ReplacementStrategyOp).
+ *  Returns NULL outside of a loop that recycles.
+ */
+Individual::Handle BreederOp::takeSpare(const Individual& inLike)
+{
+	Beagle_StackTraceBeginM();
+	BreedState* lState = getBreedState();
+	if((lState == NULL) || (lState->mSpares == NULL)) return NULL;
+	++lState->mSpareDemand;
+	Individual::Bag& lSpares = *lState->mSpares;
+	if(lSpares.empty()) return NULL;
+	Individual::Handle lSpare = std::move(lSpares.back());
+	lSpares.pop_back();
+	const Individual& lSpareRef = *lSpare;
+	if((lSpareRef.getRefCounter() != 1) || (typeid(lSpareRef) != typeid(inLike))) return NULL;
+	return lSpare;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Gives an individual nobody else holds to the spares of the breeding loop.
+ *  \param ioIndividual Handle to the individual; emptied if the individual is
+ *    taken, which happens in a loop that recycles when the handle is its only
+ *    holder and the individual is recyclable (Beagle::Individual::isRecyclable()).
+ *    Otherwise left as it is.
+ */
+void BreederOp::giveSpare(Individual::Handle& ioIndividual)
+{
+	Beagle_StackTraceBeginM();
+	BreedState* lState = getBreedState();
+	if((lState == NULL) || (lState->mSpares == NULL) || (ioIndividual == NULL)) return;
+	if((ioIndividual->getRefCounter() != 1) || (ioIndividual->isRecyclable() == false)) return;
+	lState->mSpares->push_back(std::move(ioIndividual));
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Gives the calling thread a serial breeding state, unless it already has one.
  *  \param ioSystem System of the loop; its History component is looked up here,
  *    once for the loop.
+ *  \param ioDeme Deme whose spare individuals the loop uses and feeds (see
+ *    "Recycled individuals" in Beagle::ReplacementStrategyOp), NULL for a loop
+ *    that recycles none. Must outlive the scope.
  */
-BreederOp::SerialBreedScope::SerialBreedScope(System& ioSystem) :
-	mInstalled(false)
+BreederOp::SerialBreedScope::SerialBreedScope(System& ioSystem, Deme* ioDeme) :
+	mInstalled(false),
+	mDeme(NULL)
 {
 	Beagle_StackTraceBeginM();
 	if(getBreedState() != NULL) return;
 	mState.mParallel = false;
 	mState.mSystem = &ioSystem;
 	mState.mHistory = findHistory(ioSystem);
+	if(ioDeme != NULL) {
+		mDeme = ioDeme;
+		mState.mSpares = &ioDeme->mSpares.mIndividuals;
+	}
 	setBreedState(&mState);
 	mInstalled = true;
 	Beagle_StackTraceEndM();
@@ -268,11 +326,30 @@ BreederOp::SerialBreedScope::SerialBreedScope(System& ioSystem) :
 
 
 /*!
- *  \brief Removes the state installed by the constructor, if it installed one.
+ *  \brief Removes the state installed by the constructor, if it installed one,
+ *    and records the spares the loop asked for in its deme.
  */
 BreederOp::SerialBreedScope::~SerialBreedScope()
 {
-	if(mInstalled) setBreedState(NULL);
+	if(mInstalled == false) return;
+	setBreedState(NULL);
+	if(mDeme != NULL) mDeme->mSpares.mDemand = mState.mSpareDemand;
+}
+
+
+/*!
+ *  \brief Gives an individual the strategy replaced to the spares of the loop.
+ *  \param ioIndividual Handle to the replaced individual; emptied if it is
+ *    kept, which happens when the scope was given a deme, the handle is the
+ *    individual's only holder and the individual is recyclable. Otherwise left
+ *    as it is (the individual is then freed with its last handle, as before).
+ */
+void BreederOp::SerialBreedScope::recycle(Individual::Handle& ioIndividual)
+{
+	Beagle_StackTraceBeginM();
+	if((mInstalled == false) || (mDeme == NULL)) return;
+	giveSpare(ioIndividual);
+	Beagle_StackTraceEndM();
 }
 
 

@@ -118,7 +118,7 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
 	                      ioDeme.end() - mElitismKeepSize->getWrappedValue(),
 	                      ioContext.getSystem().getRandomizer());
 
-	BreederOp::SerialBreedScope lScope(ioContext.getSystem());
+	BreederOp::SerialBreedScope lScope(ioContext.getSystem(), &ioDeme);
 	for(unsigned int i = 0; i < (ioDeme.size() - mElitismKeepSize->getWrappedValue()); ++i) {
 		lScope.nextOffspring();
 		unsigned int       lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
@@ -130,7 +130,11 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
 		Individual::Handle lBredIndiv =
 			lSelectedBreeder->getBreederOp()->breed(ioDeme, lSelectedBreeder->getFirstChild(), ioContext);
 		Beagle_NonNullPointerAssertM(lBredIndiv);
-		ioDeme[i] = lBredIndiv;
+		// The replaced individual is out of the breeding pool: it can serve the
+		// next offspring of the loop as a spare.
+		Individual::Handle lReplaced = std::move(ioDeme[i]);
+		ioDeme[i] = std::move(lBredIndiv);
+		lScope.recycle(lReplaced);
 	}
 	Beagle_StackTraceEndM();
 }

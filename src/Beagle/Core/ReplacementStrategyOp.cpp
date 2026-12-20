@@ -38,6 +38,7 @@
 #include <algorithm>
 #include <cmath>
 #include <exception>
+#include <utility>
 #include <vector>
 
 using namespace Beagle;
@@ -291,7 +292,8 @@ bool ReplacementStrategyOp::canBreedInParallel([[maybe_unused]] unsigned int inC
  *  randomizer of the calling thread, each appended as soon as it is bred: this is
  *  the loop the strategies of 4.0.0 had, with the same draws and results. A
  *  Beagle::BreederOp::SerialBreedScope gives the loop one History lookup and
- *  reusable scratch contexts.
+ *  reusable scratch contexts, and lends it the spare individuals of the deme
+ *  (see "Recycled individuals" in the class description).
  *
  *  **Parallel loop.** Otherwise:
  *  - before the loop, Beagle::BreederOp::prepareParallelBreeding() is called on
@@ -303,7 +305,9 @@ bool ReplacementStrategyOp::canBreedInParallel([[maybe_unused]] unsigned int inC
  *  - each thread gets a context cloned from \p ioContext (`Context` concept) and
  *    breeds a block of offspring (`schedule(static)` in STATIC mode, so that the
  *    offspring of each thread, and so its randomizer's draws, depend only on the
- *    thread count; dynamic in DYNAMIC mode) into a slot of its own;
+ *    thread count; dynamic in DYNAMIC mode) into a slot of its own, with its
+ *    share of the spare individuals of the deme (see "Recycled individuals" in
+ *    the class description);
  *  - the evaluation operators do not update the halls-of-fame in the loop: each
  *    update is recorded with its offspring index, and they are applied after the
  *    loop, in offspring order (and in call order within an offspring), with
@@ -346,9 +350,21 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 		Context::Bag           lContexts(lNumThreads);
 		for(int t = 0; t < lNumThreads; ++t) lContexts[t] = castHandleT<Context>(lContextAlloc->clone(ioContext));
 		std::vector<BreederOp::BreedState> lStates(lNumThreads);
+		// The spares of the deme, one contiguous share per thread (moved, so no
+		// reference count is written), merged back after the loop.
+		Deme::SpareIndividuals&      lSpares = ioContext.getDeme().mSpares;
+		std::vector<Individual::Bag> lThreadSpares(lNumThreads);
+		const std::size_t            lNumSpares = lSpares.mIndividuals.size();
+		for(int t = 0; t < lNumThreads; ++t) {
+			const std::size_t lBegin = (lNumSpares * std::size_t(t)) / std::size_t(lNumThreads);
+			const std::size_t lEnd = (lNumSpares * std::size_t(t + 1)) / std::size_t(lNumThreads);
+			for(std::size_t k = lBegin; k < lEnd; ++k) lThreadSpares[t].push_back(std::move(lSpares.mIndividuals[k]));
+		}
+		lSpares.mIndividuals.clear();
 		for(int t = 0; t < lNumThreads; ++t) {
 			lStates[t].mParallel = true;
 			lStates[t].mSystem = &ioContext.getSystem();
+			lStates[t].mSpares = &lThreadSpares[t];
 		}
 		// A serial loop of the calling thread (a SerialBreedScope) gets its state back after the loop.
 		BreederOp::BreedState* const lCallerState = BreederOp::getBreedState();
@@ -400,6 +416,12 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 			BreederOp::setBreedState(NULL);
 		}
 		BreederOp::setBreedState(lCallerState);
+		lSpares.mDemand = 0;
+		for(int t = 0; t < lNumThreads; ++t) {
+			for(std::size_t k = 0; k < lThreadSpares[t].size(); ++k) lSpares.mIndividuals.push_back(std::move(lThreadSpares[t][k]));
+			lSpares.mDemand += lStates[t].mSpareDemand;
+		}
+		lThreadSpares.clear();
 		if(lException) {
 			lFinish();
 			std::rethrow_exception(lException);
@@ -447,7 +469,7 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 	}
 #endif
 
-	BreederOp::SerialBreedScope lScope(ioContext.getSystem());
+	BreederOp::SerialBreedScope lScope(ioContext.getSystem(), &ioContext.getDeme());
 	for(unsigned int i = 0; i < inCount; ++i) {
 		lScope.nextOffspring();
 		unsigned int       lIndexBreeder = inRoulette.select(ioContext.getSystem().getRandomizer());
@@ -461,5 +483,37 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 		Beagle_NonNullPointerAssertM(lBredIndiv);
 		ioOffspring.push_back(lBredIndiv);
 	}
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Keeps replaced individuals as spares of a deme, for its next breeding
+ *    loop, and empties the bag.
+ *  \param ioReplaced Individuals no longer in the deme; emptied. Those that
+ *    are held elsewhere (by the deme, a hall-of-fame, a migration buffer, a
+ *    context, the History...), that are not recyclable
+ *    (Beagle::Individual::isRecyclable()) or that exceed the number of spares
+ *    the deme's last breeding loop asked for are freed, as without recycling.
+ *  \param ioDeme Deme the individuals were replaced in.
+ *
+ *  See "Recycled individuals" in the class description. Spares that the last
+ *  loop did not use count towards the limit, and the ones above it are freed
+ *  first. Call it after the replacement, outside of any breeding loop of the
+ *  deme.
+ */
+void ReplacementStrategyOp::recycle(Individual::Bag& ioReplaced, Deme& ioDeme) const
+{
+	Beagle_StackTraceBeginM();
+	Deme::SpareIndividuals& lSpares = ioDeme.mSpares;
+	const std::size_t       lLimit = lSpares.mDemand;
+	if(lSpares.mIndividuals.size() > lLimit) lSpares.mIndividuals.resize(lLimit);
+	for(std::size_t i = 0; (i < ioReplaced.size()) && (lSpares.mIndividuals.size() < lLimit); ++i) {
+		Individual::Handle& lIndividual = ioReplaced[i];
+		if((lIndividual != NULL) && (lIndividual->getRefCounter() == 1) && lIndividual->isRecyclable()) {
+			lSpares.mIndividuals.push_back(std::move(lIndividual));
+		}
+	}
+	ioReplaced.clear();
 	Beagle_StackTraceEndM();
 }
