@@ -71,14 +71,43 @@ void Individual::addMember(Member::Handle inMember)
 }
 
 
+namespace
+{
+
+/*!
+ *  \brief Finds the allocator of a part of an individual being copied.
+ *  \param inFactory Factory searched (Beagle::Factory::findAllocator()).
+ *  \param inPart Part of the original individual (member, fitness or genotype).
+ *  \return The allocator of the part's type.
+ *  \throw Beagle::RunTimeException If the factory does not know the part's type.
+ */
+const Allocator& findPartAllocator(const Factory& inFactory, const Member& inPart)
+{
+	const std::string& lType = inPart.getType();
+	const Allocator*   lAlloc = inFactory.findAllocator(lType);
+	if(lAlloc == NULL) {
+		throw Beagle_RunTimeExceptionM(std::string("Type '") + lType +
+		                               "' of a part of the individual to copy is not in the factory.");
+	}
+	return *lAlloc;
+}
+
+} // namespace
+
+
 /*!
  *  \brief Makes this individual a deep copy of another (see the class description).
  *  \param inOriginal Individual copied.
  *  \param ioSystem System whose factory allocates the new members, fitness and genotypes.
+ *  \throw Beagle::RunTimeException If the type of a part of \p inOriginal is
+ *    not known to the factory.
  *
  *  Replaces the members, the fitness and the genotypes. A NULL fitness stays
  *  NULL. Each part is allocated by the type name of the original part, which
- *  must be known to the factory.
+ *  must be known to the factory. The allocators are found with
+ *  Beagle::Factory::findAllocator(), and the original's parts are read through
+ *  references: the parts and allocators are shared by the breeding threads,
+ *  whose copies then write none of their reference counts.
  */
 void Individual::copy(const Individual& inOriginal, System& ioSystem)
 {
@@ -89,34 +118,27 @@ void Individual::copy(const Individual& inOriginal, System& ioSystem)
 	mMemberMap.clear();
 	for(MemberMap::const_iterator lIterMap = inOriginal.mMemberMap.begin();
 	    lIterMap != inOriginal.mMemberMap.end(); ++lIterMap) {
-		Member::Handle        lOrigMember = castHandleT<Member>(lIterMap->second);
-		const std::string&    lMemberType = lOrigMember->getType();
-		Member::Alloc::Handle lMemberAlloc =
-			castHandleT<Member::Alloc>(lFactory.getAllocator(lMemberType));
-		Member::Handle lMember = castHandleT<Member>(lMemberAlloc->allocate());
-		lMember->copy(*lOrigMember, ioSystem);
+		const Member&  lOrigMember = castObjectT<const Member&>(*lIterMap->second);
+		Member::Handle lMember = castObjectT<Member*>(findPartAllocator(lFactory, lOrigMember).allocate());
+		lMember->copy(lOrigMember, ioSystem);
 		mMemberMap[lIterMap->first] = lMember;
 	}
 
 	// Copy fitness
-	if(inOriginal.getFitness() == NULL) {
+	const Fitness::Handle& lOrigFitness = inOriginal.mFitness;
+	if(lOrigFitness == NULL) {
 		mFitness = NULL;
 	} else {
-		const std::string&     lFitnessType = inOriginal.getFitness()->getType();
-		Fitness::Alloc::Handle lFitnessAlloc =
-			castHandleT<Fitness::Alloc>(lFactory.getAllocator(lFitnessType));
-		mFitness = castHandleT<Fitness>(lFitnessAlloc->allocate());
-		mFitness->copy(*inOriginal.getFitness(), ioSystem);
+		mFitness = castObjectT<Fitness*>(findPartAllocator(lFactory, *lOrigFitness).allocate());
+		mFitness->copy(*lOrigFitness, ioSystem);
 	}
 
 	// Copy genotypes
 	resize(inOriginal.size());
 	for(unsigned int i = 0; i < inOriginal.size(); ++i) {
-		const std::string&      lGenotypeType = inOriginal[i]->getType();
-		Genotype::Alloc::Handle lGenotypeAlloc =
-			castHandleT<Genotype::Alloc>(lFactory.getAllocator(lGenotypeType));
-		(*this)[i] = castHandleT<Genotype>(lGenotypeAlloc->allocate());
-		(*this)[i]->copy(*inOriginal[i], ioSystem);
+		const Genotype& lOrigGenotype = *inOriginal[i];
+		(*this)[i] = castObjectT<Genotype*>(findPartAllocator(lFactory, lOrigGenotype).allocate());
+		(*this)[i]->copy(lOrigGenotype, ioSystem);
 	}
 
 	Beagle_StackTraceEndM();

@@ -78,7 +78,7 @@ Individual::Handle CrossoverOp::breed(Individual::Bag&    inBreedingPool,
 {
 	Beagle_StackTraceBeginM();
 
-	// In a parallel breeding, the thread lends a context instead of a new clone.
+	// In a breeding loop, the thread lends a context instead of a new clone.
 	Context::Handle lContext2 = acquireScratchContext(ioContext);
 	const bool      lScratch = (lContext2 != NULL);
 	if(lScratch == false) {
@@ -110,9 +110,7 @@ Individual::Handle CrossoverOp::breed(Individual::Bag&    inBreedingPool,
 		if(lMated) {
 			if(lIndiv1->getFitness() != NULL) lIndiv1->getFitness()->setInvalid();
 			if(lIndiv2->getFitness() != NULL) lIndiv2->getFitness()->setInvalid();
-			// A parallel breeding runs only without History: no need to look for it.
-			History::Handle lHistory;
-			if(lScratch == false) lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
+			History* lHistory = getBreedHistory(ioContext.getSystem());
 			if(lHistory != NULL) {
 				std::vector<HistoryID> lParents;
 				HistoryID::Handle      lHID1 = castHandleT<HistoryID>(lIndiv1->getMember("HistoryID"));

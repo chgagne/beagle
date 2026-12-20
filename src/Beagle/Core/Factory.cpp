@@ -35,6 +35,7 @@
 
 #include "Beagle/Core.hpp"
 
+#include <atomic>
 #include <mutex>
 #include <set>
 #include <stdexcept>
@@ -61,6 +62,29 @@ bool firstLegacyResolution(const std::string& inLegacyName)
 	return lSeen.insert(inLegacyName).second;
 }
 
+//! Source of the factory stamps (Beagle::Factory::mStamp): each value is given out once in the process.
+std::atomic<unsigned long long> gFactoryStamps(1);
+
+//! Entry of the per-thread cache of Beagle::Factory::findAllocator().
+struct FactoryCacheEntry
+{
+	const Factory*     mFactory = NULL;    //!< Factory the allocator was found in; NULL for an unused entry.
+	unsigned long long mStamp = 0;         //!< Stamp of that factory when the allocator was found.
+	const std::string* mKey = NULL;        //!< Address of the name looked up: the fast test of a hit.
+	std::string        mName;              //!< Name looked up, compared on a hit (the address alone may since belong to another string).
+	const Allocator*   mAllocator = NULL;  //!< Allocator found, owned by the factory's table.
+};
+
+//! Per-thread cache of Beagle::Factory::findAllocator(): a few entries replaced in turn.
+struct FactoryCache
+{
+	static constexpr unsigned int cSize = 8;  //!< Number of entries.
+	FactoryCacheEntry             mEntries[cSize];  //!< Entries.
+	unsigned int                  mNext = 0;  //!< Entry replaced at the next miss.
+};
+
+thread_local FactoryCache gFactoryCache;  //!< Cache of the calling thread.
+
 }
 
 
@@ -70,6 +94,7 @@ bool firstLegacyResolution(const std::string& inLegacyName)
  */
 Factory::Factory() :
 	Component("Factory"),
+	mStamp(gFactoryStamps.fetch_add(1, std::memory_order_relaxed)),
 	mSystem(NULL)
 { }
 
@@ -87,6 +112,7 @@ Factory::Factory(const Factory& inOriginal) :
 	mConceptMap(inOriginal.mConceptMap),
 	mLegacyNames(inOriginal.mLegacyNames),
 	mRemovedNames(inOriginal.mRemovedNames),
+	mStamp(gFactoryStamps.fetch_add(1, std::memory_order_relaxed)),
 	mSystem(NULL)
 { }
 
@@ -105,6 +131,7 @@ Factory& Factory::operator=(const Factory& inRightHand)
 		mConceptMap = inRightHand.mConceptMap;
 		mLegacyNames = inRightHand.mLegacyNames;
 		mRemovedNames = inRightHand.mRemovedNames;
+		invalidateLookups();
 	}
 	return *this;
 }
@@ -140,6 +167,7 @@ void Factory::aliasAllocator(const std::string& inTypeName, const std::string& i
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
 	mAllocatorMap[inAlias] = lIterType->second;
+	invalidateLookups();
 	Beagle_StackTraceEndM();
 }
 
@@ -175,6 +203,7 @@ void Factory::aliasLegacyAllocator(const std::string& inName, const std::string&
 	}
 	mRemovedNames.erase(inLegacyName);
 	mLegacyNames[inLegacyName] = inName;
+	invalidateLookups();
 	Beagle_StackTraceEndM();
 }
 
@@ -199,6 +228,75 @@ Allocator::Handle Factory::getLegacyAllocator(const std::string& inLegacyName) c
 
 
 /*!
+ *  \brief Returns the allocator of a type name, without reference count traffic.
+ *  \param inTypeName Type name, alias or legacy name. The lookup is fastest when
+ *    it is a string that lives as long as the program and is passed again and
+ *    again, such as the function-static name returned by the getType() of the
+ *    library's types.
+ *  \return The allocator, owned by the factory's allocator table; NULL if the name
+ *    is unknown. The pointer stays valid until the allocator is removed from the
+ *    table or the factory is destroyed; do not keep it beyond the current
+ *    operation.
+ *  \throw Beagle::RunTimeException If the name was marked removed in Open
+ *    BEAGLE 4.0 (markRemoved()).
+ *
+ *  Gives the allocator getAllocator() gives, as a plain pointer, so that a
+ *  lookup writes no reference count: the hot loops (copies of individuals,
+ *  selection, hall-of-fame and elitism copies) call it from several threads at
+ *  once on the same allocators. Each thread keeps a cache of the last few
+ *  allocators found (8 entries, replaced in turn). An entry is used only if it
+ *  was found in this factory, under its current stamp (any change to the
+ *  allocator, legacy or removed name tables, or an assignment of the factory,
+ *  gives the factory a new stamp, unique in the process, so that a factory
+ *  destroyed and another built at its address do not share entries), for a
+ *  name at the same address, and if that name still equals \p inTypeName. A
+ *  hit is then a few comparisons and a short string comparison; a miss looks
+ *  the tables up as getAllocator() does. An unknown name is not cached.
+ *
+ *  \par Threading
+ *  Safe to call from several threads at once while the tables are only read
+ *  (see the class description); the cache is per thread.
+ */
+const Allocator* Factory::findAllocator(const std::string& inTypeName) const
+{
+	Beagle_StackTraceBeginM();
+	FactoryCache& lCache = gFactoryCache;
+	for(unsigned int i = 0; i < FactoryCache::cSize; ++i) {
+		const FactoryCacheEntry& lEntry = lCache.mEntries[i];
+		if((lEntry.mKey == &inTypeName) && (lEntry.mFactory == this) && (lEntry.mStamp == mStamp) &&
+		   (lEntry.mName == inTypeName)) {
+			return lEntry.mAllocator;
+		}
+	}
+	const Allocator* lAllocator = getAllocator(inTypeName).getPointer();
+	if(lAllocator == NULL) return NULL;
+	FactoryCacheEntry& lEntry = lCache.mEntries[lCache.mNext];
+	lCache.mNext = (lCache.mNext + 1) % FactoryCache::cSize;
+	lEntry.mFactory = this;
+	lEntry.mStamp = mStamp;
+	lEntry.mKey = &inTypeName;
+	lEntry.mName = inTypeName;
+	lEntry.mAllocator = lAllocator;
+	return lAllocator;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Gives the factory a new stamp, so that the allocators cached by
+ *    findAllocator() before the call are no longer used.
+ *
+ *  Called by every method that changes the allocator, legacy or removed name
+ *  tables. A subclass that changes these tables through the protected members
+ *  must call it after the change.
+ */
+void Factory::invalidateLookups()
+{
+	mStamp = gFactoryStamps.fetch_add(1, std::memory_order_relaxed);
+}
+
+
+/*!
  *  \brief Marks a legacy name as removed, with no current equivalent.
  *  \param inLegacyName Legacy name, as used before Open BEAGLE 4.0.
  *  \param inReason One-line reason of the removal, given in the error message.
@@ -212,6 +310,7 @@ void Factory::markRemoved(const std::string& inLegacyName, const std::string& in
 	Beagle_StackTraceBeginM();
 	mLegacyNames.erase(inLegacyName);
 	mRemovedNames[inLegacyName] = inReason;
+	invalidateLookups();
 	Beagle_StackTraceEndM();
 }
 
@@ -276,6 +375,7 @@ void Factory::insertAllocator(const std::string& inTypeName, Allocator::Handle i
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
 	mAllocatorMap[inTypeName] = inAllocator;
+	invalidateLookups();
 	Beagle_StackTraceEndM();
 }
 
@@ -380,6 +480,7 @@ Allocator::Handle Factory::removeAllocator(const std::string& inTypeName)
 	if(lIterAllocMap == mAllocatorMap.end()) return NULL;
 	Allocator::Handle lAlloc = lIterAllocMap->second;
 	mAllocatorMap.erase(lIterAllocMap);
+	invalidateLookups();
 	return lAlloc;
 	Beagle_StackTraceEndM();
 }

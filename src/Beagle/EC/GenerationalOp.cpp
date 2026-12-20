@@ -105,10 +105,13 @@ void GenerationalOp::operate(Deme& ioDeme, Context& ioContext)
 		History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 		std::make_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
 		for(unsigned int i = 0; i < mElitismKeepSize->getWrappedValue(); ++i) {
-			std::string               lIndividualType = ioDeme[0]->getType();
-			Individual::Alloc::Handle lIndividualAlloc =
-				castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
-			Individual::Handle lEliteIndiv = castHandleT<Individual>(lIndividualAlloc->allocate());
+			const std::string& lIndividualType = ioDeme[0]->getType();
+			const Allocator*   lIndividualAlloc = lFactory.findAllocator(lIndividualType);
+			if(lIndividualAlloc == NULL) {
+				throw Beagle_RunTimeExceptionM(std::string("Type '") + lIndividualType +
+				                               "' of an elite individual is not in the factory.");
+			}
+			Individual::Handle lEliteIndiv = castObjectT<Individual*>(lIndividualAlloc->allocate());
 			lEliteIndiv->copy(*ioDeme[0], ioContext.getSystem());
 			lOffsprings.push_back(lEliteIndiv);
 			if(lHistory != NULL) {

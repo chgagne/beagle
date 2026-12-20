@@ -81,22 +81,24 @@ Individual::Handle SelectionOp::breed(Individual::Bag& inBreedingPool,
 	Beagle_StackTraceBeginM();
 	unsigned int lSelectedIndiv = selectOneIndividual(inBreedingPool, ioContext);
 	Beagle_AssertM(lSelectedIndiv < inBreedingPool.size());
-	const Factory&            lFactory = ioContext.getSystem().getFactory();
-	Individual::Handle        lOriginalIndiv = inBreedingPool[lSelectedIndiv];
-	std::string               lIndividualType = lOriginalIndiv->getType();
-	Individual::Alloc::Handle lIndividualAlloc =
-		castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
-	Individual::Handle lClonedIndiv = castHandleT<Individual>(lIndividualAlloc->allocate());
+	// The pool individual and its allocator are shared by all breeding threads:
+	// they are read through a reference and a plain pointer, so that their
+	// reference counts are not written.
+	const Individual& lOriginalIndiv = *inBreedingPool[lSelectedIndiv];
+	const Allocator*  lIndividualAlloc = ioContext.getSystem().getFactory().findAllocator(lOriginalIndiv.getType());
+	if(lIndividualAlloc == NULL) {
+		throw Beagle_RunTimeExceptionM(std::string("Type '") + lOriginalIndiv.getType() +
+		                               "' of the selected individual is not in the factory.");
+	}
+	Individual::Handle lClonedIndiv = castObjectT<Individual*>(lIndividualAlloc->allocate());
 	Beagle_NonNullPointerAssertM(lClonedIndiv);
-	lClonedIndiv->copy(*lOriginalIndiv, ioContext.getSystem());
+	lClonedIndiv->copy(lOriginalIndiv, ioContext.getSystem());
 	ioContext.setIndividualIndex(lSelectedIndiv);
 	ioContext.setIndividualHandle(lClonedIndiv);
 
-	// A parallel breeding runs only without History: no need to look for it.
-	History::Handle lHistory;
-	if(isBreedingInParallel() == false) lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
+	History* lHistory = getBreedHistory(ioContext.getSystem());
 	if(lHistory != NULL) {
-		HistoryID::Handle      lHID = castHandleT<HistoryID>(lOriginalIndiv->getMember("HistoryID"));
+		HistoryID::Handle      lHID = castHandleT<HistoryID>(inBreedingPool[lSelectedIndiv]->getMember("HistoryID"));
 		std::vector<HistoryID> lParent;
 		if(lHID != NULL) lParent.push_back(*lHID);
 		lHistory->allocateNewID(*lClonedIndiv);

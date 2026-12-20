@@ -113,9 +113,10 @@ namespace EC
  *  isBreedParallelSafe() allows (true). A subclass that overrides breed(), or a
  *  method it calls, with state shared between calls must override
  *  isBreedParallelSafe() to return false.
- *  In a parallel breeding, the second parent's context is a scratch context of
- *  the thread (Beagle::BreederOp::acquireScratchContext()), assigned rather than
- *  cloned at each call.
+ *  In a breeding loop (parallel, or serial with a
+ *  Beagle::BreederOp::SerialBreedScope), the second parent's context is a
+ *  scratch context of the thread (Beagle::BreederOp::acquireScratchContext()),
+ *  assigned rather than cloned at each call.
  *
  *  \sa Beagle::EC::MutationOp, Beagle::EC::SelectionOp, Beagle::BreederOp
  */

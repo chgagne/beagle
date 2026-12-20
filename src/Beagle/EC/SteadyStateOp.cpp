@@ -118,7 +118,9 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
 	                      ioDeme.end() - mElitismKeepSize->getWrappedValue(),
 	                      ioContext.getSystem().getRandomizer());
 
+	BreederOp::SerialBreedScope lScope(ioContext.getSystem());
 	for(unsigned int i = 0; i < (ioDeme.size() - mElitismKeepSize->getWrappedValue()); ++i) {
+		lScope.nextOffspring();
 		unsigned int        lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
 		BreederNode::Handle lSelectedBreeder = getRootNode();
 		for(unsigned int j = 0; j < lIndexBreeder; ++j)

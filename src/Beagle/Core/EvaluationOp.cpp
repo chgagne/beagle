@@ -104,9 +104,9 @@ Individual::Handle EvaluationOp::breed(Individual::Bag&    inBreedingPool,
 
 		lBredIndividual->setFitness(evaluate(*lBredIndividual, ioContext));
 		lBredIndividual->getFitness()->setValid();
-		ParallelBreedState* lParallelState = getParallelBreedState();
+		BreedState* lParallelState = getParallelBreedState();
 		if(lParallelState == NULL) {
-			History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
+			History* lHistory = getBreedHistory(ioContext.getSystem());
 			if(lHistory != NULL) {
 				lHistory->allocateID(*lBredIndividual);
 				lHistory->trace(ioContext, std::vector<HistoryID>(), lBredIndividual, getName(), "evaluation");
@@ -125,10 +125,9 @@ Individual::Handle EvaluationOp::breed(Individual::Bag&    inBreedingPool,
 		} else {
 			Individual::Handle lRecorded = lBredIndividual;
 			if(inChild.getPointer() != lParallelState->mAlternativeChild) {
-				const Factory&            lFactory = ioContext.getSystem().getFactory();
-				Individual::Alloc::Handle lIndividualAlloc =
-					castHandleT<Individual::Alloc>(lFactory.getAllocator(lBredIndividual->getType()));
-				lRecorded = castHandleT<Individual>(lIndividualAlloc->allocate());
+				const Allocator* lIndividualAlloc = ioContext.getSystem().getFactory().findAllocator(lBredIndividual->getType());
+				Beagle_NonNullPointerAssertM(lIndividualAlloc);
+				lRecorded = castObjectT<Individual*>(lIndividualAlloc->allocate());
 				lRecorded->copy(*lBredIndividual, ioContext.getSystem());
 			}
 			lParallelState->mDeferred.push_back(DeferredHallOfFameUpdate{this, lRecorded, lParallelState->mOffspring});

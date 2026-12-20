@@ -273,7 +273,9 @@ bool ReplacementStrategyOp::canBreedInParallel([[maybe_unused]] unsigned int inC
  *  **Serial loop.** When canBreedInParallel() is false (always without OpenMP),
  *  the offspring are bred one after the other with \p ioContext and the
  *  randomizer of the calling thread, each appended as soon as it is bred: this is
- *  the loop the strategies of 4.0.0 had, with the same draws and results.
+ *  the loop the strategies of 4.0.0 had, with the same draws and results. A
+ *  Beagle::BreederOp::SerialBreedScope gives the loop one History lookup and
+ *  reusable scratch contexts.
  *
  *  **Parallel loop.** Otherwise:
  *  - before the loop, Beagle::BreederOp::prepareParallelBreeding() is called on
@@ -325,12 +327,13 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 		Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getConceptAllocator("Context"));
 		Context::Bag           lContexts(lNumThreads);
 		for(int t = 0; t < lNumThreads; ++t) lContexts[t] = castHandleT<Context>(lContextAlloc->clone(ioContext));
-		std::vector<BreederOp::ParallelBreedState> lStates(lNumThreads);
+		std::vector<BreederOp::BreedState> lStates(lNumThreads);
 		for(int t = 0; t < lNumThreads; ++t) {
-			lStates[t].mAlternativeChild = NULL;
-			lStates[t].mOffspring = 0;
-			lStates[t].mScratchDepth = 0;
+			lStates[t].mParallel = true;
+			lStates[t].mSystem = &ioContext.getSystem();
 		}
+		// A serial loop of the calling thread (a SerialBreedScope) gets its state back after the loop.
+		BreederOp::BreedState* const lCallerState = BreederOp::getBreedState();
 
 		Individual::Bag    lBred(inCount);
 		std::exception_ptr lException;
@@ -339,10 +342,10 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 		const int          lCount = int(inCount);
 #pragma omp parallel num_threads(lNumThreads)
 		{
-			const int                      lThread = int(lOpenMP->getThreadNum());
-			BreederOp::ParallelBreedState& lState = lStates[lThread];
-			Context&                       lContext = *lContexts[lThread];
-			BreederOp::setParallelBreedState(&lState);
+			const int              lThread = int(lOpenMP->getThreadNum());
+			BreederOp::BreedState& lState = lStates[lThread];
+			Context&               lContext = *lContexts[lThread];
+			BreederOp::setBreedState(&lState);
 #if defined(BEAGLE_USE_OMP_R)
 #pragma omp for schedule(static)
 #else
@@ -374,8 +377,9 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 					}
 				}
 			}
-			BreederOp::setParallelBreedState(NULL);
+			BreederOp::setBreedState(NULL);
 		}
+		BreederOp::setBreedState(lCallerState);
 		if(lException) std::rethrow_exception(lException);
 
 		// Evaluation counters: each thread's context started from those of ioContext.
@@ -411,7 +415,9 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 	}
 #endif
 
+	BreederOp::SerialBreedScope lScope(ioContext.getSystem());
 	for(unsigned int i = 0; i < inCount; ++i) {
+		lScope.nextOffspring();
 		unsigned int        lIndexBreeder = inRoulette.select(ioContext.getSystem().getRandomizer());
 		BreederNode::Handle lSelectedBreeder = getRootNode();
 		for(unsigned int j = 0; j < lIndexBreeder; ++j)

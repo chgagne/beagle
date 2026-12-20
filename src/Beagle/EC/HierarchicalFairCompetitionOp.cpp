@@ -403,8 +403,10 @@ HierarchicalFairCompetitionOp::generateIndividuals(unsigned int inN,
 
 	RouletteT<unsigned int> lRoulette;
 	buildRoulette(lRoulette, ioContext);
-	Individual::Bag lNewIndividuals;
+	Individual::Bag             lNewIndividuals;
+	BreederOp::SerialBreedScope lScope(ioContext.getSystem());
 	for(unsigned int i = 0; i < inN; ++i) {
+		lScope.nextOffspring();
 		unsigned int        lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
 		BreederNode::Handle lSelectedBreeder = getRootNode();
 		for(unsigned int j = 0; j < lIndexBreeder; ++j)
