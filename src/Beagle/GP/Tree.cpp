@@ -273,6 +273,17 @@ unsigned int GP::Tree::getSize() const
  *  \return Number of levels of the subtree: 1 for a single node, 0 for an empty
  *    tree. This is the depth bounded by `gp.tree.maxdepth`.
  *  \throw Beagle::AssertException If \p inNodeIndex is out of range (Debug builds).
+ *
+ *  \par Algorithm
+ *  One pass over the nodes of the subtree in prefix order, without recursion
+ *  (since 4.1.0; 4.0.0 recursed once per level). A stack holds the end index
+ *  (index + `mSubTreeSize`) of each subtree that contains the current node. At
+ *  node \e i, the subtrees that end at or before \e i are popped; the node's
+ *  subtree is then pushed, and the stack height is the node's depth in the
+ *  subtree. The result is the largest height reached. Only the subtree sizes
+ *  are read, not the arities of the primitives: they must be consistent (see
+ *  the class description). The stack lives on the C++ stack up to 64 levels and
+ *  in a std::vector beyond.
  */
 unsigned int GP::Tree::getTreeDepth(unsigned int inNodeIndex) const
 {
@@ -281,12 +292,25 @@ unsigned int GP::Tree::getTreeDepth(unsigned int inNodeIndex) const
 	if(size() == 0) return 0;
 
 	Beagle_UpperBoundCheckAssertM(static_cast<long>(inNodeIndex), static_cast<long>(size()) - 1);
-	unsigned int lDepth = 1;
-	unsigned int lChildNodeIndex = inNodeIndex + 1;
-	for(unsigned int i = 0; i < (*this)[inNodeIndex].mPrimitive->getNumberArguments(); i++) {
-		unsigned int lChildDepth = getTreeDepth(lChildNodeIndex);
-		lDepth = maxOf<unsigned int>(lDepth, lChildDepth + 1);
-		lChildNodeIndex += (*this)[lChildNodeIndex].mSubTreeSize;
+	const unsigned int        lEnd = inNodeIndex + (*this)[inNodeIndex].mSubTreeSize;
+	unsigned int              lBuffer[64];
+	std::vector<unsigned int> lLarge; // Used once the subtree is deeper than 64 levels.
+	unsigned int*             lStack = lBuffer;
+	unsigned int              lCapacity = 64;
+	unsigned int              lTop = 0;
+	unsigned int              lDepth = 0;
+	for(unsigned int i = inNodeIndex; i < lEnd; ++i) {
+		while((lTop > 0) && (lStack[lTop - 1] <= i)) --lTop;
+		if(lTop == lCapacity) {
+			lCapacity *= 2;
+			if(lStack == lBuffer) {
+				lLarge.assign(lBuffer, lBuffer + lTop);
+			}
+			lLarge.resize(lCapacity);
+			lStack = lLarge.data();
+		}
+		lStack[lTop++] = i + (*this)[i].mSubTreeSize;
+		if(lTop > lDepth) lDepth = lTop;
 	}
 	return lDepth;
 	Beagle_StackTraceEndM();

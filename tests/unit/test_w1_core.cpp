@@ -567,3 +567,40 @@ TEST_CASE("The EC crossover templates exchange instruction handles and keep thei
 	}
 	CHECK(lTotalExchanged > 0);
 }
+
+TEST_CASE("GP::Tree::getTreeDepth: deep combs and every subtree, against a recursive count")
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+	Beagle::System::Handle           lSystem = makeInitializedGPSystem(lSet);
+	(void)lSystem;
+	// Depth by the arity of each node, as 4.0.0 computed it.
+	std::function<unsigned int(const Beagle::GP::Tree&, unsigned int)> lReference =
+		[&](const Beagle::GP::Tree& inTree, unsigned int inIndex) -> unsigned int {
+		unsigned int lDepth = 1;
+		unsigned int lChild = inIndex + 1;
+		for(unsigned int i = 0; i < inTree[inIndex].mPrimitive->getNumberArguments(); ++i) {
+			lDepth = std::max(lDepth, lReference(inTree, lChild) + 1);
+			lChild += inTree[lChild].mSubTreeSize;
+		}
+		return lDepth;
+	};
+	for(unsigned int lCount : {0u, 1u, 5u, 63u, 64u, 65u, 200u}) {
+		// Left comb AND(AND(...(A, B)...), B) and right comb AND(A, AND(A, ...B)).
+		std::vector<Beagle::GP::Node> lLeft, lRight;
+		for(unsigned int k = 0; k < lCount; ++k)
+			lLeft.push_back(Beagle::GP::Node(lSet->getPrimitiveByName("AND"), 2 * (lCount - k) + 1));
+		lLeft.push_back(Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1));
+		for(unsigned int k = 0; k < lCount; ++k) lLeft.push_back(Beagle::GP::Node(lSet->getPrimitiveByName("B"), 1));
+		for(unsigned int k = 0; k < lCount; ++k) {
+			lRight.push_back(Beagle::GP::Node(lSet->getPrimitiveByName("AND"), 2 * (lCount - k) + 1));
+			lRight.push_back(Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1));
+		}
+		lRight.push_back(Beagle::GP::Node(lSet->getPrimitiveByName("B"), 1));
+		for(const std::vector<Beagle::GP::Node>* lNodes : {&lLeft, &lRight}) {
+			Beagle::GP::Tree::Handle lTree = makeTree(*lNodes);
+			CHECK(lTree->getTreeDepth() == lCount + 1);
+			for(unsigned int i = 0; i < lTree->size(); ++i) CHECK(lTree->getTreeDepth(i) == lReference(*lTree, i));
+		}
+	}
+	CHECK(Beagle::GP::Tree().getTreeDepth() == 0);
+}
