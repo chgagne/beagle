@@ -12,8 +12,10 @@ multi-objective optimization. Its architecture is object oriented: abstractions
 are loosely coupled objects, built from a factory and configured at run time,
 so that an algorithm can be changed or extended by reusing existing parts.
 
-Version 4.0 is written in C++17 and built with CMake on Linux and macOS. It no
+Version 4 is written in C++17 and built with CMake on Linux and macOS. It no
 longer depends on PACC; it uses Eigen 5 for linear algebra and pugixml for XML.
+It runs in parallel with OpenMP, which is on by default when the compiler
+supports it (see [Building](building.md)).
 The source is on GitHub:
 [github.com/chgagne/beagle](https://github.com/chgagne/beagle).
 

@@ -31,9 +31,9 @@ program writes its log to the console as XML:
 
 ```
 <?xml version="1.0"?>
-<Beagle version="4.0.0-dev">
+<Beagle version="4.1.0-dev">
   <Logger>
-    <Log>Open BEAGLE, version 4.0.0-dev</Log>
+    <Log>Open BEAGLE, version 4.1.0-dev</Log>
     <Log>Setting console log level 2</Log>
     <Log>Setting file log level 3</Log>
     <Log>Logging to file 'beagle.log'</Log>
