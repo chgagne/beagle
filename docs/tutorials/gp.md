@@ -569,6 +569,64 @@ first file.
 set (for example `GP::TokenT<Double>("Pi", Double(M_PI))`) or primitives of
 your own, rebuild and run.
 
+## Evaluating many cases at once
+
+The evaluation above runs each tree 20 times, once per sample. The program
+`symbreg-batch`, built from the same directory, runs it once on all the
+samples (see [Batch evaluation](../modules/gp.md#batch-evaluation)): each
+value is a `GP::BatchDouble`, 32 numbers, one per sample, and each primitive
+computes all of them. It takes the same configuration files:
+
+```
+cd build/bin/symbreg-batch
+./symbreg-batch -OBconf=symbreg-generational.conf -OBec.rand.seed=1
+```
+
+Three things change in the source.
+
+**The primitives.** `SymbRegBatchMain.cpp` builds the same set with the batch
+types, in the same order and under the same names, and first puts the batch
+primitives under the predefined names of the super set, for the ADF and module
+configurations:
+
+```cpp
+GP::PrimitiveSuperSet::Handle lSuperSet = new GP::PrimitiveSuperSet;
+GP::addBatchPrimitives<GP::BatchDouble>(*lSuperSet);
+GP::PrimitiveSet::Handle lSet = new GP::PrimitiveSet;
+lSet->insert(new GP::AddT<GP::BatchDouble>);
+...
+lSet->insert(new GP::DivideT<GP::BatchDouble>);
+lSet->insert(new GP::SinT<GP::BatchDouble>);
+...
+lSet->insert(new GP::TokenT<GP::BatchDouble>("X"));
+lSet->insert(new GP::EphemeralBatchT<GP::BatchDouble>);
+lSuperSet->insert(lSet);
+lSystem->addPackage(new GP::PackageBase(lSuperSet));
+```
+
+**The data.** `SymbRegBatchEvalOp::init()` cuts the samples into chunks of 32
+cases with `GP::BatchDataT`: a column `X` for the inputs, and a column without
+a name for the targets. The 20 samples fill one chunk; its last 12 lanes are
+padding, which the sum skips.
+
+**The evaluation.** `evaluate()` runs the tree once per chunk and sums the
+squared errors of the valid lanes:
+
+```cpp
+double lSquareError = 0.;
+runChunks(inIndividual, ioContext, mData,
+          [&](const GP::BatchDouble& inResult, unsigned int inChunk, unsigned int inCount) {
+            lSquareError += GP::sumSquaredErrors(inResult, mData.getChunk(mTargets, inChunk), inCount);
+          });
+```
+
+A primitive of your own must be written for the batch type: it casts the
+datum to `GP::BatchDouble`, evaluates its children and computes every lane. A
+conditional evaluates both branches and chooses lane by lane, since different
+samples take different branches. The fitness of a batch run equals that of
+`symbreg` up to the last bits of the sum (the compiler may add the squares in
+a different way), so after many generations the two runs can drift apart.
+
 ## Next
 
 - [User guide](../user-guide.md): parameters, configuration files, custom

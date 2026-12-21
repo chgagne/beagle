@@ -162,6 +162,86 @@ reverse. The primitive set must contain the module primitive named by
       ...
 ```
 
+## Batch evaluation
+
+Since 4.1.0, a program can run once on a block of fitness cases instead of
+once per case. The datum of each node then holds the node's values on all the
+cases of the block, its lanes, and each primitive computes them in a loop:
+the cost of walking the tree (a virtual call, an argument fetch and a cast per
+node) is paid once per block. With the same configuration files and the same
+trees, `symbreg-batch` executes about half the instructions of `symbreg`, and
+`multiplexer-batch` about 90 times fewer than `multiplexer` (one thread).
+
+Datum types:
+
+| Type | Lanes | Use |
+|---|---|---|
+| `GP::BatchT<T, W>`, `GP::BatchDouble` (`BatchT<double, 32>`) | W values of type T (32 by default) | arithmetic |
+| `GP::BitBatchT<W>`, `GP::BitBatch` (`BitBatchT<32>`) | 64 W Booleans packed in W words (2048 by default) | Boolean problems |
+
+Both keep their values inside the object (no allocation per node).
+
+Primitives on batches:
+
+| Primitives | On a batch |
+|---|---|
+| `GP::AddT`, `GP::SubtractT`, `GP::MultiplyT`, `GP::AbsT`, `GP::TokenT` | unchanged, on `BatchT` |
+| `GP::DivideT` | protected lane by lane, with the guard of the scalar `DIV` |
+| `GP::SinT`, `GP::CosT`, `GP::ExpT`, `GP::LogT` (`GP::UnaryMathT`) | each lane, with the function the scalar `GP::Sin`, ... apply (guards included) |
+| `GP::IfThenElseT` | evaluates all four children and selects lane by lane (on `BatchT` and `BitBatchT`) |
+| `GP::AndBatchT`, `GP::OrBatchT`, `GP::NotBatchT`, `GP::NandBatchT`, `GP::NorBatchT`, `GP::XorBatchT` (`GP::LogicalBatchT`) | word operations on `BitBatchT` |
+| `GP::EphemeralBatchT` | a `GP::EphemeralDouble` (same draw, XML and mutation) that copies its value to every lane |
+| `GP::ArgumentT<B>`, `GP::ADF`, `GP::Module` | ADFs and modules work on batches |
+
+`GP::addBatchPrimitives<B>(superSet)` puts the batch primitives in the map of
+the super set under the predefined names (`ADD`, ..., `E`, `ARG` for
+`BatchT`; `AND`, ..., `IFTEB`, `ARGB` for `BitBatchT`). Call it when the
+program builds its super set: the primitive sets of a configuration file such
+as `symbreg-adfs.conf` take their primitives, and their `ARG`, from that map.
+
+The evaluation operator cuts its data set into chunks of the batch width in
+`init()`, with `GP::BatchDataT`: named columns are inputs, set on the tokens
+of that name, and unnamed columns hold the expected outputs. A data set that
+the width does not divide has a last chunk padded with copies of its last
+case. `evaluate()` calls `runChunks()`, which sets the inputs of each chunk,
+runs the individual once per chunk and passes the result to a reduction:
+
+```cpp
+// init(): mData.addColumn(lX, "X"); mTargets = mData.addColumn(lY);
+Fitness::Handle SymbRegBatchEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
+{
+  double lSquareError = 0.;
+  runChunks(inIndividual, ioContext, mData,
+            [&](const GP::BatchDouble& inResult, unsigned int inChunk, unsigned int inCount) {
+              lSquareError += GP::sumSquaredErrors(inResult, mData.getChunk(mTargets, inChunk), inCount);
+            });
+  return new EC::FitnessSimple(1. / (1. + std::sqrt(lSquareError / mData.getNumberCases())));
+}
+```
+
+`GP::sumSquaredErrors()` and `GP::countEqual()` skip the padding lanes.
+
+Rules and limits:
+
+- **Equivalent, not bit-identical.** Each lane gets the value the scalar
+  primitive computes for its case, but a reduction is a plain sum, which the
+  compiler may vectorize or fuse (multiply-add) differently from the scalar
+  loop of an evaluation operator: a fitness may differ from the scalar one in
+  its last bits, and a run may then diverge from the scalar run. Compare the two
+  paths with a tolerance. Counts (`countEqual()`) are exact.
+- **Execution limits apply per chunk.** The node-count and time limits of the
+  context are reset at each run of a tree, that is at each chunk. A batch run
+  executes every node once per chunk, and `IfThenElseT` (or any conditional
+  written for batches) executes both branches, where a scalar run executes only
+  the branch taken.
+- **User primitives** must be rewritten for the batch type: cast the datum to
+  the batch type, evaluate every child that any lane needs, and compute all
+  lanes. A conditional evaluates both branches and selects lane by lane (see
+  `IfBitBatch` in the multiplexer example). Primitives with side effects (the
+  ant's moves) cannot be batched.
+- Tree XML, milestones and configuration files are the same as on the scalar
+  path; only the program's primitive set and evaluation operator change.
+
 ## Operators
 
 | Factory name | Operation |
@@ -235,9 +315,11 @@ line (`0/2`: 0 for the first tree, 2 for the others).
 | Example | Problem | Configurations |
 |---|---|---|
 | `symbreg` | Symbolic regression of x^4 + x^3 + x^2 + x ([GP tutorial](../tutorials/gp.md)) | generational, steady-state, ADFs, EMA, hierarchical fair competition, hill climbing |
+| `symbreg-batch` | The same problem on `GP::BatchDouble`: each tree runs once per chunk of 32 samples (see [Batch evaluation](#batch-evaluation)) | the `symbreg` configurations |
 | `parity` | Even parity of 4 inputs (`ParityFanInM`), Boolean primitives and ADFs | generational, steady-state, elitism, ADFs, EMA |
 | `parity-fast` | The same problem with `Int` bitwise primitives, which evaluate several fitness cases at once | the `parity` configurations |
 | `multiplexer` | Boolean 11-multiplexer (Koza) | `beagle.conf` |
+| `multiplexer-batch` | The same problem on `GP::BitBatch`: each program runs once on the 2048 cases (see [Batch evaluation](#batch-evaluation)) | `beagle.conf` |
 | `ant` | Artificial ant on the Santa Fe trail (Koza) | `beagle.conf` |
 | `spambase` | Spam classification, strongly typed (see [STGP](stgp.md)) | generational, steady-state, hill climbing |
 | `coev_symbreg` | Co-evolution of programs and training sets (see [Coev](coev.md)) | one file per population |
