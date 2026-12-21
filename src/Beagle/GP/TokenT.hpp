@@ -370,7 +370,7 @@ void Beagle::GP::TokenT<T>::setValue(const Beagle::Object& inValue)
  *    that thread's slot is written, inside or outside a parallel region;
  *    otherwise setToken() decides, as for setValue().
  *  \throw Beagle::AssertException In a Debug build, if the context is bound to a
- *    thread other than the calling one inside a parallel region.
+ *    thread other than the calling one in a team of more than one thread.
  */
 template <class T>
 void Beagle::GP::TokenT<T>::setInputValue(const Beagle::Object& inValue, Beagle::GP::Context& ioContext)
@@ -383,8 +383,10 @@ void Beagle::GP::TokenT<T>::setInputValue(const Beagle::Object& inValue, Beagle:
 		setToken(lValueT);
 		return;
 	}
-	// A bound context belongs to one thread of the region (Beagle::Context::setThreadIndex()).
-	Beagle_AssertM(!Beagle::ThreadIndex::inParallel() || (lThread == Beagle::ThreadIndex::current()));
+	// A bound context belongs to one thread of the region that made it
+	// (Beagle::Context::setThreadIndex()); a team of one nested in that region
+	// numbers its thread 0 (see Beagle::ThreadIndex, Nested regions).
+	Beagle_AssertM(!Beagle::ThreadIndex::inTeam() || (lThread == Beagle::ThreadIndex::current()));
 	mToken.local(lThread) = lValueT;
 #else  // BEAGLE_HAVE_OPENMP
 	// One thread: every index is slot 0.

@@ -69,6 +69,16 @@ namespace Beagle
  *  decides, for example, whether Beagle::GP::TokenT::setToken() writes the
  *  calling thread's value only or every thread's value.
  *
+ *  \par Nested regions
+ *  current() is the thread number in the innermost team, as in 4.0. In a region
+ *  nested in a parallel region with nested parallelism off (the default), the
+ *  inner team has one thread and current() is 0, while a context bound by the
+ *  outer region keeps the outer thread's index: code there must use the
+ *  context for both writing and reading per-thread values (as
+ *  Beagle::GP::EvaluationOp::setValue() and Beagle::GP::TokenT::execute() do),
+ *  since a write without a context (Beagle::GP::TokenT::setToken()) goes to
+ *  slot current().
+ *
  *  Every index and parallel-region test of the library goes through current(),
  *  inParallel() or a context index (Beagle::OpenMP::getThreadNum() and
  *  Beagle::OpenMP::inParallelSection() call them too). A scheduler that runs
@@ -123,6 +133,25 @@ public:
 	{
 #ifdef BEAGLE_HAVE_OPENMP
 		return omp_in_parallel() != 0;
+#else  // BEAGLE_HAVE_OPENMP
+		return false;
+#endif // BEAGLE_HAVE_OPENMP
+	}
+
+	/*!
+	 *  \brief Tells whether the calling thread's own team has more than one thread.
+	 *  \return omp_get_num_threads() > 1; false outside parallel regions, in a
+	 *    region nested in another one with nested parallelism off (a team of one
+	 *    thread), and in a build without OpenMP.
+	 *
+	 *  Inside a team of one thread nested in a parallel region, current() is 0
+	 *  while the thread is still thread \e t of the outer region: a context bound
+	 *  to \e t by the outer region then legitimately differs from current().
+	 */
+	static inline bool inTeam()
+	{
+#ifdef BEAGLE_HAVE_OPENMP
+		return omp_get_num_threads() > 1;
 #else  // BEAGLE_HAVE_OPENMP
 		return false;
 #endif // BEAGLE_HAVE_OPENMP

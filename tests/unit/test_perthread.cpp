@@ -225,6 +225,39 @@ TEST_CASE("A serial setValue or setToken reaches every thread")
 	CHECK(lFailures == 0);
 }
 
+TEST_CASE("TokenT in a team of one nested in a parallel region: the bound context keeps its outer thread's slot")
+{
+	constexpr int                      lThreads = 2;
+	Beagle::GP::TokenT<Beagle::Double> lToken("X", Beagle::Double(0.0));
+	lToken.setNumberOfThreads(lThreads);
+	std::vector<Beagle::GP::Context> lContexts(lThreads);
+	for(int t = 0; t < lThreads; ++t) lContexts[t].setThreadIndex(t);
+	int lFailures = 0;
+#pragma omp parallel num_threads(lThreads) reduction(+ : lFailures)
+	{
+		const int            lOuter = omp_get_thread_num();
+		Beagle::GP::Context& lContext = lContexts[lOuter];
+#pragma omp parallel num_threads(1) reduction(+ : lFailures)
+		{
+			// Nested parallelism is off: a team of one, whose thread number is 0.
+			try {
+				lToken.setInputValue(Beagle::Double(10.0 + lOuter), lContext);
+				Beagle::Double lRead;
+				lToken.execute(lRead, lContext);
+				if(lRead.getWrappedValue() != 10.0 + lOuter) ++lFailures;
+			} catch(Beagle::Exception&) {
+				++lFailures;
+			}
+		}
+	}
+	CHECK(lFailures == 0);
+	for(int t = 0; t < lThreads; ++t) {
+		Beagle::Double lRead;
+		lToken.execute(lRead, lContexts[t]);
+		CHECK(lRead.getWrappedValue() == 10.0 + t);
+	}
+}
+
 TEST_CASE("TokenT under OpenMP: each thread's bound context reaches its own slot; ThreadIndex follows the team")
 {
 	constexpr int                      lThreads = 4;
