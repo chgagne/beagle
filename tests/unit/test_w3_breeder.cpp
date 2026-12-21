@@ -491,10 +491,20 @@ std::string withUnsafeSelection(std::string inStrategy)
 
 TEST_CASE("W3: the replacement strategies give the 4.0.0 offspring on the serial path")
 {
+#if defined(BEAGLE_USE_OMP_NR)
+	// DYNAMIC mode has no ec.omp.threads (threadArgs() gives nothing): with more
+	// than one runtime thread the strategies breed in parallel, in an order that
+	// is not reproducible by design. One runtime thread gives the serial path.
+	const int lSavedThreads = omp_get_max_threads();
+	omp_set_num_threads(1);
+#endif
 	for(const Case& lCase : characterizationCases()) {
 		CAPTURE(lCase.mName);
 		CHECK(runDigest(lCase, threadArgs(1)) == expected(lCase));
 	}
+#if defined(BEAGLE_USE_OMP_NR)
+	omp_set_num_threads(lSavedThreads);
+#endif
 }
 
 #if !defined(W3_BASE_RECORD)
