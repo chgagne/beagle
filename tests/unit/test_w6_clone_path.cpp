@@ -341,9 +341,11 @@ TEST_CASE("W6: an individual is recyclable when its parts allow copies in place"
 	CHECK(makeIndividual(new Beagle::EC::FitnessSimple(1.0), "01")->isRecyclable());
 	CHECK(makeIndividual(NULL, "01")->isRecyclable());
 	CHECK_FALSE(makeIndividual(new W6NoInPlaceFitness(1.0), "01")->isRecyclable());
+	// GP trees are copied in place since the primitives they point to are no
+	// longer reference counted (their copy() overwrites the whole tree).
 	Beagle::GP::Individual::Handle lGP = new Beagle::GP::Individual;
 	lGP->push_back(new Beagle::GP::Tree);
-	CHECK_FALSE(lGP->isRecyclable());
+	CHECK(lGP->isRecyclable());
 }
 
 namespace

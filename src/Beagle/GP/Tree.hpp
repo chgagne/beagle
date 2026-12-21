@@ -222,7 +222,6 @@ public:
 	              unsigned int inNumberArguments = 0);
 
 	virtual void         copy(const Member& inOriginal, System& ioSystem);
-	virtual bool         canCopyInPlace() const;
 	virtual unsigned int fixSubTreeSize(unsigned int inNodeIndex = 0);
 	GP::PrimitiveSet&    getPrimitiveSet(GP::Context& ioContext) const;
 
