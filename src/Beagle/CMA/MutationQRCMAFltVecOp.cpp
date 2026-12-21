@@ -130,21 +130,7 @@ bool CMA::MutationQRCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioCon
 	if(ioIndividual.size() != 1) throw Beagle_RunTimeExceptionM(
 		"CMA-ES mutation can't be applied on individuals composed by more than one float vector");
 
-	// Get the appropriate CMA values from the CMA holder component.
-	// getComponent() throws if the system has no component of that name.
-	Component::Handle      lHolderComponent = ioContext.getSystem().getComponent("CMAHolder");
-	CMA::CMAHolder::Handle lCMAHolder = dynamic_cast<CMA::CMAHolder*>(lHolderComponent.getPointer());
-	if(lCMAHolder == NULL)
-		throw Beagle_RunTimeExceptionM("Component named 'CMAHolder' found is not of the good type!");
-	CMA::CMAHolder::iterator lIterVal = lCMAHolder->find(ioContext.getDemeIndex());
-	if(lIterVal == lCMAHolder->end()) {
-		std::ostringstream lOSS;
-		lOSS << "CMA values of index '" << ioContext.getDemeIndex() << "' not found in CMA holder ";
-		lOSS << "component. Consider having a breeding pipeline with an appropriate CMA replacement ";
-		lOSS << "strategy that would correctly initialize the CMA values at the given index.";
-		throw Beagle_RunTimeExceptionM(lOSS.str());
-	}
-	CMA::CMAValues& lValues = lIterVal->second;
+	CMA::CMAValues& lValues = getDemeValues(ioContext);
 
 	FltVec::FloatVector::Handle lVector = castHandleT<FltVec::FloatVector>(ioIndividual[0]);
 	if(lVector->size() != (unsigned int)lValues.mD.eigen().size()) {

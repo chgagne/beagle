@@ -45,6 +45,7 @@
 #include "Beagle/macros.hpp"
 #include "Beagle/Core/Object.hpp"
 #include "Beagle/EC/MutationOp.hpp"
+#include "Beagle/CMA/CMAHolder.hpp"
 
 
 namespace Beagle
@@ -105,6 +106,27 @@ namespace CMA
  *  probability (default `cma.mutpb`). The legacy name `GA-MutationCMAFltVecOp`
  *  is also accepted.
  *
+ *  \par Threading and life cycle
+ *  init() keeps a handle to the system's `CMAHolder` component, so that
+ *  mutate() does not look it up by name for each child; if the system has no
+ *  component of that name then, or one of another type, mutate() looks it up
+ *  at each call, as before 4.1.0 (and throws if it is still missing or of
+ *  another type). The kept holder is used only with contexts of the system
+ *  given to init(): with a context of another system (an operator shared
+ *  between Systems, or reused for another run without init()), mutate()
+ *  looks the component up in that system at each call. The system is
+ *  compared by address only; call init() again when an operator moves to a
+ *  new system. The library never replaces the component: a milestone is
+ *  read into the existing one (`-OBrestart`). Code that replaces the
+ *  `CMAHolder` of a system after init() must call init() again; Debug builds
+ *  check it at each call. The entry of the deme is found again at each call,
+ *  since the replacement strategy can create it, and reading a milestone can
+ *  replace the entries. mutate() writes no member: it keeps the draw and the
+ *  step \f$B D z\f$ on the stack (up to MaxStackDimension elements, in heap
+ *  vectors local to the call above), so that several threads can mutate at
+ *  once (parallel breeding, Beagle::EC::MutationOp::operate()), each with its
+ *  own randomizer. The holder and the deme's values are only read meanwhile.
+ *
  *  \sa Beagle::CMA::MutationQRCMAFltVecOp, Beagle::CMA::MuWCommaLambdaCMAFltVecOp,
  *      Beagle::CMA::CMAHolder
  */
@@ -130,12 +152,20 @@ public:
 	{ }
 
 	virtual void registerParams(System& ioSystem);
+	virtual void init(System& ioSystem);
 	virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
 
 protected:
 
-	DoubleArray::Handle mMaxValue;    //!< Upper bounds of the elements (`fltvec.float.maxvalue`).
-	DoubleArray::Handle mMinValue;    //!< Lower bounds of the elements (`fltvec.float.minvalue`).
+	//! Largest dimension whose draw and step mutate() keeps on the stack (two arrays of doubles).
+	static constexpr unsigned int MaxStackDimension = 64;
+
+	CMA::CMAValues& getDemeValues(Context& ioContext);
+
+	CMA::CMAHolder::Handle mHolder;                //!< The system's `CMAHolder` component, kept by init(); null if it had none (or one of another type) then.
+	const System*          mHolderSystem = nullptr;  //!< System given to init(), compared by address only (never dereferenced): mHolder is used only with its contexts.
+	DoubleArray::Handle    mMaxValue;    //!< Upper bounds of the elements (`fltvec.float.maxvalue`).
+	DoubleArray::Handle    mMinValue;    //!< Lower bounds of the elements (`fltvec.float.minvalue`).
 };
 
 }
