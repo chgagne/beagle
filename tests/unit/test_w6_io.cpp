@@ -295,7 +295,11 @@ TEST_CASE("Beagle::XML::Streamer writes opening tags and text-only elements with
 	lLeaf.append_attribute("c").set_value(lSpecial.c_str());
 	lLeaf.append_child(pugi::node_pcdata).set_value(lSpecial.c_str());
 	lRoot.append_child("Empty");
-	lRoot.append_child("EmptyText").append_child(pugi::node_pcdata).set_value("");
+	// insertStringContent("") adds no text node: EmptyText has no child, as
+	// Empty. (An element with one empty text node, which the streamer never
+	// builds, prints <x/> with pugixml 1.16 and <x></x> before it; the direct
+	// writer leaves that case to the linked pugixml.)
+	lRoot.append_child("EmptyText");
 	pugi::xml_node lTwo = lRoot.append_child("Two");
 	lTwo.append_child(pugi::node_pcdata).set_value("x>y");
 	lTwo.append_child(pugi::node_pcdata).set_value("&z");
