@@ -84,6 +84,11 @@
  *  The example uses the plain GP operators, which do not check types: IfBoolean
  *  declares no argument or return types.
  *
+ *  \par Batch evaluation: multiplexer-batch
+ *  The program multiplexer-batch (\ref MultiplexerBatch) is the same example on
+ *  Beagle::GP::BitBatch values: each program runs once on the 2048 cases, 64 per
+ *  word operation, with the same `beagle.conf` and exactly the same fitness.
+ *
  *  \par Configuration files
  *  The directory has one file, `beagle.conf`, read automatically when the program
  *  starts from that directory: a population of 4000, tournaments of 7,

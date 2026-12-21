@@ -278,7 +278,16 @@ beagle_add_example(maxfctes LIBS Beagle::SAES DATA ${_data})
 
 # multiplexer
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/multiplexer/*.conf" "${_src}/multiplexer/ReadMe.txt")
-beagle_add_example(multiplexer LIBS Beagle::GP DATA ${_data})
+beagle_add_example(multiplexer LIBS Beagle::GP
+  SOURCES "${_src}/multiplexer/IfBoolean.cpp" "${_src}/multiplexer/MultiplexerEvalOp.cpp"
+          "${_src}/multiplexer/MultiplexerMain.cpp"
+  DATA ${_data})
+# multiplexer-batch: the same program on GP::BitBatch values, each program run
+# once on the 2048 cases packed 64 per word (batch GP, since 4.1.0).
+beagle_add_example(multiplexer-batch LIBS Beagle::GP
+  SOURCES "${_src}/multiplexer/IfBitBatch.cpp" "${_src}/multiplexer/MultiplexerBatchEvalOp.cpp"
+          "${_src}/multiplexer/MultiplexerBatchMain.cpp"
+  DATA ${_data})
 
 # onemax
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/onemax/*.conf" "${_src}/onemax/ReadMe.txt")
@@ -376,7 +385,17 @@ endif()
 
 # symbreg
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/symbreg/*.conf" "${_src}/symbreg/ReadMe.txt")
-beagle_add_example(symbreg LIBS Beagle::STGP DATA ${_data}
+beagle_add_example(symbreg LIBS Beagle::STGP
+  SOURCES "${_src}/symbreg/SymbRegEvalOp.cpp" "${_src}/symbreg/SymbRegMain.cpp"
+  DATA ${_data}
+  CONF_ARGS "symbreg-hillclimbing:-OBec.term.maxevals=500")
+# symbreg-batch: the same program on GP::BatchDouble values, each tree run once
+# per chunk of 32 samples (batch GP, since 4.1.0); every configuration file of
+# symbreg, the ADF and module ones included.
+beagle_add_example(symbreg-batch LIBS Beagle::STGP
+  SOURCES "${_src}/symbreg/SymbRegEvalOp.cpp" "${_src}/symbreg/SymbRegBatchEvalOp.cpp"
+          "${_src}/symbreg/SymbRegBatchMain.cpp"
+  DATA ${_data}
   CONF_ARGS "symbreg-hillclimbing:-OBec.term.maxevals=500")
 if(BEAGLE_BUILD_TESTS)
   # No tree deeper than gp.tree.maxdepth (17) in 50 generations of

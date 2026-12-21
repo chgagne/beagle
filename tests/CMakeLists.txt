@@ -190,6 +190,10 @@ endif()
 #                                      ends with blank lines kept as entries without values
 #   example_lingp_symbreg_restart      Linear GP: the instruction super set in the milestone's
 #                                      System and the programs read back by instruction name
+#   example_symbreg-batch_restart      Batch GP (4.1.0): batch ephemeral constants read back
+#                                      from the milestone (GP::EphemeralBatchT)
+#   example_symbreg-batch_ema_restart  Batch GP with modules: module trees and their batch
+#                                      ARG (GP::ArgumentT on GP::BatchDouble) read back
 if(BEAGLE_HAVE_LIBZ AND NOT "${_beagle_omp_mode}" STREQUAL "DYNAMIC")
   foreach(_restart
       "example_maxfctfloat_es_restart|maxfctfloat|maxfctfloat-1+1-es.conf|3|30|60"
@@ -199,7 +203,9 @@ if(BEAGLE_HAVE_LIBZ AND NOT "${_beagle_omp_mode}" STREQUAL "DYNAMIC")
       "example_symbreg_hfc_restart|symbreg|symbreg-hfc.conf|1|2|4"
       "example_symbreg_ema_restart|symbreg|symbreg-ema.conf|1|2|4"
       "example_spambase_restart|spambase|spambase-generational.conf|1|3|6"
-      "example_lingp_symbreg_restart|lingp_symbreg|lingp_symbreg-generational.conf|1|10|20")
+      "example_lingp_symbreg_restart|lingp_symbreg|lingp_symbreg-generational.conf|1|10|20"
+      "example_symbreg-batch_restart|symbreg-batch|symbreg-generational.conf|1|2|4"
+      "example_symbreg-batch_ema_restart|symbreg-batch|symbreg-ema.conf|1|2|4")
     string(REPLACE "|" ";" _restart "${_restart}")
     list(GET _restart 0 _name)
     list(GET _restart 1 _example)

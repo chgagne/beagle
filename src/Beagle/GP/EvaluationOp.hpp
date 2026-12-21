@@ -39,7 +39,9 @@
 #ifndef Beagle_GP_EvaluationOp_hpp
 #define Beagle_GP_EvaluationOp_hpp
 
+#include <atomic>
 #include <string>
+#include <vector>
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
@@ -52,6 +54,9 @@
 #include "Beagle/GP/Context.hpp"
 #include "Beagle/GP/Datum.hpp"
 #include "Beagle/GP/Primitive.hpp"
+#include "Beagle/GP/BatchDataT.hpp"
+#include "Beagle/GP/PrimitiveSuperSet.hpp"
+#include "Beagle/GP/BatchPrimitives.hpp"
 
 
 namespace Beagle
@@ -89,6 +94,22 @@ namespace GP
  *  `new EC::FitnessSimple(1 / (1 + RMSE))`. The input terminals are
  *  usually Beagle::GP::TokenT primitives (the `X` of symbreg, the `IN0`, ... of
  *  parity), whose value is held per thread.
+ *
+ *  \par Batch evaluation
+ *  Since 4.1.0, a program can also run once per chunk of fitness cases on a batch
+ *  datum (see the group BatchGP): the evaluation operator cuts its data set into
+ *  a Beagle::GP::BatchDataT in init(), and evaluate() calls runChunks(), which
+ *  sets the input columns of each chunk, runs the individual and hands the
+ *  result to a reduction. The symbreg-batch example does:
+ *  \code
+ *  double lSquareError = 0.;
+ *  runChunks(inIndividual, ioContext, mData,
+ *            [&](const GP::BatchDouble& inResult, unsigned int inChunk, unsigned int inCount) {
+ *              lSquareError += GP::sumSquaredErrors(inResult, mData.getChunk(mTargets, inChunk), inCount);
+ *            });
+ *  \endcode
+ *  with a primitive set of batch primitives on GP::BatchDouble, and the same
+ *  fitness formula as symbreg.
  *
  *  \par Threading and life cycle
  *  operate() is the generational entry point: it evaluates the individuals of
@@ -176,6 +197,79 @@ public:
 	}
 
 	/*!
+	 *  \brief Runs an individual once per chunk of batch data and reduces each result.
+	 *  \tparam B Batch type of the data and of the program's value (a
+	 *    Beagle::GP::BatchT or a Beagle::GP::BitBatchT).
+	 *  \tparam Reduce Callable as `inReduce(const B& inResult, unsigned int inChunk,
+	 *    unsigned int inCount)`.
+	 *  \param inIndividual Individual to run; its tree 0 must return a \p B.
+	 *  \param ioContext Context of the evaluation (the one evaluate() received).
+	 *  \param inData Data cut into chunks; each named column is the input of the
+	 *    primitives of that name (Beagle::GP::TokenT on \p B).
+	 *  \param inReduce Called once per chunk, in chunk order, with the value of the
+	 *    program on the chunk, the chunk index and its number of valid lanes
+	 *    (Beagle::GP::BatchDataT::getChunkSize()); it accumulates the fitness
+	 *    terms, for example with Beagle::GP::sumSquaredErrors() or
+	 *    Beagle::GP::countEqual().
+	 *  \throw Beagle::RunTimeException If no primitive set holds the name of a
+	 *    named column, or, at the first call, if a primitive of a set does not
+	 *    return \p B (Beagle::GP::PrimitiveSuperSet::checkBatchPrimitives()).
+	 *  \throw Beagle::GP::MaxNodesExecutionException,
+	 *    Beagle::GP::MaxTimeExecutionException If a run exceeds a limit of the
+	 *    context; the limits apply to each run, that is to each chunk (see the group
+	 *    BatchGP, Execution limits).
+	 *
+	 *  Since 4.1.0. At its first call on this operator (and on each copy of it),
+	 *  checks the primitive sets of the context's System with
+	 *  Beagle::GP::PrimitiveSuperSet::checkBatchPrimitives(): a scalar primitive in
+	 *  a batch tree would write a batch into a scalar datum. Then, for each chunk,
+	 *  sets every named column with setValue(), runs the individual
+	 *  (Beagle::GP::Individual::run()) into a \p B on the stack and calls
+	 *  \p inReduce. With one chunk, the inputs are set by name; with several, they
+	 *  are bound once with bindInput() (one allocation per call for the slots).
+	 *  Data without cases runs nothing.
+	 *
+	 *  \warning The check is done once: primitive sets replaced after the first
+	 *  evaluation are not checked again.
+	 */
+	template <class B, class Reduce>
+	void runChunks(GP::Individual& inIndividual, GP::Context& ioContext, const GP::BatchDataT<B>& inData,
+	               Reduce&& inReduce) const
+	{
+		Beagle_StackTraceBeginM();
+		if(!mBatchPrimitivesChecked.isSet()) {
+			const GP::PrimitiveSuperSet& lSuperSet =
+				castObjectT<const GP::PrimitiveSuperSet&>(*ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
+			lSuperSet.template checkBatchPrimitives<B>(ioContext);
+			mBatchPrimitivesChecked.set();
+		}
+		const unsigned int lChunks = inData.getNumberChunks();
+		const unsigned int lColumns = inData.getNumberColumns();
+		if(lChunks == 1) {
+			for(unsigned int j = 0; j < lColumns; ++j) {
+				if(!inData.getColumnName(j).empty()) setValue(inData.getColumnName(j), inData.getChunk(j, 0), ioContext);
+			}
+			B lResult;
+			inIndividual.run(lResult, ioContext);
+			inReduce(static_cast<const B&>(lResult), 0u, inData.getChunkSize(0));
+			return;
+		}
+		std::vector<GP::InputSlot> lSlots(lColumns);
+		for(unsigned int j = 0; j < lColumns; ++j) {
+			if(!inData.getColumnName(j).empty()) lSlots[j] = bindInput(inData.getColumnName(j), ioContext);
+		}
+		for(unsigned int c = 0; c < lChunks; ++c) {
+			for(unsigned int j = 0; j < lColumns; ++j) {
+				if(lSlots[j].isBound()) setValue(lSlots[j], inData.getChunk(j, c), ioContext);
+			}
+			B lResult;
+			inIndividual.run(lResult, ioContext);
+			inReduce(static_cast<const B&>(lResult), c, inData.getChunkSize(c));
+		}
+		Beagle_StackTraceEndM();
+	}
+
+	/*!
 	 *  \brief Computes the fitness of a GP individual; defined by the application.
 	 *  \param inIndividual Individual to evaluate.
 	 *  \param ioContext GP context, already set to the individual and its deme;
@@ -186,6 +280,58 @@ public:
 	 *  See the class description for the usual structure.
 	 */
 	virtual Fitness::Handle evaluate(GP::Individual& inIndividual, GP::Context& ioContext) = 0;
+
+private:
+
+	/*!
+	 *  \brief A flag set once by any thread; a copy starts unset.
+	 *
+	 *  Keeps runChunks() const and the operator copyable (its allocator's clone()
+	 *  copies it): the copy checks the primitive sets again at its first call.
+	 */
+	class CheckFlag
+	{
+	public:
+		//! Constructs an unset flag.
+		CheckFlag() :
+			mSet(false)
+		{ }
+
+		//! Constructs an unset flag (the state is not copied).
+		CheckFlag(const CheckFlag&) :
+			mSet(false)
+		{ }
+
+		/*!
+		 *  \brief Unsets the flag (the state is not copied).
+		 *  \return This flag.
+		 */
+		CheckFlag& operator=(const CheckFlag&)
+		{
+			mSet.store(false, std::memory_order_relaxed);
+			return *this;
+		}
+
+		/*!
+		 *  \brief Tells whether the flag was set.
+		 *  \return True after set().
+		 */
+		bool isSet() const
+		{
+			return mSet.load(std::memory_order_acquire);
+		}
+
+		//! Sets the flag; several threads may set it at once.
+		void set() const
+		{
+			mSet.store(true, std::memory_order_release);
+		}
+
+	private:
+		mutable std::atomic<bool> mSet;  //!< True once the check passed.
+	};
+
+	CheckFlag mBatchPrimitivesChecked;  //!< Set once runChunks() checked the primitive sets.
 };
 
 }

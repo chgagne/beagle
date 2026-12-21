@@ -87,12 +87,15 @@ const std::type_info* Beagle::GP::Cos::getReturnType(GP::Context&) const
  *  \brief Computes the cosine of the child, in radians.
  *  \param outResult Receives the cosine; it must be a Beagle::Double.
  *  \param ioContext Context of the interpretation, set to this node.
+ *
+ *  Applies Beagle::GP::CosFunction, the function that Beagle::GP::CosT applies to
+ *  each lane of a batch (since 4.1.0).
  */
 void GP::Cos::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Double& lResult = castObjectT<Double&>(outResult);
 	get1stArgument(lResult, ioContext);
-	lResult = cos(lResult);
+	lResult = GP::CosFunction::apply(lResult.getWrappedValue());
 	Beagle_StackTraceEndM();
 }

@@ -136,6 +136,9 @@ public:
 	typedef ContainerT<EphemeralT<T>, Primitive::Bag>
 		Bag;
 
+	//! Type of the value of a constant (since 4.1.0).
+	typedef T Value;
+
 	explicit EphemeralT(typename T::Handle inValue = NULL, std::string inName = "E");
 	//! Destructor.
 	virtual ~EphemeralT()
@@ -165,6 +168,18 @@ public:
 	virtual void                  readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
 	virtual void                  setValue(const Object& inValue);
 	virtual void                  writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+
+	/*!
+	 *  \brief Returns the handle of the value of the constant.
+	 *  \return The handle held by the instance (not a copy); NULL for a generator.
+	 *
+	 *  Since 4.1.0. Beagle::GP::EphemeralBatchT uses it to share the value drawn by
+	 *  its scalar base class.
+	 */
+	inline const typename T::Handle& getValueHandle() const
+	{
+		return mValue;
+	}
 
 protected:
 	typename T::Handle mValue;     //!< Value of the constant; NULL for a generator.

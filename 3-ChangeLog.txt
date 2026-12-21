@@ -575,6 +575,46 @@ changed. Most build unchanged, with these exceptions, detailed below:
   regions take at most that many threads (num_threads); a selection team
   that the runtime makes smaller still makes every share.
 
+- Batch evaluation of GP programs
+  New: a GP program can run once per chunk of fitness cases instead of once
+  per case. GP::BatchT<T, W> (GP::BatchDouble = BatchT<double, 32>) holds
+  the values of a node on W cases, and GP::BitBatchT<W> (GP::BitBatch,
+  2048 cases) holds Boolean values packed 64 per word; both keep their
+  values inside the object. GP::AddT, SubtractT, MultiplyT, AbsT and
+  TokenT work on a BatchT unchanged; GP::DivideT protects each lane;
+  GP::IfThenElseT on a batch evaluates all four children and selects lane
+  by lane. New primitives: GP::UnaryMathT with GP::SinT, CosT, ExpT, LogT;
+  GP::LogicalBatchT with GP::AndBatchT, OrBatchT, NotBatchT, NandBatchT,
+  NorBatchT, XorBatchT; GP::EphemeralBatchT, a GP::EphemeralDouble (same
+  draw, XML and mutation) that broadcasts its value. New member template
+  GP::PrimitiveSuperSet::addBatchPrimitives<B>() puts batch primitives
+  under the predefined names of the super set (ARG and ARGB included), so
+  that ADF and module configurations work on batches; call it before the
+  configuration is read. GP::BatchDataT cuts the columns of a data set into
+  chunks and pads the last one with its last case;
+  GP::EvaluationOp::runChunks() sets the inputs of each chunk, runs the
+  individual and calls a reduction such as GP::sumSquaredErrors() or
+  GP::countEqual(), which skip the padding. At its first call, runChunks()
+  checks that every primitive of the sets returns the batch type
+  (GP::PrimitiveSuperSet::checkBatchPrimitives<B>()) and throws
+  RunTimeException otherwise: a scalar primitive in a batch tree would
+  write a batch into a scalar datum (memory corruption in Release builds
+  of plain, untyped GP). GP::EvaluationOp gains a private member.
+  New examples symbreg-batch (all the symbreg configurations) and
+  multiplexer-batch. The batch path is equivalent to the scalar one, not
+  bit-identical: each lane gets the scalar value, but a reduction is a
+  plain sum that the compiler may vectorize or fuse differently, so a
+  fitness may differ in its last bits. The node-count and time limits of a
+  GP context apply to each run of a tree, that is to each chunk, and a
+  batch conditional executes both branches. Primitives with side effects
+  cannot be batched. See docs/modules/gp.md, Batch evaluation.
+  Scalar code: GP::Sin, Cos, Exp and Log now apply the functions
+  GP::SinFunction, CosFunction, ExpFunction and LogFunction, and
+  GP::DivideT the function GP::protectedDivide(), which the batch versions
+  share; same results. New in GP::EphemeralT<T>: typedef Value and
+  getValueHandle(). The symbreg and multiplexer targets list their
+  sources (the batch sources share their directories).
+
 - Seeded results
   With OpenMP NONE, a fixed seed gives the same milestones and logs as
   4.0.0 with Apple clang (apart from the new lg.flush.interval entry of
