@@ -144,7 +144,7 @@ Individual::Handle CrossoverOp::breed(Individual::Bag&           inBreedingPool,
  *  \param inChild First child node (unused).
  *  \return The mating probability, read from the register.
  */
-double CrossoverOp::getBreedingProba(BreederNode::Handle)
+double CrossoverOp::getBreedingProba(const BreederNode::Handle&)
 {
 	Beagle_StackTraceBeginM();
 

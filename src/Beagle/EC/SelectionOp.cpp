@@ -157,7 +157,7 @@ void SelectionOp::convertToList(unsigned int inN, std::vector<unsigned int>& ioS
  *  Called by the replacement strategy that holds this operator as a breeder; see
  *  the class description.
  */
-double SelectionOp::getBreedingProba(BreederNode::Handle)
+double SelectionOp::getBreedingProba(const BreederNode::Handle&)
 {
 	Beagle_StackTraceBeginM();
 	return mReproductionProba->getWrappedValue();

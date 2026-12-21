@@ -144,7 +144,7 @@ public:
 	virtual Beagle::Individual::Handle breed(Beagle::Individual::Bag&           inBreedingPool,
 	                                         const Beagle::BreederNode::Handle& inChild,
 	                                         Beagle::Context&                   ioContext) override;
-	virtual double                     getBreedingProba(Beagle::BreederNode::Handle inChild) override;
+	virtual double                     getBreedingProba(const Beagle::BreederNode::Handle& inChild) override;
 	virtual void                       registerParams(Beagle::System& ioSystem) override;
 	virtual void                       operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext) override;
 	virtual unsigned int               readSeeds(std::string inFileName, Beagle::Deme& ioDeme, Beagle::Context& ioContext);

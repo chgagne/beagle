@@ -158,8 +158,12 @@ namespace Beagle
  *  nothing. The halls-of-fame, logs and milestones are the same as without the
  *  filter. The Pareto front of the multiobjective packages
  *  (Beagle::EMO::ParetoFrontHOF) is not of the exact type, which turns the filter
- *  off. The filter relies on isLess() being a strict weak order, as it is for
- *  every fitness of the library.
+ *  off. The filter assumes that Beagle::Individual::isLess() (the fitness
+ *  comparison) is a strict weak order. It is for the fitnesses of the library
+ *  with ordinary values, but not, for example, for a multiobjective fitness
+ *  (Beagle::EMO::FitnessMultiObj) with NaN objectives kept in a plain
+ *  HallOfFame: such a run may then keep other hall-of-fame entries than without
+ *  the filter (a subclass can turn it off with isHallOfFameUpdateFilterable()).
  *
  *  \sa Beagle::Fitness, Beagle::HallOfFame, Beagle::Stats,
  *      Beagle::EC::EvaluationMultipleOp, Beagle::GP::EvaluationOp
@@ -198,7 +202,7 @@ public:
 	virtual Individual::Handle breed(Individual::Bag&           inBreedingPool,
 	                                 const BreederNode::Handle& inChild,
 	                                 Context&                   ioContext) override;
-	virtual double             getBreedingProba(BreederNode::Handle inChild) override;
+	virtual double             getBreedingProba(const BreederNode::Handle& inChild) override;
 	virtual void               registerParams(System& ioSystem) override;
 	virtual void               operate(Deme& ioDeme, Context& ioContext) override;
 	virtual Fitness::Handle    test(Individual::Handle inIndividual, System::Handle ioSystem);

@@ -134,7 +134,7 @@ Individual::Handle RecombinationOp::breed(Individual::Bag&           inBreedingP
  *  \param inChild Child node in the breeder tree; ignored.
  *  \return Current value of the recombination probability.
  */
-double RecombinationOp::getBreedingProba(BreederNode::Handle)
+double RecombinationOp::getBreedingProba(const BreederNode::Handle&)
 {
 	Beagle_StackTraceBeginM();
 	return mRecombProba->getWrappedValue();

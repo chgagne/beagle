@@ -195,8 +195,12 @@ public:
 	 *  \return Breeding probability, in [0,1] for the built-in operators; the
 	 *    replacement strategy logs a message when the top-level weights do not sum
 	 *    to 1.
+	 *
+	 *  The child node is passed by const reference since 4.1.0, as in breed():
+	 *  mark an override `override`, so that one with the 4.0.0 signature (a
+	 *  handle by value) is a compile error instead of a method never called.
 	 */
-	virtual double getBreedingProba(BreederNode::Handle inChild) = 0;
+	virtual double getBreedingProba(const BreederNode::Handle& inChild) = 0;
 
 	/*!
 	 *  \brief Applies the operator to a whole deme, as an ordinary operator.

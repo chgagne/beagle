@@ -251,7 +251,10 @@ Allocator::Handle Factory::getLegacyAllocator(const std::string& inLegacyName) c
  *  destroyed and another built at its address do not share entries), for a
  *  name at the same address, and if that name still equals \p inTypeName. A
  *  hit is then a few comparisons and a short string comparison; a miss looks
- *  the tables up as getAllocator() does. An unknown name is not cached.
+ *  the tables up as getAllocator() does. An unknown name is not cached. A name
+ *  held in a different string object at each call (a user getType() that
+ *  builds its string, or one stored in each object) always misses: the result
+ *  is right, but the lookup is as slow as getAllocator().
  *
  *  \par Threading
  *  Safe to call from several threads at once while the tables are only read

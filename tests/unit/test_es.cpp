@@ -95,7 +95,7 @@ public:
 		lChild->setFitness(new Beagle::EC::FitnessSimple(mFitnesses.at(mNext++)));
 		return lChild;
 	}
-	double getBreedingProba(Beagle::BreederNode::Handle) override
+	double getBreedingProba(const Beagle::BreederNode::Handle&) override
 	{
 		return 1.0;
 	}

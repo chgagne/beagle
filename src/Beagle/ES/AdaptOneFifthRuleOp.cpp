@@ -63,7 +63,7 @@ ES::AdaptOneFifthRuleOp::AdaptOneFifthRuleOp(std::string inSigmaName, std::strin
  *  chooses between several breeder subtrees weighs this one by the probability
  *  of the operator below it (for example the mutation probability).
  */
-double ES::AdaptOneFifthRuleOp::getBreedingProba(BreederNode::Handle inChild)
+double ES::AdaptOneFifthRuleOp::getBreedingProba(const BreederNode::Handle& inChild)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);

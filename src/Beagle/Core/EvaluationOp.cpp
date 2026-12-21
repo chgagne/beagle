@@ -228,7 +228,7 @@ Individual::Handle EvaluationOp::breed(Individual::Bag&           inBreedingPool
  *  \return The value of getBreedingProba() of the breeder in the first child of
  *    \p inChild: an evaluation operator adds no probability of its own.
  */
-double EvaluationOp::getBreedingProba(BreederNode::Handle inChild)
+double EvaluationOp::getBreedingProba(const BreederNode::Handle& inChild)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);

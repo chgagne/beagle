@@ -111,7 +111,7 @@ Individual::Handle MutationOp::breed(Individual::Bag&           inBreedingPool,
  *  \param inChild Child node in the breeder tree; ignored.
  *  \return Current value of the mutation probability.
  */
-double MutationOp::getBreedingProba(BreederNode::Handle)
+double MutationOp::getBreedingProba(const BreederNode::Handle&)
 {
 	Beagle_StackTraceBeginM();
 

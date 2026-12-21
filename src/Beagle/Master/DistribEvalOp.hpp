@@ -91,7 +91,7 @@ public:
 	virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
 	                                 const BreederNode::Handle& inChild,
 	                                 Context& ioContext);
-	virtual float              getBreedingProba(BreederNode::Handle inChild);
+	virtual float              getBreedingProba(const BreederNode::Handle& inChild);
 	virtual Fitness::Handle    test(Individual::Handle inIndividual, System::Handle ioSystem);
 
 protected:

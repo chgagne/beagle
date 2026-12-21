@@ -93,7 +93,7 @@ Individual::Handle InitializationOp::breed(Individual::Bag& /*inBreedingPool*/,
  *  \param inChild Child node in the breeder tree; ignored.
  *  \return Value of the breeding probability key (`ec.repro.prob` by default).
  */
-double InitializationOp::getBreedingProba(BreederNode::Handle)
+double InitializationOp::getBreedingProba(const BreederNode::Handle&)
 {
 	Beagle_StackTraceBeginM();
 	return mReproductionProba->getWrappedValue();

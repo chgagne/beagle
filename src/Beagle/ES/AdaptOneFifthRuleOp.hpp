@@ -178,7 +178,7 @@ public:
 	virtual Individual::Handle breed(Individual::Bag&           inBreedingPool,
 	                                 const BreederNode::Handle& inChild,
 	                                 Context&                   ioContext) override;
-	virtual double             getBreedingProba(BreederNode::Handle inChild) override;
+	virtual double             getBreedingProba(const BreederNode::Handle& inChild) override;
 	virtual void               operate(Deme& ioDeme, Context& ioContext) override;
 	virtual void               readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem) override;
 	virtual void               registerParams(System& ioSystem) override;

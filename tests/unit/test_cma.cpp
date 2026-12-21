@@ -383,7 +383,7 @@ public:
 	{
 		return NULL;
 	}
-	double getBreedingProba(Beagle::BreederNode::Handle) override
+	double getBreedingProba(const Beagle::BreederNode::Handle&) override
 	{
 		return 1.0;
 	}

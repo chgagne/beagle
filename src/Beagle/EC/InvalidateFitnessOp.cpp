@@ -86,7 +86,7 @@ Individual::Handle InvalidateFitnessOp::breed(Individual::Bag&           inBreed
  *  \param inChild Node of the child breeder in the breeder tree; must not be NULL.
  *  \return Value returned by getBreedingProba() of the child's operator.
  */
-double InvalidateFitnessOp::getBreedingProba(BreederNode::Handle inChild)
+double InvalidateFitnessOp::getBreedingProba(const BreederNode::Handle& inChild)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);

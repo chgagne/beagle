@@ -366,7 +366,7 @@ Individual::Handle Master::DistribEvalOp::breed(Individual::Bag& inBreedingPool,
  *  \param inChild Child node in the breeder tree.
  *  \throw  Beagle::InternalException This method is undefined.
  */
-float Master::DistribEvalOp::getBreedingProba(BreederNode::Handle inChild)
+float Master::DistribEvalOp::getBreedingProba(const BreederNode::Handle& inChild)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("getBreedingProba","Distrib::Master::DistribEvalOp",getName());
