@@ -103,6 +103,51 @@ void GP::PrimitiveSuperSet::addBasicPrimitives()
 
 
 /*!
+ *  \brief Initializes the super set: marks the primitives of its sets (ownSetPrimitives()).
+ *  \param ioSystem System that holds the super set.
+ *
+ *  Called by Beagle::System::initComponents(), after the configuration and any
+ *  milestone have been read and before the first tree is built.
+ */
+void GP::PrimitiveSuperSet::init(Beagle::System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+	Component::init(ioSystem);
+	ownSetPrimitives(ioSystem);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Records the primitives of every set in the System's owner of uncounted objects.
+ *  \param ioSystem System that holds the super set; its
+ *    Beagle::System::getUncountedOwner() receives the primitives.
+ *
+ *  Each primitive not yet owned for \p ioSystem is marked with
+ *  Beagle::Object::addUncountedOwner() and recorded; from then on, the nodes of
+ *  the trees do not count their references to it, and the System releases it
+ *  when it is destroyed (see the class description, Ownership of the
+ *  primitives). A primitive owned already for another System (shared
+ *  primitives) gets this System as a second owner. A primitive that cannot be
+ *  marked (it has 2^24 counted references or more) stays counted. Calling the
+ *  method again records only the primitives inserted since.
+ *
+ *  Called by init() and readWithSystem(); call it outside parallel regions.
+ */
+void GP::PrimitiveSuperSet::ownSetPrimitives(Beagle::System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+	Beagle::UncountedOwner& lOwner = ioSystem.getUncountedOwner();
+	for(unsigned int i = 0; i < mPrimitSets.size(); ++i) {
+		if(mPrimitSets[i] == NULL) continue;
+		GP::PrimitiveSet& lSet = *mPrimitSets[i];
+		for(unsigned int j = 0; j < lSet.size(); ++j) lOwner.own(lSet[j].getPointer());
+	}
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Registers the parameters of the primitives of every set.
  *  \param ioSystem System whose register receives the parameters.
  *
@@ -179,7 +224,8 @@ void GP::PrimitiveSuperSet::insert(GP::PrimitiveSet::Handle inPrimitiveSet, bool
  *  any, since the file holds neither. The new sets replace the old ones; the map of
  *  primitives is kept (the new sets' primitives come from it). Other children are
  *  ignored. An element with no `GP-PrimitiveSet` child leaves the super set without
- *  sets.
+ *  sets. The primitives of the new sets are then marked (ownSetPrimitives()); those
+ *  of the replaced sets stay owned.
  */
 void GP::PrimitiveSuperSet::readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem)
 {
@@ -216,6 +262,7 @@ void GP::PrimitiveSuperSet::readWithSystem(Beagle::XML::ConstIterator inIter, Be
 			mPrimitSets.push_back(lPrimitSet);
 		}
 	}
+	ownSetPrimitives(ioSystem);
 	Beagle_StackTraceEndM();
 }
 

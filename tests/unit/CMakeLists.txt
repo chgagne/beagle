@@ -207,3 +207,27 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
       -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake")
   set_tests_properties(object_destroyed_while_referenced PROPERTIES LABELS unit TIMEOUT 60)
 endif()
+
+add_executable(beagle_gp_lifetime_check gp_lifetime_check.cpp)
+target_link_libraries(beagle_gp_lifetime_check PRIVATE Beagle::GP)
+beagle_target_warnings(beagle_gp_lifetime_check)
+set_target_properties(beagle_gp_lifetime_check PROPERTIES CXX_EXTENSIONS OFF)
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+  # A GP tree that outlives its System (4.1.0 lifetime rule): reported in Debug builds.
+  foreach(_mode use destroy keepset)
+    add_test(NAME gp_lifetime_tree_${_mode}_after_system
+      COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:beagle_gp_lifetime_check>"
+        "-DARGUMENT=${_mode}"
+        "-DREGEX=was used, copied or destroyed after the System"
+        -DALLOW_ABORT=ON
+        -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake")
+    set_tests_properties(gp_lifetime_tree_${_mode}_after_system PROPERTIES LABELS unit TIMEOUT 60)
+  endforeach()
+  add_test(NAME gp_lifetime_unrefer_uncounted
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:beagle_gp_lifetime_check>"
+      "-DARGUMENT=unrefer"
+      "-DREGEX=that was never counted"
+      -DALLOW_ABORT=ON
+      -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake")
+  set_tests_properties(gp_lifetime_unrefer_uncounted PROPERTIES LABELS unit TIMEOUT 60)
+endif()

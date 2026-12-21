@@ -38,6 +38,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 TEST_CASE("PerThreadT has one slot and local() is slot 0 outside parallel regions")
 {
@@ -86,6 +87,18 @@ TEST_CASE("Slots of different threads do not share a cache line")
 	}
 }
 
+TEST_CASE("TokenT built without a value starts value-initialized in every slot")
+{
+	// 4.0.0 left the value indeterminate, and setNumberOfThreads() copied it
+	// (undefined behaviour for a bool, reported by UBSan in the parity example).
+	Beagle::GP::TokenT<Beagle::Bool> lBool("B");
+	lBool.setNumberOfThreads(3);
+	CHECK(lBool.getToken().getWrappedValue() == false);
+	Beagle::GP::TokenT<Beagle::Double> lDouble("D");
+	lDouble.setNumberOfThreads(2);
+	CHECK(lDouble.getToken().getWrappedValue() == 0.0);
+}
+
 TEST_CASE("TokenT construction value fills every slot on resize")
 {
 	Beagle::GP::TokenT<Beagle::Double> lToken("X", Beagle::Double(2.5));
@@ -93,6 +106,78 @@ TEST_CASE("TokenT construction value fills every slot on resize")
 	CHECK(lToken.getToken().getWrappedValue() == 2.5);
 	lToken.setToken(Beagle::Double(1.0));
 	CHECK(lToken.getToken().getWrappedValue() == 1.0);
+}
+
+TEST_CASE("Context thread index: unbound by default, kept by copies, resolved by PerThreadT::local(index)")
+{
+	Beagle::GP::Context lContext;
+	CHECK(lContext.getThreadIndex() == Beagle::ThreadIndex::None);
+	lContext.setThreadIndex(2);
+	Beagle::GP::Context lCopy(lContext);
+	CHECK(lCopy.getThreadIndex() == 2);
+	Beagle::GP::Context lAssigned;
+	lAssigned = lContext;
+	CHECK(lAssigned.getThreadIndex() == 2);
+	lContext.setThreadIndex(Beagle::ThreadIndex::None);
+	CHECK(lContext.getThreadIndex() == Beagle::ThreadIndex::None);
+
+	CHECK(Beagle::ThreadIndex::resolve(3) == 3);
+	CHECK(Beagle::ThreadIndex::resolve(Beagle::ThreadIndex::None) == Beagle::ThreadIndex::current());
+	CHECK(Beagle::ThreadIndex::current() == 0);
+	CHECK_FALSE(Beagle::ThreadIndex::inParallel());
+
+	Beagle::PerThreadT<int> lValues(0);
+	lValues.resize(4);
+	for(unsigned int i = 0; i < 4; ++i) lValues[i] = int(10 + i);
+	CHECK(lValues.local(Beagle::ThreadIndex::None) == lValues.local());
+#ifdef BEAGLE_HAVE_OPENMP
+	CHECK(lValues.local(2) == 12);
+	lValues.local(3) = 7;
+	CHECK(lValues[3] == 7);
+#else  // BEAGLE_HAVE_OPENMP
+	// Without OpenMP there is one thread: every index is slot 0.
+	CHECK(lValues.local(2) == 10);
+#endif // BEAGLE_HAVE_OPENMP
+}
+
+TEST_CASE("TokenT: execute() reads the context's slot; setInputValue() writes it when the context is bound")
+{
+	Beagle::GP::TokenT<Beagle::Double> lToken("X", Beagle::Double(0.0));
+	lToken.setNumberOfThreads(3);
+	Beagle::GP::Context lUnbound;
+	// An unbound context outside a parallel region sets every slot, as setValue() does.
+	lToken.setInputValue(Beagle::Double(4.0), lUnbound);
+	for(unsigned int i = 0; i < 3; ++i) {
+		Beagle::GP::Context lBound;
+		lBound.setThreadIndex(i);
+		Beagle::Double lRead;
+		lToken.execute(lRead, lBound);
+		CHECK(lRead.getWrappedValue() == 4.0);
+	}
+	// A bound context writes its own slot only, even outside a parallel region
+	// (since 4.1.0; 4.0.0 wrote every slot there).
+	Beagle::GP::Context lBound;
+	lBound.setThreadIndex(1);
+	lToken.setInputValue(Beagle::Double(5.0), lBound);
+	Beagle::Double lRead;
+	lToken.execute(lRead, lBound);
+	CHECK(lRead.getWrappedValue() == 5.0);
+	lToken.execute(lRead, lUnbound);
+#ifdef BEAGLE_HAVE_OPENMP
+	CHECK(lRead.getWrappedValue() == 4.0);
+	lBound.setThreadIndex(2);
+	lToken.execute(lRead, lBound);
+	CHECK(lRead.getWrappedValue() == 4.0);
+#else  // BEAGLE_HAVE_OPENMP
+	CHECK(lRead.getWrappedValue() == 5.0);
+#endif // BEAGLE_HAVE_OPENMP
+	// setToken() outside a parallel region still writes every slot.
+	lToken.setToken(Beagle::Double(6.0));
+	for(unsigned int i = 0; i < 3; ++i) {
+		lBound.setThreadIndex(i);
+		lToken.execute(lRead, lBound);
+		CHECK(lRead.getWrappedValue() == 6.0);
+	}
 }
 
 #ifdef BEAGLE_HAVE_OPENMP
@@ -150,6 +235,74 @@ TEST_CASE("A serial setValue or setToken reaches every thread")
 	}
 	CHECK(lTeam == lThreads);
 	CHECK(lFailures == 0);
+}
+
+TEST_CASE("TokenT in a team of one nested in a parallel region: the bound context keeps its outer thread's slot")
+{
+	constexpr int                      lThreads = 2;
+	Beagle::GP::TokenT<Beagle::Double> lToken("X", Beagle::Double(0.0));
+	lToken.setNumberOfThreads(lThreads);
+	std::vector<Beagle::GP::Context> lContexts(lThreads);
+	for(int t = 0; t < lThreads; ++t) lContexts[t].setThreadIndex(t);
+	int lFailures = 0;
+#pragma omp parallel num_threads(lThreads) reduction(+ : lFailures)
+	{
+		const int            lOuter = omp_get_thread_num();
+		Beagle::GP::Context& lContext = lContexts[lOuter];
+#pragma omp parallel num_threads(1) reduction(+ : lFailures)
+		{
+			// Nested parallelism is off: a team of one, whose thread number is 0.
+			try {
+				lToken.setInputValue(Beagle::Double(10.0 + lOuter), lContext);
+				Beagle::Double lRead;
+				lToken.execute(lRead, lContext);
+				if(lRead.getWrappedValue() != 10.0 + lOuter) ++lFailures;
+			} catch(Beagle::Exception&) {
+				++lFailures;
+			}
+		}
+	}
+	CHECK(lFailures == 0);
+	for(int t = 0; t < lThreads; ++t) {
+		Beagle::Double lRead;
+		lToken.execute(lRead, lContexts[t]);
+		CHECK(lRead.getWrappedValue() == 10.0 + t);
+	}
+}
+
+TEST_CASE("TokenT under OpenMP: each thread's bound context reaches its own slot; ThreadIndex follows the team")
+{
+	constexpr int                      lThreads = 4;
+	Beagle::GP::TokenT<Beagle::Double> lToken("X", Beagle::Double(-1.0));
+	lToken.setNumberOfThreads(lThreads);
+	std::vector<Beagle::GP::Context> lContexts(lThreads);
+	for(int t = 0; t < lThreads; ++t) lContexts[t].setThreadIndex(t);
+	int lFailures = 0;
+	int lTeam = 0;
+#pragma omp parallel num_threads(lThreads) reduction(+ : lFailures)
+	{
+		const int lThread = omp_get_thread_num();
+		if(lThread == 0) lTeam = omp_get_num_threads();
+		if(Beagle::ThreadIndex::current() != (unsigned int)lThread) ++lFailures;
+		if(omp_get_num_threads() > 1 && !Beagle::ThreadIndex::inParallel()) ++lFailures;
+		Beagle::GP::Context& lContext = lContexts[lThread];
+		for(int lRound = 0; lRound < 1000; ++lRound) {
+			lToken.setInputValue(Beagle::Double(lThread * 1000 + lRound), lContext);
+#pragma omp barrier
+			Beagle::Double lRead;
+			lToken.execute(lRead, lContext);
+			if(lRead.getWrappedValue() != double(lThread * 1000 + lRound)) ++lFailures;
+			lToken.getValue(lRead);
+			if(lRead.getWrappedValue() != double(lThread * 1000 + lRound)) ++lFailures;
+#pragma omp barrier
+		}
+	}
+	CHECK(lFailures == 0);
+	for(int t = 0; t < lTeam; ++t) {
+		Beagle::Double lRead;
+		lToken.execute(lRead, lContexts[t]);
+		CHECK(lRead.getWrappedValue() == double(t * 1000 + 999));
+	}
 }
 #endif // BEAGLE_HAVE_OPENMP
 

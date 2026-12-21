@@ -397,13 +397,17 @@ TEST_CASE("Growing a vector of handles and sorting it leave every count unchange
 						 }));
 }
 
-TEST_CASE("Swapping and sorting GP nodes leaves the primitive counts unchanged")
+TEST_CASE("Swapping and sorting GP nodes leaves the counts of primitives no super set owns unchanged")
 {
+	// The set is in no primitive super set: its primitives are not marked, and each
+	// node counts its reference (since 4.1.0, the nodes on primitives that a super
+	// set owns do not; see the uncounted-primitive cases below).
 	Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
 	Beagle::GP::Primitive::Handle    lAnd = lSet->getPrimitiveByName("AND");
 	Beagle::GP::Primitive::Handle    lA = lSet->getPrimitiveByName("A");
-	const unsigned int               lAndCount = lAnd->getRefCounter();
-	const unsigned int               lACount = lA->getRefCounter();
+	REQUIRE_FALSE(lAnd->isUncounted());
+	const unsigned int lAndCount = lAnd->getRefCounter();
+	const unsigned int lACount = lA->getRefCounter();
 
 	Beagle::GP::Node lFirst(lAnd, 3);
 	Beagle::GP::Node lSecond(lA, 1);
@@ -566,4 +570,362 @@ TEST_CASE("The EC crossover templates exchange instruction handles and keep thei
 		CHECK(lSecond->getRefCounter() == 1);
 	}
 	CHECK(lTotalExchanged > 0);
+}
+
+TEST_CASE("GP::Tree::getTreeDepth: deep combs and every subtree, against a recursive count")
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+	Beagle::System::Handle           lSystem = makeInitializedGPSystem(lSet);
+	(void)lSystem;
+	// Depth by the arity of each node, as 4.0.0 computed it.
+	std::function<unsigned int(const Beagle::GP::Tree&, unsigned int)> lReference =
+		[&](const Beagle::GP::Tree& inTree, unsigned int inIndex) -> unsigned int {
+		unsigned int lDepth = 1;
+		unsigned int lChild = inIndex + 1;
+		for(unsigned int i = 0; i < inTree[inIndex].mPrimitive->getNumberArguments(); ++i) {
+			lDepth = std::max(lDepth, lReference(inTree, lChild) + 1);
+			lChild += inTree[lChild].mSubTreeSize;
+		}
+		return lDepth;
+	};
+	for(unsigned int lCount : {0u, 1u, 5u, 63u, 64u, 65u, 200u}) {
+		// Left comb AND(AND(...(A, B)...), B) and right comb AND(A, AND(A, ...B)).
+		std::vector<Beagle::GP::Node> lLeft, lRight;
+		for(unsigned int k = 0; k < lCount; ++k)
+			lLeft.push_back(Beagle::GP::Node(lSet->getPrimitiveByName("AND"), 2 * (lCount - k) + 1));
+		lLeft.push_back(Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1));
+		for(unsigned int k = 0; k < lCount; ++k) lLeft.push_back(Beagle::GP::Node(lSet->getPrimitiveByName("B"), 1));
+		for(unsigned int k = 0; k < lCount; ++k) {
+			lRight.push_back(Beagle::GP::Node(lSet->getPrimitiveByName("AND"), 2 * (lCount - k) + 1));
+			lRight.push_back(Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1));
+		}
+		lRight.push_back(Beagle::GP::Node(lSet->getPrimitiveByName("B"), 1));
+		for(const std::vector<Beagle::GP::Node>* lNodes : {&lLeft, &lRight}) {
+			Beagle::GP::Tree::Handle lTree = makeTree(*lNodes);
+			CHECK(lTree->getTreeDepth() == lCount + 1);
+			for(unsigned int i = 0; i < lTree->size(); ++i) CHECK(lTree->getTreeDepth(i) == lReference(*lTree, i));
+		}
+	}
+	CHECK(Beagle::GP::Tree().getTreeDepth() == 0);
+}
+
+namespace
+{
+
+// Counts the destructions of probe objects.
+int gProbesDeleted = 0;
+
+// A Release library deletes the objects its owners release; a Debug library
+// keeps them allocated and marked released, to report a tree that outlives its
+// System (Object::removeUncountedOwner()).
+#ifdef BEAGLE_NDEBUG
+constexpr int gOwnerFrees = 1;
+#else  // BEAGLE_NDEBUG
+constexpr int gOwnerFrees = 0;
+#endif // BEAGLE_NDEBUG
+
+class ProbeObject : public Beagle::Object
+{
+public:
+	virtual ~ProbeObject()
+	{
+		++gProbesDeleted;
+	}
+};
+
+class ProbeToken : public Beagle::GP::TokenT<Beagle::Bool>
+{
+public:
+	explicit ProbeToken(std::string inName) :
+		Beagle::GP::TokenT<Beagle::Bool>(inName, Beagle::Bool(true))
+	{ }
+	virtual ~ProbeToken()
+	{
+		++gProbesDeleted;
+	}
+};
+
+class ProbeInstruction : public W2NopInstruction
+{
+public:
+	explicit ProbeInstruction(std::string inName) :
+		W2NopInstruction(inName)
+	{ }
+	virtual ~ProbeInstruction()
+	{
+		++gProbesDeleted;
+	}
+};
+
+} // namespace
+
+TEST_CASE("Object owner marks: counted pointers never delete a marked object; the last owner decides")
+{
+	gProbesDeleted = 0;
+	Beagle::Object* lObject = new ProbeObject;
+	Beagle::Pointer lHandle = lObject;
+	REQUIRE(lObject->getRefCounter() == 1);
+	CHECK_FALSE(lObject->isUncounted());
+	REQUIRE(lObject->addUncountedOwner());
+	REQUIRE(lObject->addUncountedOwner()); // A second owner.
+	CHECK(lObject->isUncounted());
+	CHECK(lObject->getRefCounter() == 1);
+	{
+		Beagle::Pointer lCopy = lHandle;
+		CHECK(lObject->getRefCounter() == 2);
+	}
+	lHandle = NULL; // Count 0, but marked: not deleted.
+	CHECK(gProbesDeleted == 0);
+	CHECK(lObject->getRefCounter() == 0);
+	CHECK_FALSE(lObject->removeUncountedOwner()); // One owner left.
+	CHECK(lObject->isUncounted());
+	CHECK_FALSE(lObject->isReleasedByOwner());
+#ifdef BEAGLE_NDEBUG
+	CHECK(lObject->removeUncountedOwner()); // No owner, no reference: the caller deletes.
+	CHECK_FALSE(lObject->isUncounted());
+	delete lObject;
+	CHECK(gProbesDeleted == 1);
+#else  // BEAGLE_NDEBUG
+	CHECK_FALSE(lObject->removeUncountedOwner()); // Debug: kept allocated, marked released.
+	CHECK(lObject->isReleasedByOwner());
+	CHECK(gProbesDeleted == 0);
+#endif // BEAGLE_NDEBUG
+
+	// The last owner leaves while a counted pointer remains: the pointer deletes it
+	// (a Debug library keeps it, marked released; a new owner takes it up again).
+	Beagle::Pointer lKept = new ProbeObject;
+	REQUIRE(lKept->addUncountedOwner());
+	CHECK_FALSE(lKept->removeUncountedOwner());
+	CHECK(lKept->isReleasedByOwner() == (gOwnerFrees == 0));
+	CHECK(lKept->getRefCounter() == 1);
+	REQUIRE(lKept->addUncountedOwner());
+	CHECK(lKept->isUncounted());
+	CHECK_FALSE(lKept->isReleasedByOwner());
+	CHECK_FALSE(lKept->removeUncountedOwner());
+	lKept = NULL;
+	CHECK(gProbesDeleted == 2 * gOwnerFrees);
+}
+
+TEST_CASE("UncountedPointerT counts an unmarked object and leaves a marked one's count alone")
+{
+	typedef Beagle::UncountedPointerT<Beagle::Object, Beagle::Pointer> Uncounted;
+	gProbesDeleted = 0;
+	Beagle::UncountedOwner lOwner;
+	Beagle::Pointer        lMarked = new ProbeObject;
+	Beagle::Pointer        lPlain = new ProbeObject;
+	REQUIRE(lOwner.own(lMarked.getPointer()));
+	CHECK(lOwner.own(lMarked.getPointer())); // Owned once only.
+	CHECK(lOwner.size() == 1);
+	CHECK(lOwner.owns(lMarked.getPointer()));
+	CHECK_FALSE(lOwner.owns(lPlain.getPointer()));
+	{
+		std::vector<Uncounted> lHandles;
+		for(int i = 0; i < 10; ++i) {
+			lHandles.push_back(Uncounted(lMarked));
+			lHandles.push_back(Uncounted(lPlain));
+		}
+		CHECK(lMarked->getRefCounter() == 1);
+		CHECK(lPlain->getRefCounter() == 11);
+		std::vector<Uncounted> lCopy = lHandles;
+		CHECK(lMarked->getRefCounter() == 1);
+		CHECK(lPlain->getRefCounter() == 21);
+		std::swap(lCopy[0], lCopy[1]);
+		lCopy[2] = lCopy[3];            // Plain over marked: one more plain reference.
+		lCopy[5] = lMarked;             // Marked over plain, from a base handle: one fewer.
+		lCopy[7] = std::move(lCopy[6]); // Marked moved over plain: one fewer.
+		CHECK(lMarked->getRefCounter() == 1);
+		CHECK(lPlain->getRefCounter() == 20);
+		Beagle::Pointer lRead = lCopy[3]; // A base copy counts its own reference.
+		CHECK(lPlain->getRefCounter() == 21);
+	}
+	CHECK(lMarked->getRefCounter() == 1);
+	CHECK(lPlain->getRefCounter() == 1);
+	lMarked = NULL;
+	CHECK(gProbesDeleted == 0); // Owned: alive.
+	lOwner.releaseAll();
+	CHECK(gProbesDeleted == gOwnerFrees);
+	lPlain = NULL;
+	CHECK(gProbesDeleted == gOwnerFrees + 1);
+
+	// The handle is not a Pointer: no reference to a plain handle can be bound to
+	// it, so it cannot be changed through the base type (4.1.0 review).
+	static_assert(!std::is_base_of<Beagle::Pointer, Uncounted>::value, "UncountedPointerT must not derive from its handle type");
+	static_assert(!std::is_convertible<Uncounted&, Beagle::Pointer&>::value, "no Pointer& to an UncountedPointerT");
+	static_assert(std::is_convertible<const Uncounted&, Beagle::Pointer>::value, "converts to a counted copy");
+	static_assert(sizeof(Uncounted) == sizeof(void*), "one plain pointer");
+	static_assert(sizeof(Beagle::GP::Node) == 2 * sizeof(void*), "a node stays two words");
+
+	// A copy of an owner owns the same objects: they live until both are released.
+	gProbesDeleted = 0;
+	{
+		Beagle::UncountedOwner lFirst;
+		REQUIRE(lFirst.own(new ProbeObject));
+		{
+			Beagle::UncountedOwner lCopy(lFirst);
+			CHECK(lCopy.size() == 1);
+			lFirst.releaseAll();
+			CHECK(gProbesDeleted == 0);
+		}
+		CHECK(gProbesDeleted == gOwnerFrees);
+	}
+	CHECK(gProbesDeleted == gOwnerFrees);
+}
+
+TEST_CASE("GP nodes do not count the primitives owned by the super set; ephemeral instances stay counted")
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+	lSet->insert(new Beagle::GP::EphemeralDouble);
+	Beagle::System::Handle        lSystem = makeInitializedGPSystem(lSet);
+	Beagle::GP::Primitive::Handle lAnd = lSet->getPrimitiveByName("AND");
+	Beagle::GP::Primitive::Handle lA = lSet->getPrimitiveByName("A");
+	REQUIRE(lAnd->isUncounted());
+	REQUIRE(lA->isUncounted());
+	const unsigned int lAndCount = lAnd->getRefCounter();
+	const unsigned int lACount = lA->getRefCounter();
+	{
+		Beagle::GP::Tree::Handle lTree = makeTree({Beagle::GP::Node(lAnd, 3), Beagle::GP::Node(lA, 1), Beagle::GP::Node(lA, 1)});
+		Beagle::GP::Tree::Handle lCopy = new Beagle::GP::Tree(*lTree);
+		lCopy->insert(lCopy->end(), lTree->begin(), lTree->end());
+		std::swap((*lCopy)[0], (*lCopy)[1]);
+		(*lCopy)[2].mPrimitive = lAnd;
+		lCopy->erase(lCopy->begin());
+		CHECK(lAnd->getRefCounter() == lAndCount);
+		CHECK(lA->getRefCounter() == lACount);
+	}
+	CHECK(lAnd->getRefCounter() == lAndCount);
+	CHECK(lA->getRefCounter() == lACount);
+
+	// An ephemeral constant made for a node is the node's own: counted, and freed with it.
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	Beagle::GP::Context::Handle    lContext = makeContext(lSystem, lIndividual);
+	Beagle::GP::Primitive::Handle  lConstant = lSet->getPrimitiveByName("E")->giveReference(0, *lContext);
+	REQUIRE(lConstant.getPointer() != lSet->getPrimitiveByName("E").getPointer());
+	CHECK_FALSE(lConstant->isUncounted());
+	CHECK(lConstant->getRefCounter() == 1);
+	{
+		Beagle::GP::Tree::Handle lTree = makeTree({Beagle::GP::Node(lConstant, 1)});
+		Beagle::GP::Tree::Handle lCopy = new Beagle::GP::Tree(*lTree);
+		CHECK(lConstant->getRefCounter() == 3);
+	}
+	CHECK(lConstant->getRefCounter() == 1);
+}
+
+TEST_CASE("The System owns the primitives of replaced sets and deletes them when it is destroyed")
+{
+	gProbesDeleted = 0;
+	{
+		Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+		lSet->insert(new ProbeToken("P"));
+		lSet->insert(new ProbeToken("Q"));
+		Beagle::System::Handle        lSystem = makeInitializedGPSystem(lSet);
+		Beagle::GP::Primitive::Handle lQ = lSet->getPrimitiveByName("Q"); // Kept past the System.
+		{
+			Beagle::GP::Tree::Handle lTree =
+				makeTree({Beagle::GP::Node(lSet->getPrimitiveByName("AND"), 3), Beagle::GP::Node(lSet->getPrimitiveByName("P"), 1),
+				          Beagle::GP::Node(lSet->getPrimitiveByName("P"), 1)});
+			// Replace the set: P is in no set any more, but the tree still uses it.
+			Beagle::GP::PrimitiveSuperSet& lSuperSet =
+				Beagle::castObjectT<Beagle::GP::PrimitiveSuperSet&>(*lSystem->getComponent("GP-PrimitiveSuperSet"));
+			lSuperSet.getPrimitiveMap().erase("P");
+			lSuperSet[0] = makeBoolSet();
+			lSuperSet.ownSetPrimitives(*lSystem);
+			lSet = NULL;
+			CHECK(gProbesDeleted == 0);
+			Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+			lIndividual->push_back(lTree);
+			Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+			Beagle::Bool                lResult;
+			lIndividual->run(lResult, *lContext);
+			CHECK(lResult.getWrappedValue() == true);
+		}
+		CHECK(gProbesDeleted == 0);
+		lSystem = NULL; // The System releases P (no counted handle) and Q (still held).
+		CHECK(gProbesDeleted == gOwnerFrees);
+		CHECK(lQ->isUncounted() == (gOwnerFrees == 0));
+		CHECK(lQ->getRefCounter() == 1);
+	}
+	CHECK(gProbesDeleted == 2 * gOwnerFrees);
+}
+
+TEST_CASE("castHandleT on a node primitive returns a counted handle that a const reference keeps alive")
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+	Beagle::System::Handle           lSystem = makeInitializedGPSystem(lSet);
+	Beagle::GP::Tree::Handle         lTree = makeTree({Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1)});
+	Beagle::GP::Primitive*           lA = lSet->getPrimitiveByName("A").getPointer();
+	const unsigned int               lCount = lA->getRefCounter();
+	{
+		// Valid 4.0 code: the result is a temporary handle whose life the reference extends.
+		const Beagle::GP::Primitive::Handle& lHandle = Beagle::castHandleT<Beagle::GP::Primitive>((*lTree)[0].mPrimitive);
+		CHECK(lHandle.getPointer() == lA);
+		CHECK(lHandle->getName() == "A");
+		CHECK(lA->getRefCounter() == lCount + 1);
+		const Beagle::GP::TokenT<Beagle::Bool>::Handle lToken =
+			Beagle::castHandleT<Beagle::GP::TokenT<Beagle::Bool>>((*lTree)[0].mPrimitive);
+		CHECK(lToken->getToken().getWrappedValue() == true);
+	}
+	CHECK(lA->getRefCounter() == lCount);
+}
+
+#ifdef BEAGLE_NDEBUG
+TEST_CASE("A tree destroyed after its System, with the primitive set kept, leaves the counts balanced (Release)")
+{
+	// Breaks the rule (Debug builds stop the program, see gp_lifetime_check), but a
+	// node records whether it counted its reference: destroying it releases
+	// nothing, and the set's own references delete the primitives later.
+	gProbesDeleted = 0;
+	Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+	lSet->insert(new ProbeToken("P"));
+	Beagle::GP::Tree::Handle lTree;
+	{
+		Beagle::System::Handle lSystem = makeInitializedGPSystem(lSet);
+		lTree = makeTree({Beagle::GP::Node(lSet->getPrimitiveByName("P"), 1)});
+	}
+	Beagle::GP::Primitive* lP = lSet->getPrimitiveByName("P").getPointer();
+	const unsigned int     lCount = lP->getRefCounter();
+	lTree = NULL;
+	CHECK(lP->getRefCounter() == lCount);
+	CHECK(gProbesDeleted == 0);
+	lSet = NULL;
+	CHECK(gProbesDeleted == 1);
+}
+#endif // BEAGLE_NDEBUG
+
+TEST_CASE("LinGP programs do not count the instructions of the instruction sets")
+{
+	gProbesDeleted = 0;
+	{
+		Beagle::System::Handle lSystem = new Beagle::System;
+		lSystem->addPackage(new Beagle::LinGP::Package);
+		Beagle::LinGP::InstructionSet::Handle lSet = new Beagle::LinGP::InstructionSet;
+		lSet->insert(new ProbeInstruction("A"));
+		lSystem->replaceComponentsByConcepts();
+		Beagle::LinGP::InstructionSuperSet& lSuperSet =
+			Beagle::castObjectT<Beagle::LinGP::InstructionSuperSet&>(*lSystem->getComponent("LinGP-InstructionSuperSet"));
+		lSuperSet.insert(lSet);
+		lSet->insert(new ProbeInstruction("B")); // Inserted last: marked by init() too.
+		lSystem->registerComponentParams();
+		Beagle::Register& lRegister = lSystem->getRegister();
+		entry<Beagle::UInt>(lRegister, "lg.console.level").getWrappedValue() = 0;
+		entry<Beagle::String>(lRegister, "lg.file.name").getWrappedValue() = "";
+		lSystem->initComponents();
+		Beagle::LinGP::Instruction::Handle lA = lSet->getInstructionByName("A");
+		Beagle::LinGP::Instruction::Handle lB = lSet->getInstructionByName("B");
+		REQUIRE(lA->isUncounted());
+		REQUIRE(lB->isUncounted());
+		const unsigned int lACount = lA->getRefCounter();
+		{
+			Beagle::LinGP::Program::Handle lProgram = new Beagle::LinGP::Program;
+			for(unsigned int i = 0; i < 8; ++i) lProgram->push_back((i % 2 == 0) ? lA : lB);
+			Beagle::LinGP::Program::Handle lCopy = new Beagle::LinGP::Program(*lProgram);
+			std::swap((*lCopy)[0], (*lCopy)[1]);
+			CHECK(lA->getRefCounter() == lACount);
+		}
+		CHECK(lA->getRefCounter() == lACount);
+		lA = NULL;
+		lB = NULL;
+		lSet = NULL;
+		CHECK(gProbesDeleted == 0);
+	}
+	CHECK(gProbesDeleted == 2 * gOwnerFrees);
 }

@@ -34,7 +34,7 @@ program of an individual), and sets these concepts:
 
 | Class (factory name) | Role |
 |---|---|
-| `LinGP::Program` (`LinGP-Program`) | The genotype: a `std::vector` of handles to instructions |
+| `LinGP::Program` (`LinGP-Program`) | The genotype: a `std::vector` of handles to instructions (`UncountedPointerT` since 4.1.0: programs must be destroyed before their `System`, which owns the instructions) |
 | `LinGP::Instruction` | Abstract instruction: derive from it and define `execute(LinGP::Context&)` |
 | `LinGP::InstructionSet` (`LinGP-InstructionSet`) | The instructions a program can use; `selectRandomInstruction` draws one |
 | `LinGP::InstructionSuperSet` (`LinGP-InstructionSuperSet`) | One instruction set per program of an individual |

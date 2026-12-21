@@ -129,6 +129,7 @@
 #include "Beagle/Core/Object.hpp"
 #include "Beagle/Core/Pointer.hpp"
 #include "Beagle/Core/PointerT.hpp"
+#include "Beagle/Core/UncountedPointerT.hpp"
 #include "Beagle/Core/castObjectT.hpp"
 #include "Beagle/Core/Allocator.hpp"
 #include "Beagle/Core/AbstractAllocT.hpp"

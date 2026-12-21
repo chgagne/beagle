@@ -351,7 +351,10 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 			});
 			const Factory&         lFactory = ioContext.getSystem().getFactory();
 			Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getConceptAllocator("Context"));
-			for(int t = 0; t < lNumThreads; ++t) lContexts[t] = castHandleT<Context>(lContextAlloc->clone(ioContext));
+			for(int t = 0; t < lNumThreads; ++t) {
+				lContexts[t] = castHandleT<Context>(lContextAlloc->clone(ioContext));
+				lContexts[t]->setThreadIndex((unsigned int)t);
+			}
 		} catch(...) {
 			lFinish();
 			throw;

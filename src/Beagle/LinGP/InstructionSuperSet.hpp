@@ -79,6 +79,19 @@ namespace LinGP
  *  system is initialized; registerParams(), called by the system for each of
  *  its components, registers the parameters of every instruction.
  *
+ *  \par Ownership of the instructions
+ *  Since 4.1.0, the instructions of the sets are owned for the System:
+ *  ownSetInstructions(), called by init(), records each of them in the
+ *  System's owner (Beagle::System::getUncountedOwner()), which marks it
+ *  (Beagle::Object::addUncountedOwner()), so that the programs, whose elements
+ *  are Beagle::UncountedPointerT handles, do not count their references to
+ *  them. The owner keeps every instruction it marked, also those of sets
+ *  removed later; when the System is destroyed, after its components, it
+ *  removes its marks and deletes the instructions that no counted handle
+ *  holds. Rule: **programs and individuals must be destroyed before the
+ *  System** that built them. An instruction inserted in a set after init()
+ *  stays counted until the next call to ownSetInstructions().
+ *
  *  \par XML
  *  write() writes a `LinGP-InstructionSuperSet` element, named after the
  *  component, holding the element of each set (see
@@ -116,8 +129,10 @@ public:
 	virtual ~InstructionSuperSet()
 	{ }
 
+	virtual void init(System& ioSystem);
 	virtual void registerParams(System& ioSystem);
 	virtual void insert(InstructionSet::Handle inInstructionSet);
+	void         ownSetInstructions(System& ioSystem);
 	void         checkInstructionSets(unsigned int inNumberPrograms) const;
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;

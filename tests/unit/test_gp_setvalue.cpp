@@ -305,3 +305,118 @@ TEST_CASE("GP::EvaluationOp::setValue under OpenMP: each thread sees its own tok
 	CHECK(lWrong[1] == 0);
 }
 #endif // BEAGLE_HAVE_OPENMP
+
+TEST_CASE("GP::EvaluationOp::bindInput: a bound slot sets every primitive set, in and out of an evaluation")
+{
+	Beagle::GP::PrimitiveSet::Handle lMain = makeSet();
+	Beagle::GP::PrimitiveSet::Handle lADF = makeSet();
+	Beagle::System::Handle           lSystem = makeSystem({lMain, lADF});
+	Beagle::GP::Context::Handle      lContext = makeContext(lSystem);
+	std::string                      lMessage;
+	runEvaluation(*lContext, [&](FunctionEvalOp& ioOp, Beagle::GP::Context& ioContext) {
+		const Beagle::GP::InputSlot lX = ioOp.bindInput("X", ioContext);
+		CHECK(lX.getPrimitives().size() == 2);
+		for(int i = 0; i < 3; ++i) ioOp.setValue(lX, Beagle::Double(7.0 + i), ioContext);
+		try {
+			ioOp.bindInput("Z", ioContext);
+		} catch(Beagle::RunTimeException& inException) {
+			lMessage = inException.getMessage();
+		}
+	});
+	CHECK(tokenValue(*lMain->getPrimitiveByName("X")) == 9.0);
+	CHECK(tokenValue(*lADF->getPrimitiveByName("X")) == 9.0);
+	CHECK(lMessage == gUnknownMessage);
+	FunctionEvalOp              lOp([](FunctionEvalOp&, Beagle::GP::Context&) { });
+	const Beagle::GP::InputSlot lY = lOp.bindInput("Y", *lContext);
+	lOp.setValue(lY, Beagle::Double(-1.0), *lContext);
+	CHECK(tokenValue(*lMain->getPrimitiveByName("Y")) == -1.0);
+	CHECK(tokenValue(*lADF->getPrimitiveByName("Y")) == -1.0);
+	CHECK_THROWS_AS(lOp.bindInput("Z", *lContext), Beagle::RunTimeException);
+}
+
+TEST_CASE("GP::EvaluationOp::bindInput at each evaluation reaches the primitive sets read after initialization")
+{
+	Beagle::System::Handle        lSystem = makeSystem({makeSet()});
+	Beagle::GP::Context::Handle   lContext = makeContext(lSystem);
+	Beagle::GP::Primitive::Handle lOldX = superSet(*lSystem)[0]->getPrimitiveByName("X");
+	runEvaluation(*lContext, [](FunctionEvalOp& ioOp, Beagle::GP::Context& ioContext) {
+		ioOp.setValue(ioOp.bindInput("X", ioContext), Beagle::Double(1.0), ioContext);
+	});
+	CHECK(tokenValue(*lOldX) == 1.0);
+	Beagle::GP::Primitive::Handle lNewX = new Beagle::GP::TokenT<Beagle::Double>("X", Beagle::Double(0.0));
+	superSet(*lSystem).getPrimitiveMap()["X"] = lNewX;
+	Beagle::XML::Document lDocument;
+	superSet(*lSystem).readWithSystem(
+		parseText(lDocument, "<GP-PrimitiveSuperSet><GP-PrimitiveSet><GP-Primitive name=\"X\"/></GP-PrimitiveSet></GP-PrimitiveSuperSet>"),
+		*lSystem);
+	runEvaluation(*lContext, [](FunctionEvalOp& ioOp, Beagle::GP::Context& ioContext) {
+		ioOp.setValue(ioOp.bindInput("X", ioContext), Beagle::Double(2.0), ioContext);
+	});
+	CHECK(tokenValue(*lNewX) == 2.0);
+	CHECK(tokenValue(*lOldX) == 1.0);
+}
+
+#ifdef BEAGLE_HAVE_OPENMP
+TEST_CASE("GP::TokenT with a context bound to a thread: its slot only; an unbound context outside a region: every slot")
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = makeSet();
+	Beagle::System::Handle           lSystem = makeSystem({lSet});
+	superSet(*lSystem).setNumberOfThreads(2);
+	Beagle::GP::Context::Handle   lBase = makeContext(lSystem);
+	Beagle::GP::Primitive::Handle lX = lSet->getPrimitiveByName("X");
+	FunctionEvalOp                lOp([](FunctionEvalOp&, Beagle::GP::Context&) { });
+	// Outside a parallel region, an unbound context reaches every thread.
+	REQUIRE(lBase->getThreadIndex() == Beagle::ThreadIndex::None);
+	lOp.setValue(lOp.bindInput("X", *lBase), Beagle::Double(5.0), *lBase);
+	std::vector<double> lSeen(2, -1.0);
+#pragma omp parallel num_threads(2)
+	{
+		Beagle::Double lValue;
+		lX->getValue(lValue);
+		lSeen[omp_get_thread_num()] = lValue.getWrappedValue();
+	}
+	CHECK(lSeen[0] == 5.0);
+	CHECK(lSeen[1] == 5.0);
+	// A context bound to thread 1 writes and reads slot 1 only, from any thread.
+	Beagle::GP::Context lBound(*lBase);
+	lBound.setThreadIndex(1);
+	lOp.setValue(lOp.bindInput("X", lBound), Beagle::Double(6.0), lBound);
+	Beagle::Double lRead;
+	lX->execute(lRead, lBound);
+	CHECK(lRead.getWrappedValue() == 6.0);
+	lX->execute(lRead, *lBase);
+	CHECK(lRead.getWrappedValue() == 5.0);
+}
+#endif // BEAGLE_HAVE_OPENMP
+
+TEST_CASE("GP::InputSlot: bound per evaluation; Debug builds reject a slot used outside it")
+{
+	Beagle::System::Handle      lSystem = makeSystem({makeSet()});
+	Beagle::GP::Context::Handle lContext = makeContext(lSystem);
+	Beagle::GP::Context::Handle lOther = makeContext(lSystem);
+	FunctionEvalOp              lOp([](FunctionEvalOp&, Beagle::GP::Context&) { });
+	Beagle::GP::InputSlot       lKept;
+	CHECK_FALSE(lKept.isBound());
+	CHECK(lKept.getPrimitives().empty());
+	runEvaluation(*lContext, [&](FunctionEvalOp& ioOp, Beagle::GP::Context& ioContext) {
+		lKept = ioOp.bindInput("X", ioContext);
+		CHECK(lKept.isBound());
+		CHECK_NOTHROW(ioOp.setValue(lKept, Beagle::Double(1.0), ioContext));
+	});
+	CHECK(tokenValue(*superSet(*lSystem)[0]->getPrimitiveByName("X")) == 1.0);
+	// Bound outside an evaluation: valid with its context until the next evaluation starts.
+	const Beagle::GP::InputSlot lOutside = lOp.bindInput("Y", *lContext);
+	CHECK_NOTHROW(lOp.setValue(lOutside, Beagle::Double(2.0), *lContext));
+	CHECK(tokenValue(*superSet(*lSystem)[0]->getPrimitiveByName("Y")) == 2.0);
+#ifndef BEAGLE_NDEBUG
+	// After its evaluation, in the next one, with another context, or never bound.
+	CHECK_THROWS_AS(lOp.setValue(lKept, Beagle::Double(3.0), *lContext), Beagle::RunTimeException);
+	runEvaluation(*lContext, [&](FunctionEvalOp& ioOp, Beagle::GP::Context& ioContext) {
+		CHECK_THROWS_AS(ioOp.setValue(lKept, Beagle::Double(3.0), ioContext), Beagle::RunTimeException);
+		CHECK_THROWS_AS(ioOp.setValue(lOutside, Beagle::Double(3.0), ioContext), Beagle::RunTimeException);
+	});
+	CHECK_THROWS_AS(lOp.setValue(lOp.bindInput("X", *lContext), Beagle::Double(3.0), *lOther), Beagle::RunTimeException);
+	CHECK_THROWS_AS(lOp.setValue(Beagle::GP::InputSlot(), Beagle::Double(3.0), *lContext), Beagle::RunTimeException);
+	CHECK(tokenValue(*superSet(*lSystem)[0]->getPrimitiveByName("X")) == 1.0);
+#endif // BEAGLE_NDEBUG
+}

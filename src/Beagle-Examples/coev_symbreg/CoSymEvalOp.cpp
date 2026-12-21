@@ -66,8 +66,8 @@ CoSymEvalOp::CoSymEvalOp(std::string inName) :
  *  \return \f$\sqrt{\frac{1}{n}\sum_i (y(x_i) - g(x_i))^2}\f$ with
  *    \f$y(x) = x^4 + x^3 + x^2 + x\f$ and \e n the size of \p inTrainSet.
  *
- *  For each point, sets the GP variable `X` with setValue() and runs the
- *  expression with Beagle::GP::Individual::run().
+ *  For each point, sets the GP variable `X` with setValue() (bound once with
+ *  bindInput()) and runs the expression with Beagle::GP::Individual::run().
  */
 double CoSymEvalOp::evaluateRMS(FltVec::FloatVector& inTrainSet,
                                 GP::Individual&      inExpression,
@@ -77,13 +77,14 @@ double CoSymEvalOp::evaluateRMS(FltVec::FloatVector& inTrainSet,
 	GP::Individual::Handle lOldIndivHandle = ioContext.getIndividualHandle();
 	ioContext.setIndividualHandle(&inExpression);
 
-	double lSquareError = 0.0;
+	const GP::InputSlot lSlotX = bindInput("X", ioContext);
+	double              lSquareError = 0.0;
 	for(unsigned int i = 0; i < inTrainSet.size(); ++i) {
 		Double lX = inTrainSet[i];
 		if(lX > 1.0) lX = 1.0;
 		if(lX < -1.0) lX = -1.0;
 		Double lY = (lX * (lX * (lX * (lX + 1.0) + 1.0) + 1.0));
-		setValue("X", lX, ioContext);
+		setValue(lSlotX, lX, ioContext);
 
 		Double lResult;
 		inExpression.run(lResult, ioContext);

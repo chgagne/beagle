@@ -117,6 +117,7 @@
 #include "Beagle/Core/Object.hpp"
 #include "Beagle/Core/Pointer.hpp"
 #include "Beagle/Core/PointerT.hpp"
+#include "Beagle/Core/UncountedPointerT.hpp"
 #include "Beagle/Core/Allocator.hpp"
 #include "Beagle/Core/AllocatorT.hpp"
 #include "Beagle/Core/Container.hpp"
@@ -199,6 +200,18 @@ namespace Beagle
  *  already done, except that initComponents() initializes the logger, the
  *  OpenMP component and the randomizer again at each call.
  *
+ *  \par
+ *  Since 4.1.0 the system also owns the primitives of the GP primitive sets and
+ *  the instructions of the LinGP instruction sets (getUncountedOwner()), which
+ *  the trees and programs hold without counting their references. It releases
+ *  them when it is destroyed, after its components: the individuals, trees and
+ *  programs of a run must be destroyed before the system (keep the system's
+ *  handle for as long as they are kept, as the examples' `main()` does). A
+ *  Debug build reports a tree or program used after its system was destroyed
+ *  (see Beagle::UncountedPointerT). A copy of a system shares its components
+ *  and owns the same objects (Beagle::UncountedOwner, Copies), so the objects
+ *  live until the last of the two is destroyed.
+ *
  *  \par XML
  *  The system is the `System` element, a child of the root `Beagle` element of a
  *  configuration file or milestone. Each child element is read by the component
@@ -249,14 +262,23 @@ public:
 #endif
 	                Register::Handle inRegister);
 	/*!
-	 *  \brief Destroys the system and detaches it from its factory and register.
+	 *  \brief Destroys the system: releases its components, then the objects it
+	 *    owns, and detaches it from its factory and register.
 	 *
-	 *  The factory and the register keep a pointer to the system, to log deprecated
-	 *  names and keys; since they may outlive it, the pointer is reset, unless
-	 *  another system sharing them has set its own.
+	 *  Since 4.1.0, the components are released first (the map is cleared;
+	 *  the factory, logger, randomizer and register stay alive until the end of
+	 *  the destructor), and then the objects marked as uncounted for the system
+	 *  (getUncountedOwner()) are released, so that the trees held by components
+	 *  (the module vector of evolutionary module acquisition) are destroyed
+	 *  before the primitives they use. The factory and the register keep a
+	 *  pointer to the system, to log deprecated names and keys; since they may
+	 *  outlive it, the pointer is reset, unless another system sharing them has
+	 *  set its own.
 	 */
 	virtual ~System()
 	{
+		clear();
+		mUncountedOwner.releaseAll();
 		// The factory and the register may outlive the system: detach them,
 		// unless another system sharing them has taken over
 		if((mFactory != NULL) && (mFactory->getSystem() == this)) mFactory->setSystem(NULL);
@@ -387,6 +409,24 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
+	/*!
+	 *  \brief Returns the owner of the objects that the system's trees and programs
+	 *    hold without counting.
+	 *  \return The system's Beagle::UncountedOwner.
+	 *
+	 *  Since 4.1.0. Beagle::GP::PrimitiveSuperSet and
+	 *  Beagle::LinGP::InstructionSuperSet record there the primitives and
+	 *  instructions of their sets (Beagle::UncountedOwner::own()), so that the
+	 *  nodes and programs, which hold them through Beagle::UncountedPointerT, do
+	 *  not count their references. The system releases them in its destructor,
+	 *  after its components: trees, programs and individuals must therefore be
+	 *  destroyed before the system. Call own() only outside parallel regions.
+	 */
+	inline UncountedOwner& getUncountedOwner()
+	{
+		return mUncountedOwner;
+	}
+
 protected:
 
 	friend class Evolver;
@@ -436,6 +476,9 @@ protected:
 #endif
 
 	Register::Handle mRegister;    //!< Register system component.
+
+	//! Objects whose references are not counted by the handles of the system's trees and programs (see getUncountedOwner()).
+	UncountedOwner mUncountedOwner;
 };
 
 }

@@ -65,6 +65,7 @@
 #define Beagle_GP_TokenT_hpp
 
 #include <string>
+#include <type_traits>
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
@@ -73,6 +74,8 @@
 #include "Beagle/Core/PointerT.hpp"
 #include "Beagle/Core/ContainerT.hpp"
 #include "Beagle/Core/PerThreadT.hpp"
+#include "Beagle/Core/WrapperT.hpp"
+#include "Beagle/Core/ThreadIndex.hpp"
 #include "Beagle/GP/Primitive.hpp"
 #include "Beagle/GP/PrimitiveInline.hpp"
 #include "Beagle/GP/Context.hpp"
@@ -81,10 +84,6 @@
 #ifdef BEAGLE_HAVE_RTTI
 #include <typeinfo>
 #endif // BEAGLE_HAVE_RTTI
-
-#ifdef BEAGLE_HAVE_OPENMP
-#include <omp.h>
-#endif // BEAGLE_HAVE_OPENMP
 
 
 namespace Beagle
@@ -116,10 +115,27 @@ namespace GP
  *  \par Threading
  *  Under OpenMP, the individuals of a deme are evaluated in parallel, each thread
  *  setting the variables for its own fitness cases. The value is therefore held
- *  per thread in a Beagle::PerThreadT: execute(), getValue() and getToken()
- *  use the calling thread's value. setToken() and setValue() write only the calling
- *  thread's value inside a parallel region, and every thread's value outside one,
- *  so that a value set before the evaluation (a constant) is seen by all threads.
+ *  per thread in a Beagle::PerThreadT. getValue() and getToken() use the calling
+ *  thread's value (Beagle::ThreadIndex::current()); execute() uses the value of
+ *  the context's thread (Beagle::Context::getThreadIndex(), the calling thread for
+ *  an unbound context), which spares a call into the OpenMP runtime per executed
+ *  node. setToken() and setValue() write only the calling thread's value inside a
+ *  parallel region, and every thread's value outside one
+ *  (Beagle::ThreadIndex::inParallel()), so that a value set before the evaluation
+ *  (a constant) is seen by all threads. setInputValue(), which
+ *  Beagle::GP::EvaluationOp::setValue() calls, writes the slot of the context's
+ *  thread when the context is bound to one, and otherwise does what setValue()
+ *  does.
+ *
+ *  \par
+ *  Since 4.1.0, an input set through a bound context outside an active parallel
+ *  region (a team of one thread, or a per-thread context used after its region)
+ *  reaches only that context's slot, where 4.0.0 wrote every slot. Values set
+ *  for one fitness case and read in the same thread are unaffected; a value
+ *  meant for every thread (a constant) must be set with setValue() or through an
+ *  unbound context, outside the parallel regions.
+ *
+ *  \par
  *  setNumberOfThreads(), called by Beagle::GP::EvaluationOp through the super set
  *  before each evaluation, resizes the per-thread storage; new slots copy the
  *  value of slot 0.
@@ -162,6 +178,7 @@ public:
 	virtual bool        haveValue() const;
 	virtual void        setNumberOfThreads(unsigned int inCount);
 	virtual void        setValue(const Object& inValue);
+	virtual void        setInputValue(const Object& inValue, GP::Context& ioContext);
 
 	/*!
 	 *  \brief Returns the calling thread's value (const version).
@@ -189,18 +206,20 @@ public:
 	 *  \brief Sets the value of the token.
 	 *  \param inToken New value.
 	 *
-	 *  Inside a parallel region only the calling thread's value is written. Outside, every
-	 *  thread's value is written, so a serial update is seen by all threads afterwards.
+	 *  Inside a parallel region (Beagle::ThreadIndex::inParallel()) only the calling
+	 *  thread's value is written. Outside, every thread's value is written, so a serial
+	 *  update is seen by all threads afterwards.
 	 */
 	inline void setToken(const T& inToken)
 	{
 		Beagle_StackTraceBeginM();
 #ifdef BEAGLE_HAVE_OPENMP
-		if(omp_in_parallel())
+		if(ThreadIndex::inParallel())
 			mToken.local() = inToken;
 		else
 			mToken.setAll(inToken);
-#else // BEAGLE_HAVE_OPENMP
+#else  // BEAGLE_HAVE_OPENMP
+		// One thread, one slot (setNumberOfThreads() keeps a single slot).
 		mToken.local() = inToken;
 #endif // BEAGLE_HAVE_OPENMP
 		Beagle_StackTraceEndM();
@@ -209,6 +228,33 @@ public:
 protected:
 
 	PerThreadT<T> mToken;  //!< Value of the token, one slot per thread (see the class description).
+
+private:
+
+	/*!
+	 *  \brief Returns the initial value of a token built without one, for a wrapper type.
+	 *  \tparam U Type wrapped by \p T (bool for Beagle::Bool).
+	 *  \return \p T built from a value-initialized \p U (false, 0, 0.0...).
+	 *
+	 *  The default constructor of Beagle::WrapperT leaves a fundamental value
+	 *  indeterminate, and setNumberOfThreads() copies slot 0 into the new slots:
+	 *  copying an indeterminate bool is undefined behaviour (UBSan reported it in
+	 *  the parity example).
+	 */
+	template <class U, typename std::enable_if<std::is_constructible<T, U>::value, int>::type = 0>
+	static T makeInitialValue(const Beagle::WrapperT<U>*)
+	{
+		return T(U());
+	}
+
+	/*!
+	 *  \brief Returns the initial value of a token built without one, for other types.
+	 *  \return A default-constructed \p T.
+	 */
+	static T makeInitialValue(const void*)
+	{
+		return T();
+	}
 };
 
 }
@@ -216,12 +262,17 @@ protected:
 
 
 /*!
- *  \brief Constructs a token whose value is a default-constructed \p T.
+ *  \brief Constructs a token whose value is a value-initialized \p T.
  *  \param inName Name of the token, as in the primitive sets and the XML of trees.
+ *
+ *  For a Beagle::WrapperT (Beagle::Bool, Beagle::Double...), the value is that
+ *  of a value-initialized wrapped type (false, 0.0); since 4.1.0, 4.0.0 left it
+ *  indeterminate. Other types are default-constructed.
  */
 template <class T>
 Beagle::GP::TokenT<T>::TokenT(std::string inName) :
-	Beagle::GP::Primitive(0, inName)
+	Beagle::GP::Primitive(0, inName),
+	mToken(makeInitialValue(static_cast<const T*>(NULL)))
 { }
 
 
@@ -284,16 +335,18 @@ void Beagle::GP::TokenT<T>::getValue(Beagle::Object& outValue)
 
 
 /*!
- *  \brief Copies the calling thread's value into the result.
+ *  \brief Copies the value of the context's thread into the result.
  *  \param outResult Receives the value; it must be a \p T.
- *  \param ioContext Unused.
+ *  \param ioContext Context of the interpretation; its thread index
+ *    (Beagle::Context::getThreadIndex()) selects the slot, the calling thread's
+ *    when the context is not bound to a thread.
  */
 template <class T>
-void Beagle::GP::TokenT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& /*ioContext*/)
+void Beagle::GP::TokenT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	T& lResult = castObjectT<T&>(outResult);
-	lResult = mToken.local();
+	lResult = mToken.local(ioContext.getThreadIndex());
 	Beagle_StackTraceEndM();
 }
 
@@ -339,6 +392,43 @@ void Beagle::GP::TokenT<T>::setValue(const Beagle::Object& inValue)
 	Beagle_StackTraceBeginM();
 	const T& lValueT = castObjectT<const T&>(inValue);
 	setToken(lValueT);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Sets the token's value for the thread of a context.
+ *  \param inValue New value; it must be a \p T.
+ *  \param ioContext Context of the caller. If it is bound to a thread
+ *    (Beagle::Context::getThreadIndex() is not Beagle::ThreadIndex::None), only
+ *    that thread's slot is written, inside or outside a parallel region;
+ *    otherwise setToken() decides, as for setValue().
+ *  \throw Beagle::AssertException In a Debug build, inside a parallel region,
+ *    if the context is bound to neither the calling thread's number in its team
+ *    nor, in a nested team of one, its outer thread's number.
+ */
+template <class T>
+void Beagle::GP::TokenT<T>::setInputValue(const Beagle::Object& inValue, Beagle::GP::Context& ioContext)
+{
+	Beagle_StackTraceBeginM();
+	const T& lValueT = castObjectT<const T&>(inValue);
+#ifdef BEAGLE_HAVE_OPENMP
+	const unsigned int lThread = ioContext.getThreadIndex();
+	if(lThread == Beagle::ThreadIndex::None) {
+		setToken(lValueT);
+		return;
+	}
+	// A bound context belongs to one thread of the region that made it
+	// (Beagle::Context::setThreadIndex()): its index is the calling thread's
+	// number in its own team, or, in a team of one nested in that region, the
+	// outer thread's number (see Beagle::ThreadIndex, Nested regions).
+	Beagle_AssertM(!Beagle::ThreadIndex::inParallel() || (lThread == Beagle::ThreadIndex::current()) || (lThread == Beagle::ThreadIndex::activeAncestor()));
+	mToken.local(lThread) = lValueT;
+#else  // BEAGLE_HAVE_OPENMP
+	// One thread: every index is slot 0.
+	(void)ioContext;
+	mToken.local() = lValueT;
+#endif // BEAGLE_HAVE_OPENMP
 	Beagle_StackTraceEndM();
 }
 

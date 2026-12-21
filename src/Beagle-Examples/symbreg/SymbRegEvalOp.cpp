@@ -55,18 +55,19 @@ SymbRegEvalOp::SymbRegEvalOp() :
  *    this thread is set through it.
  *  \return A new Beagle::EC::FitnessSimple holding \f$1/(1+\mathrm{RMSE})\f$.
  *  \throw Beagle::RunTimeException If the token X is not in the primitive sets
- *    (from setValue()).
+ *    (from bindInput()).
  *
  *  The formula is given in the class description. Each sample must have one input
  *  value, which an assertion checks in Debug builds.
  */
 Fitness::Handle SymbRegEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 {
-	double lSquareError = 0.;
+	const GP::InputSlot lSlotX = bindInput("X", ioContext);
+	double              lSquareError = 0.;
 	for(unsigned int i = 0; i < mDataSet->size(); i++) {
 		Beagle_AssertM((*mDataSet)[i].second.eigen().size() == 1);
 		const Double lX((*mDataSet)[i].second.eigen()[0]);
-		setValue("X", lX, ioContext);
+		setValue(lSlotX, lX, ioContext);
 		const Double lY((*mDataSet)[i].first);
 		Double       lResult;
 		inIndividual.run(lResult, ioContext);

@@ -98,23 +98,16 @@ void MultiplexerEvalOp::init(System& ioSystem)
  *  \return A new Beagle::EC::FitnessSimple holding the number of right outputs
  *    divided by 2048, between 0 and 1.
  *  \throw Beagle::RunTimeException If an input token (A0 to A2, D0 to D7) is not
- *    in the primitive sets (from setValue()).
+ *    in the primitive sets (from bindInput()).
  */
 Fitness::Handle MultiplexerEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 {
+	static const char* const lNames[11] = {"A0", "A1", "A2", "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7"};
+	GP::InputSlot            lSlots[11];
+	for(unsigned int j = 0; j < 11; ++j) lSlots[j] = bindInput(lNames[j], ioContext);
 	unsigned int lNbGood = 0;
 	for(unsigned int i = 0; i < 2048; ++i) {
-		setValue("A0", mInputs[i][0], ioContext);
-		setValue("A1", mInputs[i][1], ioContext);
-		setValue("A2", mInputs[i][2], ioContext);
-		setValue("D0", mInputs[i][3], ioContext);
-		setValue("D1", mInputs[i][4], ioContext);
-		setValue("D2", mInputs[i][5], ioContext);
-		setValue("D3", mInputs[i][6], ioContext);
-		setValue("D4", mInputs[i][7], ioContext);
-		setValue("D5", mInputs[i][8], ioContext);
-		setValue("D6", mInputs[i][9], ioContext);
-		setValue("D7", mInputs[i][10], ioContext);
+		for(unsigned int j = 0; j < 11; ++j) setValue(lSlots[j], mInputs[i][j], ioContext);
 		Bool lResult;
 		inIndividual.run(lResult, ioContext);
 		if(lResult.getWrappedValue() == mOutputs[i].getWrappedValue()) ++lNbGood;

@@ -88,6 +88,19 @@ replace the sets, naming the primitives and giving each a selection weight
   </System>
 ```
 
+**Lifetime of trees (since 4.1.0).** The nodes of a tree do not count their
+references to the primitives of the sets: the `System` owns those primitives
+and deletes them when it is destroyed. Trees, and the individuals, demes and
+vivaria that hold them, must therefore be destroyed before their `System`:
+keep the `System` handle for as long as you keep individuals (declare it
+first in `main`, as the examples do), and do not return an individual from a
+function that lets its `System` go. When a tree outlives its System, a Debug
+build stops with the message "used, copied or destroyed after the System ...
+was destroyed" at the tree's first use, copy or destruction (even if the
+program kept the primitive set); a Release build reads freed memory when the
+tree is used. Change a node's primitive by assigning
+`mPrimitive` directly.
+
 When a GP evaluation operator executes a tree, the `GP::Context` counts the
 nodes executed and the time spent; `GP::Context::setAllowedNodesExecution` and
 `setAllowedExecutionTime` bound them, and exceeding a bound throws
@@ -177,7 +190,10 @@ report. Koza's limit of 17 counts the root as depth 0, that is 18 levels.
 normalized, adjusted, standardized and raw values and a number of hits; only
 the normalized value is used for selection. Evaluation operators derive from
 `GP::EvaluationOp`, which gives `evaluate` a `GP::Context` and provides
-`setValue` to set a variable primitive before executing the tree.
+`setValue` to set a variable primitive before executing the tree. Since 4.1.0,
+`bindInput` resolves a variable once per evaluation into a `GP::InputSlot`, and
+`setValue(slot, value, context)` sets it for each fitness case without a lookup
+by name; bind again at each call of `evaluate`.
 
 ## Parameters
 

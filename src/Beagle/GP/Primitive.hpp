@@ -154,6 +154,10 @@ class Context;
  *  fitness case through Beagle::GP::EvaluationOp::setValue(), and the ephemeral
  *  constants (Beagle::GP::EphemeralT). Such primitives return true from
  *  haveValue() and implement getValue() and setValue(); the defaults throw.
+ *  Beagle::GP::EvaluationOp::setValue() calls setInputValue(), which also gets
+ *  the evaluation's context (since 4.1.0); its default calls setValue(), and a
+ *  per-thread primitive overrides it to write the slot of the context's thread
+ *  (Beagle::GP::TokenT does).
  *
  *  \par Strongly typed GP
  *  With RTTI (`BEAGLE_HAVE_RTTI`), getArgType() and getReturnType() give the
@@ -183,7 +187,10 @@ class Context;
  *  during execution or by setValue() (the value of a variable, a stack) keeps it
  *  per thread, in a Beagle::PerThreadT, and resizes it in setNumberOfThreads(),
  *  which Beagle::GP::EvaluationOp calls through the primitive super set before each
- *  evaluation of a deme, outside parallel regions.
+ *  evaluation of a deme, outside parallel regions. In execute() and
+ *  setInputValue(), the slot to use is that of the context's thread,
+ *  `local(ioContext.getThreadIndex())` (see Beagle::ThreadIndex), which needs no
+ *  call into the OpenMP runtime.
  *
  *  \sa Beagle::GP::Tree, Beagle::GP::PrimitiveSet, Beagle::GP::Context
  */
@@ -249,6 +256,7 @@ public:
 	inline void         setNumberArguments(unsigned int inNumberArguments);
 	virtual void        setNumberOfThreads(unsigned int inCount);
 	virtual void        setValue(const Object& inValue);
+	virtual void        setInputValue(const Object& inValue, GP::Context& ioContext);
 	virtual bool        validate(GP::Context& ioContext) const;
 	virtual void        write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 	virtual void        writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;

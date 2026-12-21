@@ -41,7 +41,7 @@ using namespace Beagle;
 /*!
  *  \brief Constructs an empty context: no system, evolver, vivarium, deme,
  *    individual or genotype, all indices and counts 0, generation 0, continue flag
- *    set, termination not successful.
+ *    set, termination not successful, not bound to a thread.
  */
 Context::Context() :
 	mSystemHandle(NULL),
@@ -60,5 +60,6 @@ Context::Context() :
 	mProcessedViva(0),
 	mTotalProcViva(0),
 	mContinueFlag(true),
-	mSuccessfulTermination(false)
+	mSuccessfulTermination(false),
+	mThreadIndex(ThreadIndex::None)
 { }

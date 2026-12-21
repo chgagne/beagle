@@ -75,6 +75,53 @@
  *    share an object; a single pointer variable must still not be assigned by
  *    one thread while another reads it.
  *
+ *  \par Objects with uncounted references
+ *  A few objects are shared by a very large number of pointers in every thread:
+ *  the primitives of a GP primitive set are referred to by every node of every
+ *  tree, the instructions of a LinGP instruction set by every program. Counting
+ *  those references makes every thread write the same count at each tree copy
+ *  and destruction, which serializes the threads on that cache line. Since
+ *  4.1.0, such objects have an owner, which marks them with addUncountedOwner()
+ *  (the Beagle::UncountedOwner of their System, filled by
+ *  Beagle::GP::PrimitiveSuperSet and Beagle::LinGP::InstructionSuperSet), and
+ *  the pointers that hold them in large numbers are
+ *  Beagle::UncountedPointerT (the primitive of a Beagle::GP::Node, the elements
+ *  of a Beagle::LinGP::Program). Such a pointer does not count its reference
+ *  when the object is marked (isUncounted()); it only reads the count word, so
+ *  the cache line stays shared. Every other pointer to a marked object still
+ *  counts. While marked, the object is never deleted by its pointers: the owner
+ *  removes its mark with removeUncountedOwner() and deletes the object if no
+ *  counted pointer remains; otherwise the last counted pointer deletes it, as
+ *  for any object. The rule that follows: a tree or a program must be used and
+ *  destroyed before the owner of its primitives or instructions, that is,
+ *  before the System that built it is destroyed.
+ *
+ *  \par
+ *  Layout of the count word of a marked object: bit 31 is the mark, bits 24 to
+ *  30 the number of owners (an object may be marked by up to 126 owners, for
+ *  example several Systems that share primitives; the value 127 means
+ *  "released", see below),
+ *  bits 0 to 23 the counted references. An object that is not marked uses the
+ *  whole word as its count, as in 4.0.0. refer() and unrefer() add and remove
+ *  1 on the word, as in 4.0.0, so a marked object, whose word is at least 2^31,
+ *  never reaches 0 through them.
+ *
+ *  \par Checks in Debug builds
+ *  refer() and unrefer() check the word they changed: for a marked object, a
+ *  count that would leave bits 0 to 23 (more than 2^24 - 1 counted references,
+ *  or a release that was never counted, the sign that an uncounted reference
+ *  was released through a counting pointer) throws Beagle::InternalException.
+ *  When its last owner releases a marked object (removeUncountedOwner()), a
+ *  Debug build keeps the object allocated and marks it released (owner field
+ *  127, isReleasedByOwner()) instead of letting it be deleted: a GP tree or a
+ *  LinGP program used, copied or destroyed after its System is then reported by
+ *  Beagle::UncountedPointerT ("used, copied or destroyed after the System
+ *  ...") for each reference it did not count, whether or not other pointers
+ *  still hold the object, instead of reading freed memory or unbalancing the
+ *  count. Such objects are never freed
+ *  in a Debug build; they stay reachable from a list kept for that purpose, so
+ *  that leak checkers (LeakSanitizer, valgrind) do not report them.
+ *
  *  \par Typed handles
  *  Beagle::Pointer gives access to a Beagle::Object only. The template
  *  Beagle::PointerT<T, BaseType> derives from \c BaseType, the handle type of the
@@ -217,12 +264,49 @@ public:
 	/*!
 	 *  \brief Returns the number of smart pointers that refer to this object.
 	 *  \return Current value of the reference count (read atomically; it may change
-	 *    at once if other threads hold pointers to the object).
+	 *    at once if other threads hold pointers to the object). For an object with
+	 *    uncounted references (isUncounted()), the count of the pointers that do
+	 *    count it: the handles held by Beagle::UncountedPointerT (GP tree nodes,
+	 *    LinGP programs) are not included, and the owner marks are masked.
+	 *
+	 *  Meant for tests and diagnostics: the library does not read it.
 	 */
 	inline unsigned int getRefCounter() const
 	{
-		return mRefCounter.load();
+		const unsigned int lValue = mRefCounter.load();
+		return ((lValue & eUncountedFlag) != 0) ? (lValue & eOwnedCountMask) : lValue;
 	}
+
+	/*!
+	 *  \brief Tells whether references to this object held by Beagle::UncountedPointerT
+	 *    are left out of its count.
+	 *  \return True while at least one owner holds the object (addUncountedOwner()).
+	 *
+	 *  Read with relaxed ordering by Beagle::UncountedPointerT on each copy and
+	 *  destruction; the mark changes only when an owner takes or gives up the
+	 *  object, which happens outside parallel regions.
+	 */
+	inline bool isUncounted() const
+	{
+		return (mRefCounter.load(std::memory_order_relaxed) & eUncountedFlag) != 0;
+	}
+
+	/*!
+	 *  \brief Tells whether the last owner of this object has released it (Debug builds).
+	 *  \return True if removeUncountedOwner() kept the object as released, which
+	 *    only a Debug build of the library does; always false in other builds.
+	 *
+	 *  Beagle::UncountedPointerT checks it in Debug builds, so that a tree or a
+	 *  program used after its System was destroyed stops the program with a
+	 *  message instead of reading freed memory.
+	 */
+	inline bool isReleasedByOwner() const
+	{
+		return (mRefCounter.load(std::memory_order_relaxed) & (eUncountedFlag | eOwnerMask)) == (eUncountedFlag | eOwnerMask);
+	}
+
+	bool addUncountedOwner();
+	bool removeUncountedOwner();
 
 	/*!
 	 *  \brief Increments the reference count; called by Beagle::Pointer when it starts to point here.
@@ -233,7 +317,11 @@ public:
 	 */
 	inline Object* refer()
 	{
+#ifndef BEAGLE_NDEBUG
+		checkRefer(mRefCounter.fetch_add(1, std::memory_order_relaxed));
+#else  // BEAGLE_NDEBUG
 		mRefCounter.fetch_add(1, std::memory_order_relaxed);
+#endif // BEAGLE_NDEBUG
 		return this;
 	}
 
@@ -247,14 +335,30 @@ public:
 	 */
 	inline void unrefer()
 	{
-		if(mRefCounter.fetch_sub(1, std::memory_order_acq_rel) == 1) delete this;
+		const unsigned int lOld = mRefCounter.fetch_sub(1, std::memory_order_acq_rel);
+#ifndef BEAGLE_NDEBUG
+		checkUnrefer(lOld);
+#endif // BEAGLE_NDEBUG
+		if(lOld == 1) delete this;
 	}
 
 private:
 
-	void checkNoReferenceAtDestruction() const;
+	//! Bit of the count word set while the object has at least one owner (isUncounted()).
+	static constexpr unsigned int eUncountedFlag = 0x80000000u;
+	//! One owner, in the owner field (bits 24 to 30) of an object with the flag set.
+	static constexpr unsigned int eOwnerUnit = 0x01000000u;
+	//! Owner field: the number of owners, 1 to 127, of an object with the flag set.
+	static constexpr unsigned int eOwnerMask = 0x7F000000u;
+	//! Counted references of an object with the flag set (bits 0 to 23).
+	static constexpr unsigned int eOwnedCountMask = 0x00FFFFFFu;
 
-	std::atomic<unsigned int> mRefCounter;  //!< Number of smart pointers that refer to this object.
+	void checkNoReferenceAtDestruction() const;
+	void checkRefer(unsigned int inOldValue) const;
+	void checkUnrefer(unsigned int inOldValue) const;
+
+	//! Number of smart pointers that refer to this object; for an object with owners, also the flag and the owner count (see \ref ObjPt).
+	std::atomic<unsigned int> mRefCounter;
 };
 
 }

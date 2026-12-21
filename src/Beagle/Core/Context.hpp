@@ -48,6 +48,7 @@
 #include "Beagle/Core/Genotype.hpp"
 #include "Beagle/Core/Individual.hpp"
 #include "Beagle/Core/Deme.hpp"
+#include "Beagle/Core/ThreadIndex.hpp"
 #include "Beagle/Core/Vivarium.hpp"
 #include "Beagle/Core/System.hpp"
 #include "Beagle/Core/Evolver.hpp"
@@ -119,9 +120,13 @@ namespace Beagle
  *
  *  \par Threading
  *  A context is not shared between threads. In an OpenMP build, operators that
- *  work in parallel (evaluation, selection, crossover, mutation) clone one context
- *  per thread from the current one, and only the thread's own context is modified
- *  inside the parallel loop.
+ *  work in parallel (evaluation, selection, crossover, mutation, the parallel
+ *  breeding of Beagle::ReplacementStrategyOp) clone one context per thread from
+ *  the current one, and only the thread's own context is modified inside the
+ *  parallel loop. Since 4.1.0, each clone also records the index of its thread
+ *  (setThreadIndex()), so that per-thread state is found without asking the
+ *  OpenMP runtime (see Beagle::ThreadIndex). The context of the evolver, and any
+ *  context made outside such a clone, holds Beagle::ThreadIndex::None.
  *
  *  \par Checks
  *  In a Debug build, getSystem(), getEvolver(), getVivarium(), getDeme(),
@@ -296,6 +301,40 @@ public:
 #endif // BEAGLE_NDEBUG
 		return *mIndividualHandle;
 		Beagle_StackTraceEndM();
+	}
+
+	/*!
+	 *  \brief Returns the index of the thread this context is reserved for.
+	 *  \return The index set by setThreadIndex() on the per-thread clones made for
+	 *    a parallel region, or Beagle::ThreadIndex::None for a context that is not
+	 *    bound to a thread. Code that indexes per-thread state passes it to
+	 *    Beagle::ThreadIndex::resolve() (or Beagle::PerThreadT::local(unsigned int)),
+	 *    which asks the OpenMP runtime only for an unbound context.
+	 *
+	 *  A copy or clone of a context keeps the index: a clone made by a thread for
+	 *  its own use (a crossover's second context, the saved caller context of an
+	 *  ADF argument) belongs to the same thread. See the class description,
+	 *  Threading.
+	 */
+	inline unsigned int getThreadIndex() const
+	{
+		return mThreadIndex;
+	}
+
+	/*!
+	 *  \brief Binds this context to one thread of a parallel region, or unbinds it.
+	 *  \param inThreadIndex Index of the thread (its omp_get_thread_num() in the
+	 *    region) that alone uses this context; Beagle::ThreadIndex::None to unbind it.
+	 *
+	 *  Called by the operators that clone one context per thread for a parallel
+	 *  region, on each clone, before the region. User code that does the same
+	 *  must give the clone of thread \e t the index \e t, and use it only in thread
+	 *  \e t, or per-thread values (Beagle::GP::TokenT) end up in another thread's
+	 *  slot.
+	 */
+	inline void setThreadIndex(unsigned int inThreadIndex)
+	{
+		mThreadIndex = inThreadIndex;
 	}
 
 	/*!
@@ -761,6 +800,7 @@ protected:
 	unsigned int       mTotalProcViva;          //!< Evaluations in the vivarium since the start.
 	bool               mContinueFlag;           //!< Whether the evolution continues.
 	bool               mSuccessfulTermination;  //!< Whether a termination operator reached its target.
+	unsigned int       mThreadIndex;            //!< Thread this context is reserved for; Beagle::ThreadIndex::None if none.
 };
 
 }

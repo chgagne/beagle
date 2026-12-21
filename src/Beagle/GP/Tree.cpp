@@ -47,7 +47,7 @@ using namespace Beagle;
  *  \param inSubTreeSize Number of nodes of the subtree rooted at this node, this
  *    node included (1 for a terminal); 0 for a node not yet placed in a tree.
  */
-GP::Node::Node(GP::Primitive::Handle inPrimitive, unsigned int inSubTreeSize) :
+GP::Node::Node(const GP::Primitive::Handle& inPrimitive, unsigned int inSubTreeSize) :
 	mPrimitive(inPrimitive),
 	mSubTreeSize(inSubTreeSize)
 { }
@@ -293,6 +293,17 @@ unsigned int GP::Tree::getSize() const
  *  \return Number of levels of the subtree: 1 for a single node, 0 for an empty
  *    tree. This is the depth bounded by `gp.tree.maxdepth`.
  *  \throw Beagle::AssertException If \p inNodeIndex is out of range (Debug builds).
+ *
+ *  \par Algorithm
+ *  One pass over the nodes of the subtree in prefix order, without recursion
+ *  (since 4.1.0; 4.0.0 recursed once per level). A stack holds the end index
+ *  (index + `mSubTreeSize`) of each subtree that contains the current node. At
+ *  node \e i, the subtrees that end at or before \e i are popped; the node's
+ *  subtree is then pushed, and the stack height is the node's depth in the
+ *  subtree. The result is the largest height reached. Only the subtree sizes
+ *  are read, not the arities of the primitives: they must be consistent (see
+ *  the class description). The stack lives on the C++ stack up to 64 levels and
+ *  in a std::vector beyond.
  */
 unsigned int GP::Tree::getTreeDepth(unsigned int inNodeIndex) const
 {
@@ -301,12 +312,25 @@ unsigned int GP::Tree::getTreeDepth(unsigned int inNodeIndex) const
 	if(size() == 0) return 0;
 
 	Beagle_UpperBoundCheckAssertM(static_cast<long>(inNodeIndex), static_cast<long>(size()) - 1);
-	unsigned int lDepth = 1;
-	unsigned int lChildNodeIndex = inNodeIndex + 1;
-	for(unsigned int i = 0; i < (*this)[inNodeIndex].mPrimitive->getNumberArguments(); i++) {
-		unsigned int lChildDepth = getTreeDepth(lChildNodeIndex);
-		lDepth = maxOf<unsigned int>(lDepth, lChildDepth + 1);
-		lChildNodeIndex += (*this)[lChildNodeIndex].mSubTreeSize;
+	const unsigned int        lEnd = inNodeIndex + (*this)[inNodeIndex].mSubTreeSize;
+	unsigned int              lBuffer[64];
+	std::vector<unsigned int> lLarge; // Used once the subtree is deeper than 64 levels.
+	unsigned int*             lStack = lBuffer;
+	unsigned int              lCapacity = 64;
+	unsigned int              lTop = 0;
+	unsigned int              lDepth = 0;
+	for(unsigned int i = inNodeIndex; i < lEnd; ++i) {
+		while((lTop > 0) && (lStack[lTop - 1] <= i)) --lTop;
+		if(lTop == lCapacity) {
+			lCapacity *= 2;
+			if(lStack == lBuffer) {
+				lLarge.assign(lBuffer, lBuffer + lTop);
+			}
+			lLarge.resize(lCapacity);
+			lStack = lLarge.data();
+		}
+		lStack[lTop++] = i + (*this)[i].mSubTreeSize;
+		if(lTop > lDepth) lDepth = lTop;
 	}
 	return lDepth;
 	Beagle_StackTraceEndM();
@@ -361,8 +385,10 @@ void GP::Tree::swap(unsigned int inI, unsigned int inJ)
  *    the context allows.
  *
  *  Points the context at this tree (genotype index and handle), resets the
- *  context's node counter and execution timer, pushes the root on the call stack
- *  and executes the root primitive, which executes its children as it needs them.
+ *  context's node counter, resets its execution timer when a time limit is set
+ *  (since 4.1.0, not otherwise; see Beagle::GP::Individual::run()), pushes the
+ *  root on the call stack and executes the root primitive, which executes its
+ *  children as it needs them.
  *  The genotype index and handle of the context are restored when the method
  *  returns; when the execution throws, they still point at this tree.
  *  Beagle::GP::Individual::run(), which evaluation operators usually call,
@@ -404,7 +430,8 @@ void GP::Tree::interpret(GP::Datum& outResult, GP::Context& ioContext)
 		std::string("Executing the tree root node '") + (*this)[0].mPrimitive->getName() + "'");
 	ioContext.setNodesExecutionCount(0);
 	ioContext.incrementNodesExecuted();
-	ioContext.getExecutionTimer().reset();
+	// The timer is read only when a time limit is set (GP::Context::checkExecutionTime()).
+	if(ioContext.getAllowedExecutionTime() > 0.0) ioContext.getExecutionTimer().reset();
 	ioContext.pushCallStack(0);
 	(*this)[0].mPrimitive->execute(outResult, ioContext);
 	ioContext.popCallStack();
