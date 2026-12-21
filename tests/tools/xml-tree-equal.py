@@ -6,7 +6,7 @@
                                    in directory mode, skip files whose relative
                                    name (without .gz) matches GLOB, e.g. ctest.txt
     xml-tree-equal.py [--rename OLD=NEW]... [--rel-tol R] [--rounded]
-                      [--ignore-version] [--ignore-new-entries] A B
+                      [--ignore-version] [--ignore-new-entries KEY]... A B
                                    on the first side, rename the elements named
                                    OLD, and the name attribute of
                                    <GP-Primitive name="OLD">, to NEW (a GP
@@ -20,9 +20,9 @@
                                    version attribute of the two root
                                    elements is not compared (the Open BEAGLE
                                    version that wrote the file); with
-                                   --ignore-new-entries, register entries of
-                                   A whose key B does not have are skipped
-                                   (see below)
+                                   --ignore-new-entries KEY, the register
+                                   entry KEY of A is skipped when B does not
+                                   have it (see below)
     xml-tree-equal.py --self-test  run the built-in checks
 
 Two trees are equal when they have the same element names, the same attribute
@@ -55,13 +55,14 @@ one written by earlier versions, which used 6 (Double, Float, arrays, float and
 SA-ES vectors), 12 (fitness, statistics, data sets) or 15 (Vector, Matrix): the
 values must be the same to the digits the earlier file holds.
 
---ignore-new-entries: in each pair of Register elements (the n-th Register of A
-with the n-th Register of B, in document order), an <Entry key="K"> child of A
-is removed before the comparison when B's Register has no Entry with key K. A
-file written before a register parameter existed then compares with a file
-written after: the entries both files hold are still compared, value and
-order, and an entry of B missing from A is still a difference. Open BEAGLE
-4.1.0 added lg.flush.interval, which every milestone now holds.
+--ignore-new-entries KEY (repeatable): in each pair of Register elements (the
+n-th Register of A with the n-th Register of B, in document order), the
+<Entry key="KEY"> child of A is removed before the comparison when B's Register
+has no Entry with that key. A file written before a register parameter existed
+then compares with a file written after: the entries both files hold are still
+compared, value and order, an entry of B missing from A is still a difference,
+and so is any other entry of A that B lacks (a parameter added by accident).
+Open BEAGLE 4.1.0 added lg.flush.interval, which every milestone now holds.
 
 With two directories, files with the same relative name are compared, and a
 file present on one side only is reported as missing or extra. A file name is
@@ -125,8 +126,8 @@ ROUNDED = False
 ROUNDED_DIGITS = (6, 9, 12, 15)
 # --ignore-version: skip the version attribute of the root elements.
 IGNORE_VERSION = False
-# --ignore-new-entries: skip register entries of the first side that the second lacks.
-IGNORE_NEW_ENTRIES = False
+# --ignore-new-entries KEY: register entries of the first side that may be absent from the second.
+IGNORE_NEW_ENTRIES = set()
 _TOKEN = re.compile(r"[^,;\s]+|[,;\s]+")
 
 
@@ -195,11 +196,11 @@ def first_difference(a, b, path=""):
     return None
 
 
-def drop_new_entries(ra, rb):
-    """Remove from each Register of ra the Entry children whose key the matching Register of rb lacks."""
+def drop_new_entries(ra, rb, ignored):
+    """Remove from each Register of ra the Entry children whose key is in ignored and absent from the matching Register of rb."""
     for ga, gb in zip(ra.iter("Register"), rb.iter("Register")):
         keys = {e.get("key") for e in gb if e.tag == "Entry"}
-        for e in [e for e in ga if e.tag == "Entry" and e.get("key") not in keys]:
+        for e in [e for e in ga if e.tag == "Entry" and e.get("key") in ignored and e.get("key") not in keys]:
             ga.remove(e)
 
 
@@ -212,7 +213,7 @@ def compare_files(pa, pb, rename=None):
         ra.attrib.pop("version", None)
         rb.attrib.pop("version", None)
     if IGNORE_NEW_ENTRIES:
-        drop_new_entries(ra, rb)
+        drop_new_entries(ra, rb, IGNORE_NEW_ENTRIES)
     return first_difference(ra, rb, "/%s[1]" % ra.tag)
 
 
@@ -424,8 +425,17 @@ def self_test():
         with open(pb, "w") as f:
             f.write(old)
         ok = bool(compare(pa, pb))
-        IGNORE_NEW_ENTRIES = True
+        IGNORE_NEW_ENTRIES = {"lg.new"}
         ok = ok and not compare(pa, pb)
+        # Another new key is still a difference.
+        IGNORE_NEW_ENTRIES = {"lg.other"}
+        ok = ok and bool(compare(pa, pb))
+        IGNORE_NEW_ENTRIES = {"lg.new"}
+        with open(pa, "w") as f:
+            f.write(new.replace('<Entry key="z">', '<Entry key="ms.extra">7</Entry><Entry key="z">'))
+        ok = ok and bool(compare(pa, pb))
+        with open(pa, "w") as f:
+            f.write(new)
         # An entry both sides hold is still compared.
         with open(pb, "w") as f:
             f.write(old.replace(">2<", ">5<"))
@@ -442,8 +452,8 @@ def self_test():
         with open(pb, "w") as f:
             f.write(old)
         ok = ok and bool(compare(pa, pb))
-        IGNORE_NEW_ENTRIES = False
-        print("%s --ignore-new-entries skips register entries the second side lacks, and only those" % ("ok  " if ok else "FAIL"))
+        IGNORE_NEW_ENTRIES = set()
+        print("%s --ignore-new-entries KEY skips that register entry when the second side lacks it, and only it" % ("ok  " if ok else "FAIL"))
         failed += not ok
     print("self-test: %s" % ("FAILED (%d)" % failed if failed else "passed"))
     return 1 if failed else 0
@@ -456,7 +466,7 @@ def main(argv):
     exclude = []
     rename = {}
     global REL_TOL, ROUNDED, IGNORE_VERSION, IGNORE_NEW_ENTRIES
-    while args and args[0] in ("--rounded", "--ignore-version", "--ignore-new-entries") or len(args) >= 2 and args[0] in ("--exclude", "--rename", "--rel-tol"):
+    while args and args[0] in ("--rounded", "--ignore-version") or len(args) >= 2 and args[0] in ("--exclude", "--rename", "--rel-tol", "--ignore-new-entries"):
         if args[0] == "--rounded":
             ROUNDED = True
             args = args[1:]
@@ -466,8 +476,8 @@ def main(argv):
             args = args[1:]
             continue
         if args[0] == "--ignore-new-entries":
-            IGNORE_NEW_ENTRIES = True
-            args = args[1:]
+            IGNORE_NEW_ENTRIES.add(args[1])
+            args = args[2:]
             continue
         if args[0] == "--exclude":
             exclude.append(args[1])
