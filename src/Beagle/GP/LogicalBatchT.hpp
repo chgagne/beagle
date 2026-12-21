@@ -282,7 +282,7 @@ struct XorWord
  *  Beagle::GP::AndBatchT, Beagle::GP::OrBatchT, Beagle::GP::NotBatchT,
  *  Beagle::GP::NandBatchT, Beagle::GP::NorBatchT and Beagle::GP::XorBatchT.
  *
- *  \sa Beagle::GP::BitBatchT, Beagle::GP::IfThenElseT, Beagle::GP::addBatchPrimitives()
+ *  \sa Beagle::GP::BitBatchT, Beagle::GP::IfThenElseT, Beagle::GP::PrimitiveSuperSet::addBatchPrimitives()
  */
 template <class B, class Op>
 class LogicalBatchT : public Primitive

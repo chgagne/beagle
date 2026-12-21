@@ -54,6 +54,9 @@ namespace Beagle
 namespace GP
 {
 
+// Forward declaration.
+class Context;
+
 /*!
  *  \class PrimitiveSuperSet Beagle/GP/PrimitiveSuperSet.hpp "Beagle/GP/PrimitiveSuperSet.hpp"
  *  \brief System component holding the primitive sets of the trees and a map of all
@@ -94,6 +97,9 @@ namespace GP
  *  A program can replace a predefined primitive by addPrimitive() with \p inReplace
  *  true: the parityfast example maps `AND`, `OR`, ... to the bitwise primitives so
  *  that the parity configuration files work on Int values.
+ *  Since 4.1.0, addBatchPrimitives() replaces the predefined Double or Bool
+ *  primitives by their batch versions in the same way (see the group BatchGP),
+ *  and checkBatchPrimitives() checks that the sets hold only batch primitives.
  *
  *  \par XML
  *  The super set is read from and written in the `System` element of a
@@ -299,6 +305,11 @@ public:
 		return mPrimitSets.empty();
 		Beagle_StackTraceEndM();
 	}
+
+	template <class B>
+	void addBatchPrimitives();
+	template <class B>
+	void checkBatchPrimitives(GP::Context& ioContext) const;
 
 protected:
 

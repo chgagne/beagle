@@ -75,7 +75,7 @@
  *  operations on a BitBatchT are Beagle::GP::LogicalBatchT (AND, OR, NOT,
  *  NAND, NOR, XOR), and Beagle::GP::IfThenElseT works on it too. The ephemeral
  *  constant is Beagle::GP::EphemeralBatchT, which draws and writes a scalar
- *  value and broadcasts it to every lane. Beagle::GP::addBatchPrimitives()
+ *  value and broadcasts it to every lane. Beagle::GP::PrimitiveSuperSet::addBatchPrimitives()
  *  puts the batch versions under the predefined names of the primitive super
  *  set (`ADD`, ..., `ARG`, `AND`, ..., `ARGB`), so that configuration files that
  *  name primitives, ADFs and modules work on batches.

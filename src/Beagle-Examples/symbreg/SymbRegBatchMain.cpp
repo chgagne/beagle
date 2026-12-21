@@ -55,7 +55,7 @@ using namespace Beagle;
  *
  *  The program of symbreg (SymbRegMain.cpp) on Beagle::GP::BatchDouble values
  *  (see the group BatchGP): it builds a primitive super set whose predefined
- *  primitives are the batch ones (Beagle::GP::addBatchPrimitives(), so that the
+ *  primitives are the batch ones (Beagle::GP::PrimitiveSuperSet::addBatchPrimitives(), so that the
  *  primitive sets of `symbreg-adfs.conf` and `symbreg-ema.conf` and their `ARG`
  *  arguments are batch primitives too), inserts the primitive set of symbreg in
  *  its batch form, with the same names, arities and order (so the same draws and
@@ -72,7 +72,7 @@ int main(int argc, char* argv[])
 		// configuration files) on batches: ADD, ..., E, and the argument ARG of
 		// ADFs and modules
 		GP::PrimitiveSuperSet::Handle lSuperSet = new GP::PrimitiveSuperSet;
-		GP::addBatchPrimitives<GP::BatchDouble>(*lSuperSet);
+		lSuperSet->addBatchPrimitives<GP::BatchDouble>();
 
 		// The primitive set of symbreg on batches: functions, the variable X (set
 		// by SymbRegBatchEvalOp for each chunk of samples) and the ephemeral

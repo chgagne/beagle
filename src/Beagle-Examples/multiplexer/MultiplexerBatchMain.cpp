@@ -57,7 +57,7 @@ using namespace Beagle;
  *
  *  The program of multiplexer (MultiplexerMain.cpp) on Beagle::GP::BitBatch
  *  values (see the group BatchGP): a primitive super set whose predefined Boolean
- *  primitives are the batch ones (Beagle::GP::addBatchPrimitives()), and the
+ *  primitives are the batch ones (Beagle::GP::PrimitiveSuperSet::addBatchPrimitives()), and the
  *  primitive set of multiplexer in its batch form, with the same names,
  *  arities and order (so the same draws and the same programs):
  *  Beagle::GP::AndBatchT, Beagle::GP::OrBatchT, Beagle::GP::NotBatchT, IfBitBatch
@@ -70,7 +70,7 @@ int main(int argc, char* argv[])
 	try {
 		// The predefined Boolean primitives of the super set on bit batches
 		GP::PrimitiveSuperSet::Handle lSuperSet = new GP::PrimitiveSuperSet;
-		GP::addBatchPrimitives<GP::BitBatch>(*lSuperSet);
+		lSuperSet->addBatchPrimitives<GP::BitBatch>();
 
 		// The primitive set: functions, then the input terminals, whose values
 		// MultiplexerBatchEvalOp sets to the columns of the truth table

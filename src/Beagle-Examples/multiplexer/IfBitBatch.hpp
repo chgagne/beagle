@@ -40,6 +40,10 @@
 #include "Beagle/GP.hpp"
 #include <string>
 
+#ifdef BEAGLE_HAVE_RTTI
+#include <typeinfo>
+#endif // BEAGLE_HAVE_RTTI
+
 
 /*!
  *  \class IfBitBatch IfBitBatch.hpp "IfBitBatch.hpp"
@@ -54,9 +58,10 @@
  *  lane is the one IfBoolean computes for that case, since no primitive of the
  *  example has side effects; but every node of both branches is executed and
  *  counted (see Beagle::GP::Context, Execution limits). The name and arity are
- *  those of IfBoolean, so that both programs draw the same trees, and like
- *  IfBoolean the class gives no argument types: it is meant for the plain GP
- *  operators of the example.
+ *  those of IfBoolean, so that both programs draw the same trees. Unlike
+ *  IfBoolean, it declares its types (Beagle::GP::BitBatch for the three
+ *  arguments and the value), which the plain GP operators of the example do not
+ *  use but Beagle::GP::PrimitiveSuperSet::checkBatchPrimitives() does.
  *
  *  \par Threading and life cycle
  *  The primitive has no state, so it may run in several OpenMP threads at once.
@@ -80,6 +85,11 @@ public:
 	//! Destructs the primitive.
 	virtual ~IfBitBatch()
 	{ }
+
+#ifdef BEAGLE_HAVE_RTTI
+	virtual const std::type_info* getArgType(unsigned int inN, Beagle::GP::Context& ioContext) const;
+	virtual const std::type_info* getReturnType(Beagle::GP::Context& ioContext) const;
+#endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext);
 };

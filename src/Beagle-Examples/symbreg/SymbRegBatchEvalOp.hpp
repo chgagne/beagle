@@ -46,7 +46,7 @@
  *  with SymbRegBatchEvalOp. It draws the same trees as symbreg for a given seed;
  *  its fitness equals symbreg's up to the last bits of the error sum, so long
  *  runs may drift apart. The ADF and module configurations work because the main
- *  routine calls Beagle::GP::addBatchPrimitives().
+ *  routine calls Beagle::GP::PrimitiveSuperSet::addBatchPrimitives().
  */
 
 #ifndef SymbRegBatchEvalOp_hpp

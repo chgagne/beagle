@@ -45,6 +45,7 @@
 
 #include <cmath>
 #include <string>
+#include <type_traits>
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
@@ -190,7 +191,8 @@ struct LogFunction
  *  \brief Primitive of one argument that applies a function of one value to a
  *    scalar or to each lane of a batch.
  *  \tparam T Datum type: a Beagle::WrapperT of a floating-point type (Beagle::Double)
- *    or a Beagle::GP::BatchT of one.
+ *    or a Beagle::GP::BatchT of float or double (the functions compute in double;
+ *    a batch of another element type is refused at compile time).
  *  \tparam F Function: a class with `static double apply(double)` and
  *    `static const char* getDefaultName()`, such as Beagle::GP::SinFunction,
  *    Beagle::GP::CosFunction, Beagle::GP::ExpFunction and
@@ -211,7 +213,7 @@ struct LogFunction
  *  are of type \p T. To add a function, write a class like
  *  Beagle::GP::ExpFunction and instantiate UnaryMathT with it.
  *
- *  \sa Beagle::GP::BatchT, Beagle::GP::addBatchPrimitives()
+ *  \sa Beagle::GP::BatchT, Beagle::GP::PrimitiveSuperSet::addBatchPrimitives()
  */
 template <class T, class F>
 class UnaryMathT : public Primitive
@@ -339,6 +341,9 @@ void Beagle::GP::UnaryMathT<T, F>::execute(Beagle::GP::Datum& outResult, Beagle:
 	get1stArgument(lResult, ioContext);
 	if constexpr(BatchTraits<T>::IsBatch) {
 		static_assert(!BatchTraits<T>::IsBitBatch, "GP::UnaryMathT does not apply to Boolean batches");
+		typedef typename BatchTraits<T>::Value Value;
+		static_assert(std::is_same<Value, double>::value || std::is_same<Value, float>::value,
+		              "GP::UnaryMathT applies double functions: batches of float or double only");
 		for(unsigned int k = 0; k < BatchTraits<T>::Width; ++k) lResult[k] = F::apply(lResult[k]);
 	} else {
 		lResult = F::apply(lResult.getWrappedValue());

@@ -584,8 +584,8 @@ TEST_CASE("Batch GP: ADF and module trees run on batches as on scalars")
 TEST_CASE("Batch GP: addBatchPrimitives puts batch primitives, ARG included, under the predefined names")
 {
 	Beagle::GP::PrimitiveSuperSet::Handle lSuperSet = new Beagle::GP::PrimitiveSuperSet;
-	Beagle::GP::addBatchPrimitives<B>(*lSuperSet);
-	Beagle::GP::addBatchPrimitives<BB>(*lSuperSet);
+	lSuperSet->addBatchPrimitives<B>();
+	lSuperSet->addBatchPrimitives<BB>();
 	Beagle::System::Handle      lSystem = makeSystem(lSuperSet);
 	Beagle::GP::Context::Handle lContext = makeContext(lSystem, new Beagle::GP::Individual);
 	for(const char* lName : {"ADD", "SUB", "MUL", "DIV", "ABS", "SIN", "COS", "EXP", "LOG", "IFTE", "E", "ARG"}) {
@@ -682,4 +682,103 @@ TEST_CASE("Batch GP: the execution limits apply to each chunk run, and IFTE coun
 	lIfContext->setAllowedNodesExecution(4);
 	CHECK_THROWS_AS(lOp.runChunks(*lIf, *lIfContext, lData, [&](const B&, unsigned int, unsigned int) { }),
 	                Beagle::GP::MaxNodesExecutionException);
+}
+
+namespace
+{
+
+// A batch primitive that declares no type, like a user primitive for plain GP.
+class UntypedBatchNeg : public Beagle::GP::Primitive
+{
+public:
+	UntypedBatchNeg() :
+		Beagle::GP::Primitive(1, "NEG")
+	{ }
+	virtual void execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext)
+	{
+		B& lResult = Beagle::castObjectT<B&>(outDatum);
+		get1stArgument(lResult, ioContext);
+		for(unsigned int k = 0; k < B::Width; ++k) lResult[k] = -lResult[k];
+	}
+};
+
+// The super set of a configuration file naming ADD, X and ARG, read into inSystem.
+void readConfSets(Beagle::System& ioSystem)
+{
+	std::istringstream    lISS("<GP-PrimitiveSuperSet><GP-PrimitiveSet>"
+	                           "<GP-Primitive name=\"ADD\" bias=\"1\"/><GP-Primitive name=\"X\" bias=\"1\"/>"
+	                           "<GP-Primitive name=\"ARG\" bias=\"1\"/></GP-PrimitiveSet></GP-PrimitiveSuperSet>");
+	Beagle::XML::Document lDocument;
+	lDocument.parse(lISS, "test");
+	Beagle::castObjectT<Beagle::GP::PrimitiveSuperSet&>(*ioSystem.getComponent("GP-PrimitiveSuperSet"))
+		.readWithSystem(lDocument.getFirstDataTag(), ioSystem);
+}
+
+} // namespace
+
+TEST_CASE("Batch GP: runChunks refuses scalar primitives in the primitive sets")
+{
+#ifdef BEAGLE_HAVE_RTTI
+	std::vector<double> lX;
+	std::vector<double> lY;
+	makeInputs(45, lX, lY);
+	Beagle::GP::BatchDataT<B> lData;
+	lData.addColumn(lX, "X");
+
+	// Plain GP with a scalar ADD over a batch token: refused before any run.
+	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
+	lSet->insert(new Beagle::GP::Add);
+	lSet->insert(new Beagle::GP::TokenT<B>("X"));
+	Beagle::System::Handle         lSystem = makeSystem({lSet});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	Beagle::GP::Tree::Handle       lTree = new Beagle::GP::Tree;
+	lTree->push_back(Beagle::GP::Node(setOf(*lSystem).getPrimitiveByName("ADD"), 3));
+	lTree->push_back(Beagle::GP::Node(setOf(*lSystem).getPrimitiveByName("X"), 1));
+	lTree->push_back(Beagle::GP::Node(setOf(*lSystem).getPrimitiveByName("X"), 1));
+	lIndividual->push_back(lTree);
+	Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+	BatchTestOp                 lOp;
+	unsigned int                lRuns = 0;
+	try {
+		lOp.runChunks(*lIndividual, *lContext, lData, [&](const B&, unsigned int, unsigned int) { ++lRuns; });
+		FAIL("runChunks accepted a scalar ADD");
+	} catch(Beagle::RunTimeException& inException) {
+		CHECK(std::string(inException.what()).find("The primitive 'ADD' of the 1st primitive set") != std::string::npos);
+	}
+	CHECK(lRuns == 0);
+
+	// A set read from a configuration file without addBatchPrimitives(): the
+	// predefined Double ADD and ARG are refused.
+	Beagle::GP::PrimitiveSuperSet::Handle lPlain = new Beagle::GP::PrimitiveSuperSet;
+	lPlain->insert(makeBatchSet());
+	Beagle::System::Handle lPlainSystem = makeSystem(lPlain);
+	readConfSets(*lPlainSystem);
+	CHECK_THROWS_AS(lPlain->checkBatchPrimitives<B>(*makeContext(lPlainSystem, lIndividual)), Beagle::RunTimeException);
+
+	// With addBatchPrimitives(), the same file gives batch primitives, ARG included.
+	Beagle::GP::PrimitiveSuperSet::Handle lBatch = new Beagle::GP::PrimitiveSuperSet;
+	lBatch->addBatchPrimitives<B>();
+	lBatch->insert(makeBatchSet());
+	Beagle::System::Handle lBatchSystem = makeSystem(lBatch);
+	readConfSets(*lBatchSystem);
+	CHECK_NOTHROW(lBatch->checkBatchPrimitives<B>(*makeContext(lBatchSystem, lIndividual)));
+	CHECK(setOf(*lBatchSystem).getPrimitiveByName("ARG")->getReturnType(*makeContext(lBatchSystem, lIndividual)) == &typeid(B));
+
+	// A primitive that declares no type cannot be checked and passes; the run works.
+	Beagle::GP::PrimitiveSet::Handle lUntypedSet = makeBatchSet();
+	lUntypedSet->insert(new UntypedBatchNeg);
+	Beagle::System::Handle         lUntypedSystem = makeSystem({lUntypedSet});
+	Beagle::GP::Individual::Handle lNeg = new Beagle::GP::Individual;
+	Beagle::GP::Tree::Handle       lNegTree = new Beagle::GP::Tree;
+	lNegTree->push_back(Beagle::GP::Node(setOf(*lUntypedSystem).getPrimitiveByName("NEG"), 2));
+	lNegTree->push_back(Beagle::GP::Node(setOf(*lUntypedSystem).getPrimitiveByName("X"), 1));
+	lNeg->push_back(lNegTree);
+	Beagle::GP::Context::Handle lNegContext = makeContext(lUntypedSystem, lNeg);
+	std::vector<double>         lValues;
+	CHECK_NOTHROW(lOp.runChunks(*lNeg, *lNegContext, lData, [&](const B& inResult, unsigned int, unsigned int inCount) {
+		for(unsigned int k = 0; k < inCount; ++k) lValues.push_back(inResult[k]);
+	}));
+	REQUIRE(lValues.size() == 45);
+	for(unsigned int i = 0; i < 45; ++i) CHECK(lValues[i] == -lX[i]);
+#endif // BEAGLE_HAVE_RTTI
 }

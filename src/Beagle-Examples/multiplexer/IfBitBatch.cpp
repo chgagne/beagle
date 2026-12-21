@@ -48,6 +48,34 @@ IfBitBatch::IfBitBatch() :
 { }
 
 
+#ifdef BEAGLE_HAVE_RTTI
+
+/*!
+ *  \brief Returns the type of an argument (strongly typed GP).
+ *  \param inN Index of the argument, 0 to 2 (checked in Debug builds only).
+ *  \param ioContext Unused.
+ *  \return The type_info of Beagle::GP::BitBatch.
+ */
+const std::type_info* IfBitBatch::getArgType([[maybe_unused]] unsigned int inN, GP::Context& /*ioContext*/) const
+{
+	Beagle_AssertM(inN < 3);
+	return &typeid(GP::BitBatch);
+}
+
+
+/*!
+ *  \brief Returns the type of the value (strongly typed GP).
+ *  \param ioContext Unused.
+ *  \return The type_info of Beagle::GP::BitBatch.
+ */
+const std::type_info* IfBitBatch::getReturnType(GP::Context& /*ioContext*/) const
+{
+	return &typeid(GP::BitBatch);
+}
+
+#endif // BEAGLE_HAVE_RTTI
+
+
 /*!
  *  \brief Executes the condition and both branches, then selects lane by lane.
  *  \param outDatum Result, a Beagle::GP::BitBatch: on each lane, the 2nd argument
