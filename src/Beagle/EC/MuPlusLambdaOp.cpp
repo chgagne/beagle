@@ -163,6 +163,9 @@ void MuPlusLambdaOp::operate(Deme& ioDeme, Context& ioContext)
 		ioDeme[j] = lOffsprings[0];
 		std::pop_heap(lOffsprings.begin(), (lOffsprings.end() - j), IsLessPointerPredicate());
 	}
+	// The parents and offspring not kept become spares of the deme (those kept
+	// are also held by the deme, and stay).
+	recycle(lOffsprings, ioDeme);
 	Beagle_StackTraceEndM();
 }
 

@@ -403,12 +403,14 @@ HierarchicalFairCompetitionOp::generateIndividuals(unsigned int inN,
 
 	RouletteT<unsigned int> lRoulette;
 	buildRoulette(lRoulette, ioContext);
-	Individual::Bag lNewIndividuals;
+	Individual::Bag             lNewIndividuals;
+	BreederOp::SerialBreedScope lScope(ioContext.getSystem());
 	for(unsigned int i = 0; i < inN; ++i) {
-		unsigned int        lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
-		BreederNode::Handle lSelectedBreeder = getRootNode();
+		lScope.nextOffspring();
+		unsigned int       lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
+		const BreederNode* lSelectedBreeder = getRootNode().getPointer();
 		for(unsigned int j = 0; j < lIndexBreeder; ++j)
-			lSelectedBreeder = lSelectedBreeder->getNextSibling();
+			lSelectedBreeder = lSelectedBreeder->getNextSibling().getPointer();
 		Beagle_NonNullPointerAssertM(lSelectedBreeder);
 		Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
 		Individual::Handle lBredIndiv =

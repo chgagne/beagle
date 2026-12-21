@@ -49,6 +49,7 @@ add_executable(beagle_unit_tests
   test_w1_core.cpp
   test_w2_operators.cpp
   test_w3_breeder.cpp
+  test_w6_clone_path.cpp
   test_w6_io.cpp)
 if(BEAGLE_HAVE_OPENMP)
   target_sources(beagle_unit_tests PRIVATE test_openmp.cpp)

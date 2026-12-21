@@ -46,6 +46,15 @@ Coev was ported in Phase 7 (std threads, no PACC). Comments in built code and te
   (`cmake/BeaglePugixml.cmake`). Built as the internal static library `beagle_pugixml_internal`, without the
   project's warning flags. No local modifications.
 
+## gzstream 1.5 (`src/gzstream.h`)
+
+- Source: gzstream by Deepak Bandyopadhyay and Lutz Kettner (LGPL 2.1 or later), revision 1.5 of 2002-04-26,
+  with Matthew Walker's fix for a missing file (see the header comment). It lives in `src/`, not here, and is
+  used for compressed milestones when `BEAGLE_USE_ZLIB` is ON.
+- Local modification (4.1.0): `gzstreambuf::underflow()` moves the putback characters with `memmove` instead
+  of `memcpy`; the two ranges can overlap, which AddressSanitizer reports (`memcpy-param-overlap`) when a
+  compressed milestone is read back.
+
 ## Fetched dependencies
 
 Not vendored: downloaded at configure time, and only when needed.

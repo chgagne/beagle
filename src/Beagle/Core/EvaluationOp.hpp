@@ -138,6 +138,33 @@ namespace Beagle
  *  keeps state shared between calls must override isBreedParallelSafe() to
  *  return false (Beagle::Coev::EvaluationOp does).
  *
+ *  \par Hall-of-fame updates in a parallel breeding
+ *  The breeding threads do not update the halls-of-fame: each evaluated
+ *  offspring is recorded, and the replacement strategy offers them to
+ *  updateHallOfFameWithIndividual() after the loop, in offspring order. Most
+ *  offspring cannot enter a hall-of-fame that is full, so
+ *  prepareParallelBreeding() sets up a filter when every hall-of-fame updated
+ *  (size parameter above 0) is of the exact type Beagle::HallOfFame, holds
+ *  exactly its target number of entries, and isHallOfFameUpdateFilterable() is
+ *  true. An offspring that is not better (Beagle::Individual::isLess()) than the
+ *  worst entry of every such hall at the start of the loop is then not recorded
+ *  nor copied: during the replay the worst entries only get better, so it could
+ *  not enter. Each offered update reorders the tied entries of a hall of two
+ *  entries or more (std::make_heap is called on every offer), so for such halls,
+ *  and when verbose messages are logged, a filtered offspring still records a
+ *  marker, replayed by offering a probe no hall can accept: the replay then
+ *  makes exactly the calls, heap reorders and messages of the unfiltered one.
+ *  With the default sizes (vivarium 1, deme 0), a filtered offspring records
+ *  nothing. The halls-of-fame, logs and milestones are the same as without the
+ *  filter. The Pareto front of the multiobjective packages
+ *  (Beagle::EMO::ParetoFrontHOF) is not of the exact type, which turns the filter
+ *  off. The filter assumes that Beagle::Individual::isLess() (the fitness
+ *  comparison) is a strict weak order. It is for the fitnesses of the library
+ *  with ordinary values, but not, for example, for a multiobjective fitness
+ *  (Beagle::EMO::FitnessMultiObj) with NaN objectives kept in a plain
+ *  HallOfFame: such a run may then keep other hall-of-fame entries than without
+ *  the filter (a subclass can turn it off with isHallOfFameUpdateFilterable()).
+ *
  *  \sa Beagle::Fitness, Beagle::HallOfFame, Beagle::Stats,
  *      Beagle::EC::EvaluationMultipleOp, Beagle::GP::EvaluationOp
  */
@@ -172,15 +199,16 @@ public:
 	 */
 	virtual Fitness::Handle evaluate(Individual& inIndividual, Context& ioContext) = 0;
 
-	virtual Individual::Handle breed(Individual::Bag&    inBreedingPool,
-	                                 BreederNode::Handle inChild,
-	                                 Context&            ioContext);
-	virtual double             getBreedingProba(BreederNode::Handle inChild);
-	virtual void               registerParams(System& ioSystem);
-	virtual void               operate(Deme& ioDeme, Context& ioContext);
+	virtual Individual::Handle breed(Individual::Bag&           inBreedingPool,
+	                                 const BreederNode::Handle& inChild,
+	                                 Context&                   ioContext) override;
+	virtual double             getBreedingProba(const BreederNode::Handle& inChild) override;
+	virtual void               registerParams(System& ioSystem) override;
+	virtual void               operate(Deme& ioDeme, Context& ioContext) override;
 	virtual Fitness::Handle    test(Individual::Handle inIndividual, System::Handle ioSystem);
-	virtual bool               isBreedParallelSafe() const;
-	virtual void               prepareParallelBreeding(unsigned int inNumThreads, Context& ioContext);
+	virtual bool               isBreedParallelSafe() const override;
+	virtual void               prepareParallelBreeding(unsigned int inNumThreads, Context& ioContext) override;
+	virtual void               finishParallelBreeding(Context& ioContext) override;
 
 protected:
 
@@ -188,9 +216,29 @@ protected:
 	virtual void updateHallOfFameWithDeme(Deme& ioDeme, Context& ioContext);
 	virtual void updateHallOfFameWithIndividual(Individual& ioIndividual, Context& ioContext);
 	virtual void updateStats(unsigned int inNumProcessed, Context& ioContext);
+	virtual bool isHallOfFameUpdateFilterable() const;
 
-	UInt::Handle mVivaHOFSize;  //!< Size of the vivarium's hall-of-fame (`ec.hof.vivasize`).
-	UInt::Handle mDemeHOFSize;  //!< Size of each deme's hall-of-fame (`ec.hof.demesize`).
+	/*!
+	 *  \brief Hall-of-fame filter of a parallel breeding (see "Hall-of-fame
+	 *    updates in a parallel breeding" in the class description).
+	 *
+	 *  Set by prepareParallelBreeding(), read by the breeding threads in breed()
+	 *  and by Beagle::ReplacementStrategyOp::breedOffspring() when it replays the
+	 *  markers, and cleared by finishParallelBreeding(): it holds nothing between
+	 *  two breeding loops.
+	 */
+	struct HallOfFameFilter
+	{
+		bool               mOn = false;          //!< True: an offspring no better than the worst entries cannot enter, and is not recorded.
+		const Individual*  mDemeWorst = NULL;    //!< Worst entry of the deme hall-of-fame at the start of the loop; NULL if that hall is not updated (`ec.hof.demesize` 0).
+		const Individual*  mVivaWorst = NULL;    //!< Worst entry of the vivarium hall-of-fame at the start of the loop; NULL if that hall is not updated (`ec.hof.vivasize` 0).
+		bool               mMarkers = false;     //!< True: a filtered offspring still records a marker (a hall of two entries or more, or verbose logging).
+		Individual::Handle mRejectionProbe;      //!< The lower of the two worst entries, offered for each marker; no hall can accept it. Held so that it outlives its eviction from a hall during the replay.
+	};
+
+	UInt::Handle     mVivaHOFSize;  //!< Size of the vivarium's hall-of-fame (`ec.hof.vivasize`).
+	UInt::Handle     mDemeHOFSize;  //!< Size of each deme's hall-of-fame (`ec.hof.demesize`).
+	HallOfFameFilter mHOFFilter;    //!< Hall-of-fame filter of the current parallel breeding; off outside of one.
 
 	// Applies the hall-of-fame updates deferred during a parallel breeding.
 	friend class ReplacementStrategyOp;

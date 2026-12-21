@@ -357,9 +357,9 @@ void Coev::EvaluationOp::assignFitness(Fitness::Handle inFitness,
  *  matching sets for each bred individual. An individual with a valid fitness
  *  is returned as is.
  */
-Individual::Handle Coev::EvaluationOp::breed(Individual::Bag&    inBreedingPool,
-                                             BreederNode::Handle inChild,
-                                             Context&            ioContext)
+Individual::Handle Coev::EvaluationOp::breed(Individual::Bag&           inBreedingPool,
+                                             const BreederNode::Handle& inChild,
+                                             Context&                   ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);

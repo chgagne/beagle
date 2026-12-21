@@ -105,6 +105,11 @@ namespace Beagle
  *  returns any other name unchanged; the allocator of the translated name, or
  *  NULL, is returned. setConcept() stores the translated name, so a concept
  *  never refers to a legacy name.
+ *  findAllocator() gives the same allocator as a plain pointer, through a small
+ *  per-thread cache, for the loops that copy individuals: it writes no
+ *  reference count. The cache is keyed on a version of the tables (the stamp)
+ *  that every change to them renews; a subclass that writes the protected
+ *  tables directly calls invalidateLookups().
  *
  *  \par XML
  *  The factory is the `Factory` component of the System, so it is the
@@ -204,6 +209,8 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
+	const Allocator* findAllocator(const std::string& inTypeName) const;
+
 	/*!
 	 *  \brief Returns the allocator of the type that fills a concept.
 	 *  \param inConcept Concept name, for example `Fitness`.
@@ -247,6 +254,7 @@ public:
 protected:
 
 	Allocator::Handle getLegacyAllocator(const std::string& inLegacyName) const;
+	void              invalidateLookups();
 
 #if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP)
 	typedef std::tr1::unordered_map<std::string, Allocator::Handle, HashString> AllocatorMap;  //!< Allocators by type name.
@@ -262,6 +270,7 @@ protected:
 	ConceptMap                         mConceptMap;    //!< Concept name to type name.
 	std::map<std::string, std::string> mLegacyNames;  //!< Legacy name to current name.
 	std::map<std::string, std::string> mRemovedNames; //!< Removed name to reason of removal.
+	unsigned long long                 mStamp;         //!< Version of the allocator, legacy and removed name tables, unique in the process; renewed by invalidateLookups() at every change, and given anew to a copy. Part of the key of the findAllocator() cache.
 	System*                            mSystem;        //!< System whose logger is used. Non-owning (a handle would make a System/Factory ownership cycle), may be NULL; NULL in copies, and assignment keeps the target's.
 };
 

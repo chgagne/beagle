@@ -84,10 +84,12 @@ void Vivarium::addMember(Member::Handle inMember)
  *  Beagle::Member::copy(). The vivarium is then resized to the number of demes
  *  of \p inOriginal, and each deme is replaced by a new deme of the same type,
  *  filled with Beagle::Deme::copy(). No object is shared with \p inOriginal.
+ *  Does nothing when \p inOriginal is this vivarium.
  */
 void Vivarium::copy(const Vivarium& inOriginal, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
+	if(this == &inOriginal) return;  // a copy of itself changes nothing
 	const Factory& lFactory = ioSystem.getFactory();
 
 	// Copy members

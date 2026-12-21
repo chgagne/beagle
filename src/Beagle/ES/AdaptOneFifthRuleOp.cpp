@@ -63,7 +63,7 @@ ES::AdaptOneFifthRuleOp::AdaptOneFifthRuleOp(std::string inSigmaName, std::strin
  *  chooses between several breeder subtrees weighs this one by the probability
  *  of the operator below it (for example the mutation probability).
  */
-double ES::AdaptOneFifthRuleOp::getBreedingProba(BreederNode::Handle inChild)
+double ES::AdaptOneFifthRuleOp::getBreedingProba(const BreederNode::Handle& inChild)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);
@@ -170,9 +170,9 @@ void ES::AdaptOneFifthRuleOp::registerParams(System& ioSystem)
  *  description. Logs each success or failure at the verbose level and each
  *  adaptation at the detailed level.
  */
-Individual::Handle ES::AdaptOneFifthRuleOp::breed(Individual::Bag&    inBreedingPool,
-                                                  BreederNode::Handle inChild,
-                                                  Context&            ioContext)
+Individual::Handle ES::AdaptOneFifthRuleOp::breed(Individual::Bag&           inBreedingPool,
+                                                  const BreederNode::Handle& inChild,
+                                                  Context&                   ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);

@@ -177,6 +177,24 @@ public:
 };
 
 #if !defined(W3_BASE_RECORD)
+// W3EvalOp with the hall-of-fame filter of the parallel breeding turned off
+// (4.1.0 wave 6): every offspring is recorded and replayed, as in 4.1.0 W3.
+class W3NoFilterEvalOp : public W3EvalOp
+{
+public:
+	typedef Beagle::AllocatorT<W3NoFilterEvalOp, W3EvalOp::Alloc> Alloc;
+	W3NoFilterEvalOp()
+	{
+		setName("W3NoFilterEvalOp");
+	}
+
+protected:
+	bool isHallOfFameUpdateFilterable() const override
+	{
+		return false;
+	}
+};
+
 // A tournament selection that declares itself unsafe for parallel breeding.
 class W3UnsafeSelectOp : public Beagle::EC::SelectTournamentOp
 {
@@ -256,6 +274,7 @@ Run runEvolution(const std::string& inStrategy, const std::vector<std::string>& 
 	if(inHistory) lRun.mSystem->addComponent(new Beagle::History);
 	lRun.mSystem->getFactory().insertAllocator("W3HofProbeOp", new W3HofProbeOp::Alloc);
 #if !defined(W3_BASE_RECORD)
+	if(inMulti == false) lRun.mSystem->getFactory().insertAllocator("W3NoFilterEvalOp", new W3NoFilterEvalOp::Alloc);
 	lRun.mSystem->getFactory().insertAllocator("W3UnsafeSelectOp", new W3UnsafeSelectOp::Alloc);
 #endif
 	Beagle::Evolver::Handle lEvolver = new Beagle::Evolver;
@@ -524,6 +543,38 @@ TEST_CASE("W3: with 4 threads, every strategy breeds in parallel and reproducibl
 		const std::string lFirst = runDigest(lCase, threadArgs(4), &lThreads);
 		CHECK(lThreads.size() > 1);
 		CHECK(runDigest(lCase, threadArgs(4)) == lFirst);
+	}
+}
+
+TEST_CASE("W6: the hall-of-fame filter of a parallel breeding changes no result")
+{
+	// Same runs with the filter on (W3EvalOp) and off (W3NoFilterEvalOp), with
+	// halls of 5 (vivarium) and 3 (deme) entries, so that the markers matter, and
+	// of 1 entry, so that filtered offspring record nothing.
+	for(const Case& lCase : characterizationCases()) {
+		if(lCase.mMulti) continue;
+		for(const std::vector<std::string>& lSizes : {std::vector<std::string>{},
+		                                              std::vector<std::string>{"-OBec.hof.vivasize=1", "-OBec.hof.demesize=0"},
+		                                              std::vector<std::string>{"-OBec.hof.vivasize=0", "-OBec.hof.demesize=2"}}) {
+			CAPTURE(lCase.mName);
+			CAPTURE(lSizes.size());
+			std::string lUnfiltered = lCase.mStrategy;
+			for(const std::string lTag : {"W3EvalOp>"}) {
+				for(std::size_t lPos = lUnfiltered.find(lTag); lPos != std::string::npos; lPos = lUnfiltered.find(lTag, lPos + 1)) {
+					lUnfiltered.replace(lPos, lTag.size(), "W3NoFilterEvalOp>");
+				}
+			}
+			const std::vector<std::string> lArgs = concat(threadArgs(4), lSizes);
+			CHECK(runDigest(lCase, lArgs) == runDigest(lCase, lArgs, nullptr, false, lUnfiltered));
+			// All fitnesses tied: the order of the hall entries depends on every update.
+			Probe lTied;
+			lTied.mConstantFitness = true;
+			gProbe = &lTied;
+			const std::string lFilteredTied = hex(fnv1a(describe(runEvolution(lCase.mStrategy, concat(lCase.mArgs, lArgs)))));
+			const std::string lUnfilteredTied = hex(fnv1a(describe(runEvolution(lUnfiltered, concat(lCase.mArgs, lArgs)))));
+			gProbe = nullptr;
+			CHECK(lFilteredTied == lUnfilteredTied);
+		}
 	}
 }
 

@@ -175,14 +175,14 @@ public:
 	virtual ~AdaptOneFifthRuleOp()
 	{ }
 
-	virtual Individual::Handle breed(Individual::Bag&    inBreedingPool,
-	                                 BreederNode::Handle inChild,
-	                                 Context&            ioContext);
-	virtual double             getBreedingProba(BreederNode::Handle inChild);
-	virtual void               operate(Deme& ioDeme, Context& ioContext);
-	virtual void               readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void               registerParams(System& ioSystem);
-	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+	virtual Individual::Handle breed(Individual::Bag&           inBreedingPool,
+	                                 const BreederNode::Handle& inChild,
+	                                 Context&                   ioContext) override;
+	virtual double             getBreedingProba(const BreederNode::Handle& inChild) override;
+	virtual void               operate(Deme& ioDeme, Context& ioContext) override;
+	virtual void               readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem) override;
+	virtual void               registerParams(System& ioSystem) override;
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const override;
 
 protected:
 

@@ -210,13 +210,13 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-	virtual Beagle::Individual::Handle   breed(Beagle::Individual::Bag&    inBreedingPool,
-	                                           Beagle::BreederNode::Handle inChild,
-	                                           Beagle::Context&            ioContext);
-	virtual Beagle::Fitness::Handle      evaluate(Beagle::Individual& inIndividual, Beagle::Context& ioContext);
+	virtual Beagle::Individual::Handle   breed(Beagle::Individual::Bag&           inBreedingPool,
+	                                           const Beagle::BreederNode::Handle& inChild,
+	                                           Beagle::Context&                   ioContext) override;
+	virtual Beagle::Fitness::Handle      evaluate(Beagle::Individual& inIndividual, Beagle::Context& ioContext) override;
 	virtual Beagle::Fitness::Bag::Handle evaluateIndividuals(Beagle::Individual::Bag& ioIndividuals,
 	                                                         Beagle::Context::Bag&    ioContexts);
-	virtual void                         operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
+	virtual void                         operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext) override;
 
 
 protected:

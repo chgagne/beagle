@@ -72,9 +72,9 @@ MutationOp::MutationOp(std::string inMutationPbName, std::string inName) :
  *  was changed, its fitness is invalidated and, with a History component, the
  *  mutation is traced.
  */
-Individual::Handle MutationOp::breed(Individual::Bag&    inBreedingPool,
-                                     BreederNode::Handle inChild,
-                                     Context&            ioContext)
+Individual::Handle MutationOp::breed(Individual::Bag&           inBreedingPool,
+                                     const BreederNode::Handle& inChild,
+                                     Context&                   ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);
@@ -90,9 +90,7 @@ Individual::Handle MutationOp::breed(Individual::Bag&    inBreedingPool,
 		bool lMutated = mutate(*lIndiv, ioContext);
 		if(lMutated) {
 			if(lIndiv->getFitness() != NULL) lIndiv->getFitness()->setInvalid();
-			// A parallel breeding runs only without History: no need to look for it.
-			History::Handle lHistory;
-			if(isBreedingInParallel() == false) lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
+			History* lHistory = getBreedHistory(ioContext.getSystem());
 			if(lHistory != NULL) {
 				std::vector<HistoryID> lParent;
 				HistoryID::Handle      lHID = castHandleT<HistoryID>(lIndiv->getMember("HistoryID"));
@@ -113,7 +111,7 @@ Individual::Handle MutationOp::breed(Individual::Bag&    inBreedingPool,
  *  \param inChild Child node in the breeder tree; ignored.
  *  \return Current value of the mutation probability.
  */
-double MutationOp::getBreedingProba(BreederNode::Handle)
+double MutationOp::getBreedingProba(const BreederNode::Handle&)
 {
 	Beagle_StackTraceBeginM();
 

@@ -113,9 +113,10 @@ namespace EC
  *  isBreedParallelSafe() allows (true). A subclass that overrides breed(), or a
  *  method it calls, with state shared between calls must override
  *  isBreedParallelSafe() to return false.
- *  In a parallel breeding, the second parent's context is a scratch context of
- *  the thread (Beagle::BreederOp::acquireScratchContext()), assigned rather than
- *  cloned at each call.
+ *  In a breeding loop (parallel, or serial with a
+ *  Beagle::BreederOp::SerialBreedScope), the second parent's context is a
+ *  scratch context of the thread (Beagle::BreederOp::acquireScratchContext()),
+ *  assigned rather than cloned at each call.
  *
  *  \sa Beagle::EC::MutationOp, Beagle::EC::SelectionOp, Beagle::BreederOp
  */
@@ -153,15 +154,15 @@ public:
 	virtual bool mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
 	                  Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2) = 0;
 
-	virtual Individual::Handle breed(Beagle::Individual::Bag&    inBreedingPool,
-	                                 Beagle::BreederNode::Handle inChild,
-	                                 Beagle::Context&            ioContext);
-	virtual double             getBreedingProba(Beagle::BreederNode::Handle inChild);
-	virtual bool               isBreedParallelSafe() const;
-	virtual void               registerParams(Beagle::System& ioSystem);
-	virtual void               operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
-	virtual void               readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+	virtual Individual::Handle breed(Beagle::Individual::Bag&           inBreedingPool,
+	                                 const Beagle::BreederNode::Handle& inChild,
+	                                 Beagle::Context&                   ioContext) override;
+	virtual double             getBreedingProba(const Beagle::BreederNode::Handle& inChild) override;
+	virtual bool               isBreedParallelSafe() const override;
+	virtual void               registerParams(Beagle::System& ioSystem) override;
+	virtual void               operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext) override;
+	virtual void               readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem) override;
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const override;
 
 protected:
 

@@ -128,6 +128,28 @@ public:
 	virtual void copy(const Member& inOriginal, System& ioSystem) = 0;
 
 	/*!
+	 *  \brief Tells whether an existing member of this type may be the
+	 *    destination of a copy, instead of a newly allocated one.
+	 *  \return True here.
+	 *
+	 *  Beagle::Individual::copy() copies the fitness and the genotypes of the
+	 *  original into those of the destination individual, when they have the
+	 *  same type, are held by nothing else and answer true, rather than
+	 *  allocating new ones; the breeding loops reuse replaced individuals that
+	 *  way (Beagle::Individual::isRecyclable()). This relies on the contract of
+	 *  copy(): it overwrites the whole state of this member with that of the
+	 *  original, so that the result does not depend on what the member held
+	 *  before. Every fitness and genotype of the library honours it. A subclass
+	 *  whose copy() leaves some state as it was (a cache, a counter, a buffer
+	 *  whose contents matter) must either overwrite it in copy() or override this
+	 *  method to return false; the copies are then allocated as in 4.0.0.
+	 */
+	virtual bool canCopyInPlace() const
+	{
+		return true;
+	}
+
+	/*!
 	 *  \brief Returns the name of the member: its key in a member map and its XML tag.
 	 *  \return Name of the member, such as "HallOfFame" or "Stats".
 	 */

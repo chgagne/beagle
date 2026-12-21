@@ -141,15 +141,15 @@ public:
 	 */
 	virtual void initIndividual(Beagle::Individual& outIndividual, Beagle::Context& ioContext) = 0;
 
-	virtual Beagle::Individual::Handle breed(Beagle::Individual::Bag&    inBreedingPool,
-	                                         Beagle::BreederNode::Handle inChild,
-	                                         Beagle::Context&            ioContext);
-	virtual double                     getBreedingProba(Beagle::BreederNode::Handle inChild);
-	virtual void                       registerParams(Beagle::System& ioSystem);
-	virtual void                       operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
+	virtual Beagle::Individual::Handle breed(Beagle::Individual::Bag&           inBreedingPool,
+	                                         const Beagle::BreederNode::Handle& inChild,
+	                                         Beagle::Context&                   ioContext) override;
+	virtual double                     getBreedingProba(const Beagle::BreederNode::Handle& inChild) override;
+	virtual void                       registerParams(Beagle::System& ioSystem) override;
+	virtual void                       operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext) override;
 	virtual unsigned int               readSeeds(std::string inFileName, Beagle::Deme& ioDeme, Beagle::Context& ioContext);
-	virtual void                       readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void                       writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+	virtual void                       readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem) override;
+	virtual void                       writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const override;
 
 protected:
 

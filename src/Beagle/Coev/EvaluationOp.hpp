@@ -254,12 +254,12 @@ public:
 	virtual void               assignFitness(Beagle::Fitness::Handle inFitness,
 	                                         Beagle::Individual&     ioIndividual,
 	                                         Beagle::Context&        ioContext) const;
-	virtual Individual::Handle breed(Individual::Bag&    inBreedingPool,
-	                                 BreederNode::Handle inChild,
-	                                 Context&            ioContext);
-	virtual void               init(System& ioSystem);
-	virtual bool               isBreedParallelSafe() const;
-	virtual void               operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
+	virtual Individual::Handle breed(Individual::Bag&           inBreedingPool,
+	                                 const BreederNode::Handle& inChild,
+	                                 Context&                   ioContext) override;
+	virtual void               init(System& ioSystem) override;
+	virtual bool               isBreedParallelSafe() const override;
+	virtual void               operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext) override;
 
 protected:
 
@@ -278,7 +278,7 @@ private:
 
 	static unsigned int      countThreads(EvalSetVector& ioSets);
 	[[noreturn]] static void throwNullFitness(int inIndex);
-	virtual Fitness::Handle  evaluate(Individual& inIndividual, Context& ioContext);
+	virtual Fitness::Handle  evaluate(Individual& inIndividual, Context& ioContext) override;
 
 	unsigned int mRoundThreads; //!< Threads of the round being evaluated (evaluatePendingSets()), 0 outside a round.
 };
