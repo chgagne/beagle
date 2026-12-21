@@ -39,6 +39,7 @@
 #ifndef Beagle_EC_CrossoverTwoPointsOpT_hpp
 #define Beagle_EC_CrossoverTwoPointsOpT_hpp
 
+#include <algorithm>
 #include <string>
 #include <utility>
 
@@ -56,7 +57,9 @@ namespace EC
  *  \class CrossoverTwoPointsOpT Beagle/EC/CrossoverTwoPointsOpT.hpp "Beagle/EC/CrossoverTwoPointsOpT.hpp"
  *  \brief Two-point crossover of vector-like genotypes: the two parents exchange a segment.
  *  \tparam T Genotype type: a Beagle::Genotype subclass with the interface of a
- *    `std::vector` (`size()`, `operator[]`, `value_type`) and a `Handle` type.
+ *    `std::vector` (`size()`, `operator[]`, `begin()` giving random-access
+ *    iterators, `value_type`) and a `Handle` type. Since 4.1.0 the exchange uses
+ *    `std::swap_ranges()` on those iterators (it needs `begin()`).
  *  \ingroup EC
  *  \ingroup Op
  *
@@ -232,10 +235,7 @@ bool Beagle::EC::CrossoverTwoPointsOpT<T>::mate(Beagle::Individual& ioIndiv1,
 			ioContext1.getSystem().getLogger(),
 			"Mating individuals after the " << uint2ordinal(lMatingPoint1) << " element and before the " << uint2ordinal(lMatingPoint2 + 1) << " element");
 
-		for(unsigned int i = lMatingPoint1; i < lMatingPoint2; ++i) {
-			using std::swap;
-			swap((*lGenotype1)[i], (*lGenotype2)[i]);
-		}
+		std::swap_ranges(lGenotype1->begin() + lMatingPoint1, lGenotype1->begin() + lMatingPoint2, lGenotype2->begin() + lMatingPoint1);
 
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype1);
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype2);
@@ -280,10 +280,7 @@ bool Beagle::EC::CrossoverTwoPointsOpT<T>::mate(Beagle::Individual& ioIndiv1,
 				const unsigned int lLast = minOf<unsigned int>(lMatingPoint2, lEnd) - lStart;
 				Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype1);
 				Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype2);
-				for(unsigned int i = lFirst; i < lLast; ++i) {
-					using std::swap;
-					swap((*lGenotype1)[i], (*lGenotype2)[i]);
-				}
+				std::swap_ranges(lGenotype1->begin() + lFirst, lGenotype1->begin() + lLast, lGenotype2->begin() + lFirst);
 				Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype1);
 				Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype2);
 			}

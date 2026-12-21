@@ -672,3 +672,139 @@ TEST_CASE("CMA-ES refuses an individual without exactly one float vector of the 
 	// The right shape is accepted.
 	CHECK(lMessage(makeValueDeme({1, 2}, 2)).empty());
 }
+
+namespace
+{
+
+// A system with the CMA-ES package (a CMAHolder unless inWithHolder is false),
+// logging nothing, its components initialized, and a CMA-ES mutation
+// operator registered and initialized on it.
+Beagle::System::Handle mutationSystem(Beagle::CMA::MutationCMAFltVecOp& ioOp, bool inWithHolder)
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	if(inWithHolder) lSystem->addPackage(new Beagle::CMA::PackageCMAES(2));
+	lSystem->registerComponentParams();
+	ioOp.registerParams(*lSystem);
+	Beagle::Object::Handle lFileName = lSystem->getRegister()["lg.file.name"];
+	Beagle::castHandleT<Beagle::String>(lFileName)->setWrappedValue("");
+	Beagle::Object::Handle lConsoleLevel = lSystem->getRegister()["lg.console.level"];
+	Beagle::castHandleT<Beagle::UInt>(lConsoleLevel)->setWrappedValue(0);
+	lSystem->initComponents();
+	ioOp.init(*lSystem);
+	return lSystem;
+}
+
+} // namespace
+
+TEST_CASE("CMA-ES mutation adds B (sigma D z) bit for bit as a product of Eigen vectors, on the stack and above it")
+{
+	// Since 4.1.0 the draw and the step are kept on the stack up to 64 elements
+	// (in heap vectors above), behind an Eigen::Map; the result must be the one
+	// of the Eigen::VectorXd product it replaces, to the last bit.
+	const unsigned int lDims[] = {1, 2, 5, 13, 64, 65, 100};
+	for(unsigned int lN : lDims) {
+		CAPTURE(lN);
+		Beagle::CMA::MutationCMAFltVecOp lOp;
+		Beagle::System::Handle           lSystem = mutationSystem(lOp, true);
+		Beagle::CMA::CMAHolder::Handle   lHolder =
+			Beagle::castHandleT<Beagle::CMA::CMAHolder>(lSystem->getComponent("CMAHolder"));
+		Beagle::CMA::CMAValues& lValues = (*lHolder)[0];
+		lValues.initialize(lN, 0.37);
+		// Any B and D will do: the operator does not need them orthonormal.
+		Beagle::Randomizer lFill(lN);
+		for(unsigned int i = 0; i < lN; ++i) {
+			lValues.mD.eigen()[i] = lFill.rollUniform(0.1, 2.0);
+			for(unsigned int j = 0; j < lN; ++j) lValues.mB.eigen()(i, j) = lFill.rollUniform(-1.0, 1.0);
+		}
+		lSystem->getRandomizer().seed(17);
+		Beagle::Randomizer lReference(17);
+
+		Beagle::Context lContext;
+		lContext.setSystemHandle(lSystem);
+		lContext.setDemeIndex(0);
+		for(unsigned int lChild = 0; lChild < 3; ++lChild) {
+			CAPTURE(lChild);
+			Beagle::FltVec::FloatVector::Handle lVector = new Beagle::FltVec::FloatVector(lN, 0.0);
+			for(unsigned int i = 0; i < lN; ++i) (*lVector)[i] = 0.25 * double(i) - 1.0;
+			const Beagle::FltVec::FloatVector lStart = *lVector;
+			Beagle::Individual                lIndividual;
+			lIndividual.push_back(lVector);
+			REQUIRE(lOp.mutate(lIndividual, lContext));
+
+			Eigen::VectorXd lArz(lN);
+			for(unsigned int i = 0; i < lN; ++i)
+				lArz[i] = lReference.rollGaussian(0.0, lValues.mSigma.getWrappedValue() * lValues.mD.eigen()[i]);
+			const Eigen::VectorXd lStep = lValues.mB.eigen() * lArz;
+			bool                  lSame = true;
+			for(unsigned int i = 0; (i < lN) && lSame; ++i) {
+				CAPTURE(i);
+				lSame = ((*lVector)[i] == lStart[i] + lStep[i]);
+				CHECK(lSame);
+			}
+		}
+	}
+}
+
+TEST_CASE("CMA-ES mutation finds a CMAHolder added after init(), and refuses one of another type in every build")
+{
+	// init() keeps the holder; without one at init(), mutate() looks it up by
+	// name at each call, as before 4.1.0.
+	Beagle::CMA::MutationCMAFltVecOp lOp;
+	Beagle::System::Handle           lSystem = mutationSystem(lOp, false);
+	Beagle::Context                  lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setDemeIndex(0);
+	Beagle::Individual lIndividual;
+	lIndividual.push_back(new Beagle::FltVec::FloatVector(2, 0.0));
+	CHECK_THROWS_WITH_AS(lOp.mutate(lIndividual, lContext), doctest::Contains("CMAHolder"), Beagle::RunTimeException);
+
+	Beagle::CMA::CMAHolder::Handle lHolder = new Beagle::CMA::CMAHolder;
+	lSystem->addComponent(lHolder);
+	CHECK_THROWS_WITH_AS(lOp.mutate(lIndividual, lContext), doctest::Contains("not found in CMA holder"), Beagle::RunTimeException);
+	(*lHolder)[0].initialize(2, 0.5);
+	CHECK(lOp.mutate(lIndividual, lContext));
+	// The holder is then kept by the next init().
+	lOp.init(*lSystem);
+	CHECK(lOp.mutate(lIndividual, lContext));
+
+	Beagle::CMA::MutationCMAFltVecOp lOther;
+	Beagle::System::Handle           lOtherSystem = mutationSystem(lOther, false);
+	lOtherSystem->addComponent(new Beagle::Component("CMAHolder"));
+	lOther.init(*lOtherSystem);
+	lContext.setSystemHandle(lOtherSystem);
+	CHECK_THROWS_WITH_AS(lOther.mutate(lIndividual, lContext), doctest::Contains("CMAHolder"), Beagle::RunTimeException);
+}
+
+TEST_CASE("CMA-ES mutation uses the holder kept by init() only with contexts of that System")
+{
+	// An operator shared between Systems (or reused for another run) must not
+	// mutate with the strategy of the System it was initialized with.
+	Beagle::CMA::MutationCMAFltVecOp lOp;
+	Beagle::System::Handle           lSystemA = mutationSystem(lOp, true);
+	Beagle::CMA::MutationCMAFltVecOp lOtherOp;
+	Beagle::System::Handle           lSystemB = mutationSystem(lOtherOp, true);
+	Beagle::CMA::CMAHolder::Handle   lHolderA =
+		Beagle::castHandleT<Beagle::CMA::CMAHolder>(lSystemA->getComponent("CMAHolder"));
+	Beagle::CMA::CMAHolder::Handle lHolderB =
+		Beagle::castHandleT<Beagle::CMA::CMAHolder>(lSystemB->getComponent("CMAHolder"));
+	(*lHolderA)[0].initialize(2, 0.5);
+	Beagle::Individual lIndividual;
+	lIndividual.push_back(new Beagle::FltVec::FloatVector(2, 0.0));
+	Beagle::Context lContextB;
+	lContextB.setSystemHandle(lSystemB);
+	lContextB.setDemeIndex(0);
+	// System B has no entry for deme 0: A's must not be used.
+	CHECK_THROWS_WITH_AS(lOp.mutate(lIndividual, lContextB), doctest::Contains("not found in CMA holder"), Beagle::RunTimeException);
+	// With B's entry, the step is B's: sigma 0 there leaves the vector unchanged.
+	(*lHolderB)[0].initialize(2, 0.0);
+	CHECK(lOp.mutate(lIndividual, lContextB));
+	const Beagle::FltVec::FloatVector& lVector = Beagle::castObjectT<const Beagle::FltVec::FloatVector&>(*lIndividual[0]);
+	CHECK(lVector[0] == 0.0);
+	CHECK(lVector[1] == 0.0);
+	// With A's context, A's holder (sigma 0.5) moves it.
+	Beagle::Context lContextA;
+	lContextA.setSystemHandle(lSystemA);
+	lContextA.setDemeIndex(0);
+	CHECK(lOp.mutate(lIndividual, lContextA));
+	CHECK(((lVector[0] != 0.0) || (lVector[1] != 0.0)));
+}
