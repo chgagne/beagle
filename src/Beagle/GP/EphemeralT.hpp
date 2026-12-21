@@ -136,6 +136,9 @@ public:
 	typedef ContainerT<EphemeralT<T>, Primitive::Bag>
 		Bag;
 
+	//! Type of the value of a constant (since 4.1.0).
+	typedef T Value;
+
 	explicit EphemeralT(typename T::Handle inValue = NULL, std::string inName = "E");
 	//! Destructor.
 	virtual ~EphemeralT()

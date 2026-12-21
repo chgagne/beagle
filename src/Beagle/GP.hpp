@@ -192,5 +192,12 @@
 #include "Beagle/GP/BitwiseNand.hpp"
 #include "Beagle/GP/BitwiseNor.hpp"
 #include "Beagle/GP/BitwiseNot.hpp"
+#include "Beagle/GP/BatchT.hpp"
+#include "Beagle/GP/BitBatchT.hpp"
+#include "Beagle/GP/BatchDataT.hpp"
+#include "Beagle/GP/UnaryMathT.hpp"
+#include "Beagle/GP/LogicalBatchT.hpp"
+#include "Beagle/GP/EphemeralBatchT.hpp"
+#include "Beagle/GP/BatchPrimitives.hpp"
 
 #endif // Beagle_GP_hpp

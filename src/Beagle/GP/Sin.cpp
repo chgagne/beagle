@@ -89,12 +89,15 @@ const std::type_info* GP::Sin::getReturnType(GP::Context& /*ioContext*/) const
  *  \brief Computes the sine of the child, in radians.
  *  \param outResult Receives the sine; it must be a Beagle::Double.
  *  \param ioContext Context of the interpretation, set to this node.
+ *
+ *  Applies Beagle::GP::SinFunction, the function that Beagle::GP::SinT applies to
+ *  each lane of a batch (since 4.1.0).
  */
 void GP::Sin::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Double& lResult = castObjectT<Double&>(outResult);
 	get1stArgument(lResult, ioContext);
-	lResult = std::sin(lResult);
+	lResult = GP::SinFunction::apply(lResult.getWrappedValue());
 	Beagle_StackTraceEndM();
 }

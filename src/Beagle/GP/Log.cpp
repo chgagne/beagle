@@ -91,15 +91,15 @@ const std::type_info* GP::Log::getReturnType(GP::Context& /*ioContext*/) const
  *  \param ioContext Context of the interpretation, set to this node.
  *
  *  See the class description for the protection.
+ *
+ *  Applies Beagle::GP::LogFunction, the function that Beagle::GP::LogT applies to
+ *  each lane of a batch (since 4.1.0).
  */
 void GP::Log::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Double& lResult = castObjectT<Double&>(outResult);
 	get1stArgument(lResult, ioContext);
-	if(fabs(lResult) > 0.000001)
-		lResult = log(fabs(lResult));
-	else
-		lResult = 1.;
+	lResult = GP::LogFunction::apply(lResult.getWrappedValue());
 	Beagle_StackTraceEndM();
 }
