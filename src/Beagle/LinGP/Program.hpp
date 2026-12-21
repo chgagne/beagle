@@ -96,9 +96,9 @@ namespace LinGP
  *  owned for the System (Beagle::LinGP::InstructionSuperSet), so that copying and
  *  destroying programs in parallel writes no shared count; the private
  *  instances are still counted. An element reads like a
- *  Beagle::LinGP::Instruction::Handle and converts to one; assign it directly
- *  (`(*lProgram)[i] = lInstruction`), never through a reference to an
- *  Instruction::Handle. A program must be destroyed before the System that
+ *  Beagle::LinGP::Instruction::Handle, converts to one (a counted copy) and is
+ *  assigned from one (`(*lProgram)[i] = lInstruction`). The vector type is
+ *  therefore not `std::vector<Instruction::Handle>`. A program must be destroyed before the System that
  *  built it (see Beagle::LinGP::InstructionSuperSet).
  *  The variation operators of the library keep the length of a program: the
  *  crossovers exchange handles position by position (the one-point crossover

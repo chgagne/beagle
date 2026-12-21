@@ -77,9 +77,9 @@ class Context;  // Forward declaration.
  *  Since 4.1.0 the primitive is held by a Beagle::UncountedPointerT: a node does
  *  not count its reference to a primitive of the primitive sets (see
  *  Beagle::GP::Tree, Primitives in the nodes). It reads like a
- *  Beagle::GP::Primitive::Handle and converts to one; assign it directly
- *  (`lNode.mPrimitive = lPrimitive`), never through a reference to a
- *  Primitive::Handle.
+ *  Beagle::GP::Primitive::Handle, converts to one (a counted copy) and is
+ *  assigned from one (`lNode.mPrimitive = lPrimitive`); it is not a
+ *  Primitive::Handle, so a `Primitive::Handle&` cannot refer to it.
  */
 struct Node
 {
@@ -170,7 +170,8 @@ struct Node
  *  instances (ephemeral constants, ADF invokers, arguments) are still counted.
  *  A tree must therefore be destroyed before the System that built it: the
  *  System releases the primitives when it is destroyed, and a node that still
- *  pointed to one would read freed memory. Keep the System
+ *  pointed to one would read freed memory (a Debug build keeps the primitives
+ *  and stops the program with a message instead). Keep the System
  *  handle (as the examples' `main()` does) for as long as trees or individuals
  *  are kept.
  *

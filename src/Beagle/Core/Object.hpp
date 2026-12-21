@@ -98,12 +98,25 @@
  *
  *  \par
  *  Layout of the count word of a marked object: bit 31 is the mark, bits 24 to
- *  30 the number of owners (an object may be marked by up to 127 owners, for
- *  example several Systems that share primitives),
+ *  30 the number of owners (an object may be marked by up to 126 owners, for
+ *  example several Systems that share primitives; the value 127 means
+ *  "released", see below),
  *  bits 0 to 23 the counted references. An object that is not marked uses the
- *  whole word as its count, as in 4.0.0. refer() and unrefer() are unchanged:
- *  they add and remove 1 on the word, so a marked object, whose word is at
- *  least 2^31, never reaches 0 through them.
+ *  whole word as its count, as in 4.0.0. refer() and unrefer() add and remove
+ *  1 on the word, as in 4.0.0, so a marked object, whose word is at least 2^31,
+ *  never reaches 0 through them.
+ *
+ *  \par Checks in Debug builds
+ *  refer() and unrefer() check the word they changed: for a marked object, a
+ *  count that would leave bits 0 to 23 (more than 2^24 - 1 counted references,
+ *  or a release that was never counted, the sign that an uncounted reference
+ *  was released through a counting pointer) throws Beagle::InternalException.
+ *  When its last owner releases a marked object (removeUncountedOwner()), a
+ *  Debug build keeps the object allocated and marks it released (owner field
+ *  127, isReleasedByOwner()) instead of letting it be deleted: a GP tree or a
+ *  LinGP program used, copied or destroyed after its System is then reported
+ *  by Beagle::UncountedPointerT ("used after its System was destroyed") instead
+ *  of reading freed memory. Such objects are never freed in a Debug build.
  *
  *  \par Typed handles
  *  Beagle::Pointer gives access to a Beagle::Object only. The template
@@ -274,6 +287,20 @@ public:
 		return (mRefCounter.load(std::memory_order_relaxed) & eUncountedFlag) != 0;
 	}
 
+	/*!
+	 *  \brief Tells whether the last owner of this object has released it (Debug builds).
+	 *  \return True if removeUncountedOwner() kept the object as released, which
+	 *    only a Debug build of the library does; always false in other builds.
+	 *
+	 *  Beagle::UncountedPointerT checks it in Debug builds, so that a tree or a
+	 *  program used after its System was destroyed stops the program with a
+	 *  message instead of reading freed memory.
+	 */
+	inline bool isReleasedByOwner() const
+	{
+		return (mRefCounter.load(std::memory_order_relaxed) & (eUncountedFlag | eOwnerMask)) == (eUncountedFlag | eOwnerMask);
+	}
+
 	bool addUncountedOwner();
 	bool removeUncountedOwner();
 
@@ -286,7 +313,11 @@ public:
 	 */
 	inline Object* refer()
 	{
+#ifndef BEAGLE_NDEBUG
+		checkRefer(mRefCounter.fetch_add(1, std::memory_order_relaxed));
+#else  // BEAGLE_NDEBUG
 		mRefCounter.fetch_add(1, std::memory_order_relaxed);
+#endif // BEAGLE_NDEBUG
 		return this;
 	}
 
@@ -300,7 +331,11 @@ public:
 	 */
 	inline void unrefer()
 	{
-		if(mRefCounter.fetch_sub(1, std::memory_order_acq_rel) == 1) delete this;
+		const unsigned int lOld = mRefCounter.fetch_sub(1, std::memory_order_acq_rel);
+#ifndef BEAGLE_NDEBUG
+		checkUnrefer(lOld);
+#endif // BEAGLE_NDEBUG
+		if(lOld == 1) delete this;
 	}
 
 private:
@@ -315,6 +350,8 @@ private:
 	static constexpr unsigned int eOwnedCountMask = 0x00FFFFFFu;
 
 	void checkNoReferenceAtDestruction() const;
+	void checkRefer(unsigned int inOldValue) const;
+	void checkUnrefer(unsigned int inOldValue) const;
 
 	//! Number of smart pointers that refer to this object; for an object with owners, also the flag and the owner count (see \ref ObjPt).
 	std::atomic<unsigned int> mRefCounter;

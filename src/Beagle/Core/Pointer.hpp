@@ -361,23 +361,9 @@ public:
 		ioOther.mObjectPointer = lObjectPointer;
 	}
 
-protected:
-
-	/*!
-	 *  \brief Sets the plain pointer without changing any reference count.
-	 *  \param inObjPtr New object, or NULL. The previous object is not released.
-	 *
-	 *  Since 4.1.0, for handle classes that leave some references out of the count
-	 *  (Beagle::UncountedPointerT); they keep the counts balanced themselves.
-	 */
-	inline void assignUncounted(Object* inObjPtr) noexcept
-	{
-		mObjectPointer = inObjPtr;
-	}
-
 private:
 
-	Object* mObjectPointer;  //!< Object pointed to, or NULL; counted in its reference count (see Beagle::UncountedPointerT for the exception).
+	Object* mObjectPointer;  //!< Object pointed to, or NULL; counted in its reference count.
 };
 
 }

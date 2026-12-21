@@ -129,6 +129,13 @@ additions:
    object that the system holds by name, that operators can look up and that
    is written to the milestone. It holds the points to fit.
 
+The order of the handles matters: the system is declared before the vivarium,
+so the vivarium, and every tree in it, is destroyed first. Since 4.1.0, the
+system owns the primitives of the sets and deletes them when it is destroyed,
+and the tree nodes do not count their references to them: a tree must never
+outlive its system. Keep the system handle for as long as you keep
+individuals (a Debug build stops with a message if a tree outlives it).
+
 ## Primitives
 
 A primitive is a class derived from `GP::Primitive` that defines `execute`.
@@ -208,8 +215,8 @@ below.
 ## The evaluation operator
 
 As in the [GA tutorial](ga.md#the-evaluation-operator), `evaluate` runs on
-several threads at once in a build with OpenMP; `setValue` sets the calling
-thread's value of a terminal, so the code below is thread-safe.
+several threads at once in a build with OpenMP; `setValue` sets the value of a
+terminal for the thread of the context, so the code below is thread-safe.
 `SymbRegEvalOp.hpp`:
 
 ```cpp
@@ -255,11 +262,12 @@ SymbRegEvalOp::SymbRegEvalOp() :
  */
 Fitness::Handle SymbRegEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 {
+	const GP::InputSlot lSlotX = bindInput("X", ioContext);
 	double lSquareError = 0.;
 	for(unsigned int i=0; i<mDataSet->size(); i++) {
 		Beagle_AssertM((*mDataSet)[i].second.eigen().size() == 1);
 		const Double lX((*mDataSet)[i].second.eigen()[0]);
-		setValue("X", lX, ioContext);
+		setValue(lSlotX, lX, ioContext);
 		const Double lY((*mDataSet)[i].first);
 		Double lResult;
 		inIndividual.run(lResult, ioContext);
@@ -302,8 +310,11 @@ void SymbRegEvalOp::init(System& ioSystem)
 ```
 
 **`evaluate`** runs the individual on each point of the data set.
-`setValue("X", lX, ioContext)` sets the value of the primitive named `X` (the
-`GP::TokenT<Double>` of `main`) in the primitive sets, then
+`bindInput("X", ioContext)` finds, once per evaluation, the primitives named
+`X` (the `GP::TokenT<Double>` of `main`) in the primitive sets;
+`setValue(lSlotX, lX, ioContext)` sets their value for each point (the slot is
+valid in this evaluation only: bind it again at each call of `evaluate`;
+`setValue("X", lX, ioContext)` does the same with a lookup by name), then
 `inIndividual.run(lResult, ioContext)` interprets the tree and puts its value
 in `lResult`. The method sums the squared errors and returns the fitness,
 1 / (1 + RMSE), as an `EC::FitnessSimple`.

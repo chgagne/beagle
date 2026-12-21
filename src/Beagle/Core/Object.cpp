@@ -54,6 +54,11 @@ void Object::checkNoReferenceAtDestruction() const
 {
 	Beagle_StackTraceBeginM();
 	const unsigned int lValue = mRefCounter.load();
+	if((lValue & (eUncountedFlag | eOwnerMask)) == (eUncountedFlag | eOwnerMask)) {
+		// Released by its owner in a Debug build (removeUncountedOwner()): kept
+		// allocated on purpose; deleting it now means a counted pointer let go of it.
+		throw Beagle_InternalExceptionM("Object deleted after its owner released it: a pointer released a reference it did not count.");
+	}
 	if((lValue & eUncountedFlag) != 0) {
 		std::string lMessage = "Object deleted while an owner still marks its references as uncounted (";
 		lMessage += uint2str((lValue & eOwnerMask) / eOwnerUnit);
@@ -79,7 +84,7 @@ void Object::checkNoReferenceAtDestruction() const
  *    changed, if it is not marked and already has 2^24 or more counted references,
  *    which the marked layout cannot hold (the object then stays counted, which is
  *    always correct).
- *  \throw Beagle::RunTimeException If the object already has 127 owners.
+ *  \throw Beagle::RunTimeException If the object already has 126 owners.
  *
  *  Each successful call must be matched by one removeUncountedOwner() from the
  *  same owner. Call it before other threads can reach the object through
@@ -97,9 +102,13 @@ bool Object::addUncountedOwner()
 		if((lOld & eUncountedFlag) == 0) {
 			if(lOld > eOwnedCountMask) return false;
 			lNew = lOld | eUncountedFlag | eOwnerUnit;
+		} else if((lOld & eOwnerMask) == eOwnerMask) {
+			// Released by its last owner in a Debug build and still held by counted
+			// pointers (a set kept by the program): a new owner takes it up again.
+			lNew = (lOld & ~eOwnerMask) | eOwnerUnit;
 		} else {
-			if((lOld & eOwnerMask) == eOwnerMask)
-				throw Beagle_RunTimeExceptionM("An object cannot have more than 127 owners of its uncounted references.");
+			if((lOld & eOwnerMask) == (eOwnerMask - eOwnerUnit))
+				throw Beagle_RunTimeExceptionM("An object cannot have more than 126 owners of its uncounted references.");
 			lNew = lOld + eOwnerUnit;
 		}
 		if(mRefCounter.compare_exchange_weak(lOld, lNew, std::memory_order_acq_rel, std::memory_order_relaxed)) return true;
@@ -113,6 +122,10 @@ bool Object::addUncountedOwner()
  *  \return True if the object has no owner and no counted reference left: the
  *    caller must then delete it. False otherwise; once the last owner is gone,
  *    the object is counted again, and its last counted pointer deletes it.
+ *    A Debug build of the library always returns false for the last owner: it
+ *    keeps the object allocated and marks it released (isReleasedByOwner()), so
+ *    that Beagle::UncountedPointerT reports a later use instead of reading freed
+ *    memory; the object is then never freed.
  *  \throw Beagle::InternalException If the object has no owner.
  *
  *  Once the last owner is removed, an Beagle::UncountedPointerT that still holds
@@ -124,12 +137,56 @@ bool Object::removeUncountedOwner()
 	Beagle_StackTraceBeginM();
 	unsigned int lOld = mRefCounter.load(std::memory_order_relaxed);
 	for(;;) {
-		if((lOld & eUncountedFlag) == 0)
+		if(((lOld & eUncountedFlag) == 0) || ((lOld & eOwnerMask) == eOwnerMask))
 			throw Beagle_InternalExceptionM("Object::removeUncountedOwner() called on an object without owner.");
 		unsigned int lNew = lOld - eOwnerUnit;
-		if((lNew & eOwnerMask) == 0) lNew &= ~eUncountedFlag;
+		if((lNew & eOwnerMask) == 0) {
+#ifndef BEAGLE_NDEBUG
+			lNew |= eOwnerMask; // Released: kept allocated, marked (see the Debug checks in \ref ObjPt).
+#else                           // BEAGLE_NDEBUG
+			lNew &= ~eUncountedFlag;
+#endif                          // BEAGLE_NDEBUG
+		}
 		if(mRefCounter.compare_exchange_weak(lOld, lNew, std::memory_order_acq_rel, std::memory_order_relaxed)) return lNew == 0;
 	}
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Checks the count word before a refer() (called by refer() in Debug builds).
+ *  \param inOldValue Value of the word before the increment.
+ *  \throw Beagle::InternalException If the object is marked and its counted
+ *    references already filled bits 0 to 23 (the increment overflowed into the
+ *    owner field).
+ *
+ *  Defined in every build, like checkNoReferenceAtDestruction().
+ */
+void Object::checkRefer(unsigned int inOldValue) const
+{
+	Beagle_StackTraceBeginM();
+	if(((inOldValue & eUncountedFlag) != 0) && ((inOldValue & eOwnedCountMask) == eOwnedCountMask))
+		throw Beagle_InternalExceptionM("Object::refer(): an object with uncounted references has 2^24 counted references; the count overflowed into its owner field.");
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Checks the count word before an unrefer() (called by unrefer() in Debug builds).
+ *  \param inOldValue Value of the word before the decrement.
+ *  \throw Beagle::InternalException If the object is marked and had no counted
+ *    reference left: a counting pointer released a reference that was not
+ *    counted, for example a GP node primitive changed through a reference to a
+ *    plain Beagle::GP::Primitive::Handle.
+ *
+ *  Defined in every build, like checkNoReferenceAtDestruction(). The throw from
+ *  a pointer's destructor ends the program with std::terminate.
+ */
+void Object::checkUnrefer(unsigned int inOldValue) const
+{
+	Beagle_StackTraceBeginM();
+	if(((inOldValue & eUncountedFlag) != 0) && ((inOldValue & eOwnedCountMask) == 0))
+		throw Beagle_InternalExceptionM("Object::unrefer(): a pointer released a reference to an object with uncounted references that was never counted (a reference held by a Beagle::UncountedPointerT released through an ordinary pointer).");
 	Beagle_StackTraceEndM();
 }
 

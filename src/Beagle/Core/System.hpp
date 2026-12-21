@@ -206,7 +206,11 @@ namespace Beagle
  *  the trees and programs hold without counting their references. It releases
  *  them when it is destroyed, after its components: the individuals, trees and
  *  programs of a run must be destroyed before the system (keep the system's
- *  handle for as long as they are kept, as the examples' `main()` does).
+ *  handle for as long as they are kept, as the examples' `main()` does). A
+ *  Debug build reports a tree or program used after its system was destroyed
+ *  (see Beagle::UncountedPointerT). A copy of a system shares its components
+ *  and owns the same objects (Beagle::UncountedOwner, Copies), so the objects
+ *  live until the last of the two is destroyed.
  *
  *  \par XML
  *  The system is the `System` element, a child of the root `Beagle` element of a

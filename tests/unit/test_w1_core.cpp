@@ -615,6 +615,15 @@ namespace
 // Counts the destructions of probe objects.
 int gProbesDeleted = 0;
 
+// A Release library deletes the objects its owners release; a Debug library
+// keeps them allocated and marked released, to report a tree that outlives its
+// System (Object::removeUncountedOwner()).
+#ifdef BEAGLE_NDEBUG
+constexpr int gOwnerFrees = 1;
+#else  // BEAGLE_NDEBUG
+constexpr int gOwnerFrees = 0;
+#endif // BEAGLE_NDEBUG
+
 class ProbeObject : public Beagle::Object
 {
 public:
@@ -670,19 +679,31 @@ TEST_CASE("Object owner marks: counted pointers never delete a marked object; th
 	CHECK(lObject->getRefCounter() == 0);
 	CHECK_FALSE(lObject->removeUncountedOwner()); // One owner left.
 	CHECK(lObject->isUncounted());
+	CHECK_FALSE(lObject->isReleasedByOwner());
+#ifdef BEAGLE_NDEBUG
 	CHECK(lObject->removeUncountedOwner()); // No owner, no reference: the caller deletes.
 	CHECK_FALSE(lObject->isUncounted());
 	delete lObject;
 	CHECK(gProbesDeleted == 1);
+#else  // BEAGLE_NDEBUG
+	CHECK_FALSE(lObject->removeUncountedOwner()); // Debug: kept allocated, marked released.
+	CHECK(lObject->isReleasedByOwner());
+	CHECK(gProbesDeleted == 0);
+#endif // BEAGLE_NDEBUG
 
-	// The last owner leaves while a counted pointer remains: the pointer deletes it.
+	// The last owner leaves while a counted pointer remains: the pointer deletes it
+	// (a Debug library keeps it, marked released; a new owner takes it up again).
 	Beagle::Pointer lKept = new ProbeObject;
 	REQUIRE(lKept->addUncountedOwner());
 	CHECK_FALSE(lKept->removeUncountedOwner());
-	CHECK_FALSE(lKept->isUncounted());
+	CHECK(lKept->isReleasedByOwner() == (gOwnerFrees == 0));
 	CHECK(lKept->getRefCounter() == 1);
+	REQUIRE(lKept->addUncountedOwner());
+	CHECK(lKept->isUncounted());
+	CHECK_FALSE(lKept->isReleasedByOwner());
+	CHECK_FALSE(lKept->removeUncountedOwner());
 	lKept = NULL;
-	CHECK(gProbesDeleted == 2);
+	CHECK(gProbesDeleted == 2 * gOwnerFrees);
 }
 
 TEST_CASE("UncountedPointerT counts an unmarked object and leaves a marked one's count alone")
@@ -722,9 +743,32 @@ TEST_CASE("UncountedPointerT counts an unmarked object and leaves a marked one's
 	lMarked = NULL;
 	CHECK(gProbesDeleted == 0); // Owned: alive.
 	lOwner.releaseAll();
-	CHECK(gProbesDeleted == 1);
+	CHECK(gProbesDeleted == gOwnerFrees);
 	lPlain = NULL;
-	CHECK(gProbesDeleted == 2);
+	CHECK(gProbesDeleted == gOwnerFrees + 1);
+
+	// The handle is not a Pointer: no reference to a plain handle can be bound to
+	// it, so it cannot be changed through the base type (4.1.0 review).
+	static_assert(!std::is_base_of<Beagle::Pointer, Uncounted>::value, "UncountedPointerT must not derive from its handle type");
+	static_assert(!std::is_convertible<Uncounted&, Beagle::Pointer&>::value, "no Pointer& to an UncountedPointerT");
+	static_assert(std::is_convertible<const Uncounted&, Beagle::Pointer>::value, "converts to a counted copy");
+	static_assert(sizeof(Uncounted) == sizeof(void*), "one plain pointer");
+	static_assert(sizeof(Beagle::GP::Node) == 2 * sizeof(void*), "a node stays two words");
+
+	// A copy of an owner owns the same objects: they live until both are released.
+	gProbesDeleted = 0;
+	{
+		Beagle::UncountedOwner lFirst;
+		REQUIRE(lFirst.own(new ProbeObject));
+		{
+			Beagle::UncountedOwner lCopy(lFirst);
+			CHECK(lCopy.size() == 1);
+			lFirst.releaseAll();
+			CHECK(gProbesDeleted == 0);
+		}
+		CHECK(gProbesDeleted == gOwnerFrees);
+	}
+	CHECK(gProbesDeleted == gOwnerFrees);
 }
 
 TEST_CASE("GP nodes do not count the primitives owned by the super set; ephemeral instances stay counted")
@@ -796,11 +840,11 @@ TEST_CASE("The System owns the primitives of replaced sets and deletes them when
 		}
 		CHECK(gProbesDeleted == 0);
 		lSystem = NULL; // The System releases P (no counted handle) and Q (still held).
-		CHECK(gProbesDeleted == 1);
-		CHECK_FALSE(lQ->isUncounted());
+		CHECK(gProbesDeleted == gOwnerFrees);
+		CHECK(lQ->isUncounted() == (gOwnerFrees == 0));
 		CHECK(lQ->getRefCounter() == 1);
 	}
-	CHECK(gProbesDeleted == 2);
+	CHECK(gProbesDeleted == 2 * gOwnerFrees);
 }
 
 TEST_CASE("LinGP programs do not count the instructions of the instruction sets")
@@ -839,5 +883,5 @@ TEST_CASE("LinGP programs do not count the instructions of the instruction sets"
 		lSet = NULL;
 		CHECK(gProbesDeleted == 0);
 	}
-	CHECK(gProbesDeleted == 2);
+	CHECK(gProbesDeleted == 2 * gOwnerFrees);
 }

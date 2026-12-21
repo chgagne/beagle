@@ -38,13 +38,17 @@
 #ifndef Beagle_Core_UncountedPointerT_hpp
 #define Beagle_Core_UncountedPointerT_hpp
 
+#include <cstdio>
+#include <cstdlib>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
 #include "Beagle/Core/Object.hpp"
 #include "Beagle/Core/Pointer.hpp"
+#include "Beagle/Core/AssertException.hpp"
 
 
 namespace Beagle
@@ -55,8 +59,8 @@ namespace Beagle
  *  \brief Handle that leaves its reference out of the count of an object marked
  *    by an owner, and counts it otherwise.
  *  \tparam T Class pointed to, a subclass of Beagle::Object.
- *  \tparam BaseType Handle type of \p T (\c T::Handle), from which this handle
- *    derives, so that it can be used wherever a \c T::Handle is read.
+ *  \tparam HandleType Ordinary handle type of \p T (\c T::Handle), to and from
+ *    which this handle converts.
  *  \ingroup Core
  *  \ingroup ObjPt
  *
@@ -69,18 +73,32 @@ namespace Beagle
  *  constant made for one node, an ADF invoker, a primitive inserted after the
  *  owner marked the set), the handle counts as a Beagle::Pointer does.
  *
+ *  \par Interface
+ *  The handle reads like a \c T::Handle: `->`, `*`, getPointer(), the
+ *  comparisons, `!`. It converts implicitly to a \p HandleType, which makes an
+ *  ordinary, counted copy (`T::Handle lCopy = lNode.mPrimitive;`, a call to a
+ *  function taking `const T::Handle&`, castHandleT() into a copy), and it is
+ *  assigned from a \p HandleType or a plain pointer. It does not derive from
+ *  \p HandleType, so that a reference to a plain handle cannot be bound to it: so code cannot assign, swap or move it
+ *  through the base type, which would unbalance the count of a marked object.
+ *  Moving it into another UncountedPointerT moves the reference as it is;
+ *  "moving" it into a plain handle makes a counted copy and leaves it unchanged.
+ *
  *  \par Contract
  *  Whether a reference is counted is decided from the mark, when the handle
- *  takes the object and again when it lets it go. So:
- *  - the owner must keep its mark while handles of this type hold the object:
- *    trees and programs must be destroyed before the System that owns their
- *    primitives or instructions (Beagle::System::getUncountedOwner());
- *  - a handle of this type must be changed only through its own members. Code
- *    that changes it through a reference to its base type (assignment, swap, or
- *    castHandleT() followed by an assignment) unbalances the count of a marked
- *    object. Reading it through the base type (copying it into a \c T::Handle,
- *    calling its members) is safe: that copy counts and releases its own
- *    reference.
+ *  takes the object and again when it lets it go. The owner must keep its mark
+ *  while handles of this type hold the object: trees and programs must be
+ *  destroyed before the System that owns their primitives or instructions
+ *  (Beagle::System::getUncountedOwner()). In a Debug build, the System keeps
+ *  the objects it released allocated and marked (Beagle::Object::isReleasedByOwner()),
+ *  and a handle of this type that dereferences, copies or destroys such an
+ *  object stops the program with the message "used after its System was
+ *  destroyed". A Release build frees them, and such a use reads freed memory.
+ *  A reference returned by castHandleT() on the converted copy lives only
+ *  until the end of the expression: copy it into a handle.
+ *
+ *  \par Layout
+ *  One plain pointer, like Beagle::Pointer: a Beagle::GP::Node stays 16 bytes.
  *
  *  \par Threading
  *  As for Beagle::Pointer: a handle variable must not be written by one thread
@@ -89,15 +107,15 @@ namespace Beagle
  *
  *  \sa Beagle::Object, Beagle::Pointer, Beagle::UncountedOwner
  */
-template <class T, class BaseType>
-class UncountedPointerT : public BaseType
+template <class T, class HandleType>
+class UncountedPointerT
 {
 
 public:
 
 	//! Constructs a NULL handle.
 	inline UncountedPointerT() noexcept :
-		BaseType()
+		mObject(NULL)
 	{ }
 
 	/*!
@@ -105,17 +123,17 @@ public:
 	 *  \param inObjPtr Object pointed to, or NULL; counted unless it is marked.
 	 */
 	inline UncountedPointerT(const T* inObjPtr) :
-		BaseType()
+		mObject(NULL)
 	{
 		acquire(inObjPtr);
 	}
 
 	/*!
-	 *  \brief Constructs a handle to the object of a handle of the base type.
+	 *  \brief Constructs a handle to the object of an ordinary handle.
 	 *  \param inPointer Handle copied; its object is counted unless it is marked.
 	 */
-	inline UncountedPointerT(const BaseType& inPointer) :
-		BaseType()
+	inline UncountedPointerT(const HandleType& inPointer) :
+		mObject(NULL)
 	{
 		acquire(inPointer.getPointer());
 	}
@@ -125,9 +143,9 @@ public:
 	 *  \param inPointer Handle copied; its object is counted unless it is marked.
 	 */
 	inline UncountedPointerT(const UncountedPointerT& inPointer) :
-		BaseType()
+		mObject(NULL)
 	{
-		acquire(inPointer.getPointer());
+		acquire(inPointer.mObject);
 	}
 
 	/*!
@@ -135,17 +153,15 @@ public:
 	 *  \param ioPointer Handle emptied; its reference, counted or not, is moved as it is.
 	 */
 	inline UncountedPointerT(UncountedPointerT&& ioPointer) noexcept :
-		BaseType()
+		mObject(ioPointer.mObject)
 	{
-		this->assignUncounted(const_cast<T*>(ioPointer.getPointer()));
-		ioPointer.assignUncounted(NULL);
+		ioPointer.mObject = NULL;
 	}
 
 	//! Releases the reference: nothing for a marked object, Beagle::Object::unrefer() otherwise.
 	inline ~UncountedPointerT()
 	{
-		release(const_cast<T*>(this->getPointer()));
-		this->assignUncounted(NULL);
+		release(mObject);
 	}
 
 	/*!
@@ -160,11 +176,11 @@ public:
 	}
 
 	/*!
-	 *  \brief Points to the object of a handle of the base type.
+	 *  \brief Points to the object of an ordinary handle.
 	 *  \param inPointer Handle whose object is taken.
 	 *  \return This handle.
 	 */
-	inline UncountedPointerT& operator=(const BaseType& inPointer)
+	inline UncountedPointerT& operator=(const HandleType& inPointer)
 	{
 		replace(inPointer.getPointer());
 		return *this;
@@ -177,7 +193,7 @@ public:
 	 */
 	inline UncountedPointerT& operator=(const UncountedPointerT& inPointer)
 	{
-		replace(inPointer.getPointer());
+		replace(inPointer.mObject);
 		return *this;
 	}
 
@@ -189,11 +205,151 @@ public:
 	inline UncountedPointerT& operator=(UncountedPointerT&& ioPointer) noexcept
 	{
 		if(this == &ioPointer) return *this;
-		T* lOld = const_cast<T*>(this->getPointer());
-		this->assignUncounted(const_cast<T*>(ioPointer.getPointer()));
-		ioPointer.assignUncounted(NULL);
+		T* lOld = mObject;
+		mObject = ioPointer.mObject;
+		ioPointer.mObject = NULL;
 		release(lOld);
 		return *this;
+	}
+
+	/*!
+	 *  \brief Makes an ordinary, counted handle to the object.
+	 *  \return A \p HandleType to the object, or NULL.
+	 */
+	inline operator HandleType() const
+	{
+		return HandleType(get());
+	}
+
+	/*!
+	 *  \brief Returns the object.
+	 *  \return Reference to the object.
+	 *  \throw Beagle::AssertException If the handle is NULL (Debug builds).
+	 */
+	inline T& operator*()
+	{
+		Beagle_NonNullPointerAssertM(mObject);
+		return *get();
+	}
+
+	/*!
+	 *  \brief Returns the object (const version).
+	 *  \return Constant reference to the object.
+	 *  \throw Beagle::AssertException If the handle is NULL (Debug builds).
+	 */
+	inline const T& operator*() const
+	{
+		Beagle_NonNullPointerAssertM(mObject);
+		return *get();
+	}
+
+	/*!
+	 *  \brief Gives access to the members of the object.
+	 *  \return Plain pointer to the object.
+	 *  \throw Beagle::AssertException If the handle is NULL (Debug builds).
+	 */
+	inline T* operator->()
+	{
+		Beagle_NonNullPointerAssertM(mObject);
+		return get();
+	}
+
+	/*!
+	 *  \brief Gives access to the members of the object (const version).
+	 *  \return Constant plain pointer to the object.
+	 *  \throw Beagle::AssertException If the handle is NULL (Debug builds).
+	 */
+	inline const T* operator->() const
+	{
+		Beagle_NonNullPointerAssertM(mObject);
+		return get();
+	}
+
+	/*!
+	 *  \brief Returns the plain pointer to the object, without changing any count.
+	 *  \return Plain pointer, or NULL.
+	 */
+	inline T* getPointer()
+	{
+		return get();
+	}
+
+	/*!
+	 *  \brief Returns the plain pointer to the object (const version).
+	 *  \return Constant plain pointer, or NULL.
+	 */
+	inline const T* getPointer() const
+	{
+		return get();
+	}
+
+	/*!
+	 *  \brief Tests whether the handle is NULL.
+	 *  \return True for a NULL handle.
+	 */
+	inline bool operator!() const
+	{
+		return mObject == NULL;
+	}
+
+	/*!
+	 *  \brief Tests whether the handle points to an object.
+	 *  \param inObjPtr Plain pointer compared; NULL tests for a NULL handle.
+	 *  \return True if the handle points to \p inObjPtr.
+	 */
+	inline bool operator==(const Object* inObjPtr) const
+	{
+		return static_cast<const Object*>(mObject) == inObjPtr;
+	}
+
+	/*!
+	 *  \brief Tests whether the handle points elsewhere than an object.
+	 *  \param inObjPtr Plain pointer compared.
+	 *  \return The negation of operator==(const Object*).
+	 */
+	inline bool operator!=(const Object* inObjPtr) const
+	{
+		return static_cast<const Object*>(mObject) != inObjPtr;
+	}
+
+	/*!
+	 *  \brief Tests whether two handles point to the same object.
+	 *  \param inPointer Handle compared.
+	 *  \return True if both point to the same object (or are NULL).
+	 */
+	inline bool operator==(const UncountedPointerT& inPointer) const
+	{
+		return mObject == inPointer.mObject;
+	}
+
+	/*!
+	 *  \brief Tests whether two handles point to different objects.
+	 *  \param inPointer Handle compared.
+	 *  \return The negation of operator==(const UncountedPointerT&).
+	 */
+	inline bool operator!=(const UncountedPointerT& inPointer) const
+	{
+		return mObject != inPointer.mObject;
+	}
+
+	/*!
+	 *  \brief Tests whether this handle and a plain pointer point to the same object.
+	 *  \param inPointer Ordinary pointer compared.
+	 *  \return True if both point to the same object (or are NULL).
+	 */
+	inline bool operator==(const Pointer& inPointer) const
+	{
+		return static_cast<const Object*>(mObject) == inPointer.getPointer();
+	}
+
+	/*!
+	 *  \brief Tests whether this handle and a plain pointer point to different objects.
+	 *  \param inPointer Ordinary pointer compared.
+	 *  \return The negation of operator==(const Pointer&).
+	 */
+	inline bool operator!=(const Pointer& inPointer) const
+	{
+		return static_cast<const Object*>(mObject) != inPointer.getPointer();
 	}
 
 	/*!
@@ -202,10 +358,22 @@ public:
 	 */
 	inline void swap(UncountedPointerT& ioOther) noexcept
 	{
-		BaseType::swap(ioOther);
+		std::swap(mObject, ioOther.mObject);
 	}
 
 private:
+
+	/*!
+	 *  \brief Returns the object, checking in Debug builds that its owner did not release it.
+	 *  \return The plain pointer, or NULL.
+	 */
+	inline T* get() const
+	{
+#ifndef BEAGLE_NDEBUG
+		if((mObject != NULL) && mObject->isReleasedByOwner()) abortReleased();
+#endif // BEAGLE_NDEBUG
+		return mObject;
+	}
 
 	/*!
 	 *  \brief Starts to point to an object; the handle must be NULL.
@@ -215,8 +383,11 @@ private:
 	{
 		if(inObjPtr == NULL) return;
 		T* lObject = const_cast<T*>(inObjPtr);
+#ifndef BEAGLE_NDEBUG
+		if(lObject->isReleasedByOwner()) abortReleased();
+#endif // BEAGLE_NDEBUG
 		if(!lObject->isUncounted()) lObject->refer();
-		this->assignUncounted(lObject);
+		mObject = lObject;
 	}
 
 	/*!
@@ -225,7 +396,11 @@ private:
 	 */
 	static inline void release(T* inObject)
 	{
-		if((inObject != NULL) && !inObject->isUncounted()) inObject->unrefer();
+		if(inObject == NULL) return;
+#ifndef BEAGLE_NDEBUG
+		if(inObject->isReleasedByOwner()) abortReleased();
+#endif // BEAGLE_NDEBUG
+		if(!inObject->isUncounted()) inObject->unrefer();
 	}
 
 	/*!
@@ -234,13 +409,30 @@ private:
 	 */
 	inline void replace(const T* inObjPtr)
 	{
-		T* lOld = const_cast<T*>(this->getPointer());
+		T* lOld = mObject;
 		if(lOld == inObjPtr) return;
-		T* lNew = const_cast<T*>(inObjPtr);
-		if((lNew != NULL) && !lNew->isUncounted()) lNew->refer();
-		this->assignUncounted(lNew);
+		mObject = NULL;
+		acquire(inObjPtr);
 		release(lOld);
 	}
+
+	/*!
+	 *  \brief Stops the program: the object was released by its owner (Debug builds).
+	 *
+	 *  An exception could not leave the destructors and parallel regions where
+	 *  this is detected, so the message is printed and the program aborts.
+	 */
+	[[noreturn]] static void abortReleased()
+	{
+		std::fprintf(stderr,
+		             "Open BEAGLE: a GP tree or a LinGP program was used, copied or destroyed after "
+		             "the System that owns its primitives or instructions was destroyed. Trees, "
+		             "programs and the individuals holding them must not outlive their System "
+		             "(see Beagle::UncountedPointerT).\n");
+		std::abort();
+	}
+
+	T* mObject; //!< Object pointed to, or NULL; counted unless it is marked (see the class description).
 };
 
 
@@ -261,14 +453,18 @@ private:
  *  by the owner's own destructor, removes each mark
  *  (Beagle::Object::removeUncountedOwner()) and deletes the objects that no
  *  counted handle holds; the others are deleted by their last counted handle.
+ *  A Debug build keeps them allocated and marked as released instead (see
+ *  Beagle::UncountedPointerT, Contract).
  *
  *  \par Copies
- *  A copy starts empty, and assignment keeps the target's list: the marks
- *  belong to the owner that made them.
+ *  A copy owns the same objects: it marks each of them once more, so that the
+ *  objects stay alive until both the original and the copy are destroyed (a
+ *  copied System shares the components, and so the trees, of the original).
+ *  Assignment releases the target's objects and then owns those of the source.
  *
  *  \par Threading
- *  own() and the destructor are called outside parallel regions. Owners of
- *  different Systems may run in different threads: the marks are atomic.
+ *  own(), copies and releaseAll() are called outside parallel regions. Owners
+ *  of different Systems may run in different threads: the marks are atomic.
  *
  *  \sa Beagle::UncountedPointerT, Beagle::Object
  */
@@ -281,16 +477,26 @@ public:
 	UncountedOwner()
 	{ }
 
-	//! Constructs an owner of nothing (the marks of \p inOriginal stay with it).
-	UncountedOwner(const UncountedOwner& /*inOriginal*/)
-	{ }
+	/*!
+	 *  \brief Constructs an owner of the same objects as another one.
+	 *  \param inOriginal Owner whose objects are marked once more and recorded.
+	 */
+	UncountedOwner(const UncountedOwner& inOriginal)
+	{
+		for(std::size_t i = 0; i < inOriginal.mObjects.size(); ++i) own(inOriginal.mObjects[i]);
+	}
 
 	/*!
-	 *  \brief Keeps the objects of this owner (the marks of \p inOriginal stay with it).
+	 *  \brief Releases the objects of this owner, then owns those of another one.
+	 *  \param inOriginal Owner whose objects are marked once more and recorded.
 	 *  \return This owner.
 	 */
-	UncountedOwner& operator=(const UncountedOwner& /*inOriginal*/)
+	UncountedOwner& operator=(const UncountedOwner& inOriginal)
 	{
+		if(this == &inOriginal) return *this;
+		const std::vector<Object*> lObjects = inOriginal.mObjects;
+		releaseAll();
+		for(std::size_t i = 0; i < lObjects.size(); ++i) own(lObjects[i]);
 		return *this;
 	}
 
@@ -339,12 +545,17 @@ public:
 	 *  \brief Removes the marks of every object owned, deleting those no counted handle holds.
 	 *
 	 *  The handles of type Beagle::UncountedPointerT that hold these objects must
-	 *  already be destroyed. Called by the destructor.
+	 *  already be destroyed. The objects are released in the reverse order of
+	 *  own(): an object owned later may hold an uncounted handle to one owned
+	 *  earlier (a primitive built from another), whose mark must still be there
+	 *  when the later one is deleted. The library's owned objects (GP primitives,
+	 *  LinGP instructions) hold no such handle. Called by the destructor and by
+	 *  Beagle::System's destructor.
 	 */
 	void releaseAll()
 	{
-		for(std::size_t i = 0; i < mObjects.size(); ++i) {
-			if(mObjects[i]->removeUncountedOwner()) delete mObjects[i];
+		for(std::size_t i = mObjects.size(); i > 0; --i) {
+			if(mObjects[i - 1]->removeUncountedOwner()) delete mObjects[i - 1];
 		}
 		mObjects.clear();
 		mSet.clear();
