@@ -96,8 +96,9 @@ keep the `System` handle for as long as you keep individuals (declare it
 first in `main`, as the examples do), and do not return an individual from a
 function that lets its `System` go. When a tree outlives its System, a Debug
 build stops with the message "used, copied or destroyed after the System ...
-was destroyed" (for every primitive that no ordinary handle still holds); a
-Release build reads freed memory. Change a node's primitive by assigning
+was destroyed" at the tree's first use, copy or destruction (even if the
+program kept the primitive set); a Release build reads freed memory when the
+tree is used. Change a node's primitive by assigning
 `mPrimitive` directly.
 
 When a GP evaluation operator executes a tree, the `GP::Context` counts the

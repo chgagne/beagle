@@ -237,7 +237,9 @@ after their System (now forbidden; a Debug build reports it).
   an unbound context, outside parallel regions. In a team of one thread
   nested in a parallel region, ThreadIndex::current() is 0 as in 4.0.0
   while a bound context keeps its outer thread's index: write and read
-  per-thread values through the context there (new ThreadIndex::inTeam()).
+  per-thread values through the context there. A Debug build checks that a
+  bound context belongs to the calling thread, or to its outer thread in
+  such a team (new ThreadIndex::activeAncestor()).
 
 - GP primitives and LinGP instructions owned by the System
   GP tree nodes no longer count their references to the primitives of the
@@ -262,23 +264,26 @@ after their System (now forbidden; a Debug build reports it).
   primitive, LinGP::Program is no longer a
   std::vector<LinGP::Instruction::Handle>, and swapping or moving a node
   primitive with a plain handle no longer compiles (each would unbalance
-  the counts). castHandleT() on a node primitive works on the converted
-  copy: keep the result in a handle. GP::Node's constructor takes the
-  primitive handle by const reference. New Object::isUncounted(),
+  the counts). GP::Node's constructor takes the primitive handle by const
+  reference. New Object::isUncounted(),
   isReleasedByOwner(), addUncountedOwner(), removeUncountedOwner().
   New rule: trees, programs and the individuals that hold them must not
   outlive the System that built them: keep the System handle as long as
   individuals are kept, as the examples do, and do not return an
   individual from a function that lets its System go. A Release build
-  deletes the primitives with the System, and such a tree reads freed
-  memory. A Debug build keeps them allocated, marked released, and stops
-  the program with a message at the tree's next use, copy or destruction
-  of a primitive that no ordinary handle holds (one a Release build has
-  freed);
-  Debug refer() and unrefer() also report a count that overflows or
-  releases a reference never counted. A primitive or instruction still
-  held by an ordinary handle when the System goes stays usable through
-  that handle, as before. Object::getRefCounter() of an owned object
+  deletes the primitives that no ordinary handle holds with the System,
+  and a tree used after it reads freed memory. A Debug build keeps every
+  released primitive allocated (reachable, so that leak checkers do not
+  report it) and stops the program with a message at the first use, copy
+  or destruction of a node that holds one without counting it, also when
+  the program kept the primitive set; nodes record whether they counted
+  their reference (bit 0 of the handle), so destroying a tree never
+  unbalances a count. Debug refer() and unrefer() also report a count
+  that overflows or releases a reference never counted. A primitive or
+  instruction held by an ordinary handle when the System goes stays
+  usable through that handle, as before. castHandleT() on a node primitive
+  or program element returns a counted handle by value, so a const
+  reference bound to it stays valid. Object::getRefCounter() of an owned object
   counts the ordinary handles only.
 
 - GP execution timer reset only with a time limit
