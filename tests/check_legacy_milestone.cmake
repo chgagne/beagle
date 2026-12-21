@@ -62,7 +62,13 @@ endif()
 file(GLOB _expected "${DATA_DIR}/${CASE}-gen5.obm.gz" "${DATA_DIR}/${CASE}-gen5-*.obm.gz")
 # --ignore-version: the recorded files carry the version of the build that
 # recorded them (4.0.0-dev); the run's version depends on BEAGLE_VERSION_SUFFIX.
-set(_tol_args --rounded --ignore-version)
+# --ignore-new-entries KEY: the register of the continued run holds the
+# parameters added after the recording, with their defaults, since the gen3
+# milestone did not set them; the recorded gen5 files cannot hold them. Each such
+# parameter is named here (4.1.0: lg.flush.interval), so that any other new
+# register entry still fails the comparison. Every entry the recording has is
+# still compared.
+set(_tol_args --rounded --ignore-version --ignore-new-entries lg.flush.interval)
 if(DEFINED REL_TOL AND NOT "${REL_TOL}" STREQUAL "")
   list(APPEND _tol_args --rel-tol "${REL_TOL}")
 endif()

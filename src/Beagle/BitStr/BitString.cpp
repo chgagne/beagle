@@ -408,15 +408,17 @@ void BitStr::BitString::readWithContext(Beagle::XML::ConstIterator inIter, Conte
 	}
 
 	clear();
-	std::istringstream lISS(lChild->getValue());
-	while(lISS.eof() == false) {
-		char lBuf = '\0';
-		lISS >> lBuf;
+	// Characters read as `std::istream >> char` did: white space skipped, a NUL ends the string.
+	const std::string& lValue = lChild->getValue();
+	reserve(lValue.size());
+	for(std::string::size_type i = 0; i < lValue.size(); ++i) {
+		const char lBuf = lValue[i];
+		if((lBuf == ' ') || (lBuf == '\t') || (lBuf == '\n') || (lBuf == '\v') || (lBuf == '\f') || (lBuf == '\r')) continue;
 		if(lBuf == '\0') break;
 		if((lBuf != '0') && (lBuf != '1')) {
 			throw Beagle_IOExceptionNodeM(*lChild, "bit string value is not 0 or 1!");
 		}
-		push_back((lBuf == '1') ? true : false);
+		push_back(lBuf == '1');
 	}
 	Beagle_StackTraceEndM();
 }
@@ -436,8 +438,9 @@ void BitStr::BitString::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*i
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));
-	std::ostringstream lOSS;
-	for(unsigned int i = 0; i < size(); i++) lOSS << ((*this)[i] ? '1' : '0');
-	ioStreamer.insertStringContent(lOSS.str());
+	std::string lBits(size(), '0');
+	for(unsigned int i = 0; i < size(); i++)
+		if((*this)[i]) lBits[i] = '1';
+	ioStreamer.insertStringContent(lBits);
 	Beagle_StackTraceEndM();
 }

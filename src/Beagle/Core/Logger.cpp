@@ -171,7 +171,8 @@ void Logger::logCurrentTime(unsigned int inLevel)
  *  \param ioSystem System whose register receives the parameters.
  *
  *  Registers `lg.console.level`, `lg.file.level`, `lg.file.name`,
- *  `lg.show.level`, `lg.show.file`, `lg.show.function` and `lg.show.time`, with
+ *  `lg.show.level`, `lg.show.file`, `lg.show.function`, `lg.show.time` and
+ *  `lg.flush.interval`, with
  *  the types and defaults of the table in the class description.
  */
 void Logger::registerParams(System& ioSystem)
@@ -221,6 +222,12 @@ void Logger::registerParams(System& ioSystem)
 	                                     "0",
 	                                     "Indicates whether message's time should be included in messages.");
 	mShowTime = castHandleT<Bool>(ioSystem.getRegister().insertEntry("lg.show.time", new Bool(false), lDescription));
+
+	lDescription = Register::Description("Log flush interval",
+	                                     "UInt",
+	                                     "100",
+	                                     "Shortest time in milliseconds between two flushes of a log device (console or file) after a message. Messages of level 1 (basic) or lower are always flushed, and so are the devices at the end of the logging and when an exception leaves the evolution. A message written less than this time after the last flush stays in the buffer until a later flush: a run killed without unwinding (SIGKILL, power loss) can lose those messages. 0 flushes after every message.");
+	mFlushInterval = castHandleT<UInt>(ioSystem.getRegister().insertEntry("lg.flush.interval", new UInt(100), lDescription));
 
 	Beagle_StackTraceEndM();
 }

@@ -55,6 +55,8 @@ std::string encodeName(const std::string& inName);
 
 std::string encodeInvalidTagNames(const std::string& inText);
 
+bool hasInvalidTagName(const std::string& inText);
+
 } // namespace detail
 } // namespace XML
 } // namespace Beagle
