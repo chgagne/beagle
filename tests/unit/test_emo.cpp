@@ -35,6 +35,7 @@
 #include "Beagle/Core.hpp"
 #include "Beagle/EC.hpp"
 #include "Beagle/EMO.hpp"
+#include "Beagle/BitStr.hpp"
 
 #include <algorithm>
 #include <cfloat>
@@ -799,52 +800,56 @@ TEST_CASE("NPGA2Op niche counts give the selections of Open BEAGLE 4.0.0 bit for
 	// the terms of the individuals selected since it was last needed. The
 	// winners, and so the niche counts that decide the ties, must equal those of
 	// the 4.0.0 operate(), which recomputes evalNicheCount() each time.
+	// 4.1.0 wave 6 (s8b): exact FitnessMultiObj and FitnessMultiObjMin demes take
+	// the contiguous path of operate(); both kinds are checked.
 	std::mt19937 lRandom(99);
-	for(unsigned int lTournSize : {2u, 4u, 7u}) {
-		for(float lRadius : {0.0f, 0.05f, 0.3f, 2.0f}) {
-			for(unsigned int lObjectives : {2u, 3u}) {
-				for(unsigned int lLevels : {0u, 4u}) {
-					CAPTURE(lTournSize);
-					CAPTURE(lRadius);
-					CAPTURE(lObjectives);
-					CAPTURE(lLevels);
-					Beagle::System::Handle lSystem = new Beagle::System;
-					lSystem->addPackage(new Beagle::EMO::PackageMultiObj);
-					NicheNPGA2Op lOp;
-					lOp.registerParams(*lSystem);
-					lOp.mNumberParticipants->getWrappedValue() = lTournSize;
-					lOp.mNicheRadius->getWrappedValue() = lRadius;
-					Beagle::Context lContext;
-					lContext.setSystemHandle(lSystem);
-					lContext.setDemeIndex(0);
+	for(FitnessKind lKind : {eMax, eMin})
+		for(unsigned int lTournSize : {2u, 4u, 7u}) {
+			for(float lRadius : {0.0f, 0.05f, 0.3f, 2.0f}) {
+				for(unsigned int lObjectives : {2u, 3u}) {
+					for(unsigned int lLevels : {0u, 4u}) {
+						CAPTURE(lTournSize);
+						CAPTURE(lRadius);
+						CAPTURE(lObjectives);
+						CAPTURE(lLevels);
+						CAPTURE(int(lKind));
+						Beagle::System::Handle lSystem = new Beagle::System;
+						lSystem->addPackage(new Beagle::EMO::PackageMultiObj);
+						NicheNPGA2Op lOp;
+						lOp.registerParams(*lSystem);
+						lOp.mNumberParticipants->getWrappedValue() = lTournSize;
+						lOp.mNicheRadius->getWrappedValue() = lRadius;
+						Beagle::Context lContext;
+						lContext.setSystemHandle(lSystem);
+						lContext.setDemeIndex(0);
 
-					Beagle::Individual::Bag                 lPool = randomPool(lRandom, 80, lObjectives, lLevels, eMax);
-					std::vector<Beagle::Individual::Handle> lOriginal;
-					for(unsigned int i = 0; i < lPool.size(); ++i) lOriginal.push_back(lPool[i]);
-					Beagle::Deme::Handle lNew = new Beagle::Deme;
-					Beagle::Deme::Handle lRef = new Beagle::Deme;
-					for(unsigned int i = 0; i < lPool.size(); ++i) {
-						lNew->push_back(lPool[i]);
-						lRef->push_back(lPool[i]);
-					}
-					lContext.setDemeHandle(lNew);
-					for(unsigned int lRound = 0; lRound < 3; ++lRound) {
-						lSystem->getRandomizer().seed(lRound + 1);
-						lOp.operate(*lNew, lContext);
-						const std::string lStateNew = lSystem->getRandomizer().getState();
-						lSystem->getRandomizer().seed(lRound + 1);
-						referenceNPGA2(lOp, *lRef, lContext);
-						CHECK(lSystem->getRandomizer().getState() == lStateNew);
-						CHECK(selectedIndices(*lNew, lOriginal) == selectedIndices(*lRef, lOriginal));
-						// Next round from the reference result, on both sides.
-						for(unsigned int i = 0; i < lRef->size(); ++i) (*lNew)[i] = (*lRef)[i];
-						lOriginal.clear();
-						for(unsigned int i = 0; i < lRef->size(); ++i) lOriginal.push_back((*lRef)[i]);
+						Beagle::Individual::Bag                 lPool = randomPool(lRandom, 80, lObjectives, lLevels, lKind);
+						std::vector<Beagle::Individual::Handle> lOriginal;
+						for(unsigned int i = 0; i < lPool.size(); ++i) lOriginal.push_back(lPool[i]);
+						Beagle::Deme::Handle lNew = new Beagle::Deme;
+						Beagle::Deme::Handle lRef = new Beagle::Deme;
+						for(unsigned int i = 0; i < lPool.size(); ++i) {
+							lNew->push_back(lPool[i]);
+							lRef->push_back(lPool[i]);
+						}
+						lContext.setDemeHandle(lNew);
+						for(unsigned int lRound = 0; lRound < 3; ++lRound) {
+							lSystem->getRandomizer().seed(lRound + 1);
+							lOp.operate(*lNew, lContext);
+							const std::string lStateNew = lSystem->getRandomizer().getState();
+							lSystem->getRandomizer().seed(lRound + 1);
+							referenceNPGA2(lOp, *lRef, lContext);
+							CHECK(lSystem->getRandomizer().getState() == lStateNew);
+							CHECK(selectedIndices(*lNew, lOriginal) == selectedIndices(*lRef, lOriginal));
+							// Next round from the reference result, on both sides.
+							for(unsigned int i = 0; i < lRef->size(); ++i) (*lNew)[i] = (*lRef)[i];
+							lOriginal.clear();
+							for(unsigned int i = 0; i < lRef->size(); ++i) lOriginal.push_back((*lRef)[i]);
+						}
 					}
 				}
 			}
 		}
-	}
 }
 
 TEST_CASE("NSGA2Op::sortFastND ends on a dominance cycle (NaN objectives) with the individuals left as the last front")
@@ -870,4 +875,190 @@ TEST_CASE("NSGA2Op::sortFastND ends on a dominance cycle (NaN objectives) with t
 	lOp.sortFastND(lFronts, 1, lCycle, lContext);
 	REQUIRE(lFronts.size() == 1);
 	CHECK(lFronts[0] == std::vector<unsigned int>{0, 1, 2});
+}
+
+namespace
+{
+
+// A FitnessMultiObjMin subclass: same dominance, but not the exact type, so
+// ParetoFrontHOF and NPGA2Op take their virtual paths for it.
+class SubMinFitness : public Beagle::EMO::FitnessMultiObjMin
+{
+public:
+	explicit SubMinFitness(const std::vector<double>& inValues) :
+		Beagle::EMO::FitnessMultiObjMin(inValues)
+	{ }
+};
+
+// Copy of ParetoFrontHOF::updateWithDeme() of Open BEAGLE 4.0.0 (virtual
+// isDominated() and isIdentical() on every entry), on a vector of handles.
+void referenceFrontUpdate(std::vector<Beagle::Individual::Handle>& ioFront, const Beagle::Individual::Handle& inIndividual)
+{
+	bool lIsDominated = false;
+	for(unsigned int j = 0; j < ioFront.size(); ++j) {
+		if(inIndividual->getFitness()->isDominated(*ioFront[j]->getFitness())) {
+			lIsDominated = true;
+			break;
+		} else if(ioFront[j]->getFitness()->isDominated(*inIndividual->getFitness())) {
+			ioFront.erase(ioFront.begin() + j);
+			--j;
+		}
+	}
+	if(lIsDominated) return;
+	for(unsigned int k = 0; k < ioFront.size(); ++k) {
+		if(inIndividual->isIdentical(*ioFront[k])) return;
+	}
+	ioFront.push_back(inIndividual);
+}
+
+// The objectives of each entry, in entry order.
+std::vector<std::vector<double>> frontValues(const Beagle::EMO::ParetoFrontHOF& inFront)
+{
+	std::vector<std::vector<double>> lValues;
+	for(unsigned int i = 0; i < inFront.size(); ++i) {
+		const Beagle::EMO::FitnessMultiObj& lFitness =
+			Beagle::castObjectT<const Beagle::EMO::FitnessMultiObj&>(*inFront[i].mIndividual->getFitness());
+		lValues.push_back(std::vector<double>(lFitness.begin(), lFitness.end()));
+	}
+	return lValues;
+}
+
+std::vector<std::vector<double>> frontValues(const std::vector<Beagle::Individual::Handle>& inFront)
+{
+	std::vector<std::vector<double>> lValues;
+	for(const Beagle::Individual::Handle& lIndividual : inFront) {
+		const Beagle::EMO::FitnessMultiObj& lFitness =
+			Beagle::castObjectT<const Beagle::EMO::FitnessMultiObj&>(*lIndividual->getFitness());
+		lValues.push_back(std::vector<double>(lFitness.begin(), lFitness.end()));
+	}
+	return lValues;
+}
+
+} // namespace
+
+TEST_CASE("ParetoFrontHOF keeps the front of Open BEAGLE 4.0.0 for FitnessMultiObj and FitnessMultiObjMin")
+{
+	// 4.1.0 wave 6 (s8b): exact FitnessMultiObj and FitnessMultiObjMin fitnesses
+	// take the inline path (contiguous objectives); the entries, and their order,
+	// must be those of the 4.0.0 algorithm. No shipped example uses
+	// FitnessMultiObjMin, so this is its coverage.
+	std::mt19937 lRandom(5);
+	for(FitnessKind lKind : {eMax, eMin}) {
+		for(unsigned int lObjectives : {2u, 3u}) {
+			for(unsigned int lLevels : {0u, 3u, 6u}) {
+				CAPTURE(int(lKind));
+				CAPTURE(lObjectives);
+				CAPTURE(lLevels);
+				Beagle::System::Handle lSystem = new Beagle::System;
+				lSystem->addPackage(new Beagle::EMO::PackageMultiObj);
+				Beagle::Context lContext;
+				lContext.setSystemHandle(lSystem);
+				Beagle::EMO::ParetoFrontHOF             lFront;
+				Beagle::EMO::ParetoFrontHOF             lSingle;
+				std::vector<Beagle::Individual::Handle> lReference;
+				for(unsigned int lRound = 0; lRound < 4; ++lRound) {
+					Beagle::Individual::Bag lPool = randomPool(lRandom, 60, lObjectives, lLevels, lKind);
+					Beagle::Deme::Handle    lDeme = new Beagle::Deme;
+					for(unsigned int i = 0; i < lPool.size(); ++i) lDeme->push_back(lPool[i]);
+					lContext.setDemeHandle(lDeme);
+					lFront.updateWithDeme(1, *lDeme, lContext);
+					for(unsigned int i = 0; i < lDeme->size(); ++i) {
+						lSingle.updateWithIndividual(1, *(*lDeme)[i], lContext);
+						referenceFrontUpdate(lReference, (*lDeme)[i]);
+					}
+					REQUIRE(frontValues(lFront) == frontValues(lReference));
+					REQUIRE(frontValues(lSingle) == frontValues(lReference));
+				}
+				if(lLevels == 0) CHECK(lReference.size() > 1);  // level pools often have one dominating point
+			}
+		}
+	}
+}
+
+TEST_CASE("ParetoFrontHOF sees an entry given a new individual between two updates")
+{
+	// The objective mirror is checked against the entries' individuals at each
+	// update: an entry given another individual (other objectives, or a fitness
+	// of another type) is taken as it is now. An individual modified in place
+	// breaks the rule of the class; Debug builds report it.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::EMO::PackageMultiObj);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	auto lMinIndividual = [](const std::vector<double>& inValues) {
+		Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+		lIndividual->setFitness(new Beagle::EMO::FitnessMultiObjMin(inValues));
+		return lIndividual;
+	};
+	auto lMinDeme = [&](const std::vector<std::vector<double>>& inValues) {
+		Beagle::Deme::Handle lDeme = new Beagle::Deme;
+		for(const std::vector<double>& lValues : inValues) lDeme->push_back(lMinIndividual(lValues));
+		return lDeme;
+	};
+	Beagle::EMO::ParetoFrontHOF lFront;
+	Beagle::Deme::Handle        lFirst = lMinDeme({{1.0, 4.0}, {4.0, 1.0}});
+	lContext.setDemeHandle(lFirst);
+	REQUIRE(lFront.updateWithDeme(1, *lFirst, lContext));
+	REQUIRE(lFront.size() == 2);
+
+	// Entry {1, 4} replaced by {9, 9}: {2, 5} now dominates it (minimized).
+	lFront[0].mIndividual = lMinIndividual({9.0, 9.0});
+	Beagle::Deme::Handle lSecond = lMinDeme({{2.0, 5.0}});
+	CHECK(lFront.updateWithDeme(1, *lSecond, lContext));
+	CHECK(frontValues(lFront) == std::vector<std::vector<double>>({{4.0, 1.0}, {2.0, 5.0}}));
+
+	// The same through updateWithIndividual.
+	lFront[1].mIndividual = lMinIndividual({7.0, 7.0});
+	CHECK(lFront.updateWithIndividual(1, *lMinIndividual({3.0, 6.0}), lContext));
+	CHECK(frontValues(lFront) == std::vector<std::vector<double>>({{4.0, 1.0}, {3.0, 6.0}}));
+
+	// An entry given a fitness subclass: the virtual path, same decisions.
+	Beagle::Individual::Handle lSub = new Beagle::Individual;
+	lSub->setFitness(new SubMinFitness({0.5, 0.5}));
+	lFront[0].mIndividual = lSub;
+	Beagle::Deme::Handle lFourth = lMinDeme({{1.0, 1.0}, {0.25, 8.0}});
+	CHECK(lFront.updateWithDeme(1, *lFourth, lContext));
+	CHECK(frontValues(lFront) == std::vector<std::vector<double>>({{0.5, 0.5}, {3.0, 6.0}, {0.25, 8.0}}));
+
+	// Cleared, then refilled: the mirror is rebuilt.
+	CHECK(lFront.updateWithDeme(0, *lFourth, lContext));
+	CHECK(lFront.size() == 0);
+	CHECK(lFront.updateWithDeme(1, *lFirst, lContext));
+	CHECK(frontValues(lFront) == std::vector<std::vector<double>>({{1.0, 4.0}, {4.0, 1.0}}));
+
+	// An update with a size of 0 releases the individuals the mirror holds.
+	Beagle::Individual::Handle lHeld = lFront[1].mIndividual;
+	CHECK(lHeld->getRefCounter() == 3);  // lHeld, the entry and the mirror
+	CHECK(lFront.updateWithDeme(0, *lFirst, lContext));
+	CHECK(lHeld->getRefCounter() == 1);
+	CHECK(lFront.updateWithDeme(1, *lFirst, lContext));
+
+#ifndef BEAGLE_NDEBUG
+	// Modified in place: reported in Debug builds.
+	Beagle::castObjectT<Beagle::EMO::FitnessMultiObjMin&>(*lFront[0].mIndividual->getFitness())[0] = 9.0;
+	CHECK_THROWS_AS(lFront.updateWithIndividual(1, *lMinIndividual({2.0, 5.0}), lContext), Beagle::RunTimeException);
+#endif
+}
+
+TEST_CASE("ParetoFrontHOF adds an individual identical in fitness but not in genotype")
+{
+	// The inline filter calls isIdentical() only for entries with equal
+	// objectives; an individual whose objectives equal an entry's but whose
+	// genotype differs is still added, and a true duplicate is not.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::BitStr::Package(1));
+	lSystem->addPackage(new Beagle::EMO::PackageMultiObj);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	auto lIndividual = [](double inA, double inB, bool inBit) {
+		Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+		lIndividual->setFitness(new Beagle::EMO::FitnessMultiObjMin(std::vector<double>({inA, inB})));
+		lIndividual->push_back(new Beagle::BitStr::BitString(1, inBit));
+		return lIndividual;
+	};
+	Beagle::EMO::ParetoFrontHOF lFront;
+	CHECK(lFront.updateWithIndividual(1, *lIndividual(1.0, 2.0, false), lContext));
+	CHECK(lFront.updateWithIndividual(1, *lIndividual(1.0, 2.0, true), lContext));
+	CHECK_FALSE(lFront.updateWithIndividual(1, *lIndividual(1.0, 2.0, true), lContext));
+	CHECK(lFront.size() == 2);
 }

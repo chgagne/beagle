@@ -257,44 +257,40 @@ namespace Beagle
 namespace EMO
 {
 
-//! Index of an individual in the front and its fitness; used by NSGA2Op::evalCrowdingDistance().
-typedef std::pair<unsigned int, Fitness::Handle> CrowdingPair;
+/*!
+ *  \brief Record sorted by NSGA2Op::evalCrowdingDistance(): the value of the
+ *    objective being sorted and the index of the individual in the front.
+ *
+ *  Before 4.1.0 the sort used (index, Beagle::Fitness::Handle) pairs and read
+ *  the objective through the handle at each comparison. The records give
+ *  std::sort the same comparison outcomes on the same input order, so the same
+ *  permutation, ties included: neither libc++ nor libstdc++ chooses its
+ *  algorithm from the element type when the comparator is not std::less
+ *  (libc++'s branchless sort is for arithmetic types only), and their
+ *  thresholds are constants. The seeded NSGA-II tests check it.
+ */
+struct CrowdingRecord
+{
+	double       mKey;    //!< Value of the objective sorted.
+	unsigned int mIndex;  //!< Index of the individual in the front.
+};
 
 /*!
- *  \brief Orders CrowdingPair values by increasing value of one objective.
- *
- *  Internal to NSGA2Op::evalCrowdingDistance(), which sorts the front by each
- *  objective in turn.
+ *  \brief Orders crowding records by increasing key (a function object, so that
+ *    std::sort inlines the comparison).
  */
-class IsLessCrowdingPairPredicate
+struct IsLessCrowdingRecord
 {
-public:
 	/*!
-	 *  \brief Constructs a predicate on one objective.
-	 *  \param inSortingObj Index of the objective compared, from 0.
+	 *  \brief Compares two records.
+	 *  \param inLeft Left record.
+	 *  \param inRight Right record.
+	 *  \return True if the key of \p inLeft is strictly less than that of \p inRight.
 	 */
-	IsLessCrowdingPairPredicate(unsigned int inSortingObj = 0) :
-		mSortingObj(inSortingObj)
-	{ }
-	//! Destructor.
-	~IsLessCrowdingPairPredicate()
-	{ }
-	/*!
-	 *  \brief Compares two pairs on the objective of the predicate.
-	 *  \param inLeftPair Left pair.
-	 *  \param inRightPair Right pair.
-	 *  \return True if the objective value of \p inLeftPair is strictly less than
-	 *    that of \p inRightPair.
-	 */
-	inline bool operator()(const CrowdingPair& inLeftPair, const CrowdingPair& inRightPair) const
+	bool operator()(const CrowdingRecord& inLeft, const CrowdingRecord& inRight) const
 	{
-		Beagle_StackTraceBeginM();
-		return inLeftPair.second->getObjective(mSortingObj) <
-			inRightPair.second->getObjective(mSortingObj);
-		Beagle_StackTraceEndM();
+		return inLeft.mKey < inRight.mKey;
 	}
-private:
-	unsigned int mSortingObj;  //!< Index of the objective compared.
 };
 
 /*!
@@ -511,39 +507,55 @@ void EMO::NSGA2Op::evalCrowdingDistance(NSGA2Op::Distances&    outDistances,
 	if(inIndividualPool.size() == 0) return;
 	outDistances.resize(inIndividualPool.size());
 	const unsigned int lNumberObjectives = inIndividualPool.back()->getFitness()->getNumberOfObjectives();
-	// Individuals with a NaN objective take no part (their distance is NaN).
-	std::vector<CrowdingPair> lCrowdingSet;
+	// Individuals with a NaN objective take no part (their distance is NaN). The
+	// objectives of the others are read once (one getObjective() call each, so
+	// any fitness type works) into lObjectives, a row of lNumberObjectives values
+	// per record; the records carry the key of the objective being sorted.
+	std::vector<double>         lObjectives;
+	std::vector<CrowdingRecord> lCrowdingSet;
+	lObjectives.reserve(std::size_t(inIndividualPool.size()) * lNumberObjectives);
 	lCrowdingSet.reserve(inIndividualPool.size());
 	for(unsigned int i = 0; i < inIndividualPool.size(); ++i) {
 		outDistances[i].first = 0.;
 		outDistances[i].second = i;
-		Fitness::Handle lFitness = inIndividualPool[i]->getFitness();
-		bool            lHasNaN = false;
+		const Fitness*    lFitness = inIndividualPool[i]->getFitnessPointer();
+		const std::size_t lStart = lObjectives.size();
+		bool              lHasNaN = false;
 		for(unsigned int j = 0; j < lNumberObjectives; ++j) {
-			if(std::isnan(lFitness->getObjective(j))) {
+			const double lObj = lFitness->getObjective(j);
+			if(std::isnan(lObj)) {
 				lHasNaN = true;
 				break;
 			}
+			lObjectives.push_back(lObj);
 		}
-		if(lHasNaN)
+		if(lHasNaN) {
+			lObjectives.resize(lStart);
 			outDistances[i].first = std::numeric_limits<double>::quiet_NaN();
-		else
-			lCrowdingSet.push_back(CrowdingPair(i, lFitness));
+		} else {
+			CrowdingRecord lRecord;
+			lRecord.mKey = 0.;
+			lRecord.mIndex = i;
+			lCrowdingSet.push_back(lRecord);
+		}
 	}
+	// Row of each record's objectives in lObjectives, by record position at the start.
+	std::vector<std::size_t> lRow(inIndividualPool.size(), 0);
+	for(std::size_t r = 0; r < lCrowdingSet.size(); ++r) lRow[lCrowdingSet[r].mIndex] = r * lNumberObjectives;
 	for(unsigned int j = 0; (j < lNumberObjectives) && (lCrowdingSet.empty() == false); ++j) {
-		std::sort(lCrowdingSet.begin(), lCrowdingSet.end(), IsLessCrowdingPairPredicate(j));
-		outDistances[lCrowdingSet.front().first].first = DBL_MAX;
-		outDistances[lCrowdingSet.back().first].first = DBL_MAX;
+		for(std::size_t r = 0; r < lCrowdingSet.size(); ++r)
+			lCrowdingSet[r].mKey = lObjectives[lRow[lCrowdingSet[r].mIndex] + j];
+		std::sort(lCrowdingSet.begin(), lCrowdingSet.end(), IsLessCrowdingRecord());
+		outDistances[lCrowdingSet.front().mIndex].first = DBL_MAX;
+		outDistances[lCrowdingSet.back().mIndex].first = DBL_MAX;
 		// Each objective's contribution is divided by its range on the front (Deb et
 		// al. 2002); an objective with a zero range contributes nothing.
-		const double lRange = lCrowdingSet.back().second->getObjective(j) -
-			lCrowdingSet.front().second->getObjective(j);
+		const double lRange = lCrowdingSet.back().mKey - lCrowdingSet.front().mKey;
 		if(lRange <= 0.0) continue;
 		for(unsigned int k = 1; k < (lCrowdingSet.size() - 1); ++k) {
-			if(outDistances[lCrowdingSet[k].first].first < DBL_MAX) {
-				const double lObjDiff = lCrowdingSet[k + 1].second->getObjective(j) -
-					lCrowdingSet[k - 1].second->getObjective(j);
-				outDistances[lCrowdingSet[k].first].first += (lObjDiff / lRange);
+			if(outDistances[lCrowdingSet[k].mIndex].first < DBL_MAX) {
+				const double lObjDiff = lCrowdingSet[k + 1].mKey - lCrowdingSet[k - 1].mKey;
+				outDistances[lCrowdingSet[k].mIndex].first += (lObjDiff / lRange);
 			}
 		}
 	}
@@ -757,7 +769,7 @@ void EMO::NSGA2Op::sortFastND(NSGA2Op::Fronts&          outParetoFronts,
 	const unsigned int lPoolSize = inIndividualPool.size();
 	// Fitnesses taken once, without a handle copy per pair.
 	std::vector<const Fitness*> lFitnesses(lPoolSize);
-	for(unsigned int i = 0; i < lPoolSize; ++i) lFitnesses[i] = inIndividualPool[i]->getFitness().getPointer();
+	for(unsigned int i = 0; i < lPoolSize; ++i) lFitnesses[i] = inIndividualPool[i]->getFitnessPointer();
 	std::vector<double> lObjectives;
 	unsigned int        lNbObjectives = 0;
 	const bool          lFastPath = copyObjectives(lObjectives, lNbObjectives, lFitnesses);

@@ -98,6 +98,118 @@ const unsigned int kFragmentOptions =
 } // namespace
 
 
+namespace
+{
+
+/*!
+ *  \brief Appends text escaped as pugixml 1.16 escapes it (text_output_escaped(), default flags).
+ *  \param ioOut String receiving the text.
+ *  \param inText NUL-terminated text, as pugixml stores it.
+ *  \param inAttribute True for an attribute value (ctx_special_attr), false for
+ *    character data (ctx_special_pcdata).
+ */
+void appendEscaped(std::string& ioOut, const char* inText, bool inAttribute)
+{
+	for(const char* lChar = inText; *lChar != '\0'; ++lChar) {
+		const unsigned char lC = (unsigned char)*lChar;
+		switch(lC) {
+			case '&': ioOut += "&amp;"; break;
+			case '<': ioOut += "&lt;"; break;
+			case '>':
+				if(inAttribute)
+					ioOut += '>';
+				else
+					ioOut += "&gt;";
+				break;
+			case '"':
+				if(inAttribute)
+					ioOut += "&quot;";
+				else
+					ioOut += '"';
+				break;
+			default:
+				if((lC < 32) && (inAttribute || ((lC != '\t') && (lC != '\r') && (lC != '\n')))) {
+					ioOut += '&';
+					ioOut += '#';
+					ioOut += char((lC / 10) + '0');
+					ioOut += char((lC % 10) + '0');
+					ioOut += ';';
+				} else
+					ioOut += char(lC);
+		}
+	}
+}
+
+/*!
+ *  \brief Appends the name and attributes of an element as pugixml prints them: `<name a="v"` (no closing bracket).
+ *  \param ioOut String receiving the text.
+ *  \param inNode Element whose attributes are written.
+ *  \param inName Name written for the element.
+ *
+ *  An attribute without a name is written `:anonymous`, as pugixml does.
+ */
+void appendStartTag(std::string& ioOut, const pugi::xml_node& inNode, const char* inName)
+{
+	ioOut += '<';
+	ioOut += (inName[0] != '\0') ? inName : ":anonymous";
+	for(pugi::xml_attribute lAttr = inNode.first_attribute(); lAttr; lAttr = lAttr.next_attribute()) {
+		ioOut += ' ';
+		const char* lName = lAttr.name();
+		ioOut += (lName[0] != '\0') ? lName : ":anonymous";
+		ioOut += "=\"";
+		appendEscaped(ioOut, lAttr.value(), true);
+		ioOut += '"';
+	}
+}
+
+/*!
+ *  \brief Prints in raw format an element whose children are all character data, as pugixml's format_raw does.
+ *  \param ioOut String receiving the text.
+ *  \param inNode Node to print.
+ *  \return False, with nothing appended, if the node is not an element whose
+ *    children (if any) are all character data (node_pcdata).
+ *
+ *  An element without children is written `<name/>`; otherwise
+ *  `<name a="v">text</name>`, the text escaped as character data. An element
+ *  without a name is written `:anonymous`. An element whose only child is one
+ *  empty character data node is written `<name/>` with pugixml 1.16 and later
+ *  (its node_output_empty()); older versions print `<name></name>`, so with
+ *  them that case is left to pugixml (false is returned), and the bytes are
+ *  those of the linked pugixml either way.
+ */
+bool appendRawSimpleElement(std::string& ioOut, const pugi::xml_node& inNode)
+{
+	if(inNode.type() != pugi::node_element) return false;
+	if(inNode.value()[0] != '\0') return false;  // Embedded character data (parse_embed_pcdata): left to pugixml.
+	unsigned int lChildren = 0;
+	bool         lEmptyText = false;
+	for(pugi::xml_node lChild = inNode.first_child(); lChild; lChild = lChild.next_sibling()) {
+		if(lChild.type() != pugi::node_pcdata) return false;
+		++lChildren;
+		lEmptyText = (lChild.value()[0] == '\0');
+	}
+#if PUGIXML_VERSION < 1160
+	if((lChildren == 1) && lEmptyText) return false;  // Printed by pugixml: <name></name> before 1.16.
+#endif
+	const char* lName = inNode.name();
+	if(lName[0] == '\0') lName = ":anonymous";
+	appendStartTag(ioOut, inNode, lName);
+	if((lChildren == 0) || ((lChildren == 1) && lEmptyText)) {
+		ioOut += "/>";
+		return true;
+	}
+	ioOut += '>';
+	for(pugi::xml_node lChild = inNode.first_child(); lChild; lChild = lChild.next_sibling()) {
+		appendEscaped(ioOut, lChild.value(), false);
+	}
+	ioOut += "</";
+	ioOut += lName;
+	ioOut += '>';
+	return true;
+}
+
+} // namespace
+
 /*!
  *  \brief State and printing code of a Beagle::XML::Streamer.
  *
@@ -116,6 +228,7 @@ struct Streamer::Impl
 	std::string   mIndent;    //!< One indentation step.
 	bool          mOneLine;   //!< Indentation width 0.
 	bool          mAutoFlush; //!< Flush the stream after insertHeader() and after each printing closeTag().
+	std::string   mLine;      //!< Scratch text of writeNode() and writeOpening(), reused so that writing a line allocates nothing once it has grown.
 
 	/*!
 	 *  \brief Constructs the state of a Streamer with no open element.
@@ -155,11 +268,22 @@ struct Streamer::Impl
 	 *
 	 *  An element is printed by pugixml with indentation, unless \p inOneLine is
 	 *  true or the output is on one line; other nodes are printed raw on one
-	 *  indented line.
+	 *  indented line. An element whose children are all character data (a leaf
+	 *  such as `<Avg>0.5</Avg>`, most of what Beagle writes) printed on one line
+	 *  is written directly (appendRawSimpleElement()), with the bytes pugixml
+	 *  would print.
 	 */
 	void writeNode(const pugi::xml_node& inNode, std::size_t inDepth, bool inOneLine)
 	{
 		if(mOneLine || inOneLine || (inNode.type() != pugi::node_element)) {
+			mLine.clear();
+			if(!mOneLine)
+				for(std::size_t i = 0; i < inDepth; ++i) mLine += mIndent;
+			if(appendRawSimpleElement(mLine, inNode)) {
+				if(!mOneLine) mLine += '\n';
+				mStream.write(mLine.data(), std::streamsize(mLine.size()));
+				return;
+			}
 			writeIndent(inDepth);
 			StreamWriter lWriter(mStream);
 			inNode.print(lWriter, "", pugi::format_raw, pugi::encoding_utf8);
@@ -178,24 +302,19 @@ struct Streamer::Impl
 	 *    the element about to close); the children before it are printed at
 	 *    depth \p inDepth + 1 and removed from the pending tree.
 	 *
-	 *  The tag is obtained by printing a childless copy of the element with
-	 *  pugixml, without the empty-element form, and cutting the closing tag.
+	 *  The tag is written directly (appendStartTag()), as pugixml prints the
+	 *  start of a childless copy of the element without the empty-element form:
+	 *  `<name a="v">`, the attribute values escaped as pugixml escapes them.
 	 */
 	void writeOpening(OpenElement& ioElement, std::size_t inDepth, const pugi::xml_node& inStop)
 	{
-		pugi::xml_document lCopy;
-		pugi::xml_node     lElement = lCopy.append_child(ioElement.mName.c_str());
-		for(pugi::xml_attribute lAttr = ioElement.mNode.first_attribute(); lAttr; lAttr = lAttr.next_attribute()) {
-			lElement.append_attribute(lAttr.name()).set_value(lAttr.value());
-		}
-		std::ostringstream lOSS;
-		StreamWriter       lWriter(lOSS);
-		lElement.print(lWriter, "", pugi::format_raw | pugi::format_no_empty_element_tags, pugi::encoding_utf8);
-		std::string lTag = lOSS.str();
-		lTag.erase(lTag.size() - (ioElement.mName.size() + 3));  // drop "</name>"
-		writeIndent(inDepth);
-		mStream << lTag;
-		writeNewline();
+		mLine.clear();
+		if(!mOneLine)
+			for(std::size_t i = 0; i < inDepth; ++i) mLine += mIndent;
+		appendStartTag(mLine, ioElement.mNode, ioElement.mName.c_str());
+		mLine += '>';
+		if(!mOneLine) mLine += '\n';
+		mStream.write(mLine.data(), std::streamsize(mLine.size()));
 		ioElement.mWritten = true;
 		pugi::xml_node lChild = ioElement.mNode.first_child();
 		while(lChild && (lChild != inStop)) {

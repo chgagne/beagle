@@ -184,6 +184,20 @@ public:
 	}
 
 	/*!
+	 *  \brief Returns the fitness of the individual without copying its handle.
+	 *  \return Fitness object, NULL if the individual was never evaluated.
+	 *
+	 *  getFitness() returns a copy of the handle, which updates the fitness's
+	 *  reference count twice (atomic operations). Loops that only read the
+	 *  fitness of many individuals use this instead (since 4.1.0). The pointer is
+	 *  valid while the individual keeps that fitness.
+	 */
+	inline const Fitness* getFitnessPointer() const
+	{
+		return mFitness.getPointer();
+	}
+
+	/*!
 	 *  \brief Returns a member of the individual by name.
 	 *  \param inName Name of the member, such as "HistoryID".
 	 *  \return Handle to the member, or NULL if the individual has no member of that name.

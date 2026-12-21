@@ -232,6 +232,16 @@ first two:
     ...
 ```
 
+Since 4.1.0, the log is not flushed after every message. A message of level
+1 (version, seed, start and end of the run, warnings, milestone written) is
+written out at once; any other message is written out by the first message
+logged at least `lg.flush.interval` milliseconds (default 100) after the last
+flush, or at the end of the run. The log is also
+flushed when an error stops the evolution. A run killed without a chance to
+clean up (SIGKILL, a crash, a power loss) can therefore lose the last
+messages, those logged within one interval after the last flush. Set
+`lg.flush.interval=0` to flush after every message, as 4.0 did.
+
 ## Milestones
 
 A milestone holds the state of a run, enough to restart it with
