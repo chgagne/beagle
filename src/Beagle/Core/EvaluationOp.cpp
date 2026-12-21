@@ -347,7 +347,10 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 		{
 			int mValue = 0;
 		};
-		const unsigned int lTeam = ParallelLoop::getImplicitTeamSize();
+		// At most one thread per prepared context (and randomizer): a program that
+		// raised omp_set_num_threads() above ec.omp.threads after init() indexed
+		// past them (4.1.0).
+		const unsigned int lTeam = std::min(ParallelLoop::getImplicitTeamSize(), lOpenMP->getMaxNumThreads());
 		int                lSingle = 0;
 		std::vector<Count> lCounts((lTeam > 1) ? lTeam : 0);
 		lOpenMP->runStatic(mEvaluationLoop, lSize, lTeam, [&](int k, unsigned int t) {

@@ -33,6 +33,8 @@
  *  \author Marc Parizeau
  */
 
+#include <algorithm>
+
 #include "Beagle/EC.hpp"
 
 #include <exception>
@@ -236,9 +238,11 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 #if defined(BEAGLE_USE_OMP_R)
 	// One contiguous block per thread, run by a team of threads or block after
 	// block in this thread (Beagle::ParallelLoop), with the team of the 4.0.0
-	// `parallel for` (omp_get_max_threads(), which ec.omp.threads sets).
+	// `parallel for` (omp_get_max_threads(), which ec.omp.threads sets), at most
+	// one thread per prepared context (and randomizer), even if the program raised
+	// omp_set_num_threads() above ec.omp.threads after init() (4.1.0).
 	lOpenMP->runStatic(mMutationLoop, lSize,
-	                   lParallel ? ParallelLoop::getImplicitTeamSize() : 1u, lMutate);
+	                   lParallel ? std::min(ParallelLoop::getImplicitTeamSize(), lOpenMP->getMaxNumThreads()) : 1u, lMutate);
 #else
 #pragma omp parallel for schedule(dynamic) if(lParallel)
 	for(int i = 0; i < lSize; ++i) lMutate(i, ThreadIndex::current());

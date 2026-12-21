@@ -313,7 +313,9 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 	// by a team of threads or block after block in this thread
 	// (Beagle::ParallelLoop), with the team of the 4.0.0 `parallel for`
 	// (omp_get_max_threads(), which ec.omp.threads sets).
-	lOpenMP->runStatic(mMatingLoop, lNbrPairs, ParallelLoop::getImplicitTeamSize(), lMatePair);
+	// At most one thread per prepared pair of contexts (and randomizer), even if the
+	// program raised omp_set_num_threads() above ec.omp.threads after init() (4.1.0).
+	lOpenMP->runStatic(mMatingLoop, lNbrPairs, std::min(ParallelLoop::getImplicitTeamSize(), lOpenMP->getMaxNumThreads()), lMatePair);
 #else
 #pragma omp parallel for schedule(dynamic)
 	for(int lPair = 0; lPair < lNbrPairs; ++lPair) lMatePair(lPair, ThreadIndex::current());

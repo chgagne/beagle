@@ -331,4 +331,61 @@ TEST_CASE("A serial evaluation loop uses randomizer t and context t in block t")
 	}
 	CHECK(lDraws["always"] == lDraws["never"]);
 }
+
+TEST_CASE("The loops use at most ec.omp.threads threads when omp_set_num_threads() was raised after init()")
+{
+	// Contexts and randomizers are prepared for ec.omp.threads (4) threads; a
+	// program that sets a larger runtime count afterwards made the 4.0.0 loops
+	// index past them. The team is now clamped, and the split is that of 4 threads.
+	const int              lSavedThreads = omp_get_max_threads();
+	Beagle::System::Handle lSystem = makeSystem({"-OBec.omp.threads=4", "-OBec.rand.seed=5"});
+	omp_set_num_threads(8);
+	struct IndexEvalOp : public Beagle::EvaluationOp
+	{
+		IndexEvalOp() :
+			Beagle::EvaluationOp("IndexEvalOp")
+		{ }
+		Beagle::Fitness::Handle evaluate(Beagle::Individual&, Beagle::Context& ioContext) override
+		{
+			mIndices[ioContext.getIndividualIndex()] = ioContext.getThreadIndex();
+			ioContext.getSystem().getRandomizer().rollUniform();
+			return new Beagle::EC::FitnessSimple(1.0);
+		}
+		std::vector<unsigned int> mIndices = std::vector<unsigned int>(10, 99);
+	};
+	struct IndexMutationOp : public Beagle::EC::MutationOp
+	{
+		IndexMutationOp() :
+			Beagle::EC::MutationOp("test.mut.prob", "IndexMutationOp")
+		{ }
+		bool mutate(Beagle::Individual&, Beagle::Context& ioContext) override
+		{
+			mIndices[ioContext.getIndividualIndex()] = ioContext.getThreadIndex();
+			return false;
+		}
+		std::vector<unsigned int> mIndices = std::vector<unsigned int>(10, 99);
+	};
+	Beagle::Deme::Handle lDeme = new Beagle::Deme;
+	for(unsigned int i = 0; i < 10; ++i) lDeme->push_back(new Beagle::Individual);
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	lVivarium->push_back(lDeme);
+	Beagle::Context::Handle lContext = new Beagle::Context;
+	lContext->setSystemHandle(lSystem);
+	lContext->setVivariumHandle(lVivarium);
+	lContext->setDemeHandle(lDeme);
+	lContext->setGeneration(1);
+	IndexEvalOp lEval;
+	lEval.registerParams(*lSystem);
+	lEval.init(*lSystem);
+	lEval.operate(*lDeme, *lContext);
+	IndexMutationOp lMutation;
+	lMutation.registerParams(*lSystem);
+	Beagle::Object::Handle lProba = lSystem->getRegister()["test.mut.prob"];
+	Beagle::castHandleT<Beagle::Double>(lProba)->getWrappedValue() = 1.0;
+	lMutation.operate(*lDeme, *lContext);
+	omp_set_num_threads(lSavedThreads);
+	const std::vector<unsigned int> lExpected = {0, 0, 0, 1, 1, 1, 2, 2, 3, 3};
+	CHECK(lEval.mIndices == lExpected);
+	CHECK(lMutation.mIndices == lExpected);
+}
 #endif // BEAGLE_USE_OMP_R
