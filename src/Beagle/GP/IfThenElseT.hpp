@@ -40,7 +40,13 @@
 #ifndef Beagle_GP_IfThenElseT_hpp
 #define Beagle_GP_IfThenElseT_hpp
 
+#include <cstdint>
+#include <functional>
+#include <type_traits>
+
 #include "Beagle/GP/Primitive.hpp"
+#include "Beagle/GP/BatchT.hpp"
+#include "Beagle/GP/BitBatchT.hpp"
 
 #ifdef BEAGLE_HAVE_RTTI
 #include <typeinfo>
@@ -84,6 +90,21 @@ namespace GP
  *  (Beagle::Int) and `IFTEB` (Beagle::Bool, compared with `operator<` of the
  *  wrapper). The default deparse() of Beagle::GP::Primitive writes it as
  *  `IFTE(a,b,c,d)`.
+ *
+ *  \par Batches
+ *  Since 4.1.0, \p ProcessedType may be a Beagle::GP::BatchT or a
+ *  Beagle::GP::BitBatchT. Different lanes may take different branches, so a
+ *  batch execution evaluates **all four** children, in order, and sets each lane
+ *  to the lane of the third child where the condition holds on the lanes of the
+ *  first two, and to the lane of the fourth child elsewhere. Every node of both
+ *  branches is executed and counted (see the group BatchGP, Execution limits),
+ *  and the side effects of both branches happen, so only primitives without
+ *  side effects belong in a batch tree. The condition is applied to the
+ *  elements: the default `std::less<ProcessedType>` becomes `std::less` of the
+ *  element type (\f$a < b\f$ on each lane; on Boolean lanes, \f$\lnot a \land
+ *  b\f$, computed on whole words), and another \p ConditionType must accept two
+ *  elements (two `double` for a Beagle::GP::BatchDouble, two `bool` for a
+ *  Beagle::GP::BitBatchT, which it then tests lane by lane).
  *
  *  \sa Beagle::GP::Primitive
  */
@@ -168,13 +189,14 @@ Beagle::GP::IfThenElseT<ProcessedType, ConditionType>::getReturnType(Beagle::GP:
 
 
 /*!
- *  \brief Evaluates the condition on the first two children, then only the chosen branch.
+ *  \brief Evaluates the condition on the first two children, then only the chosen
+ *    branch; for a batch, all four children and a selection lane by lane.
  *  \param outResult Receives the value of the third or fourth child; it must be a
  *    \p ProcessedType. It also holds the first child's value while the
  *    condition is tested.
  *  \param ioContext Context of the interpretation, set to this node.
  *
- *  See the class description.
+ *  See the class description, and its Batches section for a batch type.
  */
 template <class ProcessedType, class ConditionType>
 void Beagle::GP::IfThenElseT<ProcessedType, ConditionType>::execute(Beagle::GP::Datum&   outResult,
@@ -183,13 +205,41 @@ void Beagle::GP::IfThenElseT<ProcessedType, ConditionType>::execute(Beagle::GP::
 	Beagle_StackTraceBeginM();
 	ProcessedType& lResult = castObjectT<ProcessedType&>(outResult);
 	ProcessedType  lArg2;
-	ConditionType  lCondition;
-	get1stArgument(lResult, ioContext);
-	get2ndArgument(lArg2, ioContext);
-	if(lCondition(lResult, lArg2))
-		getArgument(2, lResult, ioContext);
-	else
-		getArgument(3, lResult, ioContext);
+	if constexpr(BatchTraits<ProcessedType>::IsBatch) {
+		typedef typename BatchTraits<ProcessedType>::Value Value;
+		// The default predicate on the batch type becomes the same predicate on the elements.
+		typedef typename std::conditional<std::is_same<ConditionType, std::less<ProcessedType>>::value,
+		                                  std::less<Value>, ConditionType>::type ElementCondition;
+		ProcessedType                                                            lThen;
+		ProcessedType                                                            lElse;
+		ElementCondition                                                         lCondition;
+		get1stArgument(lResult, ioContext);
+		get2ndArgument(lArg2, ioContext);
+		get3rdArgument(lThen, ioContext);
+		getArgument(3, lElse, ioContext);
+		if constexpr(BatchTraits<ProcessedType>::IsBitBatch) {
+			if constexpr(std::is_same<ElementCondition, std::less<bool>>::value) {
+				for(unsigned int k = 0; k < ProcessedType::Words; ++k) {
+					const std::uint64_t lMask = (~lResult.word(k)) & lArg2.word(k);
+					lResult.word(k) = (lMask & lThen.word(k)) | ((~lMask) & lElse.word(k));
+				}
+			} else {
+				for(unsigned int k = 0; k < ProcessedType::Width; ++k)
+					lResult.set(k, lCondition(lResult.get(k), lArg2.get(k)) ? lThen.get(k) : lElse.get(k));
+			}
+		} else {
+			for(unsigned int k = 0; k < ProcessedType::Width; ++k)
+				lResult[k] = lCondition(lResult[k], lArg2[k]) ? lThen[k] : lElse[k];
+		}
+	} else {
+		ConditionType lCondition;
+		get1stArgument(lResult, ioContext);
+		get2ndArgument(lArg2, ioContext);
+		if(lCondition(lResult, lArg2))
+			getArgument(2, lResult, ioContext);
+		else
+			getArgument(3, lResult, ioContext);
+	}
 	Beagle_StackTraceEndM();
 }
 

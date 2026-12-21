@@ -52,6 +52,16 @@ Stopping criteria
   beagle.conf), or an individual answers all the 2048 fitness cases correctly
   (fitness 1, 'ec.term.maxfitness').
 
+Batch evaluation: multiplexer-batch
+===================================
+
+  The same directory builds the binary 'multiplexer-batch' (Open BEAGLE 4.1.0
+  and later): the same problem, primitives and beagle.conf, but each program
+  runs once on the 2048 cases, packed 64 per word (GP::BitBatch), instead of
+  once per case. It draws the same programs and gives exactly the same
+  fitness. Its sources are IfBitBatch.*, MultiplexerBatchEvalOp.* and
+  MultiplexerBatchMain.cpp; see "Batch evaluation" in docs/modules/gp.md.
+
 Reference
 =========
 

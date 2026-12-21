@@ -86,6 +86,11 @@
  *  Beagle::EC::AlgoSequential, with the constrained GP operators (the concepts set
  *  by the STGP package, added last).
  *
+ *  \par Batch evaluation: symbreg-batch
+ *  The program symbreg-batch (\ref SymbRegBatch) is the same example on
+ *  Beagle::GP::BatchDouble values: each tree runs once per chunk of 32 samples
+ *  instead of once per sample. It takes every configuration file below.
+ *
  *  \par Configuration files
  *  | File | Algorithm |
  *  |---|---|

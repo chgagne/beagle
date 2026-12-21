@@ -53,6 +53,7 @@
 #include "Beagle/GP/PrimitiveInline.hpp"
 #include "Beagle/GP/Context.hpp"
 #include "Beagle/GP/Datum.hpp"
+#include "Beagle/GP/BatchT.hpp"
 
 #ifdef BEAGLE_HAVE_RTTI
 #include <typeinfo>
@@ -88,6 +89,9 @@ namespace GP
  *  denominator of exactly 0 gives 1, and the division truncates. With RTTI, both
  *  arguments and the value are of type \p T. deparse() writes `(a/b)`, without
  *  the protection.
+ *
+ *  Since 4.1.0, \p T may also be a Beagle::GP::BatchT: the rule is applied to
+ *  each lane (see execute()).
  *
  *  The primitive super set predefines `DIV` on Double values only.
  *
@@ -129,6 +133,38 @@ public:
  */
 typedef DivideT<Double>
 	Divide;
+
+
+/*!
+ *  \brief Protected division of one value, the rule of Beagle::GP::DivideT.
+ *  \tparam V Type of the values (Beagle::Double for GP::Divide, double for a lane of
+ *    a Beagle::GP::BatchDouble).
+ *  \param ioNumerator Numerator; receives the quotient, or \p inOne.
+ *  \param inDenominator Denominator.
+ *  \param inLowerBound Lower bound of the protected interval (-0.001 in \p V).
+ *  \param inUpperBound Upper bound of the protected interval (0.001 in \p V).
+ *  \param inZero Zero in \p V.
+ *  \param inOne One in \p V.
+ *  \ingroup MathPrimit
+ *
+ *  Sets \p ioNumerator to \p inOne if \p inDenominator is strictly between the
+ *  bounds or equal to zero, and divides it by \p inDenominator otherwise. The
+ *  scalar and the batch forms of Beagle::GP::DivideT both call it, so they share
+ *  the guard. Since 4.1.0.
+ */
+template <class V>
+inline void protectedDivide(V&       ioNumerator,
+                            const V& inDenominator,
+                            const V& inLowerBound,
+                            const V& inUpperBound,
+                            const V& inZero,
+                            const V& inOne)
+{
+	if(((inDenominator < inUpperBound) && (inLowerBound < inDenominator)) || (inDenominator == inZero))
+		ioNumerator = inOne;
+	else
+		ioNumerator /= inDenominator;
+}
 
 }
 }
@@ -201,6 +237,11 @@ const std::type_info* Beagle::GP::DivideT<T>::getReturnType(Beagle::GP::Context&
  *    description).
  *  \param outResult Receives the quotient, or 1; it must be a \p T.
  *  \param ioContext Context of the interpretation, set to this node.
+ *
+ *  Both children are evaluated, then protectedDivide() applies the rule. For a
+ *  Beagle::GP::BatchT (since 4.1.0), it applies it to each lane, with the bounds
+ *  computed in the element type, so each lane gets the value DivideT on the
+ *  scalar type computes for that case.
  */
 template <class T>
 void Beagle::GP::DivideT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)
@@ -210,27 +251,35 @@ void Beagle::GP::DivideT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::C
 	T  lArg2;
 	get1stArgument(lResult, ioContext);
 	get2ndArgument(lArg2, ioContext);
-	// The bounds +/-0.001 are computed with operator/=, so that an integer T has no
-	// conversion of 0.001 to 0; they are then 0, and the test on zero keeps the
-	// division protected. The constants are built once, at the first execution
-	// (thread-safe initialization of function-local statics), with the same
-	// values and operations as when they were built at each execution.
-	static const T lUpperBound = []() {
-		T lBound(1.0);
-		lBound /= T(1000.0);
-		return lBound;
-	}();
-	static const T lLowerBound = []() {
-		T lBound(-1.0);
-		lBound /= T(1000.0);
-		return lBound;
-	}();
-	static const T lZero(0.0);
-	static const T lOne(1.0);
-	if(((lArg2 < lUpperBound) && (lLowerBound < lArg2)) || (lArg2 == lZero))
-		lResult = lOne;
-	else
-		lResult /= lArg2;
+	if constexpr(BatchTraits<T>::IsBatch) {
+		static_assert(!BatchTraits<T>::IsBitBatch, "GP::DivideT does not apply to Boolean batches");
+		typedef typename BatchTraits<T>::Value V;
+		const V                                lUpperBound = V(1.0) / V(1000.0);
+		const V                                lLowerBound = V(-1.0) / V(1000.0);
+		const V                                lZero(0.0);
+		const V                                lOne(1.0);
+		for(unsigned int k = 0; k < BatchTraits<T>::Width; ++k)
+			protectedDivide(lResult[k], lArg2[k], lLowerBound, lUpperBound, lZero, lOne);
+	} else {
+		// The bounds +/-0.001 are computed with operator/=, so that an integer T has no
+		// conversion of 0.001 to 0; they are then 0, and the test on zero keeps the
+		// division protected. The constants are built once, at the first execution
+		// (thread-safe initialization of function-local statics), with the same
+		// values and operations as when they were built at each execution.
+		static const T lUpperBound = []() {
+			T lBound(1.0);
+			lBound /= T(1000.0);
+			return lBound;
+		}();
+		static const T lLowerBound = []() {
+			T lBound(-1.0);
+			lBound /= T(1000.0);
+			return lBound;
+		}();
+		static const T lZero(0.0);
+		static const T lOne(1.0);
+		protectedDivide(lResult, lArg2, lLowerBound, lUpperBound, lZero, lOne);
+	}
 	Beagle_StackTraceEndM();
 }
 

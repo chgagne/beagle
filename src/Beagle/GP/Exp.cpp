@@ -91,15 +91,15 @@ const std::type_info* GP::Exp::getReturnType(GP::Context&) const
  *  \param ioContext Context of the interpretation, set to this node.
  *
  *  See the class description for the protection.
+ *
+ *  Applies Beagle::GP::ExpFunction, the function that Beagle::GP::ExpT applies to
+ *  each lane of a batch (since 4.1.0).
  */
 void GP::Exp::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Double& lResult = castObjectT<Double&>(outResult);
 	get1stArgument(lResult, ioContext);
-	if(lResult < 80.)
-		lResult = std::exp(lResult);
-	else
-		lResult = 1.;
+	lResult = GP::ExpFunction::apply(lResult.getWrappedValue());
 	Beagle_StackTraceEndM();
 }

@@ -52,6 +52,7 @@
 #include "Beagle/GP/PrimitiveInline.hpp"
 #include "Beagle/GP/Context.hpp"
 #include "Beagle/GP/Datum.hpp"
+#include "Beagle/GP/BatchT.hpp"
 
 #ifdef BEAGLE_HAVE_RTTI
 #include <typeinfo>
@@ -69,7 +70,8 @@ namespace GP
  *  \brief Absolute value of one value: \f$|a|\f$.
  *  \tparam T Type of the value, a default-constructible Beagle::Object for which a
  *    function `Beagle::absolute(const T&)` exists (Beagle::Double, Beagle::Float,
- *    Beagle::Int, Beagle::Long, Beagle::Short).
+ *    Beagle::Int, Beagle::Long, Beagle::Short, and since 4.1.0 a
+ *    Beagle::GP::BatchT, whose overload takes the absolute value of each lane).
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup MathPrimit

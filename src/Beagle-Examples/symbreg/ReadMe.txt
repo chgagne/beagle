@@ -59,6 +59,17 @@ Stopping criteria
   When the evolution reaches the maximum number of generations, or when an
   individual fits the sample exactly (fitness 1).
 
+Batch evaluation: symbreg-batch
+===============================
+
+  The same directory builds the binary 'symbreg-batch' (Open BEAGLE 4.1.0 and
+  later): the same problem, primitive names and configuration files, but each
+  tree runs once per chunk of 32 samples (GP::BatchDouble) instead of once
+  per sample. It draws the same trees; its fitness equals symbreg's up to the
+  last bits of the error sum, so long runs can drift apart. Its sources are
+  SymbRegBatchEvalOp.* and SymbRegBatchMain.cpp; see "Batch evaluation" in
+  docs/modules/gp.md.
+
 Reference
 =========
 
