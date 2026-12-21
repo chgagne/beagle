@@ -169,10 +169,13 @@ void appendStartTag(std::string& ioOut, const pugi::xml_node& inNode, const char
  *  \return False, with nothing appended, if the node is not an element whose
  *    children (if any) are all character data (node_pcdata).
  *
- *  An element without children, or with one empty character data child, is
- *  written `<name/>` (pugixml's node_output_empty()); otherwise
+ *  An element without children is written `<name/>`; otherwise
  *  `<name a="v">text</name>`, the text escaped as character data. An element
- *  without a name is written `:anonymous`.
+ *  without a name is written `:anonymous`. An element whose only child is one
+ *  empty character data node is written `<name/>` with pugixml 1.16 and later
+ *  (its node_output_empty()); older versions print `<name></name>`, so with
+ *  them that case is left to pugixml (false is returned), and the bytes are
+ *  those of the linked pugixml either way.
  */
 bool appendRawSimpleElement(std::string& ioOut, const pugi::xml_node& inNode)
 {
@@ -185,6 +188,9 @@ bool appendRawSimpleElement(std::string& ioOut, const pugi::xml_node& inNode)
 		++lChildren;
 		lEmptyText = (lChild.value()[0] == '\0');
 	}
+#if PUGIXML_VERSION < 1160
+	if((lChildren == 1) && lEmptyText) return false;  // Printed by pugixml: <name></name> before 1.16.
+#endif
 	const char* lName = inNode.name();
 	if(lName[0] == '\0') lName = ":anonymous";
 	appendStartTag(ioOut, inNode, lName);
