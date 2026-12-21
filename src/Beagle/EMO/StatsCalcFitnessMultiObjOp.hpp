@@ -98,9 +98,11 @@ namespace EMO
  *
  *  \par Threading
  *  With OpenMP (`BEAGLE_OMP_MODE` STATIC or DYNAMIC) the loop over the
- *  individuals of the deme is shared between threads in fixed blocks (static
- *  schedule); each thread sums its block and the partial sums are added in
- *  thread order after the loop. The statistics are thus the same in every run
+ *  individuals of the deme is split in the fixed blocks a static schedule would
+ *  give the threads (omp_get_max_threads() of them,
+ *  Beagle::ParallelLoop::getStaticBlock()); the calling thread sums the blocks
+ *  one after the other (since 4.1.0, without a parallel region) and adds the
+ *  partial sums in block order. The statistics are thus the same in every run
  *  with the same number of threads, but may differ in their last digits from a
  *  run with another number of threads or without OpenMP.
  *
