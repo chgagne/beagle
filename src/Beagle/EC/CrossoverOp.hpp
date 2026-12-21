@@ -106,7 +106,9 @@ namespace EC
  *  thread mates one contiguous block of \f$\lfloor P/T \rfloor\f$ or
  *  \f$\lceil P/T \rceil\f$ pairs, \e P the number of pairs and \e T the
  *  number of threads, so that the work is shared evenly and the result is
- *  reproducible for a given seed and thread count.
+ *  reproducible for a given seed and thread count; the blocks may run one
+ *  after the other in the calling thread, with the same results
+ *  (Beagle::ParallelLoop, `ec.omp.serial`).
  *  A replacement strategy that breeds in parallel
  *  (Beagle::ReplacementStrategyOp::breedOffspring()) calls breed() from several
  *  threads at once, each with its own context and randomizer, which
@@ -168,6 +170,8 @@ protected:
 
 	Beagle::Double::Handle mMatingProba;      //!< Mating probability, from the register.
 	std::string            mMatingProbaName;  //!< Register key of the mating probability.
+	//! Measurements of the mating loop of operate() (STATIC mode; see Beagle::ParallelLoop).
+	Beagle::ParallelLoop::Site mMatingLoop;
 };
 
 }

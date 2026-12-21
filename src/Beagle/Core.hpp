@@ -195,6 +195,7 @@
 #include "Beagle/Core/DataSetRegression.hpp"
 #include "Beagle/Core/RouletteT.hpp"
 #include "Beagle/Core/PerThreadT.hpp"
+#include "Beagle/Core/ParallelLoop.hpp"
 #include "Beagle/Core/History.hpp"
 #include "Beagle/Core/HistoryEntry.hpp"
 #include "Beagle/Core/HistoryID.hpp"

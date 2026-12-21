@@ -251,14 +251,14 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 		// depend on the thread schedule.
 		std::exception_ptr lException;
 		int                lExceptionThread = lNumThreads;
-#pragma omp parallel shared(lIndices, lContexts, lNumThreads)
-		{
+		// Thread t makes its share of the selections with its context and randomizer.
+		const auto lSelectShare = [&](unsigned int t) {
 			try {
 				std::vector<unsigned int> lIndicesVector(lSize, 0);
 				unsigned int              lNbIndividual = lNbIndividualInt;
-				if(lOpenMP->getThreadNum() < lNbIndividualFrac)
+				if(t < lNbIndividualFrac)
 					++lNbIndividual;
-				selectManyIndividuals(lNbIndividual, ioDeme, *lContexts[lOpenMP->getThreadNum()], lIndicesVector);
+				selectManyIndividuals(lNbIndividual, ioDeme, *lContexts[t], lIndicesVector);
 
 #pragma omp critical(Beagle_SelectionOp_Reduce_Indices)
 				{
@@ -268,13 +268,23 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 			} catch(...) {
 #pragma omp critical(Beagle_SelectionOp_Exception)
 				{
-					if((int)lOpenMP->getThreadNum() < lExceptionThread) {
+					if((int)t < lExceptionThread) {
 						lException = std::current_exception();
-						lExceptionThread = lOpenMP->getThreadNum();
+						lExceptionThread = (int)t;
 					}
 				}
 			}
-		}
+		};
+#if defined(BEAGLE_USE_OMP_R)
+		// One share per thread (a loop of lNumThreads iterations over lNumThreads
+		// threads), run by a team of threads or one after the other in this thread
+		// (Beagle::ParallelLoop).
+		lOpenMP->runStatic(mSelectionLoop, lNumThreads, (unsigned int)lNumThreads,
+		                   [&](int, unsigned int t) { lSelectShare(t); });
+#else
+#pragma omp parallel shared(lIndices, lContexts, lNumThreads)
+		lSelectShare(ThreadIndex::current());
+#endif
 		if(lException) std::rethrow_exception(lException);
 	}
 

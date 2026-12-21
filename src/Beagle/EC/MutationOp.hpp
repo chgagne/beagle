@@ -101,7 +101,9 @@ namespace EC
  *  and its own randomizer: with STATIC, in one contiguous block per thread, of
  *  \f$\lfloor N/T \rfloor\f$ or \f$\lceil N/T \rceil\f$ individuals (\e N
  *  individuals, \e T threads), so that a run is reproducible for a given seed and
- *  thread count; with DYNAMIC, dynamically, in an order that is not reproducible.
+ *  thread count (the blocks may run one after the other in the calling thread,
+ *  with the same results: Beagle::ParallelLoop, `ec.omp.serial`); with DYNAMIC,
+ *  dynamically, in an order that is not reproducible.
  *  mutate() is then called concurrently on the same operator, on different
  *  individuals, and must not modify shared state without synchronization. The
  *  history trace runs in the critical section `Beagle_History`. An operator whose
@@ -184,6 +186,8 @@ protected:
 
 	Beagle::Double::Handle mMutationProba;   //!< Individual mutation probability.
 	std::string            mMutationPbName;  //!< Mutation probability parameter name.
+	//! Measurements of the mutation loop of operate() (STATIC mode; see Beagle::ParallelLoop).
+	Beagle::ParallelLoop::Site mMutationLoop;
 };
 
 }

@@ -68,10 +68,14 @@
 namespace
 {
 
+// The library's thread number of the caller (4.1.0: Beagle::ThreadIndex). In
+// STATIC mode a loop may run its blocks one after the other on one OS thread
+// (Beagle::ParallelLoop, ec.omp.serial); block t still reports thread t there,
+// and the property checked is that the work is shared among the thread indices.
 int threadNum()
 {
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-	return omp_get_thread_num();
+	return int(Beagle::ThreadIndex::current());
 #else
 	return 0;
 #endif

@@ -237,7 +237,30 @@ endif()
 #                         vivarium, statistics included, and the randomizer state; re-record it with
 #                         an OMP NONE build, see the header of check_omp_seeding.cmake)
 #   omp_zero_threads_onemax  ec.omp.threads=0 stops with a message (it divided by zero)
+#   omp_serial_<case>     ec.omp.serial=always and ec.omp.serial=never end with the same
+#                         vivarium and randomizers (4 threads; maxfct and knapsack NSGA-II
+#                         breed in parallel, tsp runs selection, crossover, mutation and
+#                         evaluation as operate() loops, spambase is GP)
 if("${_beagle_omp_mode}" STREQUAL "STATIC")
+  foreach(_case "maxfct|maxfct|-OBec.rand.seed=7|-OBec.term.maxgen=10"
+                "tsp|tsp|-OBec.rand.seed=7|-OBec.term.maxgen=10"
+                "knapsack_nsga2|knapsack|-OBconf=knapsack-nsga2.conf|-OBec.rand.seed=7|-OBec.term.maxgen=10"
+                "spambase|spambase|-OBec.rand.seed=7|-OBec.term.maxgen=5")
+    string(REPLACE "|" ";" _fields "${_case}")
+    list(GET _fields 0 _name)
+    list(GET _fields 1 _example)
+    list(REMOVE_AT _fields 0 1)
+    string(REPLACE ";" "|" _args "${_fields}")
+    if(TARGET ${_example})
+      add_test(NAME omp_serial_${_name}
+        COMMAND ${CMAKE_COMMAND} -DMODE=serial "-DPROGRAM=$<TARGET_FILE:${_example}>"
+                -DPREFIX=omp_serial_${_name} "-DPROGRAM_ARGS=${_args}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/check_omp_seeding.cmake"
+        WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/${_example}")
+      set_tests_properties(omp_serial_${_name} PROPERTIES TIMEOUT 300 LABELS "example"
+        ENVIRONMENT "OMP_NUM_THREADS=4")
+    endif()
+  endforeach()
   foreach(_example maxfct spambase)
     if(TARGET ${_example})
       add_test(NAME omp_repeat_${_example}

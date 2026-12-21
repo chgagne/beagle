@@ -47,13 +47,17 @@
 Beagle::OpenMP::OpenMP() :
 	Beagle::Component("OpenMP"),
 	mNumThreads(NULL),
-	mBreedParallel(NULL)
+	mBreedParallel(NULL),
+	mSerial(NULL),
+	mBlockScopes(0)
 { }
 
 /*!
  *  \brief Applies the thread count (STATIC mode); does nothing in DYNAMIC mode.
  *  \param ioSystem System of the component (unused).
  *  \throw Beagle::RunTimeException In STATIC mode, if `ec.omp.threads` is 0.
+ *  \throw Beagle::ValidationException In STATIC mode, if `ec.omp.serial` is not
+ *    \c auto, \c never or \c always.
  *
  *  In STATIC mode, turns off dynamic adjustment of the team size
  *  (omp_set_dynamic(0)) and sets the number of threads to `ec.omp.threads`.
@@ -64,6 +68,7 @@ void Beagle::OpenMP::init(Beagle::System& /*ioSystem*/)
 #if defined(BEAGLE_USE_OMP_R)
 	if(mNumThreads->getWrappedValue() == 0)
 		throw Beagle_RunTimeExceptionM("Parameter ec.omp.threads must be at least 1 (got 0).");
+	parseSerialMode(mSerial->getWrappedValue());
 	omp_set_dynamic(0);
 	setNumThreads(mNumThreads->getWrappedValue());
 #endif
@@ -134,7 +139,7 @@ unsigned int Beagle::OpenMP::getDefaultNumThreads(const Beagle::System& inSystem
 
 
 /*!
- *  \brief Registers `ec.omp.threads` (STATIC mode only) and `ec.omp.breed`.
+ *  \brief Registers `ec.omp.threads` and `ec.omp.serial` (STATIC mode only) and `ec.omp.breed`.
  *  \param ioSystem System whose register receives the parameters.
  *
  *  The default value of `ec.omp.threads` is omp_get_max_threads() at the time of
@@ -161,6 +166,21 @@ void Beagle::OpenMP::registerParams(Beagle::System& ioSystem)
 			std::string("max(1, omp_get_max_threads() / k)."));
 	mNumThreads = Beagle::castHandleT<Beagle::UInt>(
 		ioSystem.getRegister().insertEntry("ec.omp.threads", new Beagle::UInt(lNumThreads), lDescription));
+	{
+		Beagle::Register::Description lSerialDescription(
+			"Run parallel loops serially.",
+			"String",
+			"auto",
+			std::string("How the parallel loops of the library (evaluation, breeding, selection, crossover, ") +
+				std::string("mutation) run the blocks of their threads: 'auto' runs each loop either in parallel or ") +
+				std::string("with its blocks one after the other in the calling thread, whichever its previous ") +
+				std::string("executions show to be faster; 'never' always runs them in parallel; 'always' always ") +
+				std::string("one after the other. The results are the same in all three cases; only the time differs. ") +
+				std::string("Code that runs in these loops must take its thread number from Beagle (the context, ") +
+				std::string("OpenMP::getThreadNum()), not from omp_get_thread_num(), or the run needs 'never'."));
+		mSerial = Beagle::castHandleT<Beagle::String>(
+			ioSystem.getRegister().insertEntry("ec.omp.serial", new Beagle::String("auto"), lSerialDescription));
+	}
 #endif
 	{
 		Beagle::Register::Description lDescription(
@@ -174,6 +194,23 @@ void Beagle::OpenMP::registerParams(Beagle::System& ioSystem)
 		mBreedParallel = Beagle::castHandleT<Beagle::Bool>(
 			ioSystem.getRegister().insertEntry("ec.omp.breed", new Beagle::Bool(true), lDescription));
 	}
+	Beagle_StackTraceEndM();
+}
+
+/*!
+ *  \brief Parses a value of `ec.omp.serial`.
+ *  \param inValue Value of the parameter.
+ *  \return Beagle::ParallelLoop::eAuto, eNever or eAlways for \c auto, \c never and \c always.
+ *  \throw Beagle::ValidationException For any other value.
+ */
+Beagle::ParallelLoop::Mode Beagle::OpenMP::parseSerialMode(const std::string& inValue)
+{
+	Beagle_StackTraceBeginM();
+	if(inValue == "auto") return Beagle::ParallelLoop::eAuto;
+	if(inValue == "never") return Beagle::ParallelLoop::eNever;
+	if(inValue == "always") return Beagle::ParallelLoop::eAlways;
+	Beagle_ValidateParameterM(false, "ec.omp.serial", std::string("'") + inValue + "' is not 'auto', 'never' or 'always'");
+	return Beagle::ParallelLoop::eAuto;
 	Beagle_StackTraceEndM();
 }
 

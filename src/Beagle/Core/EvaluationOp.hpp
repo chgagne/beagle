@@ -55,6 +55,7 @@
 #include "Beagle/Core/Logger.hpp"
 #include "Beagle/Core/BreederOp.hpp"
 #include "Beagle/Core/Double.hpp"
+#include "Beagle/Core/ParallelLoop.hpp"
 
 namespace Beagle
 {
@@ -128,7 +129,10 @@ namespace Beagle
  *  thread one contiguous block of that list, the blocks differing in size by at
  *  most one, which shares the evaluations evenly and keeps a run reproducible
  *  for a given seed and thread count; DYNAMIC hands individuals to threads as
- *  they become free. History tracing is serialized; counters and
+ *  they become free. In STATIC mode, the blocks may also run one after the other
+ *  in the calling thread, block \e t with the context and randomizer of thread
+ *  \e t, with the same results (Beagle::ParallelLoop, `ec.omp.serial`).
+ *  History tracing is serialized; counters and
  *  halls-of-fame are updated after the parallel loop. breed() runs in the
  *  calling thread; a replacement strategy that breeds in parallel
  *  (Beagle::ReplacementStrategyOp::breedOffspring()) calls it from several
@@ -239,6 +243,8 @@ protected:
 	UInt::Handle     mVivaHOFSize;  //!< Size of the vivarium's hall-of-fame (`ec.hof.vivasize`).
 	UInt::Handle     mDemeHOFSize;  //!< Size of each deme's hall-of-fame (`ec.hof.demesize`).
 	HallOfFameFilter mHOFFilter;    //!< Hall-of-fame filter of the current parallel breeding; off outside of one.
+	//! Measurements of the evaluation loop of operate() (STATIC mode; see Beagle::ParallelLoop).
+	ParallelLoop::Site mEvaluationLoop;
 
 	// Applies the hall-of-fame updates deferred during a parallel breeding.
 	friend class ReplacementStrategyOp;

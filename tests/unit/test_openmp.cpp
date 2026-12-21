@@ -67,6 +67,12 @@ struct Observations
 
 Observations* gObservations = NULL;
 
+// The observations record the library's thread numbers (Beagle::ThreadIndex),
+// not omp_get_thread_num(): since 4.1.0 a loop of the library may run its
+// blocks one after the other on the calling thread (Beagle::ParallelLoop,
+// ec.omp.serial), where block t reports thread t and a team of the loop's size,
+// and the properties checked are those of the split among the threads.
+
 class CountingEvalOp : public Beagle::EvaluationOp
 {
 	// Hold the calling thread until every thread of the team has evaluated an
@@ -104,8 +110,8 @@ public:
 #pragma omp critical(Beagle_TestOpenMP)
 		{
 			gObservations->mContexts.insert(&ioContext);
-			gObservations->mThreads.insert(omp_get_thread_num());
-			gObservations->mTeamSize = omp_get_num_threads();
+			gObservations->mThreads.insert(Beagle::ThreadIndex::current());
+			gObservations->mTeamSize = int(Beagle::ThreadIndex::teamSize());
 			++gObservations->mEvaluations;
 		}
 		waitForTeam();
@@ -278,7 +284,7 @@ public:
 	bool mate(Beagle::Individual&, Beagle::Context&, Beagle::Individual&, Beagle::Context&) override
 	{
 #pragma omp critical(Beagle_TestOpenMP)
-		++mPairsPerThread[omp_get_thread_num()];
+		++mPairsPerThread[Beagle::ThreadIndex::current()];
 		return false;
 	}
 	std::map<int, unsigned int> mPairsPerThread;
@@ -545,7 +551,7 @@ public:
 	{ }
 	bool mutate(Beagle::Individual&, Beagle::Context& ioContext) override
 	{
-		mOwners[ioContext.getIndividualIndex()] = omp_get_thread_num();
+		mOwners[ioContext.getIndividualIndex()] = Beagle::ThreadIndex::current();
 		return false;
 	}
 	Owners mOwners;
@@ -560,7 +566,7 @@ public:
 	{ }
 	bool mate(Beagle::Individual&, Beagle::Context& ioContext1, Beagle::Individual&, Beagle::Context&) override
 	{
-		mOwners[ioContext1.getIndividualIndex()] = omp_get_thread_num();
+		mOwners[ioContext1.getIndividualIndex()] = Beagle::ThreadIndex::current();
 		return false;
 	}
 	Owners mOwners;
@@ -575,7 +581,7 @@ public:
 	{ }
 	Beagle::Fitness::Handle evaluate(Beagle::Individual&, Beagle::Context& ioContext) override
 	{
-		mOwners[ioContext.getIndividualIndex()] = omp_get_thread_num();
+		mOwners[ioContext.getIndividualIndex()] = Beagle::ThreadIndex::current();
 		return new Beagle::EC::FitnessSimple(1.0);
 	}
 	Owners mOwners;
@@ -588,9 +594,9 @@ class OwnerQRMutationOp : public Beagle::FltVec::MutationGaussianQROp
 public:
 	bool mutate(Beagle::Individual&, Beagle::Context& ioContext) override
 	{
-		mOwners[ioContext.getIndividualIndex()] = omp_get_thread_num();
+		mOwners[ioContext.getIndividualIndex()] = Beagle::ThreadIndex::current();
 #pragma omp critical(Beagle_TestOpenMP)
-		mTeamSize = std::max(mTeamSize, omp_get_num_threads());
+		mTeamSize = std::max(mTeamSize, int(Beagle::ThreadIndex::teamSize()));
 		return false;
 	}
 	Owners mOwners;

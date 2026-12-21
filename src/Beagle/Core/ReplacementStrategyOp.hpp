@@ -52,6 +52,7 @@
 #include "Beagle/Core/Operator.hpp"
 #include "Beagle/Core/BreederNode.hpp"
 #include "Beagle/Core/BreederOp.hpp"
+#include "Beagle/Core/ParallelLoop.hpp"
 
 namespace Beagle
 {
@@ -245,6 +246,8 @@ protected:
 private:
 
 	BreederNode::Handle mBreederRoot;    //!< Root of the first breeder tree; its siblings are the other alternatives.
+	//! Measurements of the parallel breeding loop of breedOffspring() (STATIC mode; see Beagle::ParallelLoop).
+	mutable ParallelLoop::Site mBreedingLoop;
 };
 
 }

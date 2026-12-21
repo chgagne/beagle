@@ -52,7 +52,7 @@ add_executable(beagle_unit_tests
   test_w6_clone_path.cpp
   test_w6_io.cpp)
 if(BEAGLE_HAVE_OPENMP)
-  target_sources(beagle_unit_tests PRIVATE test_openmp.cpp)
+  target_sources(beagle_unit_tests PRIVATE test_openmp.cpp test_w6_parallel_loop.cpp)
 endif()
 target_include_directories(beagle_unit_tests PRIVATE
   "${PROJECT_SOURCE_DIR}/third_party/doctest")

@@ -303,11 +303,13 @@ bool ReplacementStrategyOp::canBreedInParallel([[maybe_unused]] unsigned int inC
  *    evaluation of the generation would, and the per-thread values of the GP
  *    primitives for Beagle::GP::EvaluationOp;
  *  - each thread gets a context cloned from \p ioContext (`Context` concept) and
- *    breeds a block of offspring (`schedule(static)` in STATIC mode, so that the
+ *    breeds a block of offspring (static blocks in STATIC mode, so that the
  *    offspring of each thread, and so its randomizer's draws, depend only on the
  *    thread count; dynamic in DYNAMIC mode) into a slot of its own, with its
  *    share of the spare individuals of the deme (see "Recycled individuals" in
- *    the class description);
+ *    the class description); in STATIC mode, Beagle::ParallelLoop runs the
+ *    blocks in a team of threads or one after the other in the calling thread
+ *    (`ec.omp.serial`), with the same results;
  *  - the evaluation operators do not update the halls-of-fame in the loop: each
  *    update is recorded with its offspring index, and they are applied after the
  *    loop, in offspring order (and in call order within an offspring), with
@@ -384,47 +386,56 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 		int                lExceptionIndex = int(inCount);
 		int                lLastThread = 0;
 		const int          lCount = int(inCount);
-#pragma omp parallel num_threads(lNumThreads)
-		{
-			const int              lThread = int(lOpenMP->getThreadNum());
-			BreederOp::BreedState& lState = lStates[lThread];
-			Context&               lContext = *lContexts[lThread];
-			BreederOp::setBreedState(&lState);
-#if defined(BEAGLE_USE_OMP_R)
-#pragma omp for schedule(static)
-#else
-#pragma omp for schedule(dynamic)
-#endif
-			for(int i = 0; i < lCount; ++i) {
-				try {
-					lState.mOffspring = (unsigned int)i;
-					lState.mScratchDepth = 0;
-					// Plain pointers: the nodes are shared by all threads, and copying
-					// their handles would write their reference counts.
-					unsigned int       lIndexBreeder = inRoulette.select(ioContext.getSystem().getRandomizer());
-					const BreederNode* lSelectedBreeder = getRootNode().getPointer();
-					for(unsigned int j = 0; j < lIndexBreeder; ++j)
-						lSelectedBreeder = lSelectedBreeder->getNextSibling().getPointer();
-					Beagle_NonNullPointerAssertM(lSelectedBreeder);
-					Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
-					lState.mAlternativeChild = lSelectedBreeder->getFirstChild().getPointer();
-					Individual::Handle lBredIndiv =
-						lSelectedBreeder->getBreederOp()->breed(ioPool, lSelectedBreeder->getFirstChild(), lContext);
-					Beagle_NonNullPointerAssertM(lBredIndiv);
-					lBred[i] = lBredIndiv;
-					if(i == (lCount - 1)) lLastThread = lThread;
-				} catch(...) {
+		// Breeds offspring i with the context, state and randomizer of thread t.
+		const auto lBreed = [&](int i, unsigned int t) {
+			BreederOp::BreedState& lState = lStates[t];
+			Context&               lContext = *lContexts[t];
+			try {
+				lState.mOffspring = (unsigned int)i;
+				lState.mScratchDepth = 0;
+				// Plain pointers: the nodes are shared by all threads, and copying
+				// their handles would write their reference counts.
+				unsigned int       lIndexBreeder = inRoulette.select(ioContext.getSystem().getRandomizer());
+				const BreederNode* lSelectedBreeder = getRootNode().getPointer();
+				for(unsigned int j = 0; j < lIndexBreeder; ++j)
+					lSelectedBreeder = lSelectedBreeder->getNextSibling().getPointer();
+				Beagle_NonNullPointerAssertM(lSelectedBreeder);
+				Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
+				lState.mAlternativeChild = lSelectedBreeder->getFirstChild().getPointer();
+				Individual::Handle lBredIndiv =
+					lSelectedBreeder->getBreederOp()->breed(ioPool, lSelectedBreeder->getFirstChild(), lContext);
+				Beagle_NonNullPointerAssertM(lBredIndiv);
+				lBred[i] = lBredIndiv;
+				if(i == (lCount - 1)) lLastThread = int(t);
+			} catch(...) {
 #pragma omp critical(Beagle_ReplacementStrategyOp_Exception)
-					{
-						if(i < lExceptionIndex) {
-							lException = std::current_exception();
-							lExceptionIndex = i;
-						}
+				{
+					if(i < lExceptionIndex) {
+						lException = std::current_exception();
+						lExceptionIndex = i;
 					}
 				}
 			}
+		};
+#if defined(BEAGLE_USE_OMP_R)
+		// One contiguous block of offspring per thread, bred by a team of threads
+		// or block after block in this thread (Beagle::ParallelLoop); each block
+		// runs with its thread's breeding state.
+		lOpenMP->runStatic(
+			mBreedingLoop, lCount, (unsigned int)lNumThreads,
+			[&](unsigned int t) { BreederOp::setBreedState(&lStates[t]); },
+			lBreed,
+			[](unsigned int) { BreederOp::setBreedState(NULL); });
+#else
+#pragma omp parallel num_threads(lNumThreads)
+		{
+			const unsigned int lThread = ThreadIndex::current();
+			BreederOp::setBreedState(&lStates[lThread]);
+#pragma omp for schedule(dynamic)
+			for(int i = 0; i < lCount; ++i) lBreed(i, lThread);
 			BreederOp::setBreedState(NULL);
 		}
+#endif
 		BreederOp::setBreedState(lCallerState);
 		lSpares.mDemand = 0;
 		for(int t = 0; t < lNumThreads; ++t) {
