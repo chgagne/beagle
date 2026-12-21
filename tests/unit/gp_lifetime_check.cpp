@@ -66,7 +66,7 @@ Beagle::System::Handle makeSystem(Beagle::GP::PrimitiveSet::Handle inSet)
 
 int main(int argc, char** argv)
 {
-	const std::string      lMode = (argc > 1) ? argv[1] : "use";
+	const std::string        lMode = (argc > 1) ? argv[1] : "use";
 	Beagle::GP::Tree::Handle lTree = new Beagle::GP::Tree;
 	{
 		Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
