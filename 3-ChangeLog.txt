@@ -304,6 +304,68 @@ after their System (now forbidden; a Debug build reports it).
   slots (undefined behaviour for a bool, reported by UBSan in the parity
   example). Bug fix; seeded results are unchanged.
 
+- Log flushed at most every 100 ms: lg.flush.interval
+  The logger no longer flushes each device after every message. A message
+  of level 1 (basic: version, seed, start and end of the run, warnings,
+  milestone written) is flushed at once; any other message is flushed when
+  at least lg.flush.interval milliseconds (new register parameter, UInt,
+  default 100) have passed since the device's last flush, and stays in the
+  buffer otherwise (the log file has a 64 KiB buffer). LoggerXML::terminate()
+  and the new virtual Logger::flush() (no-op by default, implemented by
+  LoggerXML) write everything out; Evolver::evolve() calls flush() when an
+  exception leaves the run. New Logger::getFlushInterval().
+  Behaviour change: a run that ends without unwinding (SIGKILL, a crash, a
+  power loss) can lose the messages logged within one interval after the
+  last flush. Set lg.flush.interval=0 for the 4.0.0 flush after every
+  message. Every milestone holds the new Entry lg.flush.interval in its
+  Register; 4.1.0 reads milestones without it (the default applies).
+  tests/tools/xml-tree-equal.py has a new option --ignore-new-entries,
+  which the legacy_* tests use to compare a continued run with milestones
+  recorded before the parameter existed.
+  The log file of each LoggerXML is now serialized by a mutex of the logger
+  instead of the program-wide OpenMP critical section
+  Beagle_Logger_Log_File: loggers of different Systems (co-evolution,
+  islands) no longer wait for each other, and the file is protected in
+  builds without OpenMP too. The console keeps its critical section.
+
+- Text output without streams
+  int2str() and uint2str() use std::to_chars, dbl2str() uses
+  snprintf("%.*g") (the route of std::ostream in libc++ and libstdc++), so
+  numbers are written without a std::ostringstream. BitStr::BitString
+  writes and reads its bits without per-bit stream operations.
+  XML::Document::parse() reads its stream in blocks and copies the text
+  only when a tag name must be escaped (files from before 4.0; new
+  XML::detail::hasInvalidTagName()). XML::Streamer writes opening tags and
+  elements holding only text directly, with pugixml's escaping, instead of
+  through a temporary pugixml document. The bytes written are unchanged.
+  Behaviour change: int2str(), uint2str() and dbl2str() no longer follow a
+  global C++ locale with digit grouping in every case. int2str() and
+  uint2str() never group digits. dbl2str() falls back to the 4.0.0 stream
+  only when the C library's locale writes another decimal point: under a
+  locale such as de_DE set with std::locale::global(), a value with a
+  fractional part is written as in 4.0.0 (grouped, decimal comma), but one
+  without is written without grouping (5050, where 4.0.0 wrote 5.050). With
+  the default classic locale nothing changes.
+
+- Pareto hall of fame, NPGA2 and crowding distance on contiguous objectives
+  EMO::ParetoFrontHOF compares exact FitnessMultiObj or FitnessMultiObjMin
+  fitnesses inline on a contiguous copy of the entries' objectives, without
+  handle copies; other fitness types take the 4.0.0 virtual path. For
+  individuals of the exact type Beagle::Individual, isIdentical() is called
+  only for entries with equal objectives. New Individual::getFitnessPointer()
+  (the fitness without a handle copy).
+  New rule: an individual must not be modified in place (fitness values or
+  fitness object) while it is an entry of a ParetoFrontHOF; give the entry a
+  new individual instead. The copy is checked against the entries'
+  individuals at each update, so clearing, reading, copying or replacing
+  entries is always seen; Debug builds also check the fitnesses and throw
+  Beagle::RunTimeException when the rule was broken. NPGA2Op computes niche
+  counts on a contiguous copy of the deme's objectives and skips pairs
+  farther apart than the niche radius; its tournaments no longer copy
+  handles. NSGA2Op::evalCrowdingDistance() reads each objective once and
+  sorts (value, index) records. Fronts, entries, niche counts, crowding
+  distances and their order are those of 4.0.0.
+
 - Mersenne Twister blocks computed in place
   Randomizer keeps MTRand's state array and computes each block of 624
   words with the MT19937 recurrence, instead of drawing it word by word
@@ -337,7 +399,8 @@ after their System (now forbidden; a Debug build reports it).
 
 - Seeded results
   With OpenMP NONE, a fixed seed gives the same milestones and logs as
-  4.0.0 with Apple clang, except for the configurations that draw normal
+  4.0.0 with Apple clang (apart from the new lg.flush.interval entry of
+  each milestone's register), except for the configurations that draw normal
   numbers or run a two-objective NSGA-II (see above). With g++ on arm64,
   some coev_symbreg fitness values differ in the last bits: g++ fuses
   floating-point multiply-adds by default (-ffp-contract=fast), and the

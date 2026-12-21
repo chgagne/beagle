@@ -300,6 +300,7 @@ class System;
  *  | `lg.show.file` | Bool | 0 | Writes the source file that logged each message. |
  *  | `lg.show.function` | Bool | 0 | Writes the function that logged each message. |
  *  | `lg.show.time` | Bool | 0 | Writes the local time of each message. |
+ *  | `lg.flush.interval` | UInt | 100 | Shortest time in milliseconds between two flushes of a device after a message; 0 flushes after every message (see Beagle::LoggerXML). |
  *  The logger keeps handles on these values: a level changed during the run
  *  (for example by Beagle::EC::RegisterReadOp) applies from the next message.
  *
@@ -319,7 +320,7 @@ class System;
  *  randomizer and the other components. The buffer is not protected: messages
  *  are buffered only during setup, which is single-threaded. After init(),
  *  messages can come from several OpenMP threads; Beagle::LoggerXML serializes
- *  its writes with one critical section per device.
+ *  its writes per device (see its Threading section).
  *
  *  \sa Beagle::LoggerXML, Beagle::Logger::Entry, Beagle::System
  */
@@ -406,6 +407,19 @@ public:
 	virtual void terminate() = 0;
 
 	/*!
+	 *  \brief Writes out at once what the devices hold in their buffers.
+	 *
+	 *  A logger may keep messages in its buffers between flushes (see
+	 *  `lg.flush.interval`); this writes them out whatever the interval.
+	 *  Beagle::Evolver::evolve() calls it when an exception leaves the run, so
+	 *  that the messages logged before the error reach the devices. It must not
+	 *  throw. The default does nothing; Beagle::LoggerXML flushes its console and
+	 *  its file.
+	 */
+	virtual void flush()
+	{ }
+
+	/*!
 	 *  \brief Returns the console level, `lg.console.level`.
 	 *  \return Level of the console device; valid only after registerParams().
 	 */
@@ -413,6 +427,19 @@ public:
 	{
 		Beagle_StackTraceBeginM();
 		return mConsoleLevel->getWrappedValue();
+		Beagle_StackTraceEndM();
+	}
+
+	/*!
+	 *  \brief Returns the flush interval, `lg.flush.interval`.
+	 *  \return Shortest time in milliseconds between two flushes of a device
+	 *    after a message, 0 for a flush after every message; valid only after
+	 *    registerParams().
+	 */
+	inline unsigned int getFlushInterval() const
+	{
+		Beagle_StackTraceBeginM();
+		return mFlushInterval->getWrappedValue();
 		Beagle_StackTraceEndM();
 	}
 
@@ -495,6 +522,7 @@ protected:
 	Bool::Handle       mShowFile;         //!< Whether messages show their source file, `lg.show.file`.
 	Bool::Handle       mShowFunction;     //!< Whether messages show their function, `lg.show.function`.
 	Bool::Handle       mShowTime;         //!< Whether messages show their time, `lg.show.time`.
+	UInt::Handle       mFlushInterval;    //!< Shortest time in milliseconds between two flushes after a message, `lg.flush.interval`.
 	std::list<Message> mBuffer;           //!< Messages logged before init(), in order.
 };
 

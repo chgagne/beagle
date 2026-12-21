@@ -38,6 +38,7 @@
 #include <cmath>
 #include <cfloat>
 #include <algorithm>
+#include <typeinfo>
 
 using namespace Beagle;
 
@@ -152,13 +153,66 @@ void EMO::NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
 	std::vector<const Fitness*> lSelectedFitnesses;
 	std::vector<double>         lNicheSums;
 	std::vector<unsigned int>   lNicheTerms;
-	auto                        lNicheCount = [&](unsigned int inIndex) -> float {
+	// Contiguous path (4.1.0): when every fitness of the deme is a valid
+	// FitnessMultiObj or FitnessMultiObjMin (exact types, so getDistance() is
+	// the Euclidean distance of FitnessMultiObj) with the same number of
+	// objectives, the objectives are copied once into lDemeObjectives and the
+	// distance is computed inline, with the operations of getDistance() in the
+	// same order. A pair whose squared distance exceeds radius^2 x (1 + 1e-6) is
+	// skipped: its distance, rounded to float, is then above the radius (float
+	// rounding is 6e-8 relative, the margin 5e-7), so it would add nothing. NaN
+	// fails that test and takes the full computation, as before. A selected
+	// individual is a deme individual or a copy of one, with the same objectives,
+	// so lSelectedIndices (deme indices) stands for lSelectedFitnesses. Any other
+	// deme takes the virtual getDistance() path.
+	std::vector<double>       lDemeObjectives;
+	std::vector<unsigned int> lSelectedIndices;
+	unsigned int              lNumObj = 0;
+	bool                      lInline = true;
+	for(unsigned int i = 0; lInline && (i < ioDeme.size()); ++i) {
+		const Fitness* lFitness = ioDeme[i]->getFitnessPointer();
+		if((lFitness == NULL) ||
+		   ((typeid(*lFitness) != typeid(FitnessMultiObj)) && (typeid(*lFitness) != typeid(FitnessMultiObjMin)))) {
+			lInline = false;
+			break;
+		}
+		const FitnessMultiObj& lMO = static_cast<const FitnessMultiObj&>(*lFitness);
+		if(i == 0) {
+			lNumObj = lMO.size();
+			lDemeObjectives.reserve(std::size_t(ioDeme.size()) * lNumObj);
+		}
+		if(!lMO.isValid() || (lMO.size() != lNumObj)) {
+			lInline = false;
+			break;
+		}
+		lDemeObjectives.insert(lDemeObjectives.end(), lMO.begin(), lMO.end());
+	}
+	const double lRejectSquare = double(lNicheRadius) * double(lNicheRadius) * (1.0 + 1e-6);
+	auto         lNicheCount = [&](unsigned int inIndex) -> float {
 		if(lNicheSums.empty()) {
 			lNicheSums.assign(ioDeme.size(), 0.);
 			lNicheTerms.assign(ioDeme.size(), 0);
 		}
-		const Fitness* lEvalFitness = ioDeme[inIndex]->getFitness().getPointer();
-		double&        lSum = lNicheSums[inIndex];
+		double& lSum = lNicheSums[inIndex];
+		if(lInline) {
+			const double* lA = lDemeObjectives.data() + (std::size_t(inIndex) * lNumObj);
+			for(unsigned int s = lNicheTerms[inIndex]; s < lSelectedIndices.size(); ++s) {
+				const double* lB = lDemeObjectives.data() + (std::size_t(lSelectedIndices[s]) * lNumObj);
+				double        lSumSquare = 0.;
+				for(unsigned int i = 0; i < lNumObj; ++i) {
+					const double lDiff = lA[i] - lB[i];
+					lSumSquare += lDiff * lDiff;
+				}
+				if(lSumSquare > lRejectSquare) continue;
+				float lDistance = std::sqrt(lSumSquare);
+				if(lDistance < lNicheRadius) {
+					lSum += (1.0 - (lDistance / lNicheRadius));
+				}
+			}
+			lNicheTerms[inIndex] = lSelectedIndices.size();
+			return lSum;
+		}
+		const Fitness* lEvalFitness = ioDeme[inIndex]->getFitnessPointer();
 		for(unsigned int s = lNicheTerms[inIndex]; s < lSelectedFitnesses.size(); ++s) {
 			float lDistance = lEvalFitness->getDistance(*lSelectedFitnesses[s]);
 			if(lDistance < lNicheRadius) {
@@ -182,12 +236,12 @@ void EMO::NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
 			unsigned int lParticipant =
 				ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size() - 1);
 			// Test if participant is dominated or dominate other participants
-			bool            lIsDominated = false;
-			Fitness::Handle lPartFitness = ioDeme[lParticipant]->getFitness();
+			bool           lIsDominated = false;
+			const Fitness* lPartFitness = ioDeme[lParticipant]->getFitnessPointer();
 			// Index k advances only when nothing is erased, so that the element
 			// moved into position k after an erase is tested too.
 			for(unsigned int k = 0; k < lNDParticipants.size();) {
-				Fitness::Handle lFitnessNDk = ioDeme[lNDParticipants[k]]->getFitness();
+				const Fitness* lFitnessNDk = ioDeme[lNDParticipants[k]]->getFitnessPointer();
 				if(lPartFitness->isDominated(*lFitnessNDk)) {
 					lIsDominated = true;
 				} else if(lFitnessNDk->isDominated(*lPartFitness)) {
@@ -231,7 +285,8 @@ void EMO::NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
 				ioContext.getSystem().getLogger(),
 				uint2ordinal(lWinner + 1) + " individual selected in NPGA2 selection process");
 		}
-		lSelectedFitnesses.push_back(lSelectedIndividual.back()->getFitness().getPointer());
+		lSelectedFitnesses.push_back(lSelectedIndividual.back()->getFitnessPointer());
+		lSelectedIndices.push_back(lWinner);
 	}
 
 	// Copy selected individuals into deme

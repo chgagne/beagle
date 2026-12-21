@@ -36,6 +36,9 @@
 #include "Beagle/EMO.hpp"
 
 #include <algorithm>
+#include <cstring>
+#include <sstream>
+#include <typeinfo>
 
 using namespace std;
 using namespace Beagle;
@@ -64,6 +67,220 @@ const std::string& EMO::ParetoFrontHOF::getType() const
 }
 
 
+namespace
+{
+
+/*!
+ *  \brief Kind of a fitness for the inline dominance test: 1 for an exact
+ *    FitnessMultiObj (maximized), 2 for an exact FitnessMultiObjMin, 0 otherwise.
+ */
+inline int multiObjKind(const Fitness* inFitness)
+{
+	if(inFitness == NULL) return 0;
+	const std::type_info& lType = typeid(*inFitness);
+	if(lType == typeid(EMO::FitnessMultiObj)) return 1;
+	if(lType == typeid(EMO::FitnessMultiObjMin)) return 2;
+	return 0;
+}
+
+/*!
+ *  \brief Same test as FitnessMultiObj::isDominated() (\p inKind 1) or
+ *    FitnessMultiObjMin::isDominated() (\p inKind 2) on two valid fitnesses of
+ *    \p inSize objectives: is \p inA dominated by \p inB?
+ *
+ *  The comparisons are the same, in the same order, so NaN objectives give the
+ *  same answer.
+ */
+inline bool isDominatedInline(const double* inA, const double* inB, unsigned int inSize, int inKind)
+{
+	bool lNotEqual = false;
+	if(inKind == 1) {
+		for(unsigned int i = 0; i < inSize; ++i) {
+			if(inA[i] > inB[i])
+				return false;
+			else if(inA[i] < inB[i])
+				lNotEqual = true;
+		}
+	} else {
+		for(unsigned int i = 0; i < inSize; ++i) {
+			if(inA[i] < inB[i])
+				return false;
+			else if(inA[i] > inB[i])
+				lNotEqual = true;
+		}
+	}
+	return lNotEqual;
+}
+
+} // namespace
+
+
+/*!
+ *  \brief Brings the objective mirror in step with the entries, for fitnesses of
+ *    kind \p inKind with \p inSize objectives.
+ *  \param inKind 1 for exact Beagle::EMO::FitnessMultiObj fitnesses, 2 for exact
+ *    Beagle::EMO::FitnessMultiObjMin.
+ *  \param inSize Number of objectives.
+ *  \return False if an entry's fitness is not of that exact type, is invalid, or
+ *    has another number of objectives: the caller then takes the virtual path.
+ *  \throw Beagle::RunTimeException In Debug builds, if an entry was modified in
+ *    place since the mirror was built (see the class description).
+ *
+ *  The mirror is in step when it was built for the same kind and size and holds
+ *  the entries' individuals, in order (#mMirrorKeys, compared by address; the
+ *  handles keep the recorded individuals alive, so that a new individual never
+ *  has the address of a recorded one). It is rebuilt from the entries otherwise.
+ */
+bool EMO::ParetoFrontHOF::syncMirror(int inKind, unsigned int inSize)
+{
+	bool lInStep = (mMirrorKind == inKind) && (mMirrorSize == inSize) && (mMirrorKeys.size() == mEntries.size());
+	for(std::size_t j = 0; lInStep && (j < mEntries.size()); ++j) {
+		if(mMirrorKeys[j].getPointer() != mEntries[j].mIndividual.getPointer()) lInStep = false;
+	}
+	if(lInStep) {
+#ifndef BEAGLE_NDEBUG
+		// The rule of the class description: an entry's individual is not modified in place.
+		for(std::size_t j = 0; j < mEntries.size(); ++j) {
+			const Fitness* lFitness = mEntries[j].mIndividual->getFitnessPointer();
+			bool           lSame = (multiObjKind(lFitness) == inKind);
+			if(lSame) {
+				const FitnessMultiObj& lMO = static_cast<const FitnessMultiObj&>(*lFitness);
+				lSame = lMO.isValid() && (lMO.size() == inSize) &&
+					(std::memcmp(lMO.data(), mMirrorObjectives.data() + (j * inSize), inSize * sizeof(double)) == 0);
+			}
+			if(!lSame) {
+				std::ostringstream lOSS;
+				lOSS << "The fitness of entry " << j << " of a ParetoFrontHOF was changed in place since the ";
+				lOSS << "last update. Give the entry a new individual instead (see EMO::ParetoFrontHOF).";
+				throw Beagle_RunTimeExceptionM(lOSS.str());
+			}
+		}
+#endif // BEAGLE_NDEBUG
+		return true;
+	}
+	mMirrorKind = 0;
+	mMirrorKeys.clear();
+	mMirrorObjectives.clear();
+	mMirrorObjectives.reserve(mEntries.size() * inSize);
+	for(std::size_t j = 0; j < mEntries.size(); ++j) {
+		const Individual* lIndiv = mEntries[j].mIndividual.getPointer();
+		const Fitness*    lFitness = (lIndiv == NULL) ? NULL : lIndiv->getFitnessPointer();
+		if(multiObjKind(lFitness) != inKind) return false;
+		const FitnessMultiObj& lMO = static_cast<const FitnessMultiObj&>(*lFitness);
+		if(!lMO.isValid() || (lMO.size() != inSize)) return false;
+		mMirrorKeys.push_back(mEntries[j].mIndividual);
+		mMirrorObjectives.insert(mMirrorObjectives.end(), lMO.begin(), lMO.end());
+	}
+	mMirrorKind = inKind;
+	mMirrorSize = inSize;
+	return true;
+}
+
+
+/*!
+ *  \brief Empties the mirror and releases the individuals it holds.
+ *
+ *  Called when an update with a size of 0 empties the hall-of-fame, so that the
+ *  handles of #mMirrorKeys do not keep the removed individuals alive. Entries
+ *  erased by an inline offer have their keys erased with them. After
+ *  HallOfFame::clear() (not virtual), readWithContext() or copy(), the old
+ *  individuals are released at the next update, when the mirror is rebuilt.
+ */
+void EMO::ParetoFrontHOF::releaseMirror()
+{
+	mMirrorKind = 0;
+	mMirrorSize = 0;
+	std::vector<Individual::Handle>().swap(mMirrorKeys);
+	std::vector<double>().swap(mMirrorObjectives);
+}
+
+
+/*!
+ *  \brief Offers one individual to the front on the inline path.
+ *  \param inIndividual Individual offered.
+ *  \param ioContext Evolutionary context.
+ *  \param ioAdded Incremented when the individual is added.
+ *  \param ioRemoved Incremented by the number of entries removed.
+ *  \return False, with nothing changed, if the inline path does not apply: the
+ *    caller then takes the virtual path.
+ *  \throw Beagle::RunTimeException If the factory has no allocator for the type
+ *    of the individual to add.
+ *
+ *  Applies when the offered fitness is a valid exact
+ *  Beagle::EMO::FitnessMultiObj or Beagle::EMO::FitnessMultiObjMin and
+ *  syncMirror() succeeds. The decisions, the order of the erasures and the logs
+ *  are those of the virtual path; the mirror is kept in step with the entries.
+ */
+bool EMO::ParetoFrontHOF::offerInline(const Individual& inIndividual,
+                                      Context&          ioContext,
+                                      unsigned int&     ioAdded,
+                                      unsigned int&     ioRemoved)
+{
+	const Fitness* lIndivFitness = inIndividual.getFitnessPointer();
+	const int      lKind = multiObjKind(lIndivFitness);
+	if(lKind == 0) return false;
+	const FitnessMultiObj& lFit = static_cast<const FitnessMultiObj&>(*lIndivFitness);
+	if(!lFit.isValid()) return false;
+	const unsigned int lM = lFit.size();
+	if(!syncMirror(lKind, lM)) return false;
+
+	const double* lA = lFit.data();
+	bool          lIsDominated = false;
+	for(std::size_t j = 0; j < mEntries.size(); ++j) {
+		const double* lB = mMirrorObjectives.data() + (j * lM);
+		if(isDominatedInline(lA, lB, lM, lKind)) {
+			lIsDominated = true;
+			break;
+		} else if(isDominatedInline(lB, lA, lM, lKind)) {
+			Beagle_LogDebugM(ioContext.getSystem().getLogger(), *mEntries[j].mIndividual);
+			mEntries.erase(mEntries.begin() + j);
+			mMirrorKeys.erase(mMirrorKeys.begin() + j);
+			mMirrorObjectives.erase(mMirrorObjectives.begin() + (j * lM), mMirrorObjectives.begin() + ((j + 1) * lM));
+			--j;
+			++ioRemoved;
+		}
+	}
+	if(lIsDominated) return true;
+
+	// Individual::isIdentical() starts with the fitnesses' isEqual(), false unless
+	// every objective compares equal: for an individual of the exact type
+	// Beagle::Individual, only those entries need the genotype comparison. A
+	// subclass may override isIdentical() or isEqual(), so it is compared with
+	// every entry, as on the virtual path.
+	const bool lFilter = (typeid(inIndividual) == typeid(Individual));
+	for(std::size_t k = 0; k < mEntries.size(); ++k) {
+		if(lFilter) {
+			const double* lB = mMirrorObjectives.data() + (k * lM);
+			bool          lEqual = true;
+			for(unsigned int i = 0; lEqual && (i < lM); ++i) lEqual = (lA[i] == lB[i]);
+			if(!lEqual) continue;
+		}
+		if(inIndividual.isIdentical(*mEntries[k].mIndividual)) return true;
+	}
+
+	const Factory&            lFactory = ioContext.getSystem().getFactory();
+	const std::string&        lIndividualType = inIndividual.getType();
+	Individual::Alloc::Handle lIndividualAlloc = castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
+	if(lIndividualAlloc == NULL) {
+		std::ostringstream lOSS;
+		lOSS << "Type '" << lIndividualType << "' associated to individual to add to hall-of-fame ";
+		lOSS << "is not valid!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+	Individual::Handle lIndivCopy = castHandleT<Individual>(lIndividualAlloc->allocate());
+	lIndivCopy->copy(inIndividual, ioContext.getSystem());
+	HallOfFame::Entry lEntry(lIndivCopy, ioContext.getGeneration(), ioContext.getDemeIndex());
+	mEntries.push_back(lEntry);
+	// The copy has the offered objectives; a user copy() that gave it others
+	// would be caught by the Debug check of syncMirror().
+	mMirrorKeys.push_back(lIndivCopy);
+	mMirrorObjectives.insert(mMirrorObjectives.end(), lA, lA + lM);
+	Beagle_LogDebugM(ioContext.getSystem().getLogger(), inIndividual);
+	++ioAdded;
+	return true;
+}
+
+
 /*!
  *  \brief Offers every individual of a deme to the Pareto front.
  *  \param inSizeHOF 0 empties the hall-of-fame; any other value is ignored.
@@ -83,6 +300,7 @@ bool EMO::ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inD
 	Beagle_StackTraceBeginM();
 
 	if(inSizeHOF == 0) {
+		releaseMirror();
 		if(mEntries.empty()) return false;
 		mEntries.clear();
 		return true;
@@ -92,10 +310,11 @@ bool EMO::ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inD
 	unsigned int lIndividualsRemoved = 0;
 
 	for(unsigned int i = 0; i < inDeme.size(); ++i) {
-		bool            lIsDominated = false;
-		Fitness::Handle lIndivFitness = inDeme[i]->getFitness();
+		if(offerInline(*inDeme[i], ioContext, lIndividualsAdded, lIndividualsRemoved)) continue;
+		bool           lIsDominated = false;
+		const Fitness* lIndivFitness = inDeme[i]->getFitnessPointer();
 		for(unsigned int j = 0; j < mEntries.size(); ++j) {
-			Fitness::Handle lEntryFitness = mEntries[j].mIndividual->getFitness();
+			const Fitness* lEntryFitness = mEntries[j].mIndividual->getFitnessPointer();
 			if(lIndivFitness->isDominated(*lEntryFitness)) {
 				lIsDominated = true;
 				break;
@@ -174,16 +393,21 @@ bool EMO::ParetoFrontHOF::updateWithIndividual(unsigned int      inSizeHOF,
 	Beagle_StackTraceBeginM();
 
 	if(inSizeHOF == 0) {
+		releaseMirror();
 		if(mEntries.empty()) return false;
 		mEntries.clear();
 		return true;
 	}
 
-	bool            lParetoFrontModified = false;
-	bool            lIsDominated = false;
-	Fitness::Handle lIndivFitness = inIndividual.getFitness();
+	{
+		unsigned int lAdded = 0, lRemoved = 0;
+		if(offerInline(inIndividual, ioContext, lAdded, lRemoved)) return (lAdded != 0) || (lRemoved != 0);
+	}
+	bool           lParetoFrontModified = false;
+	bool           lIsDominated = false;
+	const Fitness* lIndivFitness = inIndividual.getFitnessPointer();
 	for(unsigned int i = 0; i < mEntries.size(); ++i) {
-		Fitness::Handle lEntryFitness = mEntries[i].mIndividual->getFitness();
+		const Fitness* lEntryFitness = mEntries[i].mIndividual->getFitnessPointer();
 		if(lIndivFitness->isDominated(*lEntryFitness)) {
 			lIsDominated = true;
 			break;

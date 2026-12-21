@@ -38,12 +38,52 @@
 
 #include <set>
 #include <cstring>
+#include <exception>
 
 #ifdef BEAGLE_HAVE_LIBZ
 #include "gzstream.h"
 #endif // BEAGLE_HAVE_LIBZ
 
 using namespace Beagle;
+
+namespace
+{
+
+/*!
+ *  \brief Flushes a system's logger when an exception leaves the scope it guards.
+ *
+ *  The logger keeps messages in its buffers between flushes (`lg.flush.interval`,
+ *  see Beagle::LoggerXML); an exception that leaves Evolver::evolve() may end the
+ *  program before the logger is destroyed, so the messages logged before the
+ *  error are written out here. Nothing is done on a normal return (the end of
+ *  the run is logged at level basic, which flushes).
+ */
+class LogFlushOnException
+{
+public:
+	//! Guards \p ioSystem's logger; counts the exceptions already in flight.
+	explicit LogFlushOnException(System& ioSystem) :
+		mSystem(ioSystem),
+		mUncaught(std::uncaught_exceptions())
+	{ }
+	//! Flushes the logger if an exception is leaving the guarded scope; never throws.
+	~LogFlushOnException()
+	{
+		if(std::uncaught_exceptions() > mUncaught) {
+			try {
+				mSystem.getLogger().flush();
+			} catch(...) { }
+		}
+	}
+	LogFlushOnException(const LogFlushOnException&) = delete;
+	LogFlushOnException& operator=(const LogFlushOnException&) = delete;
+
+private:
+	System& mSystem;    //!< System whose logger is flushed.
+	int     mUncaught;  //!< std::uncaught_exceptions() at construction.
+};
+
+} // namespace
 
 
 /*!
@@ -105,10 +145,16 @@ void Evolver::configureDefaultAlgorithm(System& ioSystem)
  *  the demes already done in this generation, the total the sum of the deme
  *  `total-processed` items. The vivarium statistics of that generation then
  *  count every evaluation, as in an uninterrupted run.
+ *
+ *  When an exception leaves this method, the system's logger is flushed
+ *  (Beagle::Logger::flush()) before the exception is passed on, so that the
+ *  messages logged before the error are written out whatever
+ *  `lg.flush.interval`.
  */
 void Evolver::evolve(Vivarium::Handle ioVivarium, System::Handle ioSystem)
 {
 	Beagle_StackTraceBeginM();
+	LogFlushOnException lFlushGuard(*ioSystem);
 
 	// Initialize the evolution context.
 	Context::Alloc::Handle lContextAlloc =
