@@ -497,14 +497,18 @@ TEST_CASE("LoggerXML flushes a message above level basic only once lg.flush.inte
 	CHECK(lBuf.mPending.empty());
 	CHECK(lBuf.mSyncs == lSyncs + 1);
 
-	// With a short interval, the first message after it has passed flushes.
-	setUIntEntry(*lSystem, "lg.flush.interval", 20);
+	// The first message logged once the interval has passed flushes. The
+	// pending part uses the long interval, so that a descheduled thread cannot
+	// make the check fail; then a short interval and a sleep longer than it
+	// (any delay only makes the flush more certain).
+	setUIntEntry(*lSystem, "lg.flush.interval", 3600000);
 	{
 		CoutRedirect lRedirect(&lBuf);
 		Beagle_LogBasicM(lLogger, "basic3");
 		Beagle_LogInfoM(lLogger, "info4");
 	}
 	CHECK(lBuf.mPending.find("<Log>info4</Log>") != std::string::npos);
+	setUIntEntry(*lSystem, "lg.flush.interval", 20);
 	::usleep(60000);
 	{
 		CoutRedirect lRedirect(&lBuf);
