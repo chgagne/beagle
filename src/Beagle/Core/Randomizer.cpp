@@ -84,36 +84,13 @@ std::uint32_t untemper(std::uint32_t inOutput)
 	return undoShiftRightXor(lWord, 11);
 }
 
-// Seed sequence that hands std::mt19937 a given block of 624 words. The standard
-// defines mersenne_twister_engine::seed(q) as taking the words q generates as its
-// state X(-624)..X(-1), the last 624 words generated, so that its next outputs are
-// the following block, as MTRand's reload() computes it from its state array. (The
-// standard replaces X(-624) by 2^31 only when every other word is zero and the top
-// bit of X(-624) is zero, an all-zero state that no seeded generator reaches.)
-class BlockSeedSequence
+// One step of the MT19937 recurrence (MTRand::twist(), MTRand.hpp lines 179-182):
+// the new word from the word inM positions ahead, the top bit of inS0 and the low
+// 31 bits of inS1.
+inline std::uint32_t twist(std::uint32_t inM, std::uint32_t inS0, std::uint32_t inS1)
 {
-public:
-	typedef std::uint32_t result_type;
-	explicit BlockSeedSequence(const std::uint32_t* inWords) :
-		mWords(inWords)
-	{ }
-	template <class OutputIt>
-	void generate(OutputIt inBegin, OutputIt inEnd) const
-	{
-		for(std::size_t i = 0; inBegin != inEnd; ++inBegin, ++i) *inBegin = mWords[i % std::mt19937::state_size];
-	}
-	std::size_t size() const
-	{
-		return std::mt19937::state_size;
-	}
-	template <class OutputIt>
-	void param(OutputIt inDest) const
-	{
-		std::copy(mWords, mWords + std::mt19937::state_size, inDest);
-	}
-private:
-	const std::uint32_t* mWords;
-};
+	return inM ^ (((inS0 & 0x80000000U) | (inS1 & 0x7fffffffU)) >> 1) ^ ((0U - (inS1 & 1U)) & 0x9908b0dfU);
+}
 
 }
 
@@ -135,7 +112,7 @@ Randomizer::Randomizer(unsigned long inSeed) :
 	mSeed(0)
 {
 	seed(inSeed);
-	mSeed = untemper(mBlock[0]);
+	mSeed = mState[0];
 }
 
 
@@ -143,9 +120,9 @@ Randomizer::Randomizer(unsigned long inSeed) :
  *  \brief Seeds the generator, as MTRand::seed(uint32) (MTRand.hpp lines 235-240).
  *  \param inSeed Seed; only its low 32 bits are used, as in MTRand::initialize().
  *
- *  MTRand runs the standard MT19937 initialization, then reloads: its state holds the
- *  first output block. std::mt19937 runs the same initialization; reload() then draws
- *  the first output block.
+ *  MTRand runs the standard MT19937 initialization (the one of std::mt19937::seed())
+ *  on its state array, then reloads: its state holds the first output block. This
+ *  method does the same on mState.
  *
  *  The seed saved by writeContent() and compared by init() is set to \c inSeed as given,
  *  not masked, as init() already keeps the full value it draws or reads. (The
@@ -155,7 +132,9 @@ Randomizer::Randomizer(unsigned long inSeed) :
  */
 void Randomizer::seed(unsigned long inSeed)
 {
-	mEngine.seed(static_cast<std::mt19937::result_type>(inSeed & 0xffffffffUL));
+	mState[0] = static_cast<std::uint32_t>(inSeed & 0xffffffffUL);
+	for(std::uint32_t i = 1; i < std::uint32_t(N); ++i)
+		mState[i] = 1812433253U * (mState[i - 1] ^ (mState[i - 1] >> 30)) + i;
 	reload();
 	mSeed = inSeed;
 	mHasGaussian = false;
@@ -164,14 +143,25 @@ void Randomizer::seed(unsigned long inSeed)
 
 
 /*!
- *  \brief Draws MTRand's next block of 624 words (MTRand::reload(), MTRand.hpp lines 321-334).
+ *  \brief Computes MTRand's next block of 624 words (MTRand::reload(), MTRand.hpp lines 321-334).
  *
- *  Fills mBlock with the next 624 outputs of the engine and sets mLeft to 624.
+ *  Replaces each word of mState by the MT19937 recurrence, in MTRand's three
+ *  loops (the words whose partner \f$i + 397\f$ is in the old block, those whose
+ *  partner wraps to the new block, and the last word, which pairs with the new
+ *  first word), then tempers the new words into mBlock and sets mLeft to 624. The
+ *  words are those std::mt19937 would output next.
  */
 void Randomizer::reload()
 {
-	for(unsigned int i = 0; i < N; ++i) mBlock[i] = static_cast<std::uint32_t>(mEngine());
-	mLeft = N;
+	constexpr unsigned int lN = N;    // words in a block
+	constexpr unsigned int lM = 397;  // offset of the partner word (MTRand::M)
+	std::uint32_t*         p = mState;
+	unsigned int           i = 0;
+	for(; i < lN - lM; ++i) p[i] = twist(p[i + lM], p[i], p[i + 1]);
+	for(; i < lN - 1; ++i) p[i] = twist(p[i + lM - lN], p[i], p[i + 1]);
+	p[lN - 1] = twist(p[lM - 1], p[lN - 1], p[0]);
+	for(i = 0; i < lN; ++i) mBlock[i] = temper(p[i]);
+	mLeft = lN;
 }
 
 
@@ -205,9 +195,10 @@ string Randomizer::getState() const
  *    not a finite number. The generator is unchanged then.
  *
  *  Parsed as PACC::Randomizer::setState() did: each word followed by one separator
- *  character, then the count of words not yet drawn. The words are tempered
- *  into mBlock and given to the engine as its last 624 outputs (see the class
- *  description). If the count is followed by a comma, the rest of the text
+ *  character, then the count of words not yet drawn. The words go into mState
+ *  and, tempered, into mBlock; if they are all 0 but for the low 31 bits of the
+ *  first word, the top bit of mState[0] is set, as std::mt19937 does (see the
+ *  class description). If the count is followed by a comma, the rest of the text
  *  (surrounding white space aside) is the kept normal value (since 4.1.0);
  *  otherwise no value is kept, so that the next normal draw starts a new
  *  Box-Muller pair, and any other text after the count is ignored, as before.
@@ -243,9 +234,15 @@ void Randomizer::setState(const string& inState)
 			throw Beagle_RunTimeExceptionM("invalid randomizer state: the field after the count of words not yet drawn must be a finite number (the kept normal value)");
 		lHasGaussian = true;
 	}
-	for(unsigned int i = 0; i < N; ++i) mBlock[i] = temper(lWords[i]);
-	BlockSeedSequence lSequence(lWords);
-	mEngine.seed(lSequence);
+	bool lAllZero = (lWords[0] & 0x80000000U) == 0;
+	for(unsigned int i = 0; i < N; ++i) {
+		mState[i] = lWords[i];
+		mBlock[i] = temper(lWords[i]);
+		if((i > 0) && (lWords[i] != 0)) lAllZero = false;
+	}
+	// The rule of std::mersenne_twister_engine::seed(q), into which 4.0.0 loaded
+	// the words: a state that would generate only zeros gets its top bit set.
+	if(lAllZero) mState[0] |= 0x80000000U;
 	mLeft = lLeft;
 	mGaussian = lGaussian;
 	mHasGaussian = lHasGaussian;

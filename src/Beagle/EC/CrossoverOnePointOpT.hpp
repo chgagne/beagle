@@ -39,6 +39,7 @@
 #ifndef Beagle_EC_CrossoverOnePointOpT_hpp
 #define Beagle_EC_CrossoverOnePointOpT_hpp
 
+#include <algorithm>
 #include <string>
 #include <utility>
 
@@ -55,7 +56,9 @@ namespace EC
  *  \class CrossoverOnePointOpT Beagle/EC/CrossoverOnePointOpT.hpp "Beagle/EC/CrossoverOnePointOpT.hpp"
  *  \brief One-point crossover of vector-like genotypes: the two parents exchange their prefixes.
  *  \tparam T Genotype type: a Beagle::Genotype subclass with the interface of a
- *    `std::vector` (`size()`, `operator[]`, `value_type`) and a `Handle` type.
+ *    `std::vector` (`size()`, `operator[]`, `begin()` giving random-access
+ *    iterators, `value_type`) and a `Handle` type. Since 4.1.0 the exchange uses
+ *    `std::swap_ranges()` on those iterators (it needs `begin()`).
  *  \ingroup EC
  *  \ingroup Op
  *
@@ -217,10 +220,7 @@ bool Beagle::EC::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,
 			ioContext1.getSystem().getLogger(),
 			"Mating individuals before the " << uint2ordinal(lMatingPoint + 1) << " element");
 
-		for(unsigned int i = 0; i < lMatingPoint; ++i) {
-			using std::swap;
-			swap((*lGenotype1)[i], (*lGenotype2)[i]);
-		}
+		std::swap_ranges(lGenotype1->begin(), lGenotype1->begin() + lMatingPoint, lGenotype2->begin());
 
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype1);
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype2);
@@ -260,10 +260,7 @@ bool Beagle::EC::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype1);
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype2);
 
-		for(unsigned int i = 0; i < lMatingPoint; ++i) {
-			using std::swap;
-			swap((*lGenotype1)[i], (*lGenotype2)[i]);
-		}
+		std::swap_ranges(lGenotype1->begin(), lGenotype1->begin() + lMatingPoint, lGenotype2->begin());
 
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype1);
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype2);
