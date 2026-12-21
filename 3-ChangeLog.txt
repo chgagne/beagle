@@ -272,7 +272,9 @@ after their System (now forbidden; a Debug build reports it).
   individual from a function that lets its System go. A Release build
   deletes the primitives with the System, and such a tree reads freed
   memory. A Debug build keeps them allocated, marked released, and stops
-  the program with a message at the tree's next use, copy or destruction;
+  the program with a message at the tree's next use, copy or destruction
+  of a primitive that no ordinary handle holds (one a Release build has
+  freed);
   Debug refer() and unrefer() also report a count that overflows or
   releases a reference never counted. A primitive or instruction still
   held by an ordinary handle when the System goes stays usable through

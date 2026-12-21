@@ -92,8 +92,13 @@ namespace Beagle
  *  (Beagle::System::getUncountedOwner()). In a Debug build, the System keeps
  *  the objects it released allocated and marked (Beagle::Object::isReleasedByOwner()),
  *  and a handle of this type that dereferences, copies or destroys such an
- *  object stops the program with the message "used after its System was
- *  destroyed". A Release build frees them, and such a use reads freed memory.
+ *  object while no ordinary handle holds it (the objects that a Release build
+ *  deletes) stops the program with the message "used, copied or destroyed
+ *  after the System ... was destroyed"; while ordinary handles hold it, the
+ *  handle counts and releases its reference as they do (it was counted when
+ *  taken before the System marked the object, as in a tree built before the
+ *  System's initialization). A Release build frees the unheld objects, and
+ *  such a use reads freed memory.
  *  A reference returned by castHandleT() on the converted copy lives only
  *  until the end of the expression: copy it into a handle.
  *
@@ -370,7 +375,7 @@ private:
 	inline T* get() const
 	{
 #ifndef BEAGLE_NDEBUG
-		if((mObject != NULL) && mObject->isReleasedByOwner()) abortReleased();
+		if((mObject != NULL) && mObject->isReleasedByOwner() && (mObject->getRefCounter() == 0)) abortReleased();
 #endif // BEAGLE_NDEBUG
 		return mObject;
 	}
@@ -384,7 +389,14 @@ private:
 		if(inObjPtr == NULL) return;
 		T* lObject = const_cast<T*>(inObjPtr);
 #ifndef BEAGLE_NDEBUG
-		if(lObject->isReleasedByOwner()) abortReleased();
+		if(lObject->isReleasedByOwner()) {
+			// Released by its System (Debug builds keep it): valid only while
+			// ordinary handles hold it, and then counted as they are.
+			if(lObject->getRefCounter() == 0) abortReleased();
+			lObject->refer();
+			mObject = lObject;
+			return;
+		}
 #endif // BEAGLE_NDEBUG
 		if(!lObject->isUncounted()) lObject->refer();
 		mObject = lObject;
@@ -398,7 +410,13 @@ private:
 	{
 		if(inObject == NULL) return;
 #ifndef BEAGLE_NDEBUG
-		if(inObject->isReleasedByOwner()) abortReleased();
+		if(inObject->isReleasedByOwner()) {
+			// A Release build deletes an object released with no counted handle
+			// left; with counted handles, the reference is one of them.
+			if(inObject->getRefCounter() == 0) abortReleased();
+			inObject->unrefer();
+			return;
+		}
 #endif // BEAGLE_NDEBUG
 		if(!inObject->isUncounted()) inObject->unrefer();
 	}

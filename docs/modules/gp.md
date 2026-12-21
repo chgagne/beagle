@@ -94,9 +94,10 @@ and deletes them when it is destroyed. Trees, and the individuals, demes and
 vivaria that hold them, must therefore be destroyed before their `System`:
 keep the `System` handle for as long as you keep individuals (declare it
 first in `main`, as the examples do), and do not return an individual from a
-function that lets its `System` go. A Debug build stops with the message "used
-after the System ... was destroyed" when a tree outlives its System; a Release
-build reads freed memory. Change a node's primitive by assigning
+function that lets its `System` go. When a tree outlives its System, a Debug
+build stops with the message "used, copied or destroyed after the System ...
+was destroyed" (for every primitive that no ordinary handle still holds); a
+Release build reads freed memory. Change a node's primitive by assigning
 `mPrimitive` directly.
 
 When a GP evaluation operator executes a tree, the `GP::Context` counts the
