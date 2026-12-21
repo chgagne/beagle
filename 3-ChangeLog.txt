@@ -4,26 +4,33 @@ Open BEAGLE Change Log
 
 Performance release. Programs written for 4.0.0 build unchanged against
 4.1.0 (same OpenMP mode), but must be recompiled: class layouts changed.
-One exception: a BreederOp subclass that overrides breed() must take the
-new signature (see "Breeder trees read without handle copies").
+Exceptions: a BreederOp subclass that overrides breed() or
+getBreedingProba() must take the new signatures, and code that used the
+handle returned by BreederNode::getBreederOp() as a handle must adapt (see
+"Breeder trees read without handle copies").
 
 - Breeder trees read without handle copies
   The breeding threads walked the breeder tree and read the deme, its
   statistics and the selected individuals through handle copies, atomic
-  reference count writes shared by all threads. BreederOp::breed() now
-  takes the child node as const BreederNode::Handle& (was a handle by
-  value); BreederNode::getBreederOp() returns a plain BreederOp*, and
+  reference count writes shared by all threads. BreederOp::breed() and
+  BreederOp::getBreedingProba() now take the child node as
+  const BreederNode::Handle& (was a handle by value);
+  BreederNode::getBreederOp() returns a plain BreederOp* (was a handle), and
   getFirstChild(), getNextSibling(), ReplacementStrategyOp::getRootNode(),
   Deme::getHallOfFame() const and Deme::getStats() const return const
   references. The breed() overrides of the library, and their other
   overriding members, are marked override.
-  Migration: a user subclass that overrides breed() with the 4.0.0
-  signature still compiles, but hides the new method instead of overriding
-  it, and is never called by the breeder tree. Change the second parameter
-  to const BreederNode::Handle& and mark the method override, which turns
-  any remaining mismatch into a compile error. Code that stored the result
-  of one of the accessors above in a non-const handle reference must take
-  a copy or a const reference.
+  Migration: a user subclass that overrides breed() or getBreedingProba()
+  with the 4.0.0 signature still compiles, but hides the new method instead
+  of overriding it, and is never called by the breeder tree. Change the
+  BreederNode::Handle parameter to const BreederNode::Handle& and mark the
+  method override, which turns any remaining mismatch into a compile error.
+  BreederNode::getBreederOp() is no longer a handle: code calling
+  getPointer() on it no longer compiles (use the pointer itself), and
+  castHandleT<X>(node->getBreederOp()) bound to a reference would refer to
+  a temporary (store a BreederOp::Handle first, or use castObjectT<X*>).
+  Code that stored the result of one of the other accessors above in a
+  non-const handle reference must take a copy or a const reference.
 
 - Allocators looked up once, serial breeding loops share their state
   New Factory::findAllocator() returns the allocator of a type name as a
@@ -50,7 +57,10 @@ new signature (see "Breeder trees read without handle copies").
   that the tied entries are reordered as before: halls, logs and
   milestones are unchanged. The filter is off for a hall that is not of
   the exact type HallOfFame (the Pareto front of EMO) or not at its target
-  size. New protected virtual EvaluationOp::isHallOfFameUpdateFilterable()
+  size. The filter assumes that the fitness comparison is a strict weak
+  order (not true of a multiobjective fitness with NaN objectives kept in
+  a plain HallOfFame). New protected virtual
+  EvaluationOp::isHallOfFameUpdateFilterable()
   (a subclass that overrides updateHallOfFameWithIndividual() with another
   acceptance rule returns false), protected struct
   EvaluationOp::HallOfFameFilter and member mHOFFilter, and public virtual
@@ -65,7 +75,8 @@ new signature (see "Breeder trees read without handle copies").
   loop copies selected individuals into them instead of allocating new
   ones; a crossover gives back the second offspring it drops. A deme keeps
   at most as many spares as its last breeding loop asked for (none when
-  breeding copies nothing, as in CMA-ES). GenerationalOp, SteadyStateOp,
+  breeding copies nothing, as in CMA-ES): the spares above that number
+  are freed at the end of every breeding loop and by recycle(). GenerationalOp, SteadyStateOp,
   MuCommaLambdaOp, MuPlusLambdaOp and EMO::NSGA2Op recycle; new protected
   ReplacementStrategyOp::recycle(), BreederOp::takeSpare() and giveSpare(),
   SerialBreedScope::recycle(). Individual::copy() now overwrites the
