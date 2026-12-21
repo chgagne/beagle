@@ -139,22 +139,24 @@ public:
 	}
 
 	/*!
-	 *  \brief Tells whether the calling thread's own team has more than one thread.
-	 *  \return omp_get_num_threads() > 1; false outside parallel regions, in a
-	 *    region nested in another one with nested parallelism off (a team of one
-	 *    thread), and in a build without OpenMP.
+	 *  \brief Returns the calling thread's number in the innermost team of more than one thread.
+	 *  \return omp_get_ancestor_thread_num() at the innermost nesting level whose
+	 *    team has more than one thread; 0 if there is none, and in a build
+	 *    without OpenMP.
 	 *
-	 *  Inside a team of one thread nested in a parallel region, current() is 0
-	 *  while the thread is still thread \e t of the outer region: a context bound
-	 *  to \e t by the outer region then legitimately differs from current().
+	 *  Equal to current() except in a team of one thread nested in a parallel
+	 *  region, where it is the outer thread's number. Used by the Debug check
+	 *  of Beagle::GP::TokenT::setInputValue(); not meant for indexing (a library
+	 *  region opened inside a user's region numbers its contexts from 0).
 	 */
-	static inline bool inTeam()
+	static inline unsigned int activeAncestor()
 	{
 #ifdef BEAGLE_HAVE_OPENMP
-		return omp_get_num_threads() > 1;
-#else  // BEAGLE_HAVE_OPENMP
-		return false;
+		for(int lLevel = omp_get_level(); lLevel > 0; --lLevel) {
+			if(omp_get_team_size(lLevel) > 1) return static_cast<unsigned int>(omp_get_ancestor_thread_num(lLevel));
+		}
 #endif // BEAGLE_HAVE_OPENMP
+		return 0;
 	}
 };
 
