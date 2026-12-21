@@ -168,10 +168,11 @@ public:
 private:
 
 	bool syncMirror(int inKind, unsigned int inSize);
+	void releaseMirror();
 	bool offerInline(const Individual& inIndividual, Context& ioContext, unsigned int& ioAdded, unsigned int& ioRemoved);
 
 	std::vector<double>             mMirrorObjectives;  //!< Objectives of the entries, entry after entry, in entry order (the mirror; see Implementation).
-	std::vector<Individual::Handle> mMirrorKeys;        //!< Individuals the mirror was built for, in entry order; the handles keep their addresses from being reused.
+	std::vector<Individual::Handle> mMirrorKeys;        //!< Individuals the mirror was built for, in entry order; the handles keep their addresses from being reused. Released by an update with a size of 0, or rebuilt at the next update after HallOfFame::clear(), a read or a copy.
 	unsigned int                    mMirrorSize = 0;    //!< Number of objectives per entry in #mMirrorObjectives.
 	int                             mMirrorKind = 0;    //!< Kind of the mirror: 1 FitnessMultiObj, 2 FitnessMultiObjMin, 0 none.
 };

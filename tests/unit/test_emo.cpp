@@ -1026,6 +1026,13 @@ TEST_CASE("ParetoFrontHOF sees an entry given a new individual between two updat
 	CHECK(lFront.updateWithDeme(1, *lFirst, lContext));
 	CHECK(frontValues(lFront) == std::vector<std::vector<double>>({{1.0, 4.0}, {4.0, 1.0}}));
 
+	// An update with a size of 0 releases the individuals the mirror holds.
+	Beagle::Individual::Handle lHeld = lFront[1].mIndividual;
+	CHECK(lHeld->getRefCounter() == 3);  // lHeld, the entry and the mirror
+	CHECK(lFront.updateWithDeme(0, *lFirst, lContext));
+	CHECK(lHeld->getRefCounter() == 1);
+	CHECK(lFront.updateWithDeme(1, *lFirst, lContext));
+
 #ifndef BEAGLE_NDEBUG
 	// Modified in place: reported in Debug builds.
 	Beagle::castObjectT<Beagle::EMO::FitnessMultiObjMin&>(*lFront[0].mIndividual->getFitness())[0] = 9.0;

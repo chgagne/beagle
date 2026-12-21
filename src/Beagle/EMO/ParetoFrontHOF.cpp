@@ -178,6 +178,24 @@ bool EMO::ParetoFrontHOF::syncMirror(int inKind, unsigned int inSize)
 
 
 /*!
+ *  \brief Empties the mirror and releases the individuals it holds.
+ *
+ *  Called when an update with a size of 0 empties the hall-of-fame, so that the
+ *  handles of #mMirrorKeys do not keep the removed individuals alive. Entries
+ *  erased by an inline offer have their keys erased with them. After
+ *  HallOfFame::clear() (not virtual), readWithContext() or copy(), the old
+ *  individuals are released at the next update, when the mirror is rebuilt.
+ */
+void EMO::ParetoFrontHOF::releaseMirror()
+{
+	mMirrorKind = 0;
+	mMirrorSize = 0;
+	std::vector<Individual::Handle>().swap(mMirrorKeys);
+	std::vector<double>().swap(mMirrorObjectives);
+}
+
+
+/*!
  *  \brief Offers one individual to the front on the inline path.
  *  \param inIndividual Individual offered.
  *  \param ioContext Evolutionary context.
@@ -282,6 +300,7 @@ bool EMO::ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inD
 	Beagle_StackTraceBeginM();
 
 	if(inSizeHOF == 0) {
+		releaseMirror();
 		if(mEntries.empty()) return false;
 		mEntries.clear();
 		return true;
@@ -374,6 +393,7 @@ bool EMO::ParetoFrontHOF::updateWithIndividual(unsigned int      inSizeHOF,
 	Beagle_StackTraceBeginM();
 
 	if(inSizeHOF == 0) {
+		releaseMirror();
 		if(mEntries.empty()) return false;
 		mEntries.clear();
 		return true;
