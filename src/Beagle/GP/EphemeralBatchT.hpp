@@ -87,10 +87,9 @@ namespace GP
  *  primitives with the same names and draws are therefore the same tree, with
  *  the same XML.
  *
- *  generate() calls E::generate() for the draw and keeps the value it drew,
- *  which allocates the scalar constant that E::generate() returns in addition
- *  to the batch one; this happens when a node is created, not during
- *  evaluation.
+ *  generate() calls E::generate() for the draw and shares the value handle of
+ *  the scalar constant it returns, which is then released: one more allocation
+ *  than the scalar ephemeral per node created, not during evaluation.
  *
  *  \par Threading
  *  As Beagle::GP::EphemeralT: a constant is only read during execution.
@@ -131,7 +130,7 @@ public:
 	{ }
 
 	/*!
-	 *  \brief Draws a value as E::generate() does and returns a new constant holding it.
+	 *  \brief Draws a value as E::generate() does and returns a new constant sharing it.
 	 *  \param inName Name to give the new instance.
 	 *  \param ioContext Evolutionary context; its randomizer is used by E::generate().
 	 *  \return Handle to a new EphemeralBatchT in the constant state.
@@ -139,10 +138,8 @@ public:
 	virtual GP::Primitive::Handle generate(std::string inName, GP::Context& ioContext)
 	{
 		Beagle_StackTraceBeginM();
-		GP::Primitive::Handle     lScalar = E::generate(inName, ioContext);
-		typename E::Value::Handle lValue = new typename E::Value;
-		lScalar->getValue(*lValue);
-		return new EphemeralBatchT<B, E>(lValue, inName);
+		GP::Primitive::Handle lScalar = E::generate(inName, ioContext);
+		return new EphemeralBatchT<B, E>(castObjectT<E&>(*lScalar).getValueHandle(), inName);
 		Beagle_StackTraceEndM();
 	}
 
