@@ -591,7 +591,7 @@ configurations:
 
 ```cpp
 GP::PrimitiveSuperSet::Handle lSuperSet = new GP::PrimitiveSuperSet;
-GP::addBatchPrimitives<GP::BatchDouble>(*lSuperSet);
+lSuperSet->addBatchPrimitives<GP::BatchDouble>();
 GP::PrimitiveSet::Handle lSet = new GP::PrimitiveSet;
 lSet->insert(new GP::AddT<GP::BatchDouble>);
 ...

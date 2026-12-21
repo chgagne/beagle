@@ -193,11 +193,22 @@ Primitives on batches:
 | `GP::EphemeralBatchT` | a `GP::EphemeralDouble` (same draw, XML and mutation) that copies its value to every lane |
 | `GP::ArgumentT<B>`, `GP::ADF`, `GP::Module` | ADFs and modules work on batches |
 
-`GP::addBatchPrimitives<B>(superSet)` puts the batch primitives in the map of
-the super set under the predefined names (`ADD`, ..., `E`, `ARG` for
-`BatchT`; `AND`, ..., `IFTEB`, `ARGB` for `BitBatchT`). Call it when the
-program builds its super set: the primitive sets of a configuration file such
-as `symbreg-adfs.conf` take their primitives, and their `ARG`, from that map.
+`superSet->addBatchPrimitives<B>()` (a member of `GP::PrimitiveSuperSet`)
+puts the batch primitives in the map of the super set under the predefined
+names (`ADD`, ..., `E`, `ARG` for `BatchT`; `AND`, ..., `IFTEB`, `ARGB` for
+`BitBatchT`). Call it when the program builds its super set, before
+`Evolver::initialize()`: the primitive sets of a configuration file such as
+`symbreg-adfs.conf` take their primitives, and their `ARG`, from that map. The
+replacement holds for the whole super set, so a program that also has scalar
+Double trees (a scalar ADF called from a batch tree) gets the batch `ARG` and
+`E` in every set read from a file.
+
+> **Warning.** A batch tree must hold only batch primitives. A scalar primitive
+> over batch data (a scalar `ADD` over a batch token) writes a batch into a
+> scalar datum: undefined behaviour in a Release build. Strongly typed
+> initialization rejects such trees, plain GP does not, so `runChunks()` checks
+> the primitive sets at its first call (`checkBatchPrimitives<B>()`) and stops
+> with a message naming the primitive.
 
 The evaluation operator cuts its data set into chunks of the batch width in
 `init()`, with `GP::BatchDataT`: named columns are inputs, set on the tokens
