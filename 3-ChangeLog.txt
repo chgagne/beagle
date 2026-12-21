@@ -2,8 +2,13 @@ Open BEAGLE Change Log
 
 4.1.0 (unreleased)
 
-Performance release. Programs written for 4.0.0 build unchanged against
-4.1.0 (same OpenMP mode), but must be recompiled: class layouts changed.
+Performance release. Programs written for 4.0.0 must be recompiled
+against 4.1.0 (same OpenMP mode): class layouts and virtual tables
+changed. Most build unchanged, with these exceptions, detailed below:
+code that binds a GP::Node::mPrimitive to a Primitive::Handle& or a
+LinGP::Program to a std::vector<LinGP::Instruction::Handle>&, swaps or
+moves a node primitive with a plain handle, or keeps individuals alive
+after their System (now forbidden; a Debug build reports it).
 
 - GP input values looked up once per evaluated individual
   GP::EvaluationOp::setValue() and Coev::GPEvaluationOp::setValue() no
@@ -205,7 +210,9 @@ Performance release. Programs written for 4.0.0 build unchanged against
   once per evaluation and sets it for each fitness case without a lookup.
   A slot is valid for its context in the evaluation in which it was bound
   (bind again in each evaluate()); Debug builds check this
-  (GP::Context::checkInputSlot()). The multiplexer, parity (both
+  (GP::Context::checkInputSlot(), with evaluation epochs unique in the
+  process, so that a new per-thread context at a reused address is told
+  apart). The multiplexer, parity (both
   evaluation operators), spambase, symbreg and coev_symbreg examples use
   slots. setValue() by name is kept and now takes const std::string&.
 
@@ -227,7 +234,10 @@ Performance release. Programs written for 4.0.0 build unchanged against
   outside an active parallel region (a team of one thread) writes only
   that thread's value, where 4.0.0 wrote every thread's value. To set a
   value for every thread (a constant), use setValue() on the primitive or
-  an unbound context, outside parallel regions.
+  an unbound context, outside parallel regions. In a team of one thread
+  nested in a parallel region, ThreadIndex::current() is 0 as in 4.0.0
+  while a bound context keeps its outer thread's index: write and read
+  per-thread values through the context there (new ThreadIndex::inTeam()).
 
 - GP primitives and LinGP instructions owned by the System
   GP tree nodes no longer count their references to the primitives of the
@@ -240,23 +250,33 @@ Performance release. Programs written for 4.0.0 build unchanged against
   init() of both super sets and, for GP, by readWithSystem(). The owner
   keeps the objects of sets replaced or cleared later, and the System
   releases them in its destructor, after its components (System::~System()
-  now clears the component map first). GP::Node::mPrimitive and the
-  elements of LinGP::Program are now Beagle::UncountedPointerT handles,
-  which read like and convert to Primitive::Handle and Instruction::Handle
-  (new Core header UncountedPointerT.hpp; new Object::isUncounted(),
-  addUncountedOwner(), removeUncountedOwner(); new protected
-  Pointer::assignUncounted()). GP::Node's constructor takes the primitive
-  handle by const reference. Ephemeral constants, ADF invokers and other
-  per-node instances stay counted, as do all other handles; refer() and
-  unrefer() are unchanged.
-  New rule: trees, programs and the individuals that hold them must be
-  destroyed before the System that built them (keep the System handle as
-  long as individuals are kept, as the examples do); a primitive or
-  instruction still held by an ordinary handle when the System goes is
-  deleted with that handle, as before. Migration: assign a node's
-  primitive or a program element directly, never through a reference to a
-  Primitive::Handle or Instruction::Handle (castHandleT() included), or
-  the counts become unbalanced. Object::getRefCounter() of an owned object
+  now clears the component map first). A copy of a System owns the same
+  objects. Ephemeral constants, ADF invokers and other per-node instances
+  stay counted, as do all other handles.
+  GP::Node::mPrimitive and the elements of LinGP::Program are now
+  Beagle::UncountedPointerT (new Core header UncountedPointerT.hpp): one
+  plain pointer, with ->, *, getPointer(), the comparisons, assignment
+  from a handle, and an implicit conversion to Primitive::Handle or
+  Instruction::Handle that makes a counted copy. It is not a
+  Primitive::Handle: a Primitive::Handle& cannot refer to a node's
+  primitive, LinGP::Program is no longer a
+  std::vector<LinGP::Instruction::Handle>, and swapping or moving a node
+  primitive with a plain handle no longer compiles (each would unbalance
+  the counts). castHandleT() on a node primitive works on the converted
+  copy: keep the result in a handle. GP::Node's constructor takes the
+  primitive handle by const reference. New Object::isUncounted(),
+  isReleasedByOwner(), addUncountedOwner(), removeUncountedOwner().
+  New rule: trees, programs and the individuals that hold them must not
+  outlive the System that built them: keep the System handle as long as
+  individuals are kept, as the examples do, and do not return an
+  individual from a function that lets its System go. A Release build
+  deletes the primitives with the System, and such a tree reads freed
+  memory. A Debug build keeps them allocated, marked released, and stops
+  the program with a message at the tree's next use, copy or destruction;
+  Debug refer() and unrefer() also report a count that overflows or
+  releases a reference never counted. A primitive or instruction still
+  held by an ordinary handle when the System goes stays usable through
+  that handle, as before. Object::getRefCounter() of an owned object
   counts the ordinary handles only.
 
 - GP execution timer reset only with a time limit
