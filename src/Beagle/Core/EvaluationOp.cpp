@@ -363,7 +363,9 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 		lNbrEvaluations += lSingle;
 		for(const Count& lCount : lCounts) lNbrEvaluations += lCount.mValue;
 #else
-#pragma omp parallel for reduction(+ : lNbrEvaluations) schedule(dynamic)
+		// At most one thread per prepared context (see Beagle::OpenMP::getMaxNumThreads()).
+		const int lNumThreads = int(lContexts.size());
+#pragma omp parallel for reduction(+ : lNbrEvaluations) schedule(dynamic) num_threads(lNumThreads)
 		for(int k = 0; k < lSize; ++k) lNbrEvaluations += lEvaluate(k, ThreadIndex::current());
 #endif
 		if(lException) std::rethrow_exception(lException);

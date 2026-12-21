@@ -282,8 +282,10 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 		lOpenMP->runStatic(mSelectionLoop, lNumThreads, (unsigned int)lNumThreads,
 		                   [&](int, unsigned int t) { lSelectShare(t); });
 #else
-#pragma omp parallel shared(lIndices, lContexts, lNumThreads)
-		lSelectShare(ThreadIndex::current());
+		// One thread per prepared context at most; a team that the runtime made
+		// smaller still makes every share.
+#pragma omp parallel shared(lIndices, lContexts, lNumThreads) num_threads(lNumThreads)
+		for(int t = int(ThreadIndex::current()); t < lNumThreads; t += omp_get_num_threads()) lSelectShare((unsigned int)t);
 #endif
 		if(lException) std::rethrow_exception(lException);
 	}

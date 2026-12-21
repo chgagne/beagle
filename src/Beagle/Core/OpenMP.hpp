@@ -179,7 +179,10 @@ public:
 	/*!
 	 *  \brief Returns the number of threads that the parallel regions of the run use.
 	 *  \return In STATIC mode, the value of `ec.omp.threads`, or omp_get_max_threads()
-	 *    before the parameter is registered; in DYNAMIC mode, omp_get_max_threads().
+	 *    before the parameter is registered; in DYNAMIC mode, omp_get_max_threads(),
+	 *    but at most its value when init() ran (4.1.0: the randomizers are made
+	 *    for that count; a program that raises omp_set_num_threads() afterwards
+	 *    does not get more threads in the library's regions).
 	 *
 	 *  The parallel operators size their per-thread contexts with this value,
 	 *  and Beagle::RandomizerMulti makes one randomizer per thread from it.
@@ -188,7 +191,9 @@ public:
 	{
 		Beagle_StackTraceBeginM();
 #if defined(BEAGLE_USE_OMP_NR)
-		return omp_get_max_threads();
+		const unsigned int lMaxThreads = static_cast<unsigned int>(omp_get_max_threads());
+		if((mInitMaxThreads != 0) && (lMaxThreads > mInitMaxThreads)) return mInitMaxThreads;
+		return lMaxThreads;
 #elif defined(BEAGLE_USE_OMP_R)
 		if(mNumThreads == NULL)
 			return omp_get_max_threads();
@@ -330,6 +335,7 @@ protected:
 	ParallelLoop::Mode mSerialMode; //!< `ec.omp.serial` as parsed by init(); eAuto before (STATIC), eNever (DYNAMIC).
 	//! Number of loops of this System (runStatic()) whose blocks run under a Beagle::ThreadIndex::BlockScope.
 	ParallelLoop::ScopeCounter mBlockScopes;
+	unsigned int               mInitMaxThreads; //!< DYNAMIC mode: omp_get_max_threads() when init() ran, the bound of getMaxNumThreads(); 0 before.
 };
 
 }

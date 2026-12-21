@@ -50,14 +50,15 @@ Beagle::OpenMP::OpenMP() :
 	mBreedParallel(NULL),
 	mSerial(NULL),
 #if defined(BEAGLE_USE_OMP_R)
-	mSerialMode(Beagle::ParallelLoop::eAuto)
+	mSerialMode(Beagle::ParallelLoop::eAuto),
 #else
-	mSerialMode(Beagle::ParallelLoop::eNever)
+	mSerialMode(Beagle::ParallelLoop::eNever),
 #endif
+	mInitMaxThreads(0)
 { }
 
 /*!
- *  \brief Applies the thread count (STATIC mode); does nothing in DYNAMIC mode.
+ *  \brief Applies the thread count (STATIC mode); records it (DYNAMIC mode).
  *  \param ioSystem System of the component (unused).
  *  \throw Beagle::RunTimeException In STATIC mode, if `ec.omp.threads` is 0.
  *  \throw Beagle::ValidationException In STATIC mode, if `ec.omp.serial` is not
@@ -65,6 +66,8 @@ Beagle::OpenMP::OpenMP() :
  *
  *  In STATIC mode, turns off dynamic adjustment of the team size
  *  (omp_set_dynamic(0)) and sets the number of threads to `ec.omp.threads`.
+ *  In DYNAMIC mode, records omp_get_max_threads(), the count for which the
+ *  randomizers are made, as the upper bound of getMaxNumThreads().
  */
 void Beagle::OpenMP::init(Beagle::System& /*ioSystem*/)
 {
@@ -75,6 +78,8 @@ void Beagle::OpenMP::init(Beagle::System& /*ioSystem*/)
 	mSerialMode = parseSerialMode(mSerial->getWrappedValue());
 	omp_set_dynamic(0);
 	setNumThreads(mNumThreads->getWrappedValue());
+#else
+	mInitMaxThreads = static_cast<unsigned int>(omp_get_max_threads());
 #endif
 	Beagle_StackTraceEndM();
 }

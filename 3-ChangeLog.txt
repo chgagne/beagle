@@ -562,13 +562,18 @@ changed. Most build unchanged, with these exceptions, detailed below:
   cases. The unit cases that checked that work ran on several threads now
   record the library's thread numbers instead of omp_get_thread_num().
 
-- Loop teams bounded by ec.omp.threads
+- Loop teams bounded by the prepared thread count
   In OpenMP STATIC mode, the evaluation, mutation and crossover loops of
   operate() took the runtime's thread count (omp_get_max_threads()) while
   their contexts and the randomizers are prepared for ec.omp.threads: a
   program that called omp_set_num_threads() with a larger count after the
   System was initialized indexed past them. These loops now use at most
   ec.omp.threads threads (a smaller runtime count is still used as is).
+  In DYNAMIC mode, OpenMP::getMaxNumThreads() is now bounded by the value
+  of omp_get_max_threads() when OpenMP::init() ran (the count of the
+  randomizers), and the evaluation, mutation, crossover and selection
+  regions take at most that many threads (num_threads); a selection team
+  that the runtime makes smaller still makes every share.
 
 - Seeded results
   With OpenMP NONE, a fixed seed gives the same milestones and logs as

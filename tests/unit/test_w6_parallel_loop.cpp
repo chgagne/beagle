@@ -37,6 +37,7 @@
 
 #include <omp.h>
 
+#include <algorithm>
 #include <map>
 #include <string>
 #include <vector>
@@ -389,3 +390,43 @@ TEST_CASE("The loops use at most ec.omp.threads threads when omp_set_num_threads
 	CHECK(lMutation.mIndices == lExpected);
 }
 #endif // BEAGLE_USE_OMP_R
+
+#if defined(BEAGLE_USE_OMP_NR)
+TEST_CASE("DYNAMIC: the regions use at most the thread count of init() when omp_set_num_threads() was raised")
+{
+	// The randomizers are made for omp_get_max_threads() at init(); a larger count
+	// set afterwards made a region's threads ask for randomizers that do not exist.
+	const int              lSavedThreads = omp_get_max_threads();
+	Beagle::System::Handle lSystem = makeSystem({"-OBec.rand.seed=5"});
+	Beagle::OpenMP::Handle lOpenMP = Beagle::castHandleT<Beagle::OpenMP>(lSystem->getComponent("OpenMP"));
+	const unsigned int     lInitThreads = lOpenMP->getMaxNumThreads();
+	omp_set_num_threads(int(2 * lInitThreads + 1));
+	CHECK(lOpenMP->getMaxNumThreads() == lInitThreads);
+	struct DrawEvalOp : public Beagle::EvaluationOp
+	{
+		DrawEvalOp() :
+			Beagle::EvaluationOp("DrawEvalOp")
+		{ }
+		Beagle::Fitness::Handle evaluate(Beagle::Individual&, Beagle::Context& ioContext) override
+		{
+			ioContext.getSystem().getRandomizer().rollUniform();
+			return new Beagle::EC::FitnessSimple(1.0);
+		}
+	};
+	Beagle::Deme::Handle lDeme = new Beagle::Deme;
+	for(unsigned int i = 0; i < 40; ++i) lDeme->push_back(new Beagle::Individual);
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	lVivarium->push_back(lDeme);
+	Beagle::Context::Handle lContext = new Beagle::Context;
+	lContext->setSystemHandle(lSystem);
+	lContext->setVivariumHandle(lVivarium);
+	lContext->setDemeHandle(lDeme);
+	lContext->setGeneration(1);
+	DrawEvalOp lOp;
+	lOp.registerParams(*lSystem);
+	lOp.init(*lSystem);
+	CHECK_NOTHROW(lOp.operate(*lDeme, *lContext));
+	omp_set_num_threads(lSavedThreads);
+	CHECK(lOpenMP->getMaxNumThreads() == std::min(lInitThreads, (unsigned int)lSavedThreads));
+}
+#endif // BEAGLE_USE_OMP_NR

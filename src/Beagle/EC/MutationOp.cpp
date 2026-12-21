@@ -244,7 +244,9 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 	lOpenMP->runStatic(mMutationLoop, lSize,
 	                   lParallel ? std::min(ParallelLoop::getImplicitTeamSize(), lOpenMP->getMaxNumThreads()) : 1u, lMutate);
 #else
-#pragma omp parallel for schedule(dynamic) if(lParallel)
+	// At most one thread per prepared context (see Beagle::OpenMP::getMaxNumThreads()).
+	const int lNumThreads = int(lContexts.size());
+#pragma omp parallel for schedule(dynamic) if(lParallel) num_threads(lNumThreads)
 	for(int i = 0; i < lSize; ++i) lMutate(i, ThreadIndex::current());
 #endif
 	if(lException) {
