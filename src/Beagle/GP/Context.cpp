@@ -36,6 +36,8 @@
 
 #include "Beagle/GP.hpp"
 
+#include <atomic>
+
 using namespace Beagle;
 
 
@@ -92,6 +94,27 @@ void GP::Context::throwMaxNodesExecution() const
 
 
 /*!
+ *  \brief Returns the next epoch of a primitive table (see checkInputSlot()).
+ *  \param inEpoch Current epoch of the table.
+ *  \return In a Debug build, a value no table of the process had before (a
+ *    process-wide atomic counter), so that a slot bound by a context that was
+ *    destroyed is not taken for one of a new context at the same address (the
+ *    per-thread clones of each parallel evaluation). In other builds,
+ *    \p inEpoch + 1, which no check reads.
+ */
+unsigned long GP::Context::nextInputEpoch(unsigned long inEpoch)
+{
+#ifndef BEAGLE_NDEBUG
+	(void)inEpoch;
+	static std::atomic<unsigned long> sEpoch(0);
+	return sEpoch.fetch_add(1, std::memory_order_relaxed) + 1;
+#else  // BEAGLE_NDEBUG
+	return inEpoch + 1;
+#endif // BEAGLE_NDEBUG
+}
+
+
+/*!
  *  \brief Starts the primitive table of an evaluation (see the class description).
  *  \return True if this call started the table, and the caller must end it with
  *    endPrimitiveTable(); false if a table is already in progress (a nested
@@ -102,7 +125,7 @@ bool GP::Context::beginPrimitiveTable()
 	Beagle_StackTraceBeginM();
 	if((mPrimitiveTable.mSystem != NULL) || (mSystemHandle == NULL)) return false;
 	mPrimitiveTable.mSystem = mSystemHandle.getPointer();
-	++mPrimitiveTable.mEpoch;
+	mPrimitiveTable.mEpoch = nextInputEpoch(mPrimitiveTable.mEpoch);
 	return true;
 	Beagle_StackTraceEndM();
 }
@@ -116,7 +139,7 @@ void GP::Context::endPrimitiveTable()
 	Beagle_StackTraceBeginM();
 	mPrimitiveTable.mSystem = NULL;
 	mPrimitiveTable.mPrimitives.clear();
-	++mPrimitiveTable.mEpoch;
+	mPrimitiveTable.mEpoch = nextInputEpoch(mPrimitiveTable.mEpoch);
 	Beagle_StackTraceEndM();
 }
 

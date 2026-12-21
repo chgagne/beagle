@@ -111,8 +111,10 @@ class Primitive;
  *  sets are not replaced. In a Debug build,
  *  Beagle::GP::EvaluationOp::setValue(const InputSlot&, const Object&, GP::Context&)
  *  checks this (Beagle::GP::Context::checkInputSlot()) and throws
- *  Beagle::RunTimeException for a slot used with another context, after its
- *  evaluation ended, or never bound.
+ *  Beagle::RunTimeException for a slot used with another context (a new
+ *  per-thread clone included, even at the address of the destroyed one: the
+ *  epochs are unique in the process), after its evaluation ended, or never
+ *  bound.
  *
  *  \par Threading
  *  A slot belongs to the thread of its context, like the context itself.
@@ -652,19 +654,19 @@ private:
 		const System* mSystem; //!< System the table was started for; NULL when no evaluation is in progress.
 		//! Primitives of each name looked up, in the order of the primitive sets.
 		std::unordered_map<std::string, std::vector<GP::Primitive*>> mPrimitives;
-		//! Incremented when an evaluation starts or ends, and on assignment: the input slots bound before are no longer valid.
+		//! Changed when an evaluation starts or ends, at construction and on assignment: the input slots bound before are no longer valid (see nextInputEpoch()).
 		unsigned long mEpoch;
 
 		//! Makes an inactive table.
 		PrimitiveTable() :
 			mSystem(NULL),
-			mEpoch(0)
+			mEpoch(nextInputEpoch(0))
 		{ }
 
 		//! Makes an inactive table (a copy does not inherit the table).
 		PrimitiveTable(const PrimitiveTable&) :
 			mSystem(NULL),
-			mEpoch(0)
+			mEpoch(nextInputEpoch(0))
 		{ }
 
 		/*!
@@ -675,11 +677,12 @@ private:
 		{
 			mSystem = NULL;
 			mPrimitives.clear();
-			++mEpoch;
+			mEpoch = nextInputEpoch(mEpoch);
 			return *this;
 		}
 	};
 
+	static unsigned long               nextInputEpoch(unsigned long inEpoch);
 	bool                               beginPrimitiveTable();
 	void                               endPrimitiveTable();
 	const std::vector<GP::Primitive*>* findPrimitives(const std::string& inName);
