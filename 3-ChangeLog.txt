@@ -291,6 +291,14 @@ handle returned by BreederNode::getBreederOp() as a handle must adapt (see
   maxfctfloat-sbx, tsp, coev_symbreg); a 4.0.0 build ignores the extra
   field of a 4.1.0 milestone.
 
+- Compressed milestones read back without overlapping memcpy
+  Bug fix (also present in 4.0.0): the bundled gzstream (src/gzstream.h)
+  copied the putback characters of its read buffer with memcpy over
+  ranges that can overlap, which is undefined behaviour and is reported by
+  AddressSanitizer when a compressed milestone is read back (restarts). It
+  now uses memmove; the bytes read are the same. The local modification is
+  recorded in third_party/README.md.
+
 - Seeded results
   With OpenMP NONE, a fixed seed gives the same milestones and logs as
   4.0.0 with Apple clang, except for the configurations that draw normal
