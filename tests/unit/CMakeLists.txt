@@ -212,7 +212,7 @@ beagle_target_warnings(beagle_gp_lifetime_check)
 set_target_properties(beagle_gp_lifetime_check PROPERTIES CXX_EXTENSIONS OFF)
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
   # A GP tree that outlives its System (4.1.0 lifetime rule): reported in Debug builds.
-  foreach(_mode use destroy)
+  foreach(_mode use destroy keepset)
     add_test(NAME gp_lifetime_tree_${_mode}_after_system
       COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:beagle_gp_lifetime_check>"
         "-DARGUMENT=${_mode}"

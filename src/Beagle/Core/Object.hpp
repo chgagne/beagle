@@ -114,11 +114,13 @@
  *  When its last owner releases a marked object (removeUncountedOwner()), a
  *  Debug build keeps the object allocated and marks it released (owner field
  *  127, isReleasedByOwner()) instead of letting it be deleted: a GP tree or a
- *  LinGP program used, copied or destroyed after its System, on an object that
- *  no ordinary pointer holds any more (one a Release build deletes), is then
- *  reported by Beagle::UncountedPointerT ("used, copied or destroyed after the
- *  System ...") instead of reading freed memory. Such objects are never freed
- *  in a Debug build.
+ *  LinGP program used, copied or destroyed after its System is then reported by
+ *  Beagle::UncountedPointerT ("used, copied or destroyed after the System
+ *  ...") for each reference it did not count, whether or not other pointers
+ *  still hold the object, instead of reading freed memory or unbalancing the
+ *  count. Such objects are never freed
+ *  in a Debug build; they stay reachable from a list kept for that purpose, so
+ *  that leak checkers (LeakSanitizer, valgrind) do not report them.
  *
  *  \par Typed handles
  *  Beagle::Pointer gives access to a Beagle::Object only. The template

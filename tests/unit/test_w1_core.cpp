@@ -847,6 +847,50 @@ TEST_CASE("The System owns the primitives of replaced sets and deletes them when
 	CHECK(gProbesDeleted == 2 * gOwnerFrees);
 }
 
+TEST_CASE("castHandleT on a node primitive returns a counted handle that a const reference keeps alive")
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+	Beagle::System::Handle           lSystem = makeInitializedGPSystem(lSet);
+	Beagle::GP::Tree::Handle         lTree = makeTree({Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1)});
+	Beagle::GP::Primitive*           lA = lSet->getPrimitiveByName("A").getPointer();
+	const unsigned int               lCount = lA->getRefCounter();
+	{
+		// Valid 4.0 code: the result is a temporary handle whose life the reference extends.
+		const Beagle::GP::Primitive::Handle& lHandle = Beagle::castHandleT<Beagle::GP::Primitive>((*lTree)[0].mPrimitive);
+		CHECK(lHandle.getPointer() == lA);
+		CHECK(lHandle->getName() == "A");
+		CHECK(lA->getRefCounter() == lCount + 1);
+		const Beagle::GP::TokenT<Beagle::Bool>::Handle lToken =
+			Beagle::castHandleT<Beagle::GP::TokenT<Beagle::Bool>>((*lTree)[0].mPrimitive);
+		CHECK(lToken->getToken().getWrappedValue() == true);
+	}
+	CHECK(lA->getRefCounter() == lCount);
+}
+
+#ifdef BEAGLE_NDEBUG
+TEST_CASE("A tree destroyed after its System, with the primitive set kept, leaves the counts balanced (Release)")
+{
+	// Breaks the rule (Debug builds stop the program, see gp_lifetime_check), but a
+	// node records whether it counted its reference: destroying it releases
+	// nothing, and the set's own references delete the primitives later.
+	gProbesDeleted = 0;
+	Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet();
+	lSet->insert(new ProbeToken("P"));
+	Beagle::GP::Tree::Handle lTree;
+	{
+		Beagle::System::Handle lSystem = makeInitializedGPSystem(lSet);
+		lTree = makeTree({Beagle::GP::Node(lSet->getPrimitiveByName("P"), 1)});
+	}
+	Beagle::GP::Primitive* lP = lSet->getPrimitiveByName("P").getPointer();
+	const unsigned int     lCount = lP->getRefCounter();
+	lTree = NULL;
+	CHECK(lP->getRefCounter() == lCount);
+	CHECK(gProbesDeleted == 0);
+	lSet = NULL;
+	CHECK(gProbesDeleted == 1);
+}
+#endif // BEAGLE_NDEBUG
+
 TEST_CASE("LinGP programs do not count the instructions of the instruction sets")
 {
 	gProbesDeleted = 0;

@@ -32,6 +32,8 @@
 // program with a message:
 //   use      the tree is executed after its System was destroyed;
 //   destroy  the tree is only destroyed after its System;
+//   keepset  the program keeps the primitive set (so the primitives stay
+//            alive) and uses the tree after its System;
 //   unrefer  an uncounted reference is released through an ordinary pointer
 //            (Object::unrefer() throws Beagle::InternalException; the program
 //            prints it and exits with status 1).
@@ -66,8 +68,9 @@ Beagle::System::Handle makeSystem(Beagle::GP::PrimitiveSet::Handle inSet)
 
 int main(int argc, char** argv)
 {
-	const std::string        lMode = (argc > 1) ? argv[1] : "use";
-	Beagle::GP::Tree::Handle lTree = new Beagle::GP::Tree;
+	const std::string                lMode = (argc > 1) ? argv[1] : "use";
+	Beagle::GP::Tree::Handle         lTree = new Beagle::GP::Tree;
+	Beagle::GP::PrimitiveSet::Handle lKeptSet;
 	{
 		Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
 		lSet->insert(new Beagle::GP::And);
@@ -76,6 +79,7 @@ int main(int argc, char** argv)
 		lTree->push_back(Beagle::GP::Node(lSet->getPrimitiveByName("AND"), 3));
 		lTree->push_back(Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1));
 		lTree->push_back(Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1));
+		if(lMode == "keepset") lKeptSet = lSet;
 		if(lMode == "unrefer") {
 			// The node holds A without counting it; releasing that reference through
 			// an ordinary pointer is the imbalance the Debug check reports.
@@ -88,7 +92,7 @@ int main(int argc, char** argv)
 			}
 		}
 	}
-	if(lMode == "use") std::cout << (*lTree)[1].mPrimitive->getName() << std::endl;
+	if((lMode == "use") || (lMode == "keepset")) std::cout << (*lTree)[1].mPrimitive->getName() << std::endl;
 	lTree = NULL;
 	return 0;
 }

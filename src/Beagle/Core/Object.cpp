@@ -35,9 +35,35 @@
 
 #include "Beagle/Core.hpp"
 
+#include <mutex>
 #include <sstream>
+#include <vector>
 
 using namespace Beagle;
+
+
+#ifndef BEAGLE_NDEBUG
+namespace
+{
+
+/*!
+ *  \brief Keeps a released object reachable (Debug builds).
+ *  \param inObject Object that its last owner released and that a Debug build
+ *    never frees (see Object::removeUncountedOwner()).
+ *
+ *  The objects are recorded in a list that is never freed, so that leak checkers
+ *  (LeakSanitizer, valgrind) see them as reachable instead of leaked.
+ */
+void keepReleasedObject(Object* inObject)
+{
+	static std::mutex*           sMutex = new std::mutex;
+	static std::vector<Object*>* sObjects = new std::vector<Object*>;
+	std::lock_guard<std::mutex>  lLock(*sMutex);
+	sObjects->push_back(inObject);
+}
+
+} // namespace
+#endif // BEAGLE_NDEBUG
 
 
 /*!
@@ -88,10 +114,9 @@ void Object::checkNoReferenceAtDestruction() const
  *
  *  Each successful call must be matched by one removeUncountedOwner() from the
  *  same owner. Call it before other threads can reach the object through
- *  Beagle::UncountedPointerT handles, outside parallel regions. Pointers that
- *  counted the object before it was marked and are destroyed after leave their
- *  count behind: the object is then deleted by its last counted pointer, or not
- *  at all, never too early. See \ref ObjPt, Objects with uncounted references.
+ *  Beagle::UncountedPointerT handles, outside parallel regions. Handles that
+ *  counted the object before it was marked keep counting it: each one records
+ *  whether it counted, and gives its count back when it is destroyed. See \ref ObjPt, Objects with uncounted references.
  */
 bool Object::addUncountedOwner()
 {
@@ -147,7 +172,12 @@ bool Object::removeUncountedOwner()
 			lNew &= ~eUncountedFlag;
 #endif                          // BEAGLE_NDEBUG
 		}
-		if(mRefCounter.compare_exchange_weak(lOld, lNew, std::memory_order_acq_rel, std::memory_order_relaxed)) return lNew == 0;
+		if(mRefCounter.compare_exchange_weak(lOld, lNew, std::memory_order_acq_rel, std::memory_order_relaxed)) {
+#ifndef BEAGLE_NDEBUG
+			if((lNew & eOwnerMask) == eOwnerMask) keepReleasedObject(this);
+#endif // BEAGLE_NDEBUG
+			return lNew == 0;
+		}
 	}
 	Beagle_StackTraceEndM();
 }
