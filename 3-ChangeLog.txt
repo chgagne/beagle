@@ -290,6 +290,13 @@ after their System (now forbidden; a Debug build reports it).
   One pass over the subtree with a stack of subtree end indices; same
   results.
 
+- GP tokens built without a value start value-initialized
+  GP::TokenT<T>(name) now holds false, 0 or 0.0 for the Beagle wrappers
+  (Bool, Int, Double...), where 4.0.0 left the value indeterminate;
+  setNumberOfThreads() copied that indeterminate value into the other
+  slots (undefined behaviour for a bool, reported by UBSan in the parity
+  example). Bug fix; seeded results are unchanged.
+
 - Seeded results
   With OpenMP NONE, a fixed seed gives the same milestones and logs as
   4.0.0 with Apple clang, except for the configurations that draw normal

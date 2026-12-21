@@ -65,6 +65,7 @@
 #define Beagle_GP_TokenT_hpp
 
 #include <string>
+#include <type_traits>
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
@@ -73,6 +74,7 @@
 #include "Beagle/Core/PointerT.hpp"
 #include "Beagle/Core/ContainerT.hpp"
 #include "Beagle/Core/PerThreadT.hpp"
+#include "Beagle/Core/WrapperT.hpp"
 #include "Beagle/Core/ThreadIndex.hpp"
 #include "Beagle/GP/Primitive.hpp"
 #include "Beagle/GP/PrimitiveInline.hpp"
@@ -226,6 +228,33 @@ public:
 protected:
 
 	PerThreadT<T> mToken;  //!< Value of the token, one slot per thread (see the class description).
+
+private:
+
+	/*!
+	 *  \brief Returns the initial value of a token built without one, for a wrapper type.
+	 *  \tparam U Type wrapped by \p T (bool for Beagle::Bool).
+	 *  \return \p T built from a value-initialized \p U (false, 0, 0.0...).
+	 *
+	 *  The default constructor of Beagle::WrapperT leaves a fundamental value
+	 *  indeterminate, and setNumberOfThreads() copies slot 0 into the new slots:
+	 *  copying an indeterminate bool is undefined behaviour (UBSan reported it in
+	 *  the parity example).
+	 */
+	template <class U, typename std::enable_if<std::is_constructible<T, U>::value, int>::type = 0>
+	static T makeInitialValue(const Beagle::WrapperT<U>*)
+	{
+		return T(U());
+	}
+
+	/*!
+	 *  \brief Returns the initial value of a token built without one, for other types.
+	 *  \return A default-constructed \p T.
+	 */
+	static T makeInitialValue(const void*)
+	{
+		return T();
+	}
 };
 
 }
@@ -233,12 +262,17 @@ protected:
 
 
 /*!
- *  \brief Constructs a token whose value is a default-constructed \p T.
+ *  \brief Constructs a token whose value is a value-initialized \p T.
  *  \param inName Name of the token, as in the primitive sets and the XML of trees.
+ *
+ *  For a Beagle::WrapperT (Beagle::Bool, Beagle::Double...), the value is that
+ *  of a value-initialized wrapped type (false, 0.0); since 4.1.0, 4.0.0 left it
+ *  indeterminate. Other types are default-constructed.
  */
 template <class T>
 Beagle::GP::TokenT<T>::TokenT(std::string inName) :
-	Beagle::GP::Primitive(0, inName)
+	Beagle::GP::Primitive(0, inName),
+	mToken(makeInitialValue(static_cast<const T*>(NULL)))
 { }
 
 

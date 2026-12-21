@@ -87,6 +87,18 @@ TEST_CASE("Slots of different threads do not share a cache line")
 	}
 }
 
+TEST_CASE("TokenT built without a value starts value-initialized in every slot")
+{
+	// 4.0.0 left the value indeterminate, and setNumberOfThreads() copied it
+	// (undefined behaviour for a bool, reported by UBSan in the parity example).
+	Beagle::GP::TokenT<Beagle::Bool> lBool("B");
+	lBool.setNumberOfThreads(3);
+	CHECK(lBool.getToken().getWrappedValue() == false);
+	Beagle::GP::TokenT<Beagle::Double> lDouble("D");
+	lDouble.setNumberOfThreads(2);
+	CHECK(lDouble.getToken().getWrappedValue() == 0.0);
+}
+
 TEST_CASE("TokenT construction value fills every slot on resize")
 {
 	Beagle::GP::TokenT<Beagle::Double> lToken("X", Beagle::Double(2.5));
