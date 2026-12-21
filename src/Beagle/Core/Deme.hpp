@@ -55,6 +55,7 @@
 #include "Beagle/Core/Member.hpp"
 #include "Beagle/Core/MemberMap.hpp"
 #include "Beagle/Core/HallOfFame.hpp"
+#include "Beagle/Core/IndividualBag.hpp"
 
 
 namespace Beagle
@@ -145,13 +146,18 @@ public:
 
 	/*!
 	 *  \brief Returns the deme's hall-of-fame, the member named `HallOfFame`.
-	 *  \return Handle to the hall-of-fame, a NULL handle if the deme has none.
+	 *  \return Reference to the deme's handle to the hall-of-fame, or to a NULL
+	 *    handle if the deme has none; valid until the member is removed or
+	 *    replaced. A reference rather than a copy, so that the breeding threads
+	 *    that read it do not write its reference count.
 	 */
-	inline const HallOfFame::Handle getHallOfFame() const
+	inline const HallOfFame::Handle& getHallOfFame() const
 	{
 		Beagle_StackTraceBeginM();
-		MemberMap::const_iterator lIterMap = mMemberMap.find("HallOfFame");
-		return (lIterMap == mMemberMap.end()) ? NULL : castHandleT<HallOfFame>(lIterMap->second);
+		static const HallOfFame::Handle lNull;
+		static const std::string        lKey("HallOfFame");
+		MemberMap::const_iterator       lIterMap = mMemberMap.find(lKey);
+		return (lIterMap == mMemberMap.end()) ? lNull : castHandleT<HallOfFame>(lIterMap->second);
 		Beagle_StackTraceEndM();
 	}
 
@@ -162,7 +168,8 @@ public:
 	inline HallOfFame::Handle getHallOfFame()
 	{
 		Beagle_StackTraceBeginM();
-		MemberMap::const_iterator lIterMap = mMemberMap.find("HallOfFame");
+		static const std::string  lKey("HallOfFame");
+		MemberMap::const_iterator lIterMap = mMemberMap.find(lKey);
 		return (lIterMap == mMemberMap.end()) ? NULL : castHandleT<HallOfFame>(lIterMap->second);
 		Beagle_StackTraceEndM();
 	}
@@ -197,13 +204,18 @@ public:
 
 	/*!
 	 *  \brief Returns the deme's statistics, the member named `Stats`.
-	 *  \return Handle to the statistics, a NULL handle if the deme has none.
+	 *  \return Reference to the deme's handle to the statistics, or to a NULL
+	 *    handle if the deme has none; valid until the member is removed or
+	 *    replaced. A reference rather than a copy, so that the breeding threads
+	 *    that read it do not write its reference count.
 	 */
-	inline const Stats::Handle getStats() const
+	inline const Stats::Handle& getStats() const
 	{
 		Beagle_StackTraceBeginM();
-		MemberMap::const_iterator lIterMap = mMemberMap.find("Stats");
-		return (lIterMap == mMemberMap.end()) ? NULL : castHandleT<Stats>(lIterMap->second);
+		static const Stats::Handle lNull;
+		static const std::string   lKey("Stats");
+		MemberMap::const_iterator  lIterMap = mMemberMap.find(lKey);
+		return (lIterMap == mMemberMap.end()) ? lNull : castHandleT<Stats>(lIterMap->second);
 		Beagle_StackTraceEndM();
 	}
 
@@ -214,7 +226,8 @@ public:
 	inline Stats::Handle getStats()
 	{
 		Beagle_StackTraceBeginM();
-		MemberMap::iterator lIterMap = mMemberMap.find("Stats");
+		static const std::string lKey("Stats");
+		MemberMap::iterator      lIterMap = mMemberMap.find(lKey);
 		return (lIterMap == mMemberMap.end()) ? NULL : castHandleT<Stats>(lIterMap->second);
 		Beagle_StackTraceEndM();
 	}
@@ -222,6 +235,54 @@ public:
 protected:
 
 	MemberMap mMemberMap;     //!< Members of the deme, by name.
+
+private:
+
+	/*!
+	 *  \brief Spare individuals of the deme: individuals replaced by a
+	 *    replacement strategy, kept to be overwritten by the copies of a later
+	 *    breeding loop (see "Recycled individuals" in
+	 *    Beagle::ReplacementStrategyOp).
+	 *
+	 *  Not part of the deme's value: never read or written, not copied (a copy or
+	 *  an assignment of a deme starts with no spares). Every spare is held by
+	 *  this store only.
+	 */
+	struct SpareIndividuals
+	{
+		Individual::Bag mIndividuals;  //!< The spares, each held by nothing else.
+		unsigned int    mDemand = 0;   //!< Number of spares the last breeding loop of the deme asked for; recycling keeps at most that many.
+
+		//! Constructs an empty store.
+		SpareIndividuals() = default;
+		//! Constructs an empty store: spares are not copied with the deme.
+		SpareIndividuals(const SpareIndividuals&)
+		{ }
+		/*!
+		 *  \brief Frees the spares above mDemand, so that the store never holds
+		 *    more than its last breeding loop asked for.
+		 */
+		void trim()
+		{
+			if(mIndividuals.size() > mDemand) mIndividuals.resize(mDemand);
+		}
+		/*!
+		 *  \brief Empties the store: spares are not copied with the deme.
+		 *  \return This store.
+		 */
+		SpareIndividuals& operator=(const SpareIndividuals&)
+		{
+			mIndividuals.clear();
+			mDemand = 0;
+			return *this;
+		}
+	};
+
+	SpareIndividuals mSpares;  //!< Spare individuals of the breeding loops; see SpareIndividuals.
+
+	// The breeding loops and replacement strategies feed and use the spares.
+	friend class BreederOp;
+	friend class ReplacementStrategyOp;
 
 public:
 

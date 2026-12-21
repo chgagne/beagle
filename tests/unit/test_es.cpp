@@ -89,13 +89,13 @@ public:
 		Beagle::BreederOp("ScriptedBreederOp"),
 		mFitnesses(std::move(inFitnesses))
 	{ }
-	Beagle::Individual::Handle breed(Beagle::Individual::Bag&, Beagle::BreederNode::Handle, Beagle::Context&) override
+	Beagle::Individual::Handle breed(Beagle::Individual::Bag&, const Beagle::BreederNode::Handle&, Beagle::Context&) override
 	{
 		Beagle::Individual::Handle lChild = new Beagle::Individual;
 		lChild->setFitness(new Beagle::EC::FitnessSimple(mFitnesses.at(mNext++)));
 		return lChild;
 	}
-	double getBreedingProba(Beagle::BreederNode::Handle) override
+	double getBreedingProba(const Beagle::BreederNode::Handle&) override
 	{
 		return 1.0;
 	}

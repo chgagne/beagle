@@ -35,6 +35,8 @@
 
 #include "Beagle/Core.hpp"
 
+#include <typeinfo>
+
 #include <fstream>
 
 using namespace Beagle;
@@ -71,52 +73,101 @@ void Individual::addMember(Member::Handle inMember)
 }
 
 
+namespace
+{
+
+/*!
+ *  \brief Finds the allocator of a part of an individual being copied.
+ *  \param inFactory Factory searched (Beagle::Factory::findAllocator()).
+ *  \param inPart Part of the original individual (member, fitness or genotype).
+ *  \return The allocator of the part's type.
+ *  \throw Beagle::RunTimeException If the factory does not know the part's type.
+ */
+const Allocator& findPartAllocator(const Factory& inFactory, const Member& inPart)
+{
+	const std::string& lType = inPart.getType();
+	const Allocator*   lAlloc = inFactory.findAllocator(lType);
+	if(lAlloc == NULL) {
+		throw Beagle_RunTimeExceptionM(std::string("Type '") + lType +
+		                               "' of a part of the individual to copy is not in the factory.");
+	}
+	return *lAlloc;
+}
+
+/*!
+ *  \brief Tells whether a part of an individual can be overwritten by a copy.
+ *  \param inDestination Part of the destination individual (may be NULL).
+ *  \param inOriginal Part of the original copied into it.
+ *  \return True if \p inDestination is of the exact type of \p inOriginal, is
+ *    held by nothing else, and allows it (Beagle::Member::canCopyInPlace()).
+ */
+bool canCopyPartInPlace(const Member::Handle& inDestination, const Member& inOriginal)
+{
+	if(inDestination == NULL) return false;
+	const Member& lDestination = *inDestination;
+	return (lDestination.getRefCounter() == 1) && (typeid(lDestination) == typeid(inOriginal)) &&
+		lDestination.canCopyInPlace();
+}
+
+} // namespace
+
+
 /*!
  *  \brief Makes this individual a deep copy of another (see the class description).
  *  \param inOriginal Individual copied.
  *  \param ioSystem System whose factory allocates the new members, fitness and genotypes.
+ *  \throw Beagle::RunTimeException If the type of a part of \p inOriginal is
+ *    not known to the factory.
  *
- *  Replaces the members, the fitness and the genotypes. A NULL fitness stays
- *  NULL. Each part is allocated by the type name of the original part, which
- *  must be known to the factory.
+ *  Does nothing when \p inOriginal is this individual. Otherwise replaces the
+ *  members, the fitness and the genotypes. A NULL fitness stays
+ *  NULL. The members are allocated by the type name of the original member,
+ *  which must be known to the factory; so are the fitness and each genotype,
+ *  unless this individual's part at the same place can be overwritten in place
+ *  (same exact type, held by nothing else, Beagle::Member::canCopyInPlace()
+ *  true; see the class description). The allocators are found with
+ *  Beagle::Factory::findAllocator(), and the original's parts are read through
+ *  references: the parts and allocators are shared by the breeding threads,
+ *  whose copies then write none of their reference counts.
  */
 void Individual::copy(const Individual& inOriginal, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
+	// A copy of itself leaves the individual as it is (the parts released below
+	// would otherwise be those being read).
+	if(this == &inOriginal) return;
 	const Factory& lFactory = ioSystem.getFactory();
 
 	// Copy members
 	mMemberMap.clear();
 	for(MemberMap::const_iterator lIterMap = inOriginal.mMemberMap.begin();
 	    lIterMap != inOriginal.mMemberMap.end(); ++lIterMap) {
-		Member::Handle        lOrigMember = castHandleT<Member>(lIterMap->second);
-		const std::string&    lMemberType = lOrigMember->getType();
-		Member::Alloc::Handle lMemberAlloc =
-			castHandleT<Member::Alloc>(lFactory.getAllocator(lMemberType));
-		Member::Handle lMember = castHandleT<Member>(lMemberAlloc->allocate());
-		lMember->copy(*lOrigMember, ioSystem);
+		const Member&  lOrigMember = castObjectT<const Member&>(*lIterMap->second);
+		Member::Handle lMember = castObjectT<Member*>(findPartAllocator(lFactory, lOrigMember).allocate());
+		lMember->copy(lOrigMember, ioSystem);
 		mMemberMap[lIterMap->first] = lMember;
 	}
 
 	// Copy fitness
-	if(inOriginal.getFitness() == NULL) {
+	const Fitness::Handle& lOrigFitness = inOriginal.mFitness;
+	if(lOrigFitness == NULL) {
 		mFitness = NULL;
 	} else {
-		const std::string&     lFitnessType = inOriginal.getFitness()->getType();
-		Fitness::Alloc::Handle lFitnessAlloc =
-			castHandleT<Fitness::Alloc>(lFactory.getAllocator(lFitnessType));
-		mFitness = castHandleT<Fitness>(lFitnessAlloc->allocate());
-		mFitness->copy(*inOriginal.getFitness(), ioSystem);
+		if(canCopyPartInPlace(mFitness, *lOrigFitness) == false) {
+			mFitness = castObjectT<Fitness*>(findPartAllocator(lFactory, *lOrigFitness).allocate());
+		}
+		mFitness->copy(*lOrigFitness, ioSystem);
 	}
 
 	// Copy genotypes
 	resize(inOriginal.size());
 	for(unsigned int i = 0; i < inOriginal.size(); ++i) {
-		const std::string&      lGenotypeType = inOriginal[i]->getType();
-		Genotype::Alloc::Handle lGenotypeAlloc =
-			castHandleT<Genotype::Alloc>(lFactory.getAllocator(lGenotypeType));
-		(*this)[i] = castHandleT<Genotype>(lGenotypeAlloc->allocate());
-		(*this)[i]->copy(*inOriginal[i], ioSystem);
+		const Genotype&   lOrigGenotype = *inOriginal[i];
+		Genotype::Handle& lGenotype = (*this)[i];
+		if(canCopyPartInPlace(lGenotype, lOrigGenotype) == false) {
+			lGenotype = castObjectT<Genotype*>(findPartAllocator(lFactory, lOrigGenotype).allocate());
+		}
+		lGenotype->copy(lOrigGenotype, ioSystem);
 	}
 
 	Beagle_StackTraceEndM();
@@ -208,6 +259,29 @@ bool Individual::isEqual(const Object& inRightObj) const
 	if((mFitness == NULL) && (lRightIndividual.mFitness == NULL)) return true;
 	if((mFitness == NULL) || (lRightIndividual.mFitness == NULL)) return false;
 	return mFitness->isEqual(*lRightIndividual.mFitness);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Tells whether this individual may be reused as the destination of a
+ *    copy by a breeding loop (see "Recycling" in the class description).
+ *  \return True if the fitness (when there is one) and every genotype allow
+ *    copies in place (Beagle::Member::canCopyInPlace()).
+ *
+ *  A recycled individual is overwritten by copy() and keeps nothing of its
+ *  previous value: copy() replaces the members, the fitness and the genotypes.
+ *  A subclass with state of its own that its copy() does not overwrite must
+ *  override this method to return false.
+ */
+bool Individual::isRecyclable() const
+{
+	Beagle_StackTraceBeginM();
+	if((mFitness != NULL) && (mFitness->canCopyInPlace() == false)) return false;
+	for(unsigned int i = 0; i < size(); ++i) {
+		if(((*this)[i] != NULL) && ((*this)[i]->canCopyInPlace() == false)) return false;
+	}
+	return true;
 	Beagle_StackTraceEndM();
 }
 

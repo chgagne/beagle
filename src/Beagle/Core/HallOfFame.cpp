@@ -457,6 +457,12 @@ bool HallOfFame::updateWithIndividual(unsigned int      inSizeHOF,
 			return false;
 	}
 
+	// A full hall-of-fame of one entry rejects most candidates: test that first.
+	// make_heap does nothing on one entry, so the result is the same.
+	if((inSizeHOF == 1) && (mEntries.size() == 1) && (mEntries[0].mIndividual->isLess(inIndividual) == false)) {
+		return false;
+	}
+
 	std::make_heap(mEntries.begin(), mEntries.end(), std::greater<HallOfFame::Entry>());
 
 	bool lHOFModified = false;
@@ -476,10 +482,9 @@ bool HallOfFame::updateWithIndividual(unsigned int      inSizeHOF,
 				"An individual is added to the hall-of-fame");
 			Beagle_LogDebugM(ioContext.getSystem().getLogger(), inIndividual);
 
-			const Factory&            lFactory = ioContext.getSystem().getFactory();
-			const std::string&        lIndividualType = inIndividual.getType();
-			Individual::Alloc::Handle lIndividualAlloc =
-				castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
+			const Factory&     lFactory = ioContext.getSystem().getFactory();
+			const std::string& lIndividualType = inIndividual.getType();
+			const Allocator*   lIndividualAlloc = lFactory.findAllocator(lIndividualType);
 			if(lIndividualAlloc == NULL) {
 				std::ostringstream lOSS;
 				lOSS << "Type '" << lIndividualType << "' of individual to add to hall-of-fame ";
@@ -487,7 +492,7 @@ bool HallOfFame::updateWithIndividual(unsigned int      inSizeHOF,
 				throw Beagle_RunTimeExceptionM(lOSS.str());
 			}
 			HallOfFame::Entry lEntry;
-			lEntry.mIndividual = castHandleT<Individual>(lIndividualAlloc->allocate());
+			lEntry.mIndividual = castObjectT<Individual*>(lIndividualAlloc->allocate());
 			lEntry.mIndividual->copy(inIndividual, ioContext.getSystem());
 			lEntry.mGeneration = ioContext.getGeneration();
 			lEntry.mDemeIndex = ioContext.getDemeIndex();

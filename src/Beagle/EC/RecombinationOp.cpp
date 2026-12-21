@@ -67,9 +67,9 @@ RecombinationOp::RecombinationOp(std::string inRecombProbaName, std::string inNu
  *  See the class description for how the parents are gathered with and without a
  *  child breeder. The child is traced in the history when there is one.
  */
-Individual::Handle RecombinationOp::breed(Individual::Bag&    inBreedingPool,
-                                          BreederNode::Handle inChild,
-                                          Context&            ioContext)
+Individual::Handle RecombinationOp::breed(Individual::Bag&           inBreedingPool,
+                                          const BreederNode::Handle& inChild,
+                                          Context&                   ioContext)
 {
 	Beagle_StackTraceBeginM();
 
@@ -134,7 +134,7 @@ Individual::Handle RecombinationOp::breed(Individual::Bag&    inBreedingPool,
  *  \param inChild Child node in the breeder tree; ignored.
  *  \return Current value of the recombination probability.
  */
-double RecombinationOp::getBreedingProba(BreederNode::Handle)
+double RecombinationOp::getBreedingProba(const BreederNode::Handle&)
 {
 	Beagle_StackTraceBeginM();
 	return mRecombProba->getWrappedValue();

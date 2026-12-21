@@ -56,7 +56,7 @@ AdaptBreedingProbaOp::AdaptBreedingProbaOp(std::string inName) :
  *  The value comes from the children, not from the adapted probabilities, which
  *  only split the choice among the children.
  */
-double AdaptBreedingProbaOp::getBreedingProba(BreederNode::Handle inChild)
+double AdaptBreedingProbaOp::getBreedingProba(const BreederNode::Handle& inChild)
 {
 	Beagle_StackTraceBeginM();
 	double lSum = 0.;
@@ -159,9 +159,9 @@ void AdaptBreedingProbaOp::registerParams(System& ioSystem)
  *  choice is logged at the verbose level, the new probabilities at the detailed
  *  level.
  */
-Individual::Handle AdaptBreedingProbaOp::breed(Individual::Bag&    inBreedingPool,
-                                               BreederNode::Handle inChild,
-                                               Context&            ioContext)
+Individual::Handle AdaptBreedingProbaOp::breed(Individual::Bag&           inBreedingPool,
+                                               const BreederNode::Handle& inChild,
+                                               Context&                   ioContext)
 {
 	Beagle_StackTraceBeginM();
 

@@ -206,14 +206,14 @@ public:
 		Beagle::BreederOp("FixedChildOp"),
 		mFitness(inFitness)
 	{ }
-	Beagle::Individual::Handle breed(Beagle::Individual::Bag&, Beagle::BreederNode::Handle, Beagle::Context& ioContext) override
+	Beagle::Individual::Handle breed(Beagle::Individual::Bag&, const Beagle::BreederNode::Handle&, Beagle::Context& ioContext) override
 	{
 		ioContext.setIndividualIndex(0);
 		Beagle::Individual::Handle lChild = new Beagle::Individual;
 		if(mFitness >= 0.0) lChild->setFitness(new Beagle::EC::FitnessSimple(mFitness));
 		return lChild;
 	}
-	double getBreedingProba(Beagle::BreederNode::Handle) override
+	double getBreedingProba(const Beagle::BreederNode::Handle&) override
 	{
 		return 0.5;
 	}
@@ -447,13 +447,13 @@ public:
 	EvaluatedChildOp() :
 		Beagle::BreederOp("EvaluatedChildOp")
 	{ }
-	Beagle::Individual::Handle breed(Beagle::Individual::Bag&, Beagle::BreederNode::Handle, Beagle::Context&) override
+	Beagle::Individual::Handle breed(Beagle::Individual::Bag&, const Beagle::BreederNode::Handle&, Beagle::Context&) override
 	{
 		Beagle::Individual::Handle lChild = new Beagle::Individual;
 		lChild->setFitness(new Beagle::EC::FitnessSimple(1.0));
 		return lChild;
 	}
-	double getBreedingProba(Beagle::BreederNode::Handle) override
+	double getBreedingProba(const Beagle::BreederNode::Handle&) override
 	{
 		return 1.0;
 	}

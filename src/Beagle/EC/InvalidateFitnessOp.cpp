@@ -60,9 +60,9 @@ InvalidateFitnessOp::InvalidateFitnessOp(std::string inName) :
  *  then calls Beagle::Fitness::setInvalid() if the individual has a valid
  *  fitness.
  */
-Individual::Handle InvalidateFitnessOp::breed(Individual::Bag&    inBreedingPool,
-                                              BreederNode::Handle inChild,
-                                              Context&            ioContext)
+Individual::Handle InvalidateFitnessOp::breed(Individual::Bag&           inBreedingPool,
+                                              const BreederNode::Handle& inChild,
+                                              Context&                   ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);
@@ -86,7 +86,7 @@ Individual::Handle InvalidateFitnessOp::breed(Individual::Bag&    inBreedingPool
  *  \param inChild Node of the child breeder in the breeder tree; must not be NULL.
  *  \return Value returned by getBreedingProba() of the child's operator.
  */
-double InvalidateFitnessOp::getBreedingProba(BreederNode::Handle inChild)
+double InvalidateFitnessOp::getBreedingProba(const BreederNode::Handle& inChild)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);

@@ -5,10 +5,104 @@ Open BEAGLE Change Log
 Performance release. Programs written for 4.0.0 must be recompiled
 against 4.1.0 (same OpenMP mode): class layouts and virtual tables
 changed. Most build unchanged, with these exceptions, detailed below:
-code that binds a GP::Node::mPrimitive to a Primitive::Handle& or a
-LinGP::Program to a std::vector<LinGP::Instruction::Handle>&, swaps or
-moves a node primitive with a plain handle, or keeps individuals alive
-after their System (now forbidden; a Debug build reports it).
+- a BreederOp subclass that overrides breed() or getBreedingProba() must
+  take the new signatures, and code that used the handle returned by
+  BreederNode::getBreederOp() as a handle must adapt (see "Breeder trees
+  read without handle copies");
+- code that binds a GP::Node::mPrimitive to a Primitive::Handle& or a
+  LinGP::Program to a std::vector<LinGP::Instruction::Handle>&, or swaps
+  or moves a node primitive with a plain handle;
+- code that keeps GP trees or LinGP programs alive after their System (now
+  forbidden; a Debug build reports it).
+
+- Breeder trees read without handle copies
+  The breeding threads walked the breeder tree and read the deme, its
+  statistics and the selected individuals through handle copies, atomic
+  reference count writes shared by all threads. BreederOp::breed() and
+  BreederOp::getBreedingProba() now take the child node as
+  const BreederNode::Handle& (was a handle by value);
+  BreederNode::getBreederOp() returns a plain BreederOp* (was a handle), and
+  getFirstChild(), getNextSibling(), ReplacementStrategyOp::getRootNode(),
+  Deme::getHallOfFame() const and Deme::getStats() const return const
+  references. The breed() overrides of the library, and their other
+  overriding members, are marked override.
+  Migration: a user subclass that overrides breed() or getBreedingProba()
+  with the 4.0.0 signature still compiles, but hides the new method instead
+  of overriding it, and is never called by the breeder tree. Change the
+  BreederNode::Handle parameter to const BreederNode::Handle& and mark the
+  method override, which turns any remaining mismatch into a compile error.
+  BreederNode::getBreederOp() is no longer a handle: code calling
+  getPointer() on it no longer compiles (use the pointer itself), and
+  castHandleT<X>(node->getBreederOp()) bound to a reference would refer to
+  a temporary (store a BreederOp::Handle first, or use castObjectT<X*>).
+  Code that stored the result of one of the other accessors above in a
+  non-const handle reference must take a copy or a const reference.
+
+- Allocators looked up once, serial breeding loops share their state
+  New Factory::findAllocator() returns the allocator of a type name as a
+  plain pointer, through a per-thread cache keyed on the factory, a stamp
+  of its tables (renewed at every change; new protected
+  Factory::invalidateLookups() for subclasses that write the tables
+  directly) and the name. Individual::copy(), SelectionOp::breed(),
+  hall-of-fame and elitism copies use it. New public
+  BreederOp::SerialBreedScope gives a serial breeding loop the state of
+  the parallel one (ReplacementStrategyOp::breedOffspring(), SteadyStateOp,
+  HierarchicalFairCompetitionOp): one History lookup per loop (new
+  protected BreederOp::getBreedHistory()) and reused scratch contexts, so
+  that a crossover no longer clones a Context per offspring. The nested
+  ParallelBreedState is renamed BreedState; new protected getBreedState().
+  Behaviour change: Individual::copy(), SelectionOp::breed() and
+  GenerationalOp elitism throw Beagle::RunTimeException for a type unknown
+  to the factory (4.0.0 dereferenced a NULL allocator).
+
+- Hall-of-fame updates of a parallel breeding filtered
+  An offspring that is not better than the worst entry of every full
+  hall-of-fame at the start of the loop is no longer recorded or copied
+  for the updates replayed after the loop. Halls of two entries or more
+  get a marker instead, replayed with a probe that no hall accepts, so
+  that the tied entries are reordered as before: halls, logs and
+  milestones are unchanged. The filter is off for a hall that is not of
+  the exact type HallOfFame (the Pareto front of EMO) or not at its target
+  size. The filter assumes that the fitness comparison is a strict weak
+  order (not true of a multiobjective fitness with NaN objectives kept in
+  a plain HallOfFame). New protected virtual
+  EvaluationOp::isHallOfFameUpdateFilterable()
+  (a subclass that overrides updateHallOfFameWithIndividual() with another
+  acceptance rule returns false), protected struct
+  EvaluationOp::HallOfFameFilter and member mHOFFilter, and public virtual
+  BreederOp::finishParallelBreeding(), called on every operator of the
+  breeder tree after a parallel loop (EvaluationOp clears its filter
+  there). HallOfFame::updateWithIndividual() rejects at once a candidate
+  that cannot enter a full one-entry hall.
+
+- Recycled individuals
+  The replacement strategies keep the individuals they replace, when
+  nothing else holds them, as spares of the deme, and the next breeding
+  loop copies selected individuals into them instead of allocating new
+  ones; a crossover gives back the second offspring it drops. A deme keeps
+  at most as many spares as its last breeding loop asked for (none when
+  breeding copies nothing, as in CMA-ES): the spares above that number
+  are freed at the end of every breeding loop and by recycle(). GenerationalOp, SteadyStateOp,
+  MuCommaLambdaOp, MuPlusLambdaOp and EMO::NSGA2Op recycle; new protected
+  ReplacementStrategyOp::recycle(), BreederOp::takeSpare() and giveSpare(),
+  SerialBreedScope::recycle(). Individual::copy() now overwrites the
+  destination's fitness and genotypes in place when they have the exact
+  type of the original's and nothing else holds them (the members are
+  still allocated anew). In these loops, EvaluationOp::breed() copies the
+  fitness returned by evaluate() into the individual's fitness instead of
+  replacing it (freeing in one breeding thread what another allocated made
+  the macOS allocator grow without bound). Results are unchanged. GP trees opt out (new
+  GP::Tree::canCopyInPlace() returns false): overwriting a tree in a
+  breeding thread releases primitive handles whose reference counts all
+  threads share, which was slower at 6 threads than freeing the replaced
+  individuals on the main thread.
+  Contract for user types: copy() must overwrite the whole state of a
+  fitness or genotype, so that the result does not depend on the
+  destination's previous value (every type of the library does). A type
+  whose copy() keeps some state overrides the new public virtual
+  Member::canCopyInPlace() to return false; an Individual subclass with
+  state that copy() does not overwrite overrides the new public virtual
+  Individual::isRecyclable() to return false.
 
 - GP input values looked up once per evaluated individual
   GP::EvaluationOp::setValue() and Coev::GPEvaluationOp::setValue() no
@@ -103,7 +197,7 @@ after their System (now forbidden; a Debug build reports it).
   HierarchicalFairCompetitionOp stay serial.
   New protected members of BreederOp for the operators taking part:
   isBreedingInParallel(), getParallelBreedState(), acquireScratchContext(),
-  releaseScratchContext() and the nested ParallelBreedState and
+  releaseScratchContext() and the nested BreedState and
   DeferredHallOfFameUpdate; new OpenMP::isBreedParallel().
   Migration: in 4.0.0, breed() always ran in the calling thread, so a user
   operator used only in a breeder tree was never called concurrently. A
@@ -303,6 +397,14 @@ after their System (now forbidden; a Debug build reports it).
   setNumberOfThreads() copied that indeterminate value into the other
   slots (undefined behaviour for a bool, reported by UBSan in the parity
   example). Bug fix; seeded results are unchanged.
+
+- Compressed milestones read back without overlapping memcpy
+  Bug fix (also present in 4.0.0): the bundled gzstream (src/gzstream.h)
+  copied the putback characters of its read buffer with memcpy over
+  ranges that can overlap, which is undefined behaviour and is reported by
+  AddressSanitizer when a compressed milestone is read back (restarts). It
+  now uses memmove; the bytes read are the same. The local modification is
+  recorded in third_party/README.md.
 
 - Log flushed at most every 100 ms: lg.flush.interval
   The logger no longer flushes each device after every message. A message

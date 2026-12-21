@@ -38,6 +38,7 @@
 #include <algorithm>
 #include <cmath>
 #include <exception>
+#include <utility>
 #include <vector>
 
 using namespace Beagle;
@@ -46,6 +47,22 @@ using namespace Beagle;
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 namespace
 {
+
+// Calls inFunction on the operator of every node of the trees rooted at
+// inRoot and its siblings, depth first.
+template <class Function>
+void forEachBreederOp(const BreederNode* inRoot, Function inFunction)
+{
+	std::vector<const BreederNode*> lStack(1, inRoot);
+	while(lStack.empty() == false) {
+		const BreederNode* lNode = lStack.back();
+		lStack.pop_back();
+		for(; lNode != NULL; lNode = lNode->getNextSibling().getPointer()) {
+			inFunction(*lNode->getBreederOp());
+			if(lNode->getFirstChild() != NULL) lStack.push_back(lNode->getFirstChild().getPointer());
+		}
+	}
+}
 
 // Whether every operator of the trees rooted at inNode and its siblings
 // answers true to isBreedParallelSafe().
@@ -132,7 +149,7 @@ void ReplacementStrategyOp::registerParams(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 
-	if(getRootNode() != NULL) getRootNode()->registerParams(ioSystem);
+	if(mBreederRoot != NULL) mBreederRoot->registerParams(ioSystem);
 
 	Beagle_StackTraceEndM();
 }
@@ -149,7 +166,7 @@ void ReplacementStrategyOp::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 
-	if(getRootNode() != NULL) getRootNode()->init(ioSystem);
+	if(mBreederRoot != NULL) mBreederRoot->init(ioSystem);
 
 	Beagle_StackTraceEndM();
 }
@@ -273,7 +290,10 @@ bool ReplacementStrategyOp::canBreedInParallel([[maybe_unused]] unsigned int inC
  *  **Serial loop.** When canBreedInParallel() is false (always without OpenMP),
  *  the offspring are bred one after the other with \p ioContext and the
  *  randomizer of the calling thread, each appended as soon as it is bred: this is
- *  the loop the strategies of 4.0.0 had, with the same draws and results.
+ *  the loop the strategies of 4.0.0 had, with the same draws and results. A
+ *  Beagle::BreederOp::SerialBreedScope gives the loop one History lookup and
+ *  reusable scratch contexts, and lends it the spare individuals of the deme
+ *  (see "Recycled individuals" in the class description).
  *
  *  **Parallel loop.** Otherwise:
  *  - before the loop, Beagle::BreederOp::prepareParallelBreeding() is called on
@@ -285,11 +305,18 @@ bool ReplacementStrategyOp::canBreedInParallel([[maybe_unused]] unsigned int inC
  *  - each thread gets a context cloned from \p ioContext (`Context` concept) and
  *    breeds a block of offspring (`schedule(static)` in STATIC mode, so that the
  *    offspring of each thread, and so its randomizer's draws, depend only on the
- *    thread count; dynamic in DYNAMIC mode) into a slot of its own;
+ *    thread count; dynamic in DYNAMIC mode) into a slot of its own, with its
+ *    share of the spare individuals of the deme (see "Recycled individuals" in
+ *    the class description);
  *  - the evaluation operators do not update the halls-of-fame in the loop: each
  *    update is recorded with its offspring index, and they are applied after the
  *    loop, in offspring order (and in call order within an offspring), with
- *    \p ioContext, which is the sequence of updates of a serial loop;
+ *    \p ioContext, which is the sequence of updates of a serial loop (an
+ *    offspring that the hall-of-fame filter of Beagle::EvaluationOp found
+ *    unable to enter is not recorded, or is replayed as a marker with the
+ *    operator's rejection probe: the updates have the same effect);
+ *  - after the loop and these updates, Beagle::BreederOp::finishParallelBreeding()
+ *    is called on every operator of the trees, also when an exception is passed on;
  *  - the evaluations counted in each thread's context are added to the four
  *    counters of \p ioContext, and its individual handle and index are set to
  *    those the last offspring left in its thread's context;
@@ -310,30 +337,47 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 		OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
 		const int      lNumThreads = lOpenMP->getMaxNumThreads();
 
-		// Shared state that the operators would write at their first breed().
-		std::vector<const BreederNode*> lStack(1, getRootNode().getPointer());
-		while(lStack.empty() == false) {
-			const BreederNode* lNode = lStack.back();
-			lStack.pop_back();
-			for(; lNode != NULL; lNode = lNode->getNextSibling().getPointer()) {
-				lNode->getBreederOp()->prepareParallelBreeding((unsigned int)lNumThreads, ioContext);
-				if(lNode->getFirstChild() != NULL) lStack.push_back(lNode->getFirstChild().getPointer());
+		// finishParallelBreeding() runs on every operator whatever happens after
+		// the first prepareParallelBreeding() (a throwing prepare or context
+		// clone included), so that no operator keeps the state of the loop.
+		const auto lFinish = [&]() {
+			forEachBreederOp(getRootNode().getPointer(), [&](BreederOp& ioOp) { ioOp.finishParallelBreeding(ioContext); });
+		};
+		Context::Bag lContexts(lNumThreads);
+		try {
+			// Shared state that the operators would write at their first breed().
+			forEachBreederOp(getRootNode().getPointer(), [&](BreederOp& ioOp) {
+				ioOp.prepareParallelBreeding((unsigned int)lNumThreads, ioContext);
+			});
+			const Factory&         lFactory = ioContext.getSystem().getFactory();
+			Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getConceptAllocator("Context"));
+			for(int t = 0; t < lNumThreads; ++t) {
+				lContexts[t] = castHandleT<Context>(lContextAlloc->clone(ioContext));
+				lContexts[t]->setThreadIndex((unsigned int)t);
 			}
+		} catch(...) {
+			lFinish();
+			throw;
 		}
-
-		const Factory&         lFactory = ioContext.getSystem().getFactory();
-		Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getConceptAllocator("Context"));
-		Context::Bag           lContexts(lNumThreads);
+		std::vector<BreederOp::BreedState> lStates(lNumThreads);
+		// The spares of the deme, one contiguous share per thread (moved, so no
+		// reference count is written), merged back after the loop.
+		Deme::SpareIndividuals&      lSpares = ioContext.getDeme().mSpares;
+		std::vector<Individual::Bag> lThreadSpares(lNumThreads);
+		const std::size_t            lNumSpares = lSpares.mIndividuals.size();
 		for(int t = 0; t < lNumThreads; ++t) {
-			lContexts[t] = castHandleT<Context>(lContextAlloc->clone(ioContext));
-			lContexts[t]->setThreadIndex((unsigned int)t);
+			const std::size_t lBegin = (lNumSpares * std::size_t(t)) / std::size_t(lNumThreads);
+			const std::size_t lEnd = (lNumSpares * std::size_t(t + 1)) / std::size_t(lNumThreads);
+			for(std::size_t k = lBegin; k < lEnd; ++k) lThreadSpares[t].push_back(std::move(lSpares.mIndividuals[k]));
 		}
-		std::vector<BreederOp::ParallelBreedState> lStates(lNumThreads);
+		lSpares.mIndividuals.clear();
 		for(int t = 0; t < lNumThreads; ++t) {
-			lStates[t].mAlternativeChild = NULL;
-			lStates[t].mOffspring = 0;
-			lStates[t].mScratchDepth = 0;
+			lStates[t].mParallel = true;
+			lStates[t].mSystem = &ioContext.getSystem();
+			lStates[t].mSpares = &lThreadSpares[t];
 		}
+		// A serial loop of the calling thread (a SerialBreedScope) gets its state back after the loop.
+		BreederOp::BreedState* const lCallerState = BreederOp::getBreedState();
 
 		Individual::Bag    lBred(inCount);
 		std::exception_ptr lException;
@@ -342,10 +386,10 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 		const int          lCount = int(inCount);
 #pragma omp parallel num_threads(lNumThreads)
 		{
-			const int                      lThread = int(lOpenMP->getThreadNum());
-			BreederOp::ParallelBreedState& lState = lStates[lThread];
-			Context&                       lContext = *lContexts[lThread];
-			BreederOp::setParallelBreedState(&lState);
+			const int              lThread = int(lOpenMP->getThreadNum());
+			BreederOp::BreedState& lState = lStates[lThread];
+			Context&               lContext = *lContexts[lThread];
+			BreederOp::setBreedState(&lState);
 #if defined(BEAGLE_USE_OMP_R)
 #pragma omp for schedule(static)
 #else
@@ -355,10 +399,12 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 				try {
 					lState.mOffspring = (unsigned int)i;
 					lState.mScratchDepth = 0;
-					unsigned int        lIndexBreeder = inRoulette.select(ioContext.getSystem().getRandomizer());
-					BreederNode::Handle lSelectedBreeder = getRootNode();
+					// Plain pointers: the nodes are shared by all threads, and copying
+					// their handles would write their reference counts.
+					unsigned int       lIndexBreeder = inRoulette.select(ioContext.getSystem().getRandomizer());
+					const BreederNode* lSelectedBreeder = getRootNode().getPointer();
 					for(unsigned int j = 0; j < lIndexBreeder; ++j)
-						lSelectedBreeder = lSelectedBreeder->getNextSibling();
+						lSelectedBreeder = lSelectedBreeder->getNextSibling().getPointer();
 					Beagle_NonNullPointerAssertM(lSelectedBreeder);
 					Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
 					lState.mAlternativeChild = lSelectedBreeder->getFirstChild().getPointer();
@@ -377,9 +423,20 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 					}
 				}
 			}
-			BreederOp::setParallelBreedState(NULL);
+			BreederOp::setBreedState(NULL);
 		}
-		if(lException) std::rethrow_exception(lException);
+		BreederOp::setBreedState(lCallerState);
+		lSpares.mDemand = 0;
+		for(int t = 0; t < lNumThreads; ++t) {
+			for(std::size_t k = 0; k < lThreadSpares[t].size(); ++k) lSpares.mIndividuals.push_back(std::move(lThreadSpares[t][k]));
+			lSpares.mDemand += lStates[t].mSpareDemand;
+		}
+		lThreadSpares.clear();
+		lSpares.trim();
+		if(lException) {
+			lFinish();
+			std::rethrow_exception(lException);
+		}
 
 		// Evaluation counters: each thread's context started from those of ioContext.
 		const unsigned int lProcessedDeme = ioContext.getProcessedDeme();
@@ -405,20 +462,31 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 		                 [](const BreederOp::DeferredHallOfFameUpdate& inLeft, const BreederOp::DeferredHallOfFameUpdate& inRight) {
 							 return inLeft.mOffspring < inRight.mOffspring;
 						 });
-		for(BreederOp::DeferredHallOfFameUpdate& lUpdate : lDeferred) {
-			lUpdate.mOperator->updateHallOfFameWithIndividual(*lUpdate.mIndividual, ioContext);
+		// A marker (no individual) stands for an offspring that could not enter:
+		// offering the operator's rejection probe makes the same rejected update.
+		try {
+			for(BreederOp::DeferredHallOfFameUpdate& lUpdate : lDeferred) {
+				Individual& lIndividual = (lUpdate.mIndividual != NULL) ? *lUpdate.mIndividual : *lUpdate.mOperator->mHOFFilter.mRejectionProbe;
+				lUpdate.mOperator->updateHallOfFameWithIndividual(lIndividual, ioContext);
+			}
+		} catch(...) {
+			lFinish();
+			throw;
 		}
+		lFinish();
 
 		ioOffspring.insert(ioOffspring.end(), lBred.begin(), lBred.end());
 		return;
 	}
 #endif
 
+	BreederOp::SerialBreedScope lScope(ioContext.getSystem(), &ioContext.getDeme());
 	for(unsigned int i = 0; i < inCount; ++i) {
-		unsigned int        lIndexBreeder = inRoulette.select(ioContext.getSystem().getRandomizer());
-		BreederNode::Handle lSelectedBreeder = getRootNode();
+		lScope.nextOffspring();
+		unsigned int       lIndexBreeder = inRoulette.select(ioContext.getSystem().getRandomizer());
+		const BreederNode* lSelectedBreeder = getRootNode().getPointer();
 		for(unsigned int j = 0; j < lIndexBreeder; ++j)
-			lSelectedBreeder = lSelectedBreeder->getNextSibling();
+			lSelectedBreeder = lSelectedBreeder->getNextSibling().getPointer();
 		Beagle_NonNullPointerAssertM(lSelectedBreeder);
 		Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
 		Individual::Handle lBredIndiv =
@@ -426,5 +494,37 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 		Beagle_NonNullPointerAssertM(lBredIndiv);
 		ioOffspring.push_back(lBredIndiv);
 	}
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Keeps replaced individuals as spares of a deme, for its next breeding
+ *    loop, and empties the bag.
+ *  \param ioReplaced Individuals no longer in the deme; emptied. Those that
+ *    are held elsewhere (by the deme, a hall-of-fame, a migration buffer, a
+ *    context, the History...), that are not recyclable
+ *    (Beagle::Individual::isRecyclable()) or that exceed the number of spares
+ *    the deme's last breeding loop asked for are freed, as without recycling.
+ *  \param ioDeme Deme the individuals were replaced in.
+ *
+ *  See "Recycled individuals" in the class description. Spares that the last
+ *  loop did not use count towards the limit, and the ones above it are freed
+ *  first. Call it after the replacement, outside of any breeding loop of the
+ *  deme.
+ */
+void ReplacementStrategyOp::recycle(Individual::Bag& ioReplaced, Deme& ioDeme) const
+{
+	Beagle_StackTraceBeginM();
+	Deme::SpareIndividuals& lSpares = ioDeme.mSpares;
+	const std::size_t       lLimit = lSpares.mDemand;
+	if(lSpares.mIndividuals.size() > lLimit) lSpares.mIndividuals.resize(lLimit);
+	for(std::size_t i = 0; (i < ioReplaced.size()) && (lSpares.mIndividuals.size() < lLimit); ++i) {
+		Individual::Handle& lIndividual = ioReplaced[i];
+		if((lIndividual != NULL) && (lIndividual->getRefCounter() == 1) && lIndividual->isRecyclable()) {
+			lSpares.mIndividuals.push_back(std::move(lIndividual));
+		}
+	}
+	ioReplaced.clear();
 	Beagle_StackTraceEndM();
 }

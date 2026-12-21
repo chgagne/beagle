@@ -159,22 +159,16 @@ public:
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
-	/*!
-	 *  \brief  Returns the breeder operator of this node.
-	 *  \return Handle to the operator; NULL if none is set.
-	 */
-	inline PointerT<BreederOp, Operator::Handle> getBreederOp() const
-	{
-		Beagle_StackTraceBeginM();
-		return mBreederOp;
-		Beagle_StackTraceEndM();
-	}
+	BreederOp* getBreederOp() const;
 
 	/*!
 	 *  \brief  Returns the first child of this node; the others follow as its siblings.
-	 *  \return Handle to the first child; NULL for a leaf.
+	 *  \return Reference to the node's handle to its first child, NULL for a leaf;
+	 *    valid while the node lives and its child is not replaced. A reference
+	 *    rather than a copy, so that walking the tree from several breeding
+	 *    threads does not write the child's reference count.
 	 */
-	inline PointerT<BreederNode, Object::Handle> getFirstChild() const
+	inline const PointerT<BreederNode, Object::Handle>& getFirstChild() const
 	{
 		Beagle_StackTraceBeginM();
 		return mChild;
@@ -183,9 +177,11 @@ public:
 
 	/*!
 	 *  \brief  Returns the next sibling of this node.
-	 *  \return Handle to the next sibling; NULL for the last child of its parent.
+	 *  \return Reference to the node's handle to its next sibling, NULL for the
+	 *    last child of its parent; valid while the node lives and its sibling is
+	 *    not replaced (see getFirstChild()).
 	 */
-	inline PointerT<BreederNode, Object::Handle> getNextSibling() const
+	inline const PointerT<BreederNode, Object::Handle>& getNextSibling() const
 	{
 		Beagle_StackTraceBeginM();
 		return mSibling;

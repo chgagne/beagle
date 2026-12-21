@@ -193,11 +193,17 @@ void MuCommaLambdaOp::operate(Deme& ioDeme, Context& ioContext)
 		}
 	}
 
+	// The parents and the offspring not kept become spares of the deme.
+	Individual::Bag lReplaced(ioDeme.size());
+	for(unsigned int j = 0; j < ioDeme.size(); ++j) lReplaced[j] = std::move(ioDeme[j]);
 	std::make_heap(lOffsprings.begin(), lOffsprings.end(), IsLessPointerPredicate());
 	for(unsigned int j = 0; j < ioDeme.size(); ++j) {
 		ioDeme[j] = lOffsprings[0];
 		std::pop_heap(lOffsprings.begin(), (lOffsprings.end() - j), IsLessPointerPredicate());
 	}
+	lReplaced.insert(lReplaced.end(), lOffsprings.begin(), lOffsprings.end());
+	lOffsprings.clear();
+	recycle(lReplaced, ioDeme);
 	Beagle_StackTraceEndM();
 }
 

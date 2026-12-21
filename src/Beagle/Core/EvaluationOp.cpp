@@ -37,6 +37,7 @@
 #include <algorithm>
 #include <exception>
 #include <string>
+#include <typeinfo>
 #include <vector>
 #ifdef BEAGLE_HAVE_OPENMP
 #include <omp.h>
@@ -44,6 +45,57 @@
 
 
 using namespace Beagle;
+
+
+namespace
+{
+
+/*!
+ *  \brief Finds the worst entry of a hall-of-fame that the filter of a parallel
+ *    breeding can rely on.
+ *  \param inHoF Hall-of-fame updated by the breeding (may be NULL).
+ *  \param inSize Its target number of entries.
+ *  \param outWorst Set to a worst entry when the function returns true.
+ *  \return True if \p inHoF is of the exact type Beagle::HallOfFame and holds
+ *    exactly \p inSize entries, none NULL; false otherwise (the filter must then
+ *    stay off). Any minimal entry does, Individual::isLess() being a strict
+ *    weak order.
+ */
+bool findFullHallOfFameWorst(const HallOfFame::Handle& inHoF, unsigned int inSize, const Individual*& outWorst)
+{
+	if(inHoF == NULL) return false;
+	const HallOfFame& lHoF = *inHoF;
+	if(typeid(lHoF) != typeid(HallOfFame)) return false;
+	if(lHoF.size() != inSize) return false;
+	const Individual* lWorst = NULL;
+	for(unsigned int i = 0; i < lHoF.size(); ++i) {
+		const Individual* lEntry = lHoF[i].mIndividual.getPointer();
+		if(lEntry == NULL) return false;
+		if((lWorst == NULL) || lEntry->isLess(*lWorst)) lWorst = lEntry;
+	}
+	outWorst = lWorst;
+	return true;
+}
+
+/*!
+ *  \brief Copies a new fitness value into an individual's fitness, when it can.
+ *  \param ioOld Fitness of the individual (may be NULL).
+ *  \param inNew Fitness returned by the evaluation (may be NULL).
+ *  \param ioSystem Evolutionary system.
+ *  \return True if \p ioOld was overwritten: it is held by its individual only,
+ *    allows copies in place (Beagle::Member::canCopyInPlace()) and is of the
+ *    exact type of \p inNew. False otherwise, nothing done.
+ */
+bool copyFitnessInPlace(Fitness* ioOld, const Fitness::Handle& inNew, System& ioSystem)
+{
+	if((ioOld == NULL) || (inNew == NULL) || (ioOld->getRefCounter() != 1) || (ioOld->canCopyInPlace() == false)) return false;
+	const Fitness& lNew = *inNew;
+	if(typeid(*ioOld) != typeid(lNew)) return false;
+	ioOld->copy(lNew, ioSystem);
+	return true;
+}
+
+} // namespace
 
 
 /*!
@@ -79,20 +131,32 @@ EvaluationOp::EvaluationOp(std::string inName) :
  *  When this operator is the top-level node of the alternative, the individual
  *  is the offspring itself, which nothing changes before the update; deeper in
  *  the tree, an operator above it may still change it, so a copy is recorded.
+ *
+ *  In a breeding loop that recycles individuals (see "Recycled individuals" in
+ *  Beagle::ReplacementStrategyOp), the fitness returned by evaluate() is copied
+ *  into the individual's fitness when that one is held by the individual only,
+ *  allows it (Beagle::Member::canCopyInPlace()) and has the same exact type;
+ *  the individual then keeps its fitness object, with the new value. Freeing
+ *  in a breeding thread the fitness that another thread allocated, generation
+ *  after generation, made the macOS small-object allocator hold ever more
+ *  memory (a (mu,lambda) ES at 6 threads grew by about 100 MiB per 1000
+ *  generations).
  */
-Individual::Handle EvaluationOp::breed(Individual::Bag&    inBreedingPool,
-                                       BreederNode::Handle inChild,
-                                       Context&            ioContext)
+Individual::Handle EvaluationOp::breed(Individual::Bag&           inBreedingPool,
+                                       const BreederNode::Handle& inChild,
+                                       Context&                   ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);
 
-	Deme& lDeme = *ioContext.getDemeHandle();
-	if((lDeme.getStats() == NULL) || lDeme.getStats()->isValid()) {
+	// The deme and its statistics are shared by all breeding threads: they are
+	// read through references, so that their reference counts are not written.
+	Deme&                lDeme = ioContext.getDeme();
+	const Stats::Handle& lStats = static_cast<const Deme&>(lDeme).getStats();
+	if((lStats == NULL) || lStats->isValid()) {
 		prepareStats(lDeme, ioContext);
 	}
 
-	Beagle_NonNullPointerAssertM(inChild);
 	Beagle_NonNullPointerAssertM(inChild->getBreederOp());
 	Individual::Handle lBredIndividual =
 		inChild->getBreederOp()->breed(inBreedingPool, inChild->getFirstChild(), ioContext);
@@ -102,11 +166,22 @@ Individual::Handle EvaluationOp::breed(Individual::Bag&    inBreedingPool,
 			ioContext.getSystem().getLogger(),
 			"Evaluating the fitness of a new bred individual");
 
-		lBredIndividual->setFitness(evaluate(*lBredIndividual, ioContext));
+		// In a loop that recycles individuals, the new value is copied into the
+		// individual's fitness when it can be, rather than replacing it: the
+		// individual may have been allocated by another breeding thread, and
+		// freeing its fitness here, generation after generation, makes the
+		// macOS small-object allocator hold more and more memory.
+		Fitness::Handle   lFitness = evaluate(*lBredIndividual, ioContext);
+		const BreedState* lLoopState = getBreedState();
+		Fitness* const    lOldFitness = lBredIndividual->getFitness().getPointer();
+		if((lLoopState == NULL) || (lLoopState->mSpares == NULL) ||
+		   (copyFitnessInPlace(lOldFitness, lFitness, ioContext.getSystem()) == false)) {
+			lBredIndividual->setFitness(lFitness);
+		}
 		lBredIndividual->getFitness()->setValid();
-		ParallelBreedState* lParallelState = getParallelBreedState();
+		BreedState* lParallelState = getParallelBreedState();
 		if(lParallelState == NULL) {
-			History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
+			History* lHistory = getBreedHistory(ioContext.getSystem());
 			if(lHistory != NULL) {
 				lHistory->allocateID(*lBredIndividual);
 				lHistory->trace(ioContext, std::vector<HistoryID>(), lBredIndividual, getName(), "evaluation");
@@ -122,13 +197,20 @@ Individual::Handle EvaluationOp::breed(Individual::Bag&    inBreedingPool,
 
 		if(lParallelState == NULL) {
 			updateHallOfFameWithIndividual(*lBredIndividual, ioContext);
+		} else if(mHOFFilter.mOn &&
+		          ((mHOFFilter.mDemeWorst == NULL) || (mHOFFilter.mDemeWorst->isLess(*lBredIndividual) == false)) &&
+		          ((mHOFFilter.mVivaWorst == NULL) || (mHOFFilter.mVivaWorst->isLess(*lBredIndividual) == false))) {
+			// Not better than the worst entry of any hall-of-fame at the start of the
+			// loop, which the replay only raises: it cannot enter (class description).
+			if(mHOFFilter.mMarkers) {
+				lParallelState->mDeferred.push_back(DeferredHallOfFameUpdate{this, Individual::Handle(), lParallelState->mOffspring});
+			}
 		} else {
 			Individual::Handle lRecorded = lBredIndividual;
 			if(inChild.getPointer() != lParallelState->mAlternativeChild) {
-				const Factory&            lFactory = ioContext.getSystem().getFactory();
-				Individual::Alloc::Handle lIndividualAlloc =
-					castHandleT<Individual::Alloc>(lFactory.getAllocator(lBredIndividual->getType()));
-				lRecorded = castHandleT<Individual>(lIndividualAlloc->allocate());
+				const Allocator* lIndividualAlloc = ioContext.getSystem().getFactory().findAllocator(lBredIndividual->getType());
+				Beagle_NonNullPointerAssertM(lIndividualAlloc);
+				lRecorded = castObjectT<Individual*>(lIndividualAlloc->allocate());
 				lRecorded->copy(*lBredIndividual, ioContext.getSystem());
 			}
 			lParallelState->mDeferred.push_back(DeferredHallOfFameUpdate{this, lRecorded, lParallelState->mOffspring});
@@ -146,7 +228,7 @@ Individual::Handle EvaluationOp::breed(Individual::Bag&    inBreedingPool,
  *  \return The value of getBreedingProba() of the breeder in the first child of
  *    \p inChild: an evaluation operator adds no probability of its own.
  */
-double EvaluationOp::getBreedingProba(BreederNode::Handle inChild)
+double EvaluationOp::getBreedingProba(const BreederNode::Handle& inChild)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);
@@ -587,13 +669,16 @@ bool EvaluationOp::isBreedParallelSafe() const
 
 
 /*!
- *  \brief Prepares the deme statistics before a parallel breeding.
+ *  \brief Prepares the deme statistics and the hall-of-fame filter before a
+ *    parallel breeding.
  *  \param inNumThreads Number of threads (unused here).
  *  \param ioContext Context of the replacement strategy; its deme handle must be set.
  *
  *  Calls prepareStats() when the deme statistics are missing or still valid, as
  *  the first breed() of the generation does, so that the threads find them
- *  prepared and do not write them. See Beagle::BreederOp::prepareParallelBreeding().
+ *  prepared and do not write them. Then sets up the hall-of-fame filter of the
+ *  loop (mHOFFilter; see "Hall-of-fame updates in a parallel breeding" in the
+ *  class description). See Beagle::BreederOp::prepareParallelBreeding().
  */
 void EvaluationOp::prepareParallelBreeding(unsigned int /*inNumThreads*/, Context& ioContext)
 {
@@ -602,5 +687,53 @@ void EvaluationOp::prepareParallelBreeding(unsigned int /*inNumThreads*/, Contex
 	if((lDeme.getStats() == NULL) || lDeme.getStats()->isValid()) {
 		prepareStats(lDeme, ioContext);
 	}
+
+	mHOFFilter = HallOfFameFilter();
+	if(isHallOfFameUpdateFilterable() == false) return;
+	const unsigned int lDemeSize = mDemeHOFSize->getWrappedValue();
+	const unsigned int lVivaSize = mVivaHOFSize->getWrappedValue();
+	const Individual*  lDemeWorst = NULL;
+	const Individual*  lVivaWorst = NULL;
+	if((lDemeSize > 0) && (findFullHallOfFameWorst(static_cast<const Deme&>(lDeme).getHallOfFame(), lDemeSize, lDemeWorst) == false)) return;
+	if((lVivaSize > 0) && (findFullHallOfFameWorst(ioContext.getVivarium().getHallOfFame(), lVivaSize, lVivaWorst) == false)) return;
+	mHOFFilter.mOn = true;
+	mHOFFilter.mDemeWorst = lDemeWorst;
+	mHOFFilter.mVivaWorst = lVivaWorst;
+	if((lDemeWorst == NULL) && (lVivaWorst == NULL)) return;  // no hall updated: nothing to replay
+	mHOFFilter.mMarkers = (lDemeSize >= 2) || (lVivaSize >= 2) || ioContext.getSystem().getLogger().isLogged(Logger::eVerbose);
+	const Individual* lProbe = lDemeWorst;
+	if((lProbe == NULL) || ((lVivaWorst != NULL) && lVivaWorst->isLess(*lProbe))) lProbe = lVivaWorst;
+	mHOFFilter.mRejectionProbe = const_cast<Individual*>(lProbe);
 	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Clears the hall-of-fame filter at the end of a parallel breeding.
+ *  \param ioContext Context of the replacement strategy (unused here).
+ *
+ *  Releases the rejection probe and the pointers to the entries of the
+ *  halls-of-fame. See Beagle::BreederOp::finishParallelBreeding().
+ */
+void EvaluationOp::finishParallelBreeding(Context& /*ioContext*/)
+{
+	mHOFFilter = HallOfFameFilter();
+}
+
+
+/*!
+ *  \brief Tells whether a parallel breeding may leave out the hall-of-fame
+ *    updates of offspring that cannot enter.
+ *  \return True here.
+ *
+ *  The filter (see "Hall-of-fame updates in a parallel breeding" in the class
+ *  description) assumes the acceptance rule of
+ *  updateHallOfFameWithIndividual() and Beagle::HallOfFame::updateWithIndividual():
+ *  an individual enters a full hall only if the worst entry isLess() than it. A
+ *  subclass that overrides updateHallOfFameWithIndividual() with another rule
+ *  must override this method to return false.
+ */
+bool EvaluationOp::isHallOfFameUpdateFilterable() const
+{
+	return true;
 }

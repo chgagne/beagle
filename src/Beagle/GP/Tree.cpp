@@ -110,6 +110,26 @@ void GP::Tree::copy(const Member& inOriginal, System& /*ioSystem*/)
 
 
 /*!
+ *  \brief Tells whether an existing tree may be overwritten by a copy (see
+ *    Beagle::Member::canCopyInPlace()).
+ *  \return False: GP trees are not copied in place, and GP individuals are
+ *    not recycled by the breeding loops.
+ *
+ *  copy() overwrites the whole tree, so a copy in place would give the same
+ *  values, but it is slower in a parallel breeding: overwriting the nodes
+ *  releases the handles of the old primitives in the breeding threads, and the
+ *  primitives of a set are shared by every tree, so their reference counts are
+ *  written by all threads at once (on the parity example at 6 threads, this
+ *  was slower than freeing the replaced individuals on the main thread).
+ *  Copies of trees are allocated anew, as in 4.0.0.
+ */
+bool GP::Tree::canCopyInPlace() const
+{
+	return false;
+}
+
+
+/*!
  *  \brief Writes the tree as an expression in C-like syntax.
  *  \return The expression, built by Beagle::GP::Primitive::deparse() of each node
  *    from the expressions of its children. The default writes the primitive's

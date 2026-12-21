@@ -67,18 +67,20 @@ CrossoverOp::CrossoverOp(std::string inMatingPbName, std::string inName) :
  *    bred in a clone of it.
  *  \return The first offspring. If mate() changed the pair, its fitness is
  *    invalidated and, with a History component, it is traced with both parents.
- *    The second offspring is dropped.
+ *    The second offspring is dropped; in a breeding loop that recycles, it
+ *    becomes a spare individual (Beagle::BreederOp::giveSpare()) when nothing
+ *    else holds it.
  *
  *  mate() is called whenever both children return an individual; the mating
  *  probability is not drawn here (see the class description).
  */
-Individual::Handle CrossoverOp::breed(Individual::Bag&    inBreedingPool,
-                                      BreederNode::Handle inChild,
-                                      Context&            ioContext)
+Individual::Handle CrossoverOp::breed(Individual::Bag&           inBreedingPool,
+                                      const BreederNode::Handle& inChild,
+                                      Context&                   ioContext)
 {
 	Beagle_StackTraceBeginM();
 
-	// In a parallel breeding, the thread lends a context instead of a new clone.
+	// In a breeding loop, the thread lends a context instead of a new clone.
 	Context::Handle lContext2 = acquireScratchContext(ioContext);
 	const bool      lScratch = (lContext2 != NULL);
 	if(lScratch == false) {
@@ -110,9 +112,7 @@ Individual::Handle CrossoverOp::breed(Individual::Bag&    inBreedingPool,
 		if(lMated) {
 			if(lIndiv1->getFitness() != NULL) lIndiv1->getFitness()->setInvalid();
 			if(lIndiv2->getFitness() != NULL) lIndiv2->getFitness()->setInvalid();
-			// A parallel breeding runs only without History: no need to look for it.
-			History::Handle lHistory;
-			if(lScratch == false) lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
+			History* lHistory = getBreedHistory(ioContext.getSystem());
 			if(lHistory != NULL) {
 				std::vector<HistoryID> lParents;
 				HistoryID::Handle      lHID1 = castHandleT<HistoryID>(lIndiv1->getMember("HistoryID"));
@@ -125,6 +125,14 @@ Individual::Handle CrossoverOp::breed(Individual::Bag&    inBreedingPool,
 		}
 	}
 
+	// The second offspring is dropped: in a breeding loop that recycles, it
+	// becomes a spare. The scratch context, lent again at the next offspring,
+	// lets go of it first.
+	if(lScratch) {
+		lContext2->setIndividualHandle(NULL);
+		lContext2->setGenotypeHandle(NULL);
+	}
+	if(lIndiv2 != lIndiv1) giveSpare(lIndiv2);
 	if(lScratch) releaseScratchContext();
 	return lIndiv1;
 	Beagle_StackTraceEndM();
@@ -136,7 +144,7 @@ Individual::Handle CrossoverOp::breed(Individual::Bag&    inBreedingPool,
  *  \param inChild First child node (unused).
  *  \return The mating probability, read from the register.
  */
-double CrossoverOp::getBreedingProba(BreederNode::Handle)
+double CrossoverOp::getBreedingProba(const BreederNode::Handle&)
 {
 	Beagle_StackTraceBeginM();
 

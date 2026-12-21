@@ -67,36 +67,44 @@ SelectionOp::SelectionOp(std::string inReproProbaName, std::string inName) :
  *    a leaf.
  *  \param ioContext Evolutionary context; its individual index and handle are set
  *    to the selected individual's index in the pool and to the copy.
- *  \return A new individual, allocated by the factory with the type of the
- *    selected one and deep-copied from it.
+ *  \return A deep copy of the selected individual (Beagle::Individual::copy()):
+ *    a new individual allocated by the factory with the type of the selected
+ *    one, or, in a breeding loop that recycles, a spare individual of that type
+ *    (see "Recycled individuals" in Beagle::ReplacementStrategyOp).
  *
  *  Calls selectOneIndividual(). With a History component, the copy gets a new
  *  history identifier, whose parent is the selected individual, traced with the
  *  action "selection". The copy keeps the fitness of the original, valid or not.
  */
 Individual::Handle SelectionOp::breed(Individual::Bag& inBreedingPool,
-                                      BreederNode::Handle /*inChild*/,
+                                      const BreederNode::Handle& /*inChild*/,
                                       Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	unsigned int lSelectedIndiv = selectOneIndividual(inBreedingPool, ioContext);
 	Beagle_AssertM(lSelectedIndiv < inBreedingPool.size());
-	const Factory&            lFactory = ioContext.getSystem().getFactory();
-	Individual::Handle        lOriginalIndiv = inBreedingPool[lSelectedIndiv];
-	std::string               lIndividualType = lOriginalIndiv->getType();
-	Individual::Alloc::Handle lIndividualAlloc =
-		castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
-	Individual::Handle lClonedIndiv = castHandleT<Individual>(lIndividualAlloc->allocate());
+	// The pool individual and its allocator are shared by all breeding threads:
+	// they are read through a reference and a plain pointer, so that their
+	// reference counts are not written.
+	// In a breeding loop that recycles, the copy goes into a spare individual.
+	const Individual&  lOriginalIndiv = *inBreedingPool[lSelectedIndiv];
+	Individual::Handle lClonedIndiv = takeSpare(lOriginalIndiv);
+	if(lClonedIndiv == NULL) {
+		const Allocator* lIndividualAlloc = ioContext.getSystem().getFactory().findAllocator(lOriginalIndiv.getType());
+		if(lIndividualAlloc == NULL) {
+			throw Beagle_RunTimeExceptionM(std::string("Type '") + lOriginalIndiv.getType() +
+			                               "' of the selected individual is not in the factory.");
+		}
+		lClonedIndiv = castObjectT<Individual*>(lIndividualAlloc->allocate());
+	}
 	Beagle_NonNullPointerAssertM(lClonedIndiv);
-	lClonedIndiv->copy(*lOriginalIndiv, ioContext.getSystem());
+	lClonedIndiv->copy(lOriginalIndiv, ioContext.getSystem());
 	ioContext.setIndividualIndex(lSelectedIndiv);
 	ioContext.setIndividualHandle(lClonedIndiv);
 
-	// A parallel breeding runs only without History: no need to look for it.
-	History::Handle lHistory;
-	if(isBreedingInParallel() == false) lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
+	History* lHistory = getBreedHistory(ioContext.getSystem());
 	if(lHistory != NULL) {
-		HistoryID::Handle      lHID = castHandleT<HistoryID>(lOriginalIndiv->getMember("HistoryID"));
+		HistoryID::Handle      lHID = castHandleT<HistoryID>(inBreedingPool[lSelectedIndiv]->getMember("HistoryID"));
 		std::vector<HistoryID> lParent;
 		if(lHID != NULL) lParent.push_back(*lHID);
 		lHistory->allocateNewID(*lClonedIndiv);
@@ -149,7 +157,7 @@ void SelectionOp::convertToList(unsigned int inN, std::vector<unsigned int>& ioS
  *  Called by the replacement strategy that holds this operator as a breeder; see
  *  the class description.
  */
-double SelectionOp::getBreedingProba(BreederNode::Handle)
+double SelectionOp::getBreedingProba(const BreederNode::Handle&)
 {
 	Beagle_StackTraceBeginM();
 	return mReproductionProba->getWrappedValue();
