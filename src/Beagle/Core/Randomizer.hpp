@@ -113,7 +113,8 @@ class System;
  *  which also shifts the draws of the other methods that follow).
  *
  *  \par Generator and compatibility with earlier versions
- *  The generator is the 32-bit Mersenne Twister, std::mt19937. Up to Open BEAGLE
+ *  The generator is the 32-bit Mersenne Twister (MT19937), whose words are those
+ *  of std::mt19937 for the same seed. Up to Open BEAGLE
  *  4.0.0-alpha2 it was PACC::Randomizer, built on the MTRand class of Richard J. Wagner
  *  (PACC 1.4.1, PACC/Util/MTRand.hpp, removed in 4.0, in git history);
  *  the line numbers cited in the comments of this class refer to it, as found in PACC
@@ -127,20 +128,28 @@ class System;
  *  MTRand generates the Mersenne Twister words by blocks of 624: seeding computes the
  *  initial block and immediately the first output block, and its state text is that
  *  output block (untempered) followed by \c left, the number of its words not yet
- *  drawn (624 right after seeding, 0 after 624 draws). std::mt19937 instead keeps the
- *  last 624 words it generated, with no portable access to its position. This class
- *  therefore reproduces MTRand's representation by generating the next block: it
- *  keeps the 624 tempered outputs of MTRand's current block in mBlock, drawn from
- *  mEngine at once when MTRand would reload, and the count mLeft. The engine then
- *  always stands at the end of that block. getState() untempers mBlock; setState()
- *  tempers the words into mBlock and loads them into the engine as its last 624
- *  words (through a seed sequence, see Randomizer.cpp), from which it generates the
- *  following block exactly as MTRand's reload() would:
+ *  drawn (624 right after seeding, 0 after 624 draws). This class keeps the same
+ *  representation: mState holds the 624 untempered words of the current block
+ *  (MTRand's state array), mBlock the same words tempered, ready to be drawn, and
+ *  mLeft the count. When the block is used up, reload() computes the next one in
+ *  place from mState with the MT19937 recurrence (MTRand's three twist loops) and
+ *  tempers it into mBlock:
  *  \verbatim
     mBlock:  | w[0] w[1] ... w[624-mLeft-1] | w[624-mLeft] ... w[623] |
                already drawn                  next draws, in order
-    mEngine: positioned after w[623]; its next 624 outputs are the next block
+    mState:  the same 624 words, untempered; reload() twists them into the next block
     \endverbatim
+ *  The words are exactly those of std::mt19937 seeded with the same value (the
+ *  unit tests compare several blocks). Up to 4.0.0 this class drew each block from
+ *  a std::mt19937 engine; generating the block in one pass avoids the engine's
+ *  per-word bookkeeping and is faster with libc++ (Apple clang), whose engine
+ *  twists one word at each call. setState() keeps one rule of the standard engine,
+ *  which 4.0.0 loaded the words into: a state text whose words are all 0, but
+ *  for the low 31 bits of the first word (which the recurrence never reads),
+ *  would make every following word 0, and the standard's seed(q) then sets the
+ *  first word to \f$2^{31}\f$. setState() sets the top bit of mState[0] in that
+ *  case, so that such a text continues as it did in 4.0.0, and getState() writes
+ *  the words of mBlock untempered, that is as read. No seed reaches that state.
  *
  *  \par Register parameters
  *  Without OpenMP:
@@ -445,7 +454,7 @@ protected:
 	 *    624 have been used.
 	 *
 	 *  MTRand returns the tempered word at index N-left of its block, then decrements
-	 *  left; mBlock holds the words already tempered by std::mt19937.
+	 *  left; mBlock holds the words already tempered by reload().
 	 */
 	unsigned long randInt()
 	{
@@ -490,7 +499,7 @@ protected:
 	void                 reload();
 	static unsigned long hash(std::time_t t, std::clock_t c);
 
-	std::mt19937  mEngine;       //!< Mersenne Twister engine, at the end of MTRand's current block.
+	std::uint32_t mState[N];     //!< Untempered words of MTRand's current block (MTRand's state array), from which reload() twists the next block.
 	std::uint32_t mBlock[N];     //!< Tempered words of MTRand's current block.
 	unsigned long mLeft;         //!< Words of the block not yet drawn (MTRand's left).
 	double        mGaussian;     //!< Second standard normal value of the last Box-Muller pair, valid when mHasGaussian is true.

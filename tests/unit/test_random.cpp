@@ -34,6 +34,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <fstream>
 #include <map>
 #include <random>
@@ -280,6 +281,113 @@ TEST_CASE("Randomizer: seed() updates the seed that writeContent() saves")
 	Beagle::XML::Streamer lStreamerZero(lOSSZero);
 	lZero.write(lStreamerZero, false);
 	CHECK(lOSSZero.str().find("<Randomizer seed=\"0\"") != std::string::npos);
+}
+
+namespace
+{
+
+// The seed sequence through which 4.0.0 loaded a state text into std::mt19937:
+// the 624 words become the engine's last outputs X(-624)..X(-1), so that its
+// next outputs are the block that follows them.
+class BlockSeedSequence
+{
+public:
+	typedef std::uint32_t result_type;
+	explicit BlockSeedSequence(const std::vector<std::uint32_t>& inWords) :
+		mWords(inWords)
+	{ }
+	template <class OutputIt>
+	void generate(OutputIt inBegin, OutputIt inEnd) const
+	{
+		for(std::size_t i = 0; inBegin != inEnd; ++inBegin, ++i) *inBegin = mWords[i % mWords.size()];
+	}
+	std::size_t size() const
+	{
+		return mWords.size();
+	}
+	template <class OutputIt>
+	void param(OutputIt inDest) const
+	{
+		std::copy(mWords.begin(), mWords.end(), inDest);
+	}
+private:
+	std::vector<std::uint32_t> mWords;
+};
+
+// State text of the words inWords (untempered) with a count of inLeft words not yet drawn.
+std::string stateText(const std::vector<std::uint32_t>& inWords, unsigned int inLeft)
+{
+	std::ostringstream lOSS;
+	for(std::uint32_t lWord : inWords) lOSS << lWord << ",";
+	lOSS << inLeft;
+	return lOSS.str();
+}
+
+} // namespace
+
+// Since 4.1.0 the randomizer computes MT19937 blocks itself instead of drawing
+// them from std::mt19937; the words must stay those of the standard engine.
+TEST_CASE("Randomizer: seeding gives the words of std::mt19937, over several blocks")
+{
+	const unsigned long lSeeds[] = {0UL, 1UL, 5489UL, 4294967295UL, 4294967297UL};
+	for(unsigned long lSeed : lSeeds) {
+		CAPTURE(lSeed);
+		Beagle::Randomizer lRandomizer(lSeed);
+		std::mt19937       lEngine(static_cast<std::uint32_t>(lSeed & 0xffffffffUL));
+		bool               lSame = true;
+		for(unsigned int i = 0; (i < (3 * 624 + 7)) && lSame; ++i) {
+			CAPTURE(i);
+			lSame = (lRandomizer.getInteger() == lEngine());
+			CHECK(lSame);
+		}
+		lRandomizer.seed(lSeed + 1);
+		lEngine.seed(static_cast<std::uint32_t>((lSeed + 1) & 0xffffffffUL));
+		for(unsigned int i = 0; (i < (2 * 624 + 1)) && lSame; ++i) {
+			CAPTURE(i);
+			lSame = (lRandomizer.getInteger() == lEngine());
+			CHECK(lSame);
+		}
+	}
+}
+
+TEST_CASE("Randomizer: setState() of any words continues as std::mt19937 loaded with them, as in 4.0.0")
+{
+	// Arbitrary words, not a state any seed reaches; and the two states that the
+	// standard engine corrects (all words 0 but the low 31 bits of the first one).
+	std::vector<std::uint32_t> lArbitrary(624);
+	std::mt19937               lSource(12345U);
+	for(std::uint32_t& lWord : lArbitrary) lWord = static_cast<std::uint32_t>(lSource());
+	std::vector<std::uint32_t> lZeros(624, 0U);
+	std::vector<std::uint32_t> lLowBits(624, 0U);
+	lLowBits[0] = 0x12345678U;
+	const std::vector<std::uint32_t>* lCases[] = {&lArbitrary, &lZeros, &lLowBits};
+	for(unsigned int c = 0; c < 3; ++c) {
+		CAPTURE(c);
+		const std::vector<std::uint32_t>& lWords = *lCases[c];
+		// "left" 0: the next draw computes the block that follows the words.
+		const std::string  lText = stateText(lWords, 0);
+		Beagle::Randomizer lRandomizer(7);
+		lRandomizer.setState(lText);
+		CHECK(lRandomizer.getState() == lText);
+		BlockSeedSequence lSequence(lWords);
+		std::mt19937      lEngine(lSequence);
+		bool              lSame = true;
+		for(unsigned int i = 0; (i < (2 * 624 + 3)) && lSame; ++i) {
+			CAPTURE(i);
+			lSame = (lRandomizer.getInteger() == lEngine());
+			CHECK(lSame);
+		}
+		// "left" 1: the last word of the block, then the same following block.
+		Beagle::Randomizer lOneLeft(9);
+		lOneLeft.setState(stateText(lWords, 1));
+		lOneLeft.getInteger();
+		std::mt19937 lEngine2(lSequence);
+		for(unsigned int i = 0; (i < 624) && lSame; ++i) {
+			CAPTURE(i);
+			lSame = (lOneLeft.getInteger() == lEngine2());
+			CHECK(lSame);
+		}
+	}
 }
 
 TEST_CASE("Randomizer: setState() rejects a text without 624 words and a count of at most 624")

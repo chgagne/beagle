@@ -58,7 +58,7 @@ and no `Beagle::pacc` target. Code that includes a PACC header or uses a
 |---|---|---|
 | `PACC::XML` (`PACC/XML.hpp`) | `Beagle::XML` (`Beagle/Core/XML.hpp`, included by `Beagle/Core.hpp`) | Same class and method names; the Node getters are const only, and part of the tree-editing API is not provided. The ChangeLog gives a `sed` line for the port and the list of differences ("Upgrading", the `PACC::XML` bullet). |
 | `PACC::Matrix`, `PACC::Vector` | `Beagle::Matrix`, `Beagle::Vector` on Eigen | Call Eigen on `eigen()`. The ChangeLog has a table from each PACC method to its Eigen form ("Upgrading", the `Beagle::Matrix` bullet). The XML format is unchanged. |
-| `PACC::Randomizer` base of `Beagle::Randomizer` | `Beagle::Randomizer` holds a `std::mt19937` | Same method names, sequences and state format, so seeded runs and old milestones keep their random state. |
+| `PACC::Randomizer` base of `Beagle::Randomizer` | `Beagle::Randomizer` is a 32-bit Mersenne Twister (the words of `std::mt19937`) | Same method names, sequences and state format, so seeded runs and old milestones keep their random state. |
 | `PACC::randomShuffle` | `Beagle::randomShuffle` (`Beagle/Core/Randomizer.hpp`) | Same draws. |
 | `PACC::QRandSequencer` | `Beagle::QuasiRandom` | Same sequences; vectors and matrices are Eigen types. |
 | `PACC::Timer` | `Beagle::Timer` (`Beagle/Core/Timer.hpp`) | `getValue()`, `reset()`, `getCountPeriod()` kept; `getCount()` removed. Returned by `GP::Context::getExecutionTimer()`. |
