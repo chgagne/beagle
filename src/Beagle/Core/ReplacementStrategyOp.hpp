@@ -146,12 +146,16 @@ namespace Beagle
  *  Beagle::BreederOp::SerialBreedScope given the deme) lends them to the
  *  selection operators, which copy into them (Beagle::Individual::copy()
  *  overwrites the fitness and genotypes in place), and to the crossover
- *  operators, which give back the second offspring they drop. The spares
- *  serve the loop after the one that replaced them, never the loop that has
- *  the replaced individuals in its breeding pool, so they cost one generation
- *  of replaced individuals in memory; recycle() keeps at most as many spares as
- *  the last loop of the deme asked for, and none for a loop that copies
- *  nothing. Under OpenMP, each thread of a parallel loop gets its own share of
+ *  operators, which give back the second offspring they drop. An individual
+ *  becomes a spare only once it has left the breeding pool: the strategies
+ *  that replace the deme after breeding (GenerationalOp, the
+ *  \f$(\mu,\lambda)\f$ and \f$(\mu+\lambda)\f$ strategies, NSGA-II) recycle
+ *  it for the next loop, which costs one generation of replaced individuals in
+ *  memory, and Beagle::EC::SteadyStateOp, which takes each replaced individual
+ *  out of the deme at once, for the next offspring of the same loop. A deme
+ *  keeps at most as many spares as its last breeding loop asked for (the
+ *  spares given back beyond that are freed at the end of every loop and by
+ *  recycle()), and none for a loop that copies nothing. Under OpenMP, each thread of a parallel loop gets its own share of
  *  the spares, without locks; which spare an offspring gets does not change
  *  any value, so the runs are those without recycling. An individual is
  *  recycled only if its only holder is the strategy, and if it allows it

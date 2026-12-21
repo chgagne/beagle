@@ -337,18 +337,25 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 		OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
 		const int      lNumThreads = lOpenMP->getMaxNumThreads();
 
-		// Shared state that the operators would write at their first breed().
-		forEachBreederOp(getRootNode().getPointer(), [&](BreederOp& ioOp) {
-			ioOp.prepareParallelBreeding((unsigned int)lNumThreads, ioContext);
-		});
+		// finishParallelBreeding() runs on every operator whatever happens after
+		// the first prepareParallelBreeding() (a throwing prepare or context
+		// clone included), so that no operator keeps the state of the loop.
 		const auto lFinish = [&]() {
 			forEachBreederOp(getRootNode().getPointer(), [&](BreederOp& ioOp) { ioOp.finishParallelBreeding(ioContext); });
 		};
-
-		const Factory&         lFactory = ioContext.getSystem().getFactory();
-		Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getConceptAllocator("Context"));
-		Context::Bag           lContexts(lNumThreads);
-		for(int t = 0; t < lNumThreads; ++t) lContexts[t] = castHandleT<Context>(lContextAlloc->clone(ioContext));
+		Context::Bag lContexts(lNumThreads);
+		try {
+			// Shared state that the operators would write at their first breed().
+			forEachBreederOp(getRootNode().getPointer(), [&](BreederOp& ioOp) {
+				ioOp.prepareParallelBreeding((unsigned int)lNumThreads, ioContext);
+			});
+			const Factory&         lFactory = ioContext.getSystem().getFactory();
+			Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getConceptAllocator("Context"));
+			for(int t = 0; t < lNumThreads; ++t) lContexts[t] = castHandleT<Context>(lContextAlloc->clone(ioContext));
+		} catch(...) {
+			lFinish();
+			throw;
+		}
 		std::vector<BreederOp::BreedState> lStates(lNumThreads);
 		// The spares of the deme, one contiguous share per thread (moved, so no
 		// reference count is written), merged back after the loop.
@@ -422,6 +429,7 @@ void ReplacementStrategyOp::breedOffspring(Individual::Bag&               ioPool
 			lSpares.mDemand += lStates[t].mSpareDemand;
 		}
 		lThreadSpares.clear();
+		lSpares.trim();
 		if(lException) {
 			lFinish();
 			std::rethrow_exception(lException);

@@ -259,6 +259,14 @@ private:
 		SpareIndividuals(const SpareIndividuals&)
 		{ }
 		/*!
+		 *  \brief Frees the spares above mDemand, so that the store never holds
+		 *    more than its last breeding loop asked for.
+		 */
+		void trim()
+		{
+			if(mIndividuals.size() > mDemand) mIndividuals.resize(mDemand);
+		}
+		/*!
 		 *  \brief Empties the store: spares are not copied with the deme.
 		 *  \return This store.
 		 */

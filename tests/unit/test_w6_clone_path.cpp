@@ -251,16 +251,23 @@ class W6CountedBits : public Beagle::BitStr::BitString
 public:
 	typedef Beagle::AllocatorT<W6CountedBits, Beagle::BitStr::BitString::Alloc> Alloc;
 	static std::atomic<unsigned int>                                            sConstructed;
+	static std::atomic<int>                                                     sLive;
 	static bool                                                                 sInPlace;
 	explicit W6CountedBits(unsigned int inSize = 0, bool inModel = false) :
 		Beagle::BitStr::BitString(inSize, inModel)
 	{
 		++sConstructed;
+		++sLive;
 	}
 	W6CountedBits(const W6CountedBits& inOriginal) :
 		Beagle::BitStr::BitString(inOriginal)
 	{
 		++sConstructed;
+		++sLive;
+	}
+	~W6CountedBits() override
+	{
+		--sLive;
 	}
 	W6CountedBits&     operator=(const W6CountedBits&) = default;
 	const std::string& getType() const override
@@ -274,6 +281,7 @@ public:
 	}
 };
 std::atomic<unsigned int> W6CountedBits::sConstructed(0);
+std::atomic<int>          W6CountedBits::sLive(0);
 bool                      W6CountedBits::sInPlace = true;
 
 Beagle::System::Handle makeBitStrSystem()
@@ -359,9 +367,12 @@ public:
 	}
 };
 
-// Runs inStrategy for 6 generations of 40 W6CountedBits individuals; returns
-// the final vivarium as XML, and the number of bit strings constructed.
-std::string runCounted(const std::string& inStrategy, bool inInPlace, unsigned int& outConstructed)
+// Runs inStrategy for inGenerations generations of 40 W6CountedBits
+// individuals; returns the final vivarium as XML, the number of bit strings
+// constructed and the number alive at the end of the run (deme, halls of
+// fame, spares).
+std::string runCounted(const std::string& inStrategy, bool inInPlace, unsigned int& outConstructed,
+                       unsigned int inGenerations = 6, int* outLive = nullptr)
 {
 	static unsigned int         sCount = 0;
 	const std::filesystem::path lConf = std::filesystem::temp_directory_path() /
@@ -373,7 +384,7 @@ std::string runCounted(const std::string& inStrategy, bool inInPlace, unsigned i
 		      << "<StatsCalcFitnessSimpleOp/><TermMaxGenOp/></MainLoopSet></Evolver></Beagle>\n";
 	}
 	std::vector<std::string> lArgs = {"test_w6", "-OBconf=" + lConf.string(), "-OBlg.console.level=0", "-OBlg.file.name=",
-	                                  "-OBec.rand.seed=5", "-OBec.term.maxgen=6", "-OBec.pop.size=40",
+	                                  "-OBec.rand.seed=5", "-OBec.term.maxgen=" + std::to_string(inGenerations), "-OBec.pop.size=40",
 	                                  "-OBec.hof.vivasize=3", "-OBec.hof.demesize=2"};
 	std::vector<char*>       lArgv;
 	for(std::string& lArg : lArgs) lArgv.push_back(&lArg[0]);
@@ -402,6 +413,7 @@ std::string runCounted(const std::string& inStrategy, bool inInPlace, unsigned i
 	std::cout.rdbuf(lOldBuf);
 	std::filesystem::remove(lConf);
 	outConstructed = W6CountedBits::sConstructed;
+	if(outLive != nullptr) *outLive = W6CountedBits::sLive;
 	W6CountedBits::sInPlace = true;
 	std::string lResult;
 	for(unsigned int d = 0; d < lVivarium->size(); ++d) {
@@ -432,4 +444,54 @@ TEST_CASE("W6: the replacement strategies recycle the individuals they replace, 
 		// copies after the first generation reuse one.
 		CHECK(lRecycled * 2 < lAllocated);
 	}
+}
+
+TEST_CASE("W6: a deme keeps no more spares than its last breeding loop asked for")
+{
+	// The initialization alternative breeds without copying: the replaced
+	// individuals it frees must not pile up as spares, generation after generation.
+	const std::string lStrategy =
+		"<SteadyStateOp>"
+		"<W6OnesEvalOp><BitStr-CrossoverOnePointOp><SelectTournamentOp/><SelectTournamentOp/></BitStr-CrossoverOnePointOp></W6OnesEvalOp>"
+		"<W6OnesEvalOp><BitStr-InitUniformOp/></W6OnesEvalOp>"
+		"<SelectTournamentOp/></SteadyStateOp>";
+	for(const unsigned int lGenerations : {5U, 40U}) {
+		CAPTURE(lGenerations);
+		W6CountedBits::sLive = 0;
+		unsigned int lConstructed = 0;
+		int          lLive = 0;
+		runCounted(lStrategy, true, lConstructed, lGenerations, &lLive);
+		// 40 in the deme, 3 + 2 in the halls-of-fame, at most one loop's demand of
+		// spares (two copies per crossover offspring): never 40 more per generation.
+		CHECK(lLive <= 40 + 5 + 2 * 40);
+		CHECK(W6CountedBits::sLive == 0);  // all freed with the run
+	}
+}
+
+TEST_CASE("W6: copying an individual, a deme or a vivarium into itself changes nothing")
+{
+	Beagle::System::Handle     lSystem = makeBitStrSystem();
+	Beagle::Individual::Handle lIndividual = makeIndividual(new W6NoInPlaceFitness(4.0), "1011");
+	lIndividual->copy(*lIndividual, *lSystem);
+	CHECK(lIndividual->getFitness()->isEqual(W6NoInPlaceFitness(4.0)));
+	CHECK((*lIndividual)[0]->getSize() == 4);
+
+	Beagle::GP::Individual::Handle lGP = new Beagle::GP::Individual;
+	lGP->push_back(new Beagle::GP::Tree);
+	lGP->copy(*lGP, *lSystem);
+	CHECK(lGP->size() == 1);
+
+	Beagle::Deme::Handle lDeme = new Beagle::Deme;
+	lDeme->push_back(lIndividual);
+	lDeme->addMember(new Beagle::HallOfFame);
+	lDeme->copy(*lDeme, *lSystem);
+	CHECK(lDeme->size() == 1);
+	CHECK((*lDeme)[0].getPointer() == lIndividual.getPointer());
+	CHECK(lDeme->getHallOfFame().getPointer() != nullptr);
+
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	lVivarium->push_back(lDeme);
+	lVivarium->copy(*lVivarium, *lSystem);
+	CHECK(lVivarium->size() == 1);
+	CHECK((*lVivarium)[0].getPointer() == lDeme.getPointer());
 }

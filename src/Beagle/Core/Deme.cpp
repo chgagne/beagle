@@ -80,11 +80,12 @@ void Deme::addMember(Member::Handle inMember)
  *  Replaces the member map and the individuals. Each member and each individual
  *  is allocated anew by the factory, from the allocator registered under its
  *  getType(), and filled with its own copy() method, so that the copy shares no
- *  object with \p inOriginal.
+ *  object with \p inOriginal. Does nothing when \p inOriginal is this deme.
  */
 void Deme::copy(const Deme& inOriginal, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
+	if(this == &inOriginal) return;  // a copy of itself changes nothing
 	const Factory& lFactory = ioSystem.getFactory();
 
 	// Copy members

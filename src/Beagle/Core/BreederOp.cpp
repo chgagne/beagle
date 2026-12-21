@@ -131,8 +131,8 @@ void BreederOp::prepareParallelBreeding(unsigned int /*inNumThreads*/, Context& 
  *
  *  Called by Beagle::ReplacementStrategyOp::breedOffspring() on every operator of
  *  its breeder trees, in the calling thread, after its parallel loop and the
- *  hall-of-fame updates deferred by the loop, also when the loop or the updates
- *  threw. An operator releases here the state it set up in
+ *  hall-of-fame updates deferred by the loop, also when a preparation, the loop
+ *  or the updates threw. An operator releases here the state it set up in
  *  prepareParallelBreeding() for the loop (Beagle::EvaluationOp clears its
  *  hall-of-fame filter). It must not throw.
  */
@@ -327,13 +327,18 @@ BreederOp::SerialBreedScope::SerialBreedScope(System& ioSystem, Deme* ioDeme) :
 
 /*!
  *  \brief Removes the state installed by the constructor, if it installed one,
- *    and records the spares the loop asked for in its deme.
+ *    records the spares the loop asked for in its deme, and frees the spares
+ *    above that number (those given back during the loop, by recycle() or the
+ *    crossovers, beyond what the loop took).
  */
 BreederOp::SerialBreedScope::~SerialBreedScope()
 {
 	if(mInstalled == false) return;
 	setBreedState(NULL);
-	if(mDeme != NULL) mDeme->mSpares.mDemand = mState.mSpareDemand;
+	if(mDeme != NULL) {
+		mDeme->mSpares.mDemand = mState.mSpareDemand;
+		mDeme->mSpares.trim();
+	}
 }
 
 

@@ -119,7 +119,8 @@ bool canCopyPartInPlace(const Member::Handle& inDestination, const Member& inOri
  *  \throw Beagle::RunTimeException If the type of a part of \p inOriginal is
  *    not known to the factory.
  *
- *  Replaces the members, the fitness and the genotypes. A NULL fitness stays
+ *  Does nothing when \p inOriginal is this individual. Otherwise replaces the
+ *  members, the fitness and the genotypes. A NULL fitness stays
  *  NULL. The members are allocated by the type name of the original member,
  *  which must be known to the factory; so are the fitness and each genotype,
  *  unless this individual's part at the same place can be overwritten in place
@@ -132,6 +133,9 @@ bool canCopyPartInPlace(const Member::Handle& inDestination, const Member& inOri
 void Individual::copy(const Individual& inOriginal, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
+	// A copy of itself leaves the individual as it is (the parts released below
+	// would otherwise be those being read).
+	if(this == &inOriginal) return;
 	const Factory& lFactory = ioSystem.getFactory();
 
 	// Copy members
