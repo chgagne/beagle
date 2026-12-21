@@ -232,9 +232,14 @@ Performance release. Programs written for 4.0.0 build unchanged against
   XML::detail::hasInvalidTagName()). XML::Streamer writes opening tags and
   elements holding only text directly, with pugixml's escaping, instead of
   through a temporary pugixml document. The bytes written are unchanged.
-  Behaviour change: int2str() and uint2str() no longer follow a global C++
-  locale with digit grouping. dbl2str() falls back to the 4.0.0 stream when
-  the C library's locale writes another decimal point.
+  Behaviour change: int2str(), uint2str() and dbl2str() no longer follow a
+  global C++ locale with digit grouping in every case. int2str() and
+  uint2str() never group digits. dbl2str() falls back to the 4.0.0 stream
+  only when the C library's locale writes another decimal point: under a
+  locale such as de_DE set with std::locale::global(), a value with a
+  fractional part is written as in 4.0.0 (grouped, decimal comma), but one
+  without is written without grouping (5050, where 4.0.0 wrote 5.050). With
+  the default classic locale nothing changes.
 
 - Pareto hall of fame, NPGA2 and crowding distance on contiguous objectives
   EMO::ParetoFrontHOF compares exact FitnessMultiObj or FitnessMultiObjMin

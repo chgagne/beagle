@@ -384,6 +384,9 @@ inline unsigned long str2uint(const std::string& inString)
  *  std::ostringstream) when the global C++ locale is the classic one, the
  *  default. When the C library's locale writes another decimal point, or the
  *  text does not fit in 512 characters, the std::ostringstream of 4.0.0 is used.
+ *  Under a global C++ locale with digit grouping, a value without a fractional
+ *  part is therefore written without grouping (`5050`, where 4.0.0 wrote
+ *  `5.050` with de_DE).
  */
 inline std::string dbl2str(double inDouble, unsigned int inPrecision = 12)
 {
