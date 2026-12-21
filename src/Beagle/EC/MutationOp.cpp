@@ -33,6 +33,8 @@
  *  \author Marc Parizeau
  */
 
+#include <algorithm>
+
 #include "Beagle/EC.hpp"
 
 #include <exception>
@@ -187,48 +189,23 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 		lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
 		lContexts[i]->setThreadIndex(i);
 	}
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 	// An exception must not leave an OpenMP parallel region: each individual catches
 	// it, the loop runs to its end, and the exception of the lowest individual index
 	// is rethrown after the loop (as in Beagle::EvaluationOp), so that the error
 	// reported does not depend on the thread schedule.
 	std::exception_ptr lException;
 	int                lExceptionIndex = lSize;
-#endif
-	// A quasi-random operator draws from one sequence shared by the threads; it
-	// runs the loop in the calling thread (a team of one), so that the points go
-	// to the individuals in index order and the run is reproducible.
-	const bool lParallel = !isOperateSerial();
-#ifdef BEAGLE_USE_OMP_NR
-#pragma omp parallel for schedule(dynamic) if(lParallel)
-#elif defined(BEAGLE_USE_OMP_R)
-	// Without a chunk size, the static schedule gives each thread one contiguous
-	// block, the blocks differing in size by at most one.
-#pragma omp parallel for schedule(static) if(lParallel)
-#endif
-#endif
-	for(int i = 0; i < lSize; ++i) {
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	// Mutates individual i, maybe, with the context and randomizer of thread t.
+	const auto lMutate = [&](int i, unsigned int t) {
 		try {
-#endif
 			if(ioContext.getSystem().getRandomizer().rollUniform() <= mMutationProba->getWrappedValue()) {
-#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-				lContexts[lOpenMP->getThreadNum()]->setIndividualIndex(i);
-				lContexts[lOpenMP->getThreadNum()]->setIndividualHandle(ioDeme[i]);
-#else
-			ioContext.setIndividualIndex(i);
-			ioContext.setIndividualHandle(ioDeme[i]);
-#endif
-
+				Context& lContext = *lContexts[t];
+				lContext.setIndividualIndex(i);
+				lContext.setIndividualHandle(ioDeme[i]);
 				Beagle_LogVerboseM(
 					ioContext.getSystem().getLogger(),
 					std::string("Mutating the ") + uint2ordinal(i + 1) + " individual");
-
-#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-				if(mutate(*ioDeme[i], *lContexts[lOpenMP->getThreadNum()])) {
-#else
-			if(mutate(*ioDeme[i], ioContext)) {
-#endif
+				if(mutate(*ioDeme[i], lContext)) {
 					if(ioDeme[i]->getFitness() != NULL) {
 						ioDeme[i]->getFitness()->setInvalid();
 					}
@@ -239,16 +216,11 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 							HistoryID::Handle      lHID = castHandleT<HistoryID>(ioDeme[i]->getMember("HistoryID"));
 							if(lHID != NULL) lParent.push_back(*lHID);
 							lHistory->incrementHistoryVar(*ioDeme[i]);
-#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-							lHistory->trace(*lContexts[lOpenMP->getThreadNum()], lParent, ioDeme[i], getName(), "mutation");
-#else
-						lHistory->trace(ioContext, lParent, ioDeme[i], getName(), "mutation");
-#endif
+							lHistory->trace(lContext, lParent, ioDeme[i], getName(), "mutation");
 						}
 					}
 				}
 			}
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 		} catch(...) {
 #pragma omp critical(Beagle_MutationOp_Exception)
 			{
@@ -258,13 +230,51 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 				}
 			}
 		}
+	};
+	// A quasi-random operator draws from one sequence shared by the threads; it
+	// runs the loop in the calling thread (a team of one), so that the points go
+	// to the individuals in index order and the run is reproducible.
+	const bool lParallel = !isOperateSerial();
+#if defined(BEAGLE_USE_OMP_R)
+	// One contiguous block per thread, run by a team of threads or block after
+	// block in this thread (Beagle::ParallelLoop), with the team of the 4.0.0
+	// `parallel for` (omp_get_max_threads(), which ec.omp.threads sets), at most
+	// one thread per prepared context (and randomizer), even if the program raised
+	// omp_set_num_threads() above ec.omp.threads after init() (4.1.0).
+	lOpenMP->runStatic(mMutationLoop, lSize,
+	                   lParallel ? std::min(ParallelLoop::getImplicitTeamSize(), lOpenMP->getMaxNumThreads()) : 1u, lMutate);
+#else
+	// At most one thread per prepared context (see Beagle::OpenMP::getMaxNumThreads()).
+	const int lNumThreads = int(lContexts.size());
+#pragma omp parallel for schedule(dynamic) if(lParallel) num_threads(lNumThreads)
+	for(int i = 0; i < lSize; ++i) lMutate(i, ThreadIndex::current());
 #endif
-	}
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 	if(lException) {
 		ioContext.setIndividualIndex(lOldIndividualIndex);
 		ioContext.setIndividualHandle(lOldIndividualHandle);
 		std::rethrow_exception(lException);
+	}
+#else
+	for(int i = 0; i < lSize; ++i) {
+		if(ioContext.getSystem().getRandomizer().rollUniform() <= mMutationProba->getWrappedValue()) {
+			ioContext.setIndividualIndex(i);
+			ioContext.setIndividualHandle(ioDeme[i]);
+			Beagle_LogVerboseM(
+				ioContext.getSystem().getLogger(),
+				std::string("Mutating the ") + uint2ordinal(i + 1) + " individual");
+			if(mutate(*ioDeme[i], ioContext)) {
+				if(ioDeme[i]->getFitness() != NULL) {
+					ioDeme[i]->getFitness()->setInvalid();
+				}
+				if(lHistory != NULL) {
+					std::vector<HistoryID> lParent;
+					HistoryID::Handle      lHID = castHandleT<HistoryID>(ioDeme[i]->getMember("HistoryID"));
+					if(lHID != NULL) lParent.push_back(*lHID);
+					lHistory->incrementHistoryVar(*ioDeme[i]);
+					lHistory->trace(ioContext, lParent, ioDeme[i], getName(), "mutation");
+				}
+			}
+		}
 	}
 #endif
 

@@ -245,46 +245,24 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 		lContexts[i]->setThreadIndex(i);
 		lContexts2[i]->setThreadIndex(i);
 	}
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 	// An exception must not leave an OpenMP parallel region: each pair catches it,
 	// the loop runs to its end, and the exception of the lowest pair is rethrown
 	// after the loop (as in Beagle::EvaluationOp), so that the error reported does
 	// not depend on the thread schedule.
 	std::exception_ptr lException;
 	int                lExceptionIndex = lSize;
-#endif
-#if defined(BEAGLE_USE_OMP_NR)
-#pragma omp parallel for shared(lMateVector, lHistory, lContexts, lContexts2) schedule(dynamic)
-#elif defined(BEAGLE_USE_OMP_R)
-	// The loop runs over the pairs. Without a chunk size, the static schedule
-	// gives each thread one contiguous block of pairs, the blocks differing in
-	// size by at most one.
-#pragma omp parallel for shared(lMateVector, lHistory, lContexts, lContexts2) schedule(static)
-#endif
-#else
-	Context::Alloc::Handle lContextAlloc =
-		castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
-	Context::Handle lContext2 = castHandleT<Context>(lContextAlloc->clone(ioContext));
-#endif
-	for(int lPair = 0; lPair < lNbrPairs; ++lPair) {
+	// Mates pair lPair with the contexts and randomizer of thread t.
+	const auto lMatePair = [&](int lPair, unsigned int t) {
 		const int j = 2 * lPair;
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 		try {
-#endif
 			unsigned int lFirstMate = lMateVector[j];
 			unsigned int lSecondMate = lMateVector[j + 1];
-
-#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-			lContexts[lOpenMP->getThreadNum()]->setIndividualIndex(lFirstMate);
-			lContexts[lOpenMP->getThreadNum()]->setIndividualHandle(ioDeme[lFirstMate]);
-			lContexts2[lOpenMP->getThreadNum()]->setIndividualIndex(lSecondMate);
-			lContexts2[lOpenMP->getThreadNum()]->setIndividualHandle(ioDeme[lSecondMate]);
-#else
-		ioContext.setIndividualIndex(lFirstMate);
-		ioContext.setIndividualHandle(ioDeme[lFirstMate]);
-		lContext2->setIndividualIndex(lSecondMate);
-		lContext2->setIndividualHandle(ioDeme[lSecondMate]);
-#endif
+			Context&     lContext = *lContexts[t];
+			Context&     lContext2 = *lContexts2[t];
+			lContext.setIndividualIndex(lFirstMate);
+			lContext.setIndividualHandle(ioDeme[lFirstMate]);
+			lContext2.setIndividualIndex(lSecondMate);
+			lContext2.setIndividualHandle(ioDeme[lSecondMate]);
 
 			Beagle_LogVerboseM(
 				ioContext.getSystem().getLogger(),
@@ -302,11 +280,7 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 				}
 			}
 
-#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-			bool lMated = mate(*ioDeme[lFirstMate], *(lContexts[lOpenMP->getThreadNum()]), *ioDeme[lSecondMate], *(lContexts2[lOpenMP->getThreadNum()]));
-#else
-		bool lMated = mate(*ioDeme[lFirstMate], ioContext, *ioDeme[lSecondMate], *lContext2);
-#endif
+			bool lMated = mate(*ioDeme[lFirstMate], lContext, *ioDeme[lSecondMate], lContext2);
 			if(lMated) {
 				if(ioDeme[lFirstMate]->getFitness() != NULL) {
 					ioDeme[lFirstMate]->getFitness()->setInvalid();
@@ -318,21 +292,12 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 #pragma omp critical(Beagle_History)
 					{
 						lHistory->incrementHistoryVar(*ioDeme[lFirstMate]);
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-						lHistory->trace(*lContexts[lOpenMP->getThreadNum()], lParents, ioDeme[lFirstMate], getName(), "crossover");
-#else
-					lHistory->trace(ioContext, lParents, ioDeme[lFirstMate], getName(), "crossover");
-#endif
+						lHistory->trace(lContext, lParents, ioDeme[lFirstMate], getName(), "crossover");
 						lHistory->incrementHistoryVar(*ioDeme[lSecondMate]);
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-						lHistory->trace(*lContexts[lOpenMP->getThreadNum()], lParents, ioDeme[lSecondMate], getName(), "crossover");
-#else
-					lHistory->trace(ioContext, lParents, ioDeme[lSecondMate], getName(), "crossover");
-#endif
+						lHistory->trace(lContext, lParents, ioDeme[lSecondMate], getName(), "crossover");
 					}
 				}
 			}
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 		} catch(...) {
 #pragma omp critical(Beagle_CrossoverOp_Exception)
 			{
@@ -342,13 +307,67 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 				}
 			}
 		}
+	};
+#if defined(BEAGLE_USE_OMP_R)
+	// The loop runs over the pairs: one contiguous block of pairs per thread, run
+	// by a team of threads or block after block in this thread
+	// (Beagle::ParallelLoop), with the team of the 4.0.0 `parallel for`
+	// (omp_get_max_threads(), which ec.omp.threads sets).
+	// At most one thread per prepared pair of contexts (and randomizer), even if the
+	// program raised omp_set_num_threads() above ec.omp.threads after init() (4.1.0).
+	lOpenMP->runStatic(mMatingLoop, lNbrPairs, std::min(ParallelLoop::getImplicitTeamSize(), lOpenMP->getMaxNumThreads()), lMatePair);
+#else
+	// At most one thread per prepared pair of contexts (see Beagle::OpenMP::getMaxNumThreads()).
+	const int lNumThreads = int(lContexts.size());
+#pragma omp parallel for schedule(dynamic) num_threads(lNumThreads)
+	for(int lPair = 0; lPair < lNbrPairs; ++lPair) lMatePair(lPair, ThreadIndex::current());
 #endif
-	}
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 	if(lException) {
 		ioContext.setIndividualIndex(lOldIndividualIndex);
 		ioContext.setIndividualHandle(lOldIndividualHandle);
 		std::rethrow_exception(lException);
+	}
+#else
+	Context::Alloc::Handle lContextAlloc =
+		castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
+	Context::Handle lContext2 = castHandleT<Context>(lContextAlloc->clone(ioContext));
+	for(int lPair = 0; lPair < lNbrPairs; ++lPair) {
+		const int    j = 2 * lPair;
+		unsigned int lFirstMate = lMateVector[j];
+		unsigned int lSecondMate = lMateVector[j + 1];
+		ioContext.setIndividualIndex(lFirstMate);
+		ioContext.setIndividualHandle(ioDeme[lFirstMate]);
+		lContext2->setIndividualIndex(lSecondMate);
+		lContext2->setIndividualHandle(ioDeme[lSecondMate]);
+
+		Beagle_LogVerboseM(
+			ioContext.getSystem().getLogger(),
+			std::string("Mating the ") + uint2ordinal(lFirstMate + 1) +
+				std::string(" individual with the ") + uint2ordinal(lSecondMate + 1) + " individual");
+
+		std::vector<HistoryID> lParents;
+		if(lHistory != NULL) {
+			HistoryID::Handle lHID1 = castHandleT<HistoryID>(ioDeme[lFirstMate]->getMember("HistoryID"));
+			if(lHID1 != NULL) lParents.push_back(*lHID1);
+			HistoryID::Handle lHID2 = castHandleT<HistoryID>(ioDeme[lSecondMate]->getMember("HistoryID"));
+			if(lHID2 != NULL) lParents.push_back(*lHID2);
+		}
+
+		bool lMated = mate(*ioDeme[lFirstMate], ioContext, *ioDeme[lSecondMate], *lContext2);
+		if(lMated) {
+			if(ioDeme[lFirstMate]->getFitness() != NULL) {
+				ioDeme[lFirstMate]->getFitness()->setInvalid();
+			}
+			if(ioDeme[lSecondMate]->getFitness() != NULL) {
+				ioDeme[lSecondMate]->getFitness()->setInvalid();
+			}
+			if(lHistory != NULL) {
+				lHistory->incrementHistoryVar(*ioDeme[lFirstMate]);
+				lHistory->trace(ioContext, lParents, ioDeme[lFirstMate], getName(), "crossover");
+				lHistory->incrementHistoryVar(*ioDeme[lSecondMate]);
+				lHistory->trace(ioContext, lParents, ioDeme[lSecondMate], getName(), "crossover");
+			}
+		}
 	}
 #endif
 

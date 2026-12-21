@@ -29,6 +29,8 @@ jobs:
       # (explicit NONE, the 4.0.0 default); ubuntu gcc shared libs and macOS
       # keep the default AUTO, which must resolve to STATIC with GCC and to
       # NONE with Apple clang (no libomp). omp_expect is the resolved mode.
+      # ubuntu gcc DYNAMIC covers BEAGLE_OMP_MODE=DYNAMIC (work order not
+      # reproducible: repeat tests are registered for NONE and STATIC only).
       matrix:
         include:
           - name: ubuntu gcc
@@ -50,6 +52,12 @@ jobs:
             cxx: g++
             extra: -DBUILD_SHARED_LIBS=ON
             omp_expect: STATIC
+          - name: ubuntu gcc DYNAMIC
+            os: ubuntu-latest
+            cc: gcc
+            cxx: g++
+            extra: -DBEAGLE_WERROR=ON -DBEAGLE_OMP_MODE=DYNAMIC
+            omp_expect: DYNAMIC
           - name: macos AppleClang
             os: macos-latest
             extra: -DBEAGLE_EIGEN=SYSTEM
@@ -106,7 +114,7 @@ jobs:
 
       - name: Check CMake and compiler versions
         run: |
-          cmake --version | head -1 | grep -q ' 3\.16\.' || { cmake --version; exit 1; }
+          grep -q ' 3\.16\.' <<< "$(cmake --version | head -1)" || { cmake --version; exit 1; }
           cmake --version
           g++ --version
 

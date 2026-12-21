@@ -191,6 +191,12 @@ void Coev::EvaluationOp::evaluateSetParallel(EvalSet& ioSet, const EvaluateFunct
  *  so the evaluation counters equal those of the serial loop. Without OpenMP,
  *  the individuals are evaluated in index order with \p ioWorkContext and the
  *  loop stops at the first exception.
+ *
+ *  This loop is always a parallel region, never run serially by
+ *  Beagle::ParallelLoop (`ec.omp.serial` does not apply): its team gathers the
+ *  threads of all the populations of the round (Systems that evolve at the
+ *  same time), and each of its iterations evaluates an individual against a
+ *  whole set, which is long enough for the team to pay off.
  */
 void Coev::EvaluationOp::evaluateSetParallel(EvalSet&                ioSet,
                                              Beagle::Context&        ioWorkContext,

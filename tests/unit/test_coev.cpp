@@ -903,6 +903,14 @@ TEST_CASE("Coev::EvaluationOp::evaluateSetParallel gives the serial fitnesses an
 		std::set<int> lSeen(lOp.mThreads.begin(), lOp.mThreads.end());
 #if defined(BEAGLE_USE_OMP_R)
 		if(omp_get_num_procs() >= static_cast<int>(lThreads)) CHECK(lSeen.size() == lThreads);
+#elif defined(BEAGLE_USE_OMP_NR)
+		// DYNAMIC mode has no ec.omp.threads: the team has the runtime's count
+		// (OpenMP::getMaxNumThreads()), and a dynamic schedule does not promise
+		// each thread an iteration.
+		const unsigned int lMax = Beagle::castHandleT<Beagle::OpenMP>(lSystem->getComponent("OpenMP"))->getMaxNumThreads();
+		CHECK(lSeen.size() >= 1);
+		CHECK(lSeen.size() <= lMax);
+		for(int lThread : lSeen) CHECK(lThread < static_cast<int>(lMax));
 #else
 		CHECK(lSeen.size() == 1);
 #endif

@@ -91,11 +91,14 @@ changed. Most build unchanged, with these exceptions, detailed below:
   still allocated anew). In these loops, EvaluationOp::breed() copies the
   fitness returned by evaluate() into the individual's fitness instead of
   replacing it (freeing in one breeding thread what another allocated made
-  the macOS allocator grow without bound). Results are unchanged. GP trees opt out (new
-  GP::Tree::canCopyInPlace() returns false): overwriting a tree in a
-  breeding thread releases primitive handles whose reference counts all
-  threads share, which was slower at 6 threads than freeing the replaced
-  individuals on the main thread.
+  the macOS allocator grow without bound). Results are unchanged. GP
+  individuals are recycled too: GP::Tree::copy() overwrites the whole
+  tree, and the nodes do not count their references to the primitives
+  (see "GP primitives and LinGP instructions owned by the System"), so
+  overwriting a tree in a breeding thread writes no shared count. A user
+  subclass of GP::Tree whose copy() leaves some of its own state as it was
+  must now override canCopyInPlace() to return false (as for any Member,
+  see the contract below).
   Contract for user types: copy() must overwrite the whole state of a
   fitness or genotype, so that the result does not depend on the
   destination's previous value (every type of the library does). A type
@@ -499,6 +502,79 @@ changed. Most build unchanged, with these exceptions, detailed below:
   bounds). The kept holder is used only with contexts of the System given
   to init(); with another System, mutate() looks the component up there.
 
+- Statistics without a parallel region
+  EC::StatsCalcFitnessSimpleOp and EMO::StatsCalcFitnessMultiObjOp no
+  longer open a parallel region in OpenMP builds: the calling thread sums
+  the static blocks that the threads of the region summed, one after the
+  other, and adds the partial sums in block order, so the statistics are
+  the same, bit for bit, for a given thread count. An exception of the
+  multiobjective operator (an invalid fitness) is thrown at the lowest
+  index, as before. EvaluationOp::operate() clones no context and starts
+  no thread when no individual needs an evaluation. In DYNAMIC mode, the
+  sums no longer depend on the team size the runtime chose.
+
+- Parallel loops run serially when that is faster: ec.omp.serial
+  In OpenMP STATIC mode, the parallel loops of the library (the evaluation
+  loop of EvaluationOp::operate(), the parallel breeding of
+  ReplacementStrategyOp::breedOffspring(), and the operate() loops of
+  EC::MutationOp, EC::CrossoverOp and EC::SelectionOp) may run their T
+  static blocks one after the other on the calling thread instead of in a
+  team of T threads. Block t then reports thread t
+  (ThreadIndex::current(), OpenMP::getThreadNum(), the context's thread
+  index) and uses randomizer t, so the results are the same, bit for bit,
+  as those of the parallel execution with the same thread count. New
+  register parameter ec.omp.serial (String, STATIC mode only): auto (the
+  default) measures each loop's executions and runs it serially when that
+  was faster, never opens a team whenever the runtime can give all T
+  threads (the 4.0.0 regions; otherwise, inside a parallel region or
+  under a thread limit, the blocks run one after the other, as with
+  always), always never opens one. The value is read when the System is
+  initialized. New Beagle::ParallelLoop (runStatic(), Site,
+  getStaticBlock(), getImplicitTeamSize()), ThreadIndex::BlockScope,
+  teamSize() and inBlock(), OpenMP::runStatic(), getSerialMode() and
+  parseSerialMode(); new protected members EvaluationOp::mEvaluationLoop,
+  ReplacementStrategyOp::mBreedingLoop, EC::MutationOp::mMutationLoop,
+  EC::CrossoverOp::mMatingLoop, EC::SelectionOp::mSelectionLoop.
+  OpenMP::getNumThreads() now reports the block's team inside such a block.
+  Inside a block run serially, ThreadIndex::inParallel() stays false (no
+  other thread runs; GP::TokenT::setToken() then writes every slot) and
+  ThreadIndex::resolve() of an unbound context gives 0, the runtime's
+  number; the library binds every context it gives to a loop.
+  The SelectionOp loop now gives every thread's share of the selections
+  to a team that the runtime started with fewer threads (4.0.0 made only
+  the shares of the threads it got). DYNAMIC mode and the co-evolution
+  evaluation (Coev::EvaluationOp::evaluateSetParallel(), whose team gathers
+  the threads of several Systems) keep their parallel regions.
+  Behaviour change: inside a block run serially, omp_get_thread_num() is
+  0, omp_get_num_threads() is 1, omp_in_parallel() is false and
+  omp_get_max_threads() is 1 (a region opened there gets one thread, as a
+  nested region does in a team). Code that runs in these loops (an
+  evaluate(), a breed(), a mutate() or mate()) and keeps per-thread state
+  must index it with ThreadIndex::current(), OpenMP::getThreadNum() or
+  Context::getThreadIndex(), or the run must set ec.omp.serial=never.
+  Every milestone of an OpenMP STATIC build holds the new Entry
+  ec.omp.serial in its Register; 4.1.0 reads milestones without it (the
+  default applies). The legacy_* tests ignore it with
+  --ignore-new-entries ec.omp.serial.
+  New tests: omp_serial_maxfct, omp_serial_tsp, omp_serial_knapsack_nsga2
+  and omp_serial_spambase (ec.omp.serial=always and never end with the
+  same vivarium and randomizers, 4 threads) and the ParallelLoop unit
+  cases. The unit cases that checked that work ran on several threads now
+  record the library's thread numbers instead of omp_get_thread_num().
+
+- Loop teams bounded by the prepared thread count
+  In OpenMP STATIC mode, the evaluation, mutation and crossover loops of
+  operate() took the runtime's thread count (omp_get_max_threads()) while
+  their contexts and the randomizers are prepared for ec.omp.threads: a
+  program that called omp_set_num_threads() with a larger count after the
+  System was initialized indexed past them. These loops now use at most
+  ec.omp.threads threads (a smaller runtime count is still used as is).
+  In DYNAMIC mode, OpenMP::getMaxNumThreads() is now bounded by the value
+  of omp_get_max_threads() when OpenMP::init() ran (the count of the
+  randomizers), and the evaluation, mutation, crossover and selection
+  regions take at most that many threads (num_threads); a selection team
+  that the runtime makes smaller still makes every share.
+
 - Batch evaluation of GP programs
   New: a GP program can run once per chunk of fitness cases instead of once
   per case. GP::BatchT<T, W> (GP::BatchDouble = BatchT<double, 32>) holds
@@ -549,8 +625,9 @@ changed. Most build unchanged, with these exceptions, detailed below:
   inlined Object leaves it more of them in the example's own arithmetic;
   longer runs can then diverge. With OpenMP STATIC, results differ from
   4.0.0 (parallel breeder mode, even split) but remain reproducible for a
-  given seed and thread count, the quasi-random configurations included.
-  Over 30 seeds per benchmark (16 benchmarks, with and without OpenMP), the
+  given seed and thread count, the quasi-random configurations included,
+  whatever the value of ec.omp.serial (each milestone also holds its
+  entry). Over 30 seeds per benchmark (16 benchmarks, with and without OpenMP), the
   final results show no significant difference from 4.0.0 (two-sided
   Mann-Whitney test, Holm correction, 5 % level).
 

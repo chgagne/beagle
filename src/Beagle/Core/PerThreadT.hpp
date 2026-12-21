@@ -71,7 +71,8 @@ namespace Beagle
                64-byte aligned, padded to a multiple of 64 bytes
     \endverbatim
  *  local() returns the slot of the calling thread, Beagle::ThreadIndex::current()
- *  (omp_get_thread_num()); local(unsigned int) returns the slot of a thread index
+ *  (omp_get_thread_num(), or the block's thread number in a block that
+ *  Beagle::ParallelLoop runs serially); local(unsigned int) returns the slot of a thread index
  *  the caller already knows, normally read from its context
  *  (Beagle::Context::getThreadIndex()), which spares the call into the OpenMP
  *  runtime. Without OpenMP, both always return slot 0.
@@ -181,7 +182,9 @@ public:
 	 *  \param inThreadIndex Index of the calling thread, normally
 	 *    Beagle::Context::getThreadIndex() of the context it works with;
 	 *    Beagle::ThreadIndex::None for an unknown index, which is then
-	 *    Beagle::ThreadIndex::current(), as with local().
+	 *    Beagle::ThreadIndex::resolve(): omp_get_thread_num(), as with local()
+	 *    except in a block run serially by Beagle::ParallelLoop, where it is 0
+	 *    (see Beagle::ThreadIndex).
 	 *  \return Slot \p inThreadIndex (slot 0 without OpenMP, whatever the index).
 	 *
 	 *  The range check is done in every build, as in local(): an index without a

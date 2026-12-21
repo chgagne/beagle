@@ -1,6 +1,6 @@
 # Checks of the OpenMP seeding (STATIC builds), on a single-population example.
 #
-#   cmake -DMODE=repeat|restart|restart_threads|zero_threads|reference -DPROGRAM=<executable> -DPREFIX=<name>
+#   cmake -DMODE=repeat|restart|restart_threads|serial|zero_threads|reference -DPROGRAM=<executable> -DPREFIX=<name>
 #         [-DPROGRAM_ARGS=<arg>|<arg>|...] [-DREFERENCE=<file>]
 #         [-DHALF_GEN=<n>] [-DFULL_GEN=<n>] [-DRUN_TIMEOUT=<seconds>] -P check_omp_seeding.cmake
 # RUN_TIMEOUT bounds each program run (default 50 s); the GP restart tests raise it
@@ -24,6 +24,11 @@
 #   -OBec.omp.threads=2 given after -OBrestart=. The restart must stop with the
 #   message naming both counts, not replace the restored randomizers by fresh ones.
 #   The caller sets OMP_NUM_THREADS=4.
+# MODE=serial: a run with -OBec.omp.serial=always (the blocks of every parallel
+#   loop run one after the other in the calling thread, Beagle::ParallelLoop) and
+#   a run with -OBec.omp.serial=never (always in parallel), with PROGRAM_ARGS,
+#   must end with the same vivarium (statistics included) and the same state of
+#   every randomizer. Their registers differ by that parameter only.
 # MODE=zero_threads: a run with -OBec.omp.threads=0 must stop with the message
 #   that the thread count must be at least 1 (it divided by zero before).
 # MODE=reference: one run (the example is run with one thread) ends with the
@@ -175,6 +180,22 @@ elseif(MODE STREQUAL "restart_threads")
     message(FATAL_ERROR "The restart failed ('${_rc}') without the thread-count message.\nstdout:\n${_out}\nstderr:\n${_err}")
   endif()
   message(STATUS "OK: a restart with another thread count stops with the message")
+
+elseif(MODE STREQUAL "serial")
+  run_program("${PREFIX}_always" ${_args} -OBec.omp.serial=always)
+  run_program("${PREFIX}_never" ${_args} -OBec.omp.serial=never)
+  foreach(_run always never)
+    read_milestone(_obm "${PREFIX}_${_run}")
+    slice(_viv_${_run} "${_obm}" "<Vivarium" "</Vivarium>")
+    randomizer_states(_rand_${_run} "${_obm}")
+  endforeach()
+  if(NOT "${_rand_always}" STREQUAL "${_rand_never}")
+    message(FATAL_ERROR "The randomizer states differ between ec.omp.serial=always and ec.omp.serial=never.")
+  endif()
+  if(NOT "${_viv_always}" STREQUAL "${_viv_never}")
+    message(FATAL_ERROR "The vivarium differs between ec.omp.serial=always and ec.omp.serial=never.")
+  endif()
+  message(STATUS "OK: serial and parallel executions of the loops end with the same vivarium and randomizers")
 
 elseif(MODE STREQUAL "zero_threads")
   execute_process(COMMAND "${PROGRAM}" ${_args} -OBec.omp.threads=0 "-OBlg.file.name=${PREFIX}.log"

@@ -126,7 +126,9 @@ namespace EC
  *  individuals. In the parallel case, each thread makes \f$\lfloor N/T \rfloor\f$
  *  selections, plus one for the first \f$N \bmod T\f$ threads, with \e T the
  *  number of threads, each in its own copy of the context and with its own
- *  randomizer; the counts are summed in a critical section. selectManyIndividuals()
+ *  randomizer; the counts are summed in a critical section. In STATIC mode the
+ *  shares may be made one after the other in the calling thread, with the
+ *  same results (Beagle::ParallelLoop, `ec.omp.serial`). selectManyIndividuals()
  *  and selectOneIndividual() are then called concurrently on the same operator,
  *  and must not modify the operator's state. With STATIC the result is
  *  reproducible for a given seed and thread count. breed() runs in the calling
@@ -209,6 +211,8 @@ protected:
 
 	Beagle::Double::Handle mReproductionProba;    //!< Reproduction probability.
 	std::string            mReproProbaName;       //!< Reproduction probability name.
+	//! Measurements of the selection loop of operate() (STATIC mode; see Beagle::ParallelLoop).
+	Beagle::ParallelLoop::Site mSelectionLoop;
 };
 
 }

@@ -83,12 +83,13 @@ namespace EC
  *
  *  \par Threading and life cycle
  *  Under OpenMP (`BEAGLE_OMP_MODE` STATIC or DYNAMIC) the pass over the deme is
- *  split between threads in fixed blocks (static schedule); each thread sums its
- *  block, the partial sums are added in thread order after the loop, and the
- *  extremes are merged in critical sections. The statistics are thus the same in
- *  every run with the same number of threads, but the last digits of the mean
- *  and deviation can differ from a run with another number of threads or
- *  without OpenMP, since the additions are grouped differently.
+ *  split in the fixed blocks a static schedule would give the threads
+ *  (omp_get_max_threads() of them, Beagle::ParallelLoop::getStaticBlock()); the
+ *  calling thread sums the blocks one after the other (since 4.1.0, without a
+ *  parallel region) and adds the partial sums in block order. The statistics
+ *  are thus the same in every run with the same number of threads, but the last
+ *  digits of the mean and deviation can differ from a run with another number
+ *  of threads or without OpenMP, since the additions are grouped differently.
  *
  *  \sa Beagle::EC::StatsCalculateOp, Beagle::EC::FitnessSimple
  */

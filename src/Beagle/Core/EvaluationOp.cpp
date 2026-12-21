@@ -281,85 +281,117 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 	const int lSize = lToEvaluate.size();
 
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-	OpenMP::Handle         lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
-	const Factory&         lFactory = ioContext.getSystem().getFactory();
-	const std::string&     lContextName = lFactory.getConceptTypeName("Context");
-	Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getAllocator(lContextName));
-	Context::Bag           lContexts(lOpenMP->getMaxNumThreads());
-	for(unsigned int i = 0; i < lOpenMP->getMaxNumThreads(); ++i) {
-		lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
-		lContexts[i]->setThreadIndex(i);
+	// Nothing to evaluate: no context is cloned and no thread is started.
+	if(lSize > 0) {
+		OpenMP::Handle         lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
+		const Factory&         lFactory = ioContext.getSystem().getFactory();
+		const std::string&     lContextName = lFactory.getConceptTypeName("Context");
+		Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getAllocator(lContextName));
+		Context::Bag           lContexts(lOpenMP->getMaxNumThreads());
+		for(unsigned int i = 0; i < lOpenMP->getMaxNumThreads(); ++i) {
+			lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
+			lContexts[i]->setThreadIndex(i);
+		}
+		// An exception must not leave an OpenMP parallel region: each iteration catches
+		// it, the loop runs to its end, and the exception of the lowest individual index
+		// is rethrown after the loop (as in GP::Tree::getRootType), so that the error
+		// reported does not depend on the thread schedule.
+		std::exception_ptr lException;
+		int                lExceptionIndex = lSize;
+		// Evaluates the k-th individual of the list with the context of thread t;
+		// returns 1 if it evaluated it.
+		const auto lEvaluate = [&](int k, unsigned int t) -> int {
+			int                lEvaluated = 0;
+			const unsigned int i = lToEvaluate[k];
+			try {
+				// Checked again, as 4.0.0 did: an evaluation may give another individual
+				// of the deme a valid fitness (group evaluation), which is then skipped.
+				if((ioDeme[i]->getFitness() == NULL) || (ioDeme[i]->getFitness()->isValid() == false)) {
+					Beagle_LogVerboseM(
+						ioContext.getSystem().getLogger(),
+						std::string("Evaluating the fitness of the ") + uint2ordinal(i + 1) +
+							" individual");
+					Context& lContext = *lContexts[t];
+					lContext.setIndividualIndex(i);
+					lContext.setIndividualHandle(ioDeme[i]);
+					ioDeme[i]->setFitness(evaluate(*ioDeme[i], lContext));
+					ioDeme[i]->getFitness()->setValid();
+					if(lHistory != NULL) {
+#pragma omp critical(Beagle_History)
+						{
+							lHistory->allocateID(*ioDeme[i]);
+							lHistory->trace(lContext, std::vector<HistoryID>(), ioDeme[i], getName(), "evaluation");
+						}
+					}
+					lEvaluated = 1;
+					Beagle_LogVerboseM(ioContext.getSystem().getLogger(), *ioDeme[i]->getFitness());
+				}
+			} catch(...) {
+#pragma omp critical(Beagle_EvaluationOp_Exception)
+				{
+					if(k < lExceptionIndex) {
+						lException = std::current_exception();
+						lExceptionIndex = k;
+					}
+				}
+			}
+			return lEvaluated;
+		};
+#if defined(BEAGLE_USE_OMP_R)
+		// One contiguous block of the list per thread, run by a team of threads or
+		// block after block in this thread (Beagle::ParallelLoop), with the team of
+		// the 4.0.0 `parallel for` (omp_get_max_threads(), which init() set to
+		// ec.omp.threads). Each thread counts its evaluations in a counter of its
+		// own cache line (none is allocated for a team of one), summed after the loop.
+		struct alignas(64) Count
+		{
+			int mValue = 0;
+		};
+		// At most one thread per prepared context (and randomizer): a program that
+		// raised omp_set_num_threads() above ec.omp.threads after init() indexed
+		// past them (4.1.0).
+		const unsigned int lTeam = std::min(ParallelLoop::getImplicitTeamSize(), lOpenMP->getMaxNumThreads());
+		int                lSingle = 0;
+		std::vector<Count> lCounts((lTeam > 1) ? lTeam : 0);
+		lOpenMP->runStatic(mEvaluationLoop, lSize, lTeam, [&](int k, unsigned int t) {
+			const int lEvaluated = lEvaluate(k, t);
+			if(lTeam > 1)
+				lCounts[t].mValue += lEvaluated;
+			else
+				lSingle += lEvaluated;
+		});
+		lNbrEvaluations += lSingle;
+		for(const Count& lCount : lCounts) lNbrEvaluations += lCount.mValue;
+#else
+		// At most one thread per prepared context (see Beagle::OpenMP::getMaxNumThreads()).
+		const int lNumThreads = int(lContexts.size());
+#pragma omp parallel for reduction(+ : lNbrEvaluations) schedule(dynamic) num_threads(lNumThreads)
+		for(int k = 0; k < lSize; ++k) lNbrEvaluations += lEvaluate(k, ThreadIndex::current());
+#endif
+		if(lException) std::rethrow_exception(lException);
 	}
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-	// An exception must not leave an OpenMP parallel region: each iteration catches
-	// it, the loop runs to its end, and the exception of the lowest individual index
-	// is rethrown after the loop (as in GP::Tree::getRootType), so that the error
-	// reported does not depend on the thread schedule.
-	std::exception_ptr lException;
-	int                lExceptionIndex = lSize;
-#endif
-#if defined(BEAGLE_USE_OMP_NR)
-#pragma omp parallel for reduction(+ : lNbrEvaluations) schedule(dynamic)
-#elif defined(BEAGLE_USE_OMP_R)
-	// Without a chunk size, the static schedule gives each thread one contiguous
-	// block of the list, the blocks differing in size by at most one.
-#pragma omp parallel for reduction(+ : lNbrEvaluations) schedule(static)
-#endif
-#endif
+#else
 	for(int k = 0; k < lSize; ++k) {
 		const unsigned int i = lToEvaluate[k];
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-		try {
-#endif
-			// Checked again, as 4.0.0 did: an evaluation may give another individual
-			// of the deme a valid fitness (group evaluation), which is then skipped.
-			if((ioDeme[i]->getFitness() == NULL) || (ioDeme[i]->getFitness()->isValid() == false)) {
-				Beagle_LogVerboseM(
-					ioContext.getSystem().getLogger(),
-					std::string("Evaluating the fitness of the ") + uint2ordinal(i + 1) +
-						" individual");
-
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-				lContexts[lOpenMP->getThreadNum()]->setIndividualIndex(i);
-				lContexts[lOpenMP->getThreadNum()]->setIndividualHandle(ioDeme[i]);
-				ioDeme[i]->setFitness(evaluate(*ioDeme[i], *lContexts[lOpenMP->getThreadNum()]));
-#else
+		// Checked again, as 4.0.0 did: an evaluation may give another individual
+		// of the deme a valid fitness (group evaluation), which is then skipped.
+		if((ioDeme[i]->getFitness() == NULL) || (ioDeme[i]->getFitness()->isValid() == false)) {
+			Beagle_LogVerboseM(
+				ioContext.getSystem().getLogger(),
+				std::string("Evaluating the fitness of the ") + uint2ordinal(i + 1) +
+					" individual");
 			ioContext.setIndividualIndex(i);
 			ioContext.setIndividualHandle(ioDeme[i]);
 			ioDeme[i]->setFitness(evaluate(*ioDeme[i], ioContext));
-#endif
-				ioDeme[i]->getFitness()->setValid();
-				if(lHistory != NULL) {
-#pragma omp critical(Beagle_History)
-					{
-						lHistory->allocateID(*ioDeme[i]);
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-						lHistory->trace(*lContexts[lOpenMP->getThreadNum()], std::vector<HistoryID>(), ioDeme[i], getName(), "evaluation");
-#else
-					lHistory->trace(ioContext, std::vector<HistoryID>(), ioDeme[i], getName(), "evaluation");
-#endif
-					}
-				}
-
-
-				++lNbrEvaluations;
-
-				Beagle_LogVerboseM(ioContext.getSystem().getLogger(), *ioDeme[i]->getFitness());
+			ioDeme[i]->getFitness()->setValid();
+			if(lHistory != NULL) {
+				lHistory->allocateID(*ioDeme[i]);
+				lHistory->trace(ioContext, std::vector<HistoryID>(), ioDeme[i], getName(), "evaluation");
 			}
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-		} catch(...) {
-#pragma omp critical(Beagle_EvaluationOp_Exception)
-			{
-				if(k < lExceptionIndex) {
-					lException = std::current_exception();
-					lExceptionIndex = k;
-				}
-			}
+			++lNbrEvaluations;
+			Beagle_LogVerboseM(ioContext.getSystem().getLogger(), *ioDeme[i]->getFitness());
 		}
-#endif
 	}
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-	if(lException) std::rethrow_exception(lException);
 #endif
 
 	ioContext.setIndividualIndex(lOldIndividualIndex);

@@ -50,6 +50,10 @@
 
 #include <unistd.h>
 
+#if defined(BEAGLE_USE_OMP_NR)
+#include <omp.h>
+#endif
+
 namespace
 {
 
@@ -341,9 +345,11 @@ TEST_CASE("W6: an individual is recyclable when its parts allow copies in place"
 	CHECK(makeIndividual(new Beagle::EC::FitnessSimple(1.0), "01")->isRecyclable());
 	CHECK(makeIndividual(NULL, "01")->isRecyclable());
 	CHECK_FALSE(makeIndividual(new W6NoInPlaceFitness(1.0), "01")->isRecyclable());
+	// GP trees are copied in place since the primitives they point to are no
+	// longer reference counted (their copy() overwrites the whole tree).
 	Beagle::GP::Individual::Handle lGP = new Beagle::GP::Individual;
 	lGP->push_back(new Beagle::GP::Tree);
-	CHECK_FALSE(lGP->isRecyclable());
+	CHECK(lGP->isRecyclable());
 }
 
 namespace
@@ -432,6 +438,13 @@ TEST_CASE("W6: the replacement strategies recycle the individuals they replace, 
 		"<W6OnesEvalOp><BitStr-CrossoverOnePointOp><SelectTournamentOp/><SelectTournamentOp/></BitStr-CrossoverOnePointOp></W6OnesEvalOp>"
 		"<W6OnesEvalOp><BitStr-MutationFlipBitOp><SelectTournamentOp/></BitStr-MutationFlipBitOp></W6OnesEvalOp>"
 		"<SelectTournamentOp/>";
+#if defined(BEAGLE_USE_OMP_NR)
+	// DYNAMIC mode breeds in parallel in an order that is not reproducible by
+	// design, so two runs differ whatever the recycling: one runtime thread
+	// (the serial loop, which recycles too) makes the comparison meaningful.
+	const int lSavedThreads = omp_get_max_threads();
+	omp_set_num_threads(1);
+#endif
 	for(const std::string lStrategy : {"GenerationalOp", "SteadyStateOp", "MuCommaLambdaOp", "MuPlusLambdaOp"}) {
 		CAPTURE(lStrategy);
 		const std::string lXML = "<" + lStrategy + ">" + lTree + "</" + lStrategy + ">";
@@ -444,6 +457,9 @@ TEST_CASE("W6: the replacement strategies recycle the individuals they replace, 
 		// copies after the first generation reuse one.
 		CHECK(lRecycled * 2 < lAllocated);
 	}
+#if defined(BEAGLE_USE_OMP_NR)
+	omp_set_num_threads(lSavedThreads);
+#endif
 }
 
 TEST_CASE("W6: a deme keeps no more spares than its last breeding loop asked for")

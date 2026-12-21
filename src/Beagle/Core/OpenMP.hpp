@@ -47,6 +47,7 @@
 
 #include "Beagle/Core.hpp"
 #include "Beagle/Core/ThreadIndex.hpp"
+#include "Beagle/Core/ParallelLoop.hpp"
 
 namespace Beagle
 {
@@ -86,10 +87,25 @@ namespace Beagle
  *  |---|---|---|---|
  *  | `ec.omp.threads` | UInt | omp_get_max_threads() when the parameters are registered, shared among concurrent Systems (below) | Number of threads of the parallel regions; must be at least 1. STATIC mode only. |
  *  | `ec.omp.breed` | Bool | 1 | Whether the replacement strategies breed their offspring in parallel (Beagle::ReplacementStrategyOp::breedOffspring()); 0 keeps the serial loop. Both modes. |
+ *  | `ec.omp.serial` | String | auto | How the parallel loops of the library run their thread blocks (Beagle::ParallelLoop): \c auto (one after the other on the calling thread, or in parallel, whichever is measured faster for each loop), \c never (a team whenever the runtime can give all the threads; otherwise one after the other, as with \c always) or \c always (always one after the other); read by init(). The results are the same in every case. STATIC mode only (4.1.0). |
  *  The default is therefore \c OMP_NUM_THREADS when it is set, and otherwise
  *  the OpenMP runtime's default (usually the number of processors). Any count
  *  can be given, even above the number of processors; a run is reproduced only
  *  with the same count.
+ *
+ *  \par Loops run serially (4.1.0)
+ *  In STATIC mode, the parallel loops of the library run through runStatic()
+ *  (Beagle::ParallelLoop): each loop runs its T static blocks either in a team
+ *  of T threads or one after the other on the calling thread, block \e t then
+ *  reporting thread \e t (getThreadNum(), Beagle::ThreadIndex::current(),
+ *  Beagle::Context::getThreadIndex()) and using randomizer \e t. Both give the
+ *  same results; `ec.omp.serial` chooses between them (by default, whichever
+ *  each loop's previous executions show to be faster). Code that runs inside
+ *  these loops (an evaluate(), a breed(), a mutate()) and keeps per-thread state
+ *  must index it with one of these thread numbers: omp_get_thread_num() is 0
+ *  in every block of a serial execution, and omp_get_max_threads() is 1 there.
+ *  A program whose code relies on omp_get_thread_num() sets `ec.omp.serial`
+ *  to \c never, which gives the parallel regions of 4.0.0.
  *
  *  \par Concurrent Systems
  *  A program that evolves k Systems at the same time, one per std::thread
@@ -147,20 +163,26 @@ public:
 	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief Returns the number of threads of the current team (omp_get_num_threads()).
-	 *  \return The team size inside a parallel region; 1 outside one.
+	 *  \brief Returns the number of threads of the current team.
+	 *  \return The team size inside a parallel region, or inside a block that a
+	 *    loop of this System runs on the calling thread
+	 *    (Beagle::ThreadIndex::teamSize()); 1 outside both. See getThreadNum().
 	 */
 	inline unsigned int getNumThreads() const
 	{
 		Beagle_StackTraceBeginM();
-		return omp_get_num_threads();
+		if(!mBlockScopes.isActive()) return omp_get_num_threads();
+		return ThreadIndex::teamSize();
 		Beagle_StackTraceEndM();
 	}
 
 	/*!
 	 *  \brief Returns the number of threads that the parallel regions of the run use.
 	 *  \return In STATIC mode, the value of `ec.omp.threads`, or omp_get_max_threads()
-	 *    before the parameter is registered; in DYNAMIC mode, omp_get_max_threads().
+	 *    before the parameter is registered; in DYNAMIC mode, omp_get_max_threads(),
+	 *    but at most its value when init() ran (4.1.0: the randomizers are made
+	 *    for that count; a program that raises omp_set_num_threads() afterwards
+	 *    does not get more threads in the library's regions).
 	 *
 	 *  The parallel operators size their per-thread contexts with this value,
 	 *  and Beagle::RandomizerMulti makes one randomizer per thread from it.
@@ -169,7 +191,9 @@ public:
 	{
 		Beagle_StackTraceBeginM();
 #if defined(BEAGLE_USE_OMP_NR)
-		return omp_get_max_threads();
+		const unsigned int lMaxThreads = static_cast<unsigned int>(omp_get_max_threads());
+		if((mInitMaxThreads != 0) && (lMaxThreads > mInitMaxThreads)) return mInitMaxThreads;
+		return lMaxThreads;
 #elif defined(BEAGLE_USE_OMP_R)
 		if(mNumThreads == NULL)
 			return omp_get_max_threads();
@@ -191,13 +215,76 @@ public:
 	}
 
 	/*!
-	 *  \brief Returns the number of the calling thread in its team (omp_get_thread_num()).
-	 *  \return From 0 to the team size minus 1; 0 outside a parallel region.
-	 *    Beagle::ThreadIndex::current(), the library's single source of it.
+	 *  \brief Returns how the parallel loops of the library run their blocks (`ec.omp.serial`).
+	 *  \return In STATIC mode, Beagle::ParallelLoop::eAuto, eNever or eAlways for
+	 *    the values \c auto, \c never and \c always, as init() read them (eAuto
+	 *    before init()); in DYNAMIC mode, eNever.
+	 *
+	 *  The value is parsed and validated once, by init(), so that no loop parses
+	 *  a string or throws for it (an exception could not leave a parallel region).
+	 *  A change of `ec.omp.serial` after init() takes effect at the next init().
+	 */
+	inline ParallelLoop::Mode getSerialMode() const
+	{
+		return mSerialMode;
+	}
+
+	static ParallelLoop::Mode parseSerialMode(const std::string& inValue);
+
+	/*!
+	 *  \brief Runs a loop of the System in static blocks with Beagle::ParallelLoop::runStatic().
+	 *  \param ioSite Measurements of the loop.
+	 *  \param inCount Number of iterations.
+	 *  \param inTeam Number of threads, that is of blocks.
+	 *  \param inEnter Called as inEnter(t) before the block of thread \e t.
+	 *  \param inBody Called as inBody(k, t) for each iteration \e k of the block of thread \e t.
+	 *  \param inLeave Called as inLeave(t) after the block of thread \e t.
+	 *
+	 *  Runs the loop in the mode of getSerialMode(), and counts the loops of this
+	 *  System whose blocks run under block scopes, so that getThreadNum(),
+	 *  getNumThreads() and inParallelSection() report the block's thread there
+	 *  (see getThreadNum()). The loops of the library that use it are listed in
+	 *  the class description of Beagle::ParallelLoop.
+	 */
+	template <class Enter, class Body, class Leave>
+	void runStatic(ParallelLoop::Site& ioSite, int inCount, unsigned int inTeam, Enter&& inEnter, Body&& inBody, Leave&& inLeave)
+	{
+		ParallelLoop::runStatic(ioSite, getSerialMode(), inCount, inTeam, inEnter, inBody, inLeave, &mBlockScopes);
+	}
+
+	/*!
+	 *  \brief Runs a loop of the System in static blocks, without per-thread setup.
+	 *  \param ioSite Measurements of the loop.
+	 *  \param inCount Number of iterations.
+	 *  \param inTeam Number of threads, that is of blocks.
+	 *  \param inBody Called as inBody(k, t) for each iteration \e k of the block of thread \e t.
+	 *
+	 *  See the other runStatic().
+	 */
+	template <class Body>
+	void runStatic(ParallelLoop::Site& ioSite, int inCount, unsigned int inTeam, Body&& inBody)
+	{
+		ParallelLoop::runStatic(ioSite, getSerialMode(), inCount, inTeam, inBody, &mBlockScopes);
+	}
+
+	/*!
+	 *  \brief Returns the number of the calling thread in its team.
+	 *  \return From 0 to the team size minus 1; 0 outside a parallel region; the
+	 *    block's thread number inside a block that a loop of this System
+	 *    (runStatic()) runs on the calling thread.
+	 *
+	 *  While a loop of this System runs blocks under a
+	 *  Beagle::ThreadIndex::BlockScope, it returns Beagle::ThreadIndex::current();
+	 *  otherwise omp_get_thread_num() directly, which spares the hot path of
+	 *  Beagle::System::getRandomizer() the thread_local access (an emulated one
+	 *  with GCC on macOS). The two values are the same outside a block scope:
+	 *  scopes opened by another System's loop on the same thread, or by user
+	 *  code with Beagle::ThreadIndex::BlockScope, are not seen here.
 	 */
 	inline unsigned int getThreadNum() const
 	{
 		Beagle_StackTraceBeginM();
+		if(!mBlockScopes.isActive()) return omp_get_thread_num();
 		return ThreadIndex::current();
 		Beagle_StackTraceEndM();
 	}
@@ -214,14 +301,17 @@ public:
 	}
 
 	/*!
-	 *  \brief Tests whether the caller is inside an active parallel region (omp_in_parallel()).
-	 *  \return True inside a parallel region run by more than one thread:
-	 *    Beagle::ThreadIndex::inParallel(), the library's single source of it.
+	 *  \brief Tests whether the caller is inside an active parallel region.
+	 *  \return True inside a parallel region run by more than one thread
+	 *    (Beagle::ThreadIndex::inParallel()), and inside a block that a loop of
+	 *    this System runs on the calling thread (Beagle::ThreadIndex::inBlock()),
+	 *    so that no parallel breeding starts there, as in a team. See getThreadNum().
 	 */
 	inline bool inParallelSection() const
 	{
 		Beagle_StackTraceBeginM();
-		return ThreadIndex::inParallel();
+		if(ThreadIndex::inParallel()) return true;
+		return mBlockScopes.isActive() && ThreadIndex::inBlock();
 		Beagle_StackTraceEndM();
 	}
 
@@ -239,8 +329,13 @@ protected:
 		Beagle_StackTraceEndM();
 	}
 
-	UInt::Handle mNumThreads;     //!< Value of `ec.omp.threads` (STATIC mode); NULL before registerParams() and in DYNAMIC mode.
-	Bool::Handle mBreedParallel;  //!< Value of `ec.omp.breed`; NULL before registerParams().
+	UInt::Handle       mNumThreads;    //!< Value of `ec.omp.threads` (STATIC mode); NULL before registerParams() and in DYNAMIC mode.
+	Bool::Handle       mBreedParallel; //!< Value of `ec.omp.breed`; NULL before registerParams().
+	String::Handle     mSerial;        //!< Value of `ec.omp.serial` (STATIC mode); NULL before registerParams() and in DYNAMIC mode.
+	ParallelLoop::Mode mSerialMode; //!< `ec.omp.serial` as parsed by init(); eAuto before (STATIC), eNever (DYNAMIC).
+	//! Number of loops of this System (runStatic()) whose blocks run under a Beagle::ThreadIndex::BlockScope.
+	ParallelLoop::ScopeCounter mBlockScopes;
+	unsigned int               mInitMaxThreads; //!< DYNAMIC mode: omp_get_max_threads() when init() ran, the bound of getMaxNumThreads(); 0 before.
 };
 
 }
