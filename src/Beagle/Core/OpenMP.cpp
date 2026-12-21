@@ -49,7 +49,11 @@ Beagle::OpenMP::OpenMP() :
 	mNumThreads(NULL),
 	mBreedParallel(NULL),
 	mSerial(NULL),
-	mBlockScopes(0)
+#if defined(BEAGLE_USE_OMP_R)
+	mSerialMode(Beagle::ParallelLoop::eAuto)
+#else
+	mSerialMode(Beagle::ParallelLoop::eNever)
+#endif
 { }
 
 /*!
@@ -68,7 +72,7 @@ void Beagle::OpenMP::init(Beagle::System& /*ioSystem*/)
 #if defined(BEAGLE_USE_OMP_R)
 	if(mNumThreads->getWrappedValue() == 0)
 		throw Beagle_RunTimeExceptionM("Parameter ec.omp.threads must be at least 1 (got 0).");
-	parseSerialMode(mSerial->getWrappedValue());
+	mSerialMode = parseSerialMode(mSerial->getWrappedValue());
 	omp_set_dynamic(0);
 	setNumThreads(mNumThreads->getWrappedValue());
 #endif
@@ -174,8 +178,9 @@ void Beagle::OpenMP::registerParams(Beagle::System& ioSystem)
 			std::string("How the parallel loops of the library (evaluation, breeding, selection, crossover, ") +
 				std::string("mutation) run the blocks of their threads: 'auto' runs each loop either in parallel or ") +
 				std::string("with its blocks one after the other in the calling thread, whichever its previous ") +
-				std::string("executions show to be faster; 'never' always runs them in parallel; 'always' always ") +
-				std::string("one after the other. The results are the same in all three cases; only the time differs. ") +
+				std::string("executions show to be faster; 'never' runs a team whenever the runtime can give all the threads ") +
+				std::string("(otherwise the blocks run one after the other, as with 'always'); 'always' always runs them ") +
+				std::string("one after the other. The value is read when the System is initialized. The results are the same in all three cases; only the time differs. ") +
 				std::string("Code that runs in these loops must take its thread number from Beagle (the context, ") +
 				std::string("OpenMP::getThreadNum()), not from omp_get_thread_num(), or the run needs 'never'."));
 		mSerial = Beagle::castHandleT<Beagle::String>(

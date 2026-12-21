@@ -95,7 +95,10 @@ changed. Most build unchanged, with these exceptions, detailed below:
   individuals are recycled too: GP::Tree::copy() overwrites the whole
   tree, and the nodes do not count their references to the primitives
   (see "GP primitives and LinGP instructions owned by the System"), so
-  overwriting a tree in a breeding thread writes no shared count.
+  overwriting a tree in a breeding thread writes no shared count. A user
+  subclass of GP::Tree whose copy() leaves some of its own state as it was
+  must now override canCopyInPlace() to return false (as for any Member,
+  see the contract below).
   Contract for user types: copy() must overwrite the whole state of a
   fitness or genotype, so that the result does not depend on the
   destination's previous value (every type of the library does). A type
@@ -522,8 +525,11 @@ changed. Most build unchanged, with these exceptions, detailed below:
   as those of the parallel execution with the same thread count. New
   register parameter ec.omp.serial (String, STATIC mode only): auto (the
   default) measures each loop's executions and runs it serially when that
-  was faster, never always opens the team (the 4.0.0 regions), always
-  never does. New Beagle::ParallelLoop (runStatic(), Site,
+  was faster, never opens a team whenever the runtime can give all T
+  threads (the 4.0.0 regions; otherwise, inside a parallel region or
+  under a thread limit, the blocks run one after the other, as with
+  always), always never opens one. The value is read when the System is
+  initialized. New Beagle::ParallelLoop (runStatic(), Site,
   getStaticBlock(), getImplicitTeamSize()), ThreadIndex::BlockScope,
   teamSize() and inBlock(), OpenMP::runStatic(), getSerialMode() and
   parseSerialMode(); new protected members EvaluationOp::mEvaluationLoop,

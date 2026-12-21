@@ -87,7 +87,7 @@ namespace Beagle
  *  |---|---|---|---|
  *  | `ec.omp.threads` | UInt | omp_get_max_threads() when the parameters are registered, shared among concurrent Systems (below) | Number of threads of the parallel regions; must be at least 1. STATIC mode only. |
  *  | `ec.omp.breed` | Bool | 1 | Whether the replacement strategies breed their offspring in parallel (Beagle::ReplacementStrategyOp::breedOffspring()); 0 keeps the serial loop. Both modes. |
- *  | `ec.omp.serial` | String | auto | How the parallel loops of the library run their thread blocks (Beagle::ParallelLoop): \c auto (one after the other on the calling thread, or in parallel, whichever is measured faster for each loop), \c never (always in parallel) or \c always (always one after the other). The results are the same in every case. STATIC mode only (4.1.0). |
+ *  | `ec.omp.serial` | String | auto | How the parallel loops of the library run their thread blocks (Beagle::ParallelLoop): \c auto (one after the other on the calling thread, or in parallel, whichever is measured faster for each loop), \c never (a team whenever the runtime can give all the threads; otherwise one after the other, as with \c always) or \c always (always one after the other); read by init(). The results are the same in every case. STATIC mode only (4.1.0). |
  *  The default is therefore \c OMP_NUM_THREADS when it is set, and otherwise
  *  the OpenMP runtime's default (usually the number of processors). Any count
  *  can be given, even above the number of processors; a run is reproduced only
@@ -171,7 +171,7 @@ public:
 	inline unsigned int getNumThreads() const
 	{
 		Beagle_StackTraceBeginM();
-		if(mBlockScopes == 0) return omp_get_num_threads();
+		if(!mBlockScopes.isActive()) return omp_get_num_threads();
 		return ThreadIndex::teamSize();
 		Beagle_StackTraceEndM();
 	}
@@ -212,20 +212,16 @@ public:
 	/*!
 	 *  \brief Returns how the parallel loops of the library run their blocks (`ec.omp.serial`).
 	 *  \return In STATIC mode, Beagle::ParallelLoop::eAuto, eNever or eAlways for
-	 *    the values \c auto, \c never and \c always, and eAuto before the
-	 *    parameter is registered; in DYNAMIC mode, eNever.
-	 *  \throw Beagle::ValidationException If the value is not one of the three.
+	 *    the values \c auto, \c never and \c always, as init() read them (eAuto
+	 *    before init()); in DYNAMIC mode, eNever.
+	 *
+	 *  The value is parsed and validated once, by init(), so that no loop parses
+	 *  a string or throws for it (an exception could not leave a parallel region).
+	 *  A change of `ec.omp.serial` after init() takes effect at the next init().
 	 */
 	inline ParallelLoop::Mode getSerialMode() const
 	{
-		Beagle_StackTraceBeginM();
-#if defined(BEAGLE_USE_OMP_R)
-		if(mSerial == NULL) return ParallelLoop::eAuto;
-		return parseSerialMode(mSerial->getWrappedValue());
-#else
-		return ParallelLoop::eNever;
-#endif
-		Beagle_StackTraceEndM();
+		return mSerialMode;
 	}
 
 	static ParallelLoop::Mode parseSerialMode(const std::string& inValue);
@@ -283,7 +279,7 @@ public:
 	inline unsigned int getThreadNum() const
 	{
 		Beagle_StackTraceBeginM();
-		if(mBlockScopes == 0) return omp_get_thread_num();
+		if(!mBlockScopes.isActive()) return omp_get_thread_num();
 		return ThreadIndex::current();
 		Beagle_StackTraceEndM();
 	}
@@ -310,7 +306,7 @@ public:
 	{
 		Beagle_StackTraceBeginM();
 		if(ThreadIndex::inParallel()) return true;
-		return (mBlockScopes != 0) && ThreadIndex::inBlock();
+		return mBlockScopes.isActive() && ThreadIndex::inBlock();
 		Beagle_StackTraceEndM();
 	}
 
@@ -328,11 +324,12 @@ protected:
 		Beagle_StackTraceEndM();
 	}
 
-	UInt::Handle   mNumThreads;    //!< Value of `ec.omp.threads` (STATIC mode); NULL before registerParams() and in DYNAMIC mode.
-	Bool::Handle   mBreedParallel; //!< Value of `ec.omp.breed`; NULL before registerParams().
-	String::Handle mSerial;        //!< Value of `ec.omp.serial` (STATIC mode); NULL before registerParams() and in DYNAMIC mode.
+	UInt::Handle       mNumThreads;    //!< Value of `ec.omp.threads` (STATIC mode); NULL before registerParams() and in DYNAMIC mode.
+	Bool::Handle       mBreedParallel; //!< Value of `ec.omp.breed`; NULL before registerParams().
+	String::Handle     mSerial;        //!< Value of `ec.omp.serial` (STATIC mode); NULL before registerParams() and in DYNAMIC mode.
+	ParallelLoop::Mode mSerialMode; //!< `ec.omp.serial` as parsed by init(); eAuto before (STATIC), eNever (DYNAMIC).
 	//! Number of loops of this System (runStatic()) whose blocks run under a Beagle::ThreadIndex::BlockScope.
-	unsigned int mBlockScopes;
+	ParallelLoop::ScopeCounter mBlockScopes;
 };
 
 }

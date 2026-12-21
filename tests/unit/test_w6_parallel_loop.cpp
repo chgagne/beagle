@@ -197,27 +197,50 @@ TEST_CASE("A serial block gives a nested region one thread, as a parallel team d
 	CHECK(omp_get_max_threads() == lSavedThreads);
 }
 
-TEST_CASE("ParallelLoop::Site runs in parallel first, then measures a short loop serially")
+TEST_CASE("ParallelLoop::Site runs in parallel twice, then measures a short loop serially")
 {
 	if(omp_get_max_active_levels() > 1) return; // nested parallelism on: always parallel
 	Beagle::ParallelLoop::Site lSite;
-	const std::vector<Seen>    lFirst = runLoop(lSite, Beagle::ParallelLoop::eAuto, 8, 4);
-	for(int k = 0; k < 8; ++k) CHECK(lFirst[k].mOmpThread == int(lFirst[k].mBlock));
-	const std::vector<Seen> lSecond = runLoop(lSite, Beagle::ParallelLoop::eAuto, 8, 4);
-	for(int k = 0; k < 8; ++k) {
-		CHECK(lSecond[k].mOmpThread == 0);
-		CHECK(lSecond[k].mCurrent == lSecond[k].mBlock);
+	// The first execution is not measured (thread-pool start), the second is.
+	for(int lRun = 0; lRun < 2; ++lRun) {
+		const std::vector<Seen> lParallel = runLoop(lSite, Beagle::ParallelLoop::eAuto, 8, 4);
+		for(int k = 0; k < 8; ++k) CHECK(lParallel[k].mOmpThread == int(lParallel[k].mBlock));
 	}
+	const std::vector<Seen> lThird = runLoop(lSite, Beagle::ParallelLoop::eAuto, 8, 4);
+	for(int k = 0; k < 8; ++k) {
+		CHECK(lThird[k].mOmpThread == 0);
+		CHECK(lThird[k].mCurrent == lThird[k].mBlock);
+	}
+}
+
+TEST_CASE("ParallelLoop::Site ignores the first parallel execution")
+{
+	if(omp_get_max_active_levels() > 1) return;
+	// A first execution slowed down by the start of the threads (1 ms per
+	// iteration) must not make the serial way look faster afterwards.
+	Beagle::ParallelLoop::Site lSite;
+	lSite.recordParallel(0.1, 0.1, 100);
+	CHECK_FALSE(lSite.chooseSerial(100, Beagle::ParallelLoop::eAuto)); // still unmeasured
+	lSite.recordParallel(10e-6, 40e-6, 100); // 0.1 us per iteration in parallel
+	CHECK(lSite.chooseSerial(100, Beagle::ParallelLoop::eAuto)); // serial probe
+	lSite.recordSerial(40e-6, 100);                               // 0.4 us per iteration serially
+	unsigned int lSerialRuns = 0;
+	for(int i = 0; i < 10; ++i)
+		if(lSite.chooseSerial(100, Beagle::ParallelLoop::eAuto)) ++lSerialRuns;
+	// Parallel is kept; serial is retried at the 4th execution only.
+	CHECK(lSerialRuns == 1);
 }
 
 TEST_CASE("ParallelLoop::Site never probes a long loop serially")
 {
 	Beagle::ParallelLoop::Site lSite;
 	// A parallel execution whose work is 1 ms per iteration.
+	lSite.recordParallel(0.01, 0.04, 40); // first execution, not measured
 	lSite.recordParallel(0.01, 0.04, 40);
 	CHECK_FALSE(lSite.chooseSerial(40, Beagle::ParallelLoop::eAuto));
 	// A short one is probed.
 	Beagle::ParallelLoop::Site lShort;
+	lShort.recordParallel(20e-6, 40e-6, 40);
 	lShort.recordParallel(20e-6, 40e-6, 40);
 	CHECK(lShort.chooseSerial(40, Beagle::ParallelLoop::eAuto));
 	// The forced modes win over the measurements.
@@ -229,6 +252,7 @@ TEST_CASE("ParallelLoop::Site keeps the faster way and tries the other one again
 {
 	if(omp_get_max_active_levels() > 1) return;
 	Beagle::ParallelLoop::Site lSite;
+	lSite.recordParallel(100e-6, 200e-6, 100); // first execution, not measured
 	lSite.recordParallel(100e-6, 200e-6, 100); // 1 us per iteration in parallel
 	lSite.recordSerial(20e-6, 100);           // 0.2 us per iteration serially
 	unsigned int lParallelRuns = 0;
@@ -238,6 +262,7 @@ TEST_CASE("ParallelLoop::Site keeps the faster way and tries the other one again
 	// executions: at the 4th, 12th, 28th, 60th, 124th and 188th.
 	CHECK(lParallelRuns == 6);
 	Beagle::ParallelLoop::Site lSlowSerial;
+	lSlowSerial.recordParallel(20e-6, 60e-6, 100);
 	lSlowSerial.recordParallel(20e-6, 60e-6, 100);
 	lSlowSerial.recordSerial(60e-6, 100);
 	unsigned int lSerialRuns = 0;

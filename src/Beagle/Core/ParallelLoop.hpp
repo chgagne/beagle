@@ -35,6 +35,7 @@
 #ifndef Beagle_Core_ParallelLoop_hpp
 #define Beagle_Core_ParallelLoop_hpp
 
+#include <atomic>
 #include <chrono>
 #include <vector>
 
@@ -90,13 +91,16 @@ namespace Beagle
  *
  *  \par Choice between the two ways
  *  The mode is given by the caller (`ec.omp.serial`, Beagle::OpenMP::getSerialMode()):
- *  eNever always runs in parallel, eAlways always serially. With eAuto, each
- *  loop site (a Site, one per operator) measures its executions and chooses:
+ *  eNever runs a team whenever the runtime can give the T threads (otherwise,
+ *  see "Blocks", the blocks run one after the other, as with eAlways), eAlways
+ *  always serially. With eAuto, each loop site (a Site, one per operator)
+ *  measures its executions and chooses:
  *  - a team of one thread runs the loop in a parallel region of one thread, as
  *    the library did before 4.1.0, and measures nothing;
- *  - the first execution runs in parallel; it measures the wall time of the
- *    region on the calling thread and the work of its blocks (the sum of the
- *    time each thread spends in its block);
+ *  - the first two executions run in parallel; the first is not measured (it
+ *    may include the start of the runtime's threads), the second measures the
+ *    wall time of the region on the calling thread and the work of its blocks
+ *    (the sum of the time each thread spends in its block);
  *  - while no serial execution has been measured, the loop runs serially once
  *    when the estimated serial time (work per iteration times the number of
  *    iterations) is under 300 microseconds (getProbeLimit()), so that a long
@@ -132,7 +136,7 @@ public:
 	enum Mode
 	{
 		eAuto,   //!< Serially or in parallel, whichever the measurements of the site show to be faster.
-		eNever,  //!< Always in parallel (a team of threads).
+		eNever,  //!< In a team of threads whenever the runtime can give them (see "Blocks").
 		eAlways  //!< Always serially (block after block on the calling thread).
 	};
 
@@ -155,7 +159,8 @@ public:
 			mParallelPerItem(-1.0),
 			mWorkPerItem(-1.0),
 			mSinceProbe(0),
-			mProbePeriod(4)
+			mProbePeriod(4),
+			mWarm(false)
 		{ }
 
 		/*!
@@ -200,10 +205,18 @@ public:
 		 *  \param inWall Wall time of the region on the calling thread, in seconds.
 		 *  \param inWork Sum of the times the threads spent in their blocks, in seconds.
 		 *  \param inCount Number of iterations.
+		 *
+		 *  The first parallel execution of the site is ignored: it may include the
+		 *  start of the runtime's thread pool, which would make the team look slow
+		 *  for many executions.
 		 */
 		void recordParallel(double inWall, double inWork, int inCount)
 		{
 			if(inCount <= 0) return;
+			if(!mWarm) {
+				mWarm = true;
+				return;
+			}
 			mParallelPerItem = average(mParallelPerItem, inWall / inCount);
 			mWorkPerItem = average(mWorkPerItem, inWork / inCount);
 		}
@@ -226,6 +239,59 @@ public:
 		double       mWorkPerItem;     //!< Work per iteration of the parallel executions, summed over the threads (s).
 		unsigned int mSinceProbe;      //!< Executions since the other way was last tried.
 		unsigned int mProbePeriod;     //!< Executions between two tries of the other way: 4, doubled up to 64.
+		bool         mWarm;            //!< Whether the first parallel execution, which is not measured, has run.
+	};
+
+	/*!
+	 *  \class ScopeCounter Beagle/Core/ParallelLoop.hpp "Beagle/Core/ParallelLoop.hpp"
+	 *  \brief Number of loops of one System whose blocks run under a Beagle::ThreadIndex::BlockScope.
+	 *
+	 *  Incremented and decremented by runStatic() around such blocks, and read
+	 *  by the thread-number queries of Beagle::OpenMP. The count is atomic
+	 *  (relaxed order: it only says whether a thread_local must be read), so
+	 *  that a component shared by Systems evolving in several threads is no data
+	 *  race. A copy starts at zero: no loop of the copy is running.
+	 */
+	class ScopeCounter
+	{
+	public:
+		//! Constructs a counter at zero.
+		ScopeCounter() :
+			mCount(0)
+		{ }
+		//! Constructs a counter at zero (the original's count belongs to the original's loops).
+		ScopeCounter(const ScopeCounter&) :
+			mCount(0)
+		{ }
+		/*!
+		 *  \brief Keeps the count (the original's count belongs to the original's loops).
+		 *  \return This counter.
+		 */
+		ScopeCounter& operator=(const ScopeCounter&)
+		{
+			return *this;
+		}
+		//! Counts one more loop running scoped blocks.
+		void increment()
+		{
+			mCount.fetch_add(1u, std::memory_order_relaxed);
+		}
+		//! Counts one loop less.
+		void decrement()
+		{
+			mCount.fetch_sub(1u, std::memory_order_relaxed);
+		}
+		/*!
+		 *  \brief Tells whether a loop of the System runs scoped blocks.
+		 *  \return True when the count is not zero.
+		 */
+		bool isActive() const
+		{
+			return mCount.load(std::memory_order_relaxed) != 0u;
+		}
+
+	private:
+		std::atomic<unsigned int> mCount; //!< Number of loops running scoped blocks.
 	};
 
 	/*!
@@ -297,7 +363,7 @@ public:
 	 *  enter and a leave that do nothing.
 	 */
 	template <class Body>
-	static void runStatic(Site& ioSite, Mode inMode, int inCount, unsigned int inTeam, Body&& inBody, unsigned int* ioScopes)
+	static void runStatic(Site& ioSite, Mode inMode, int inCount, unsigned int inTeam, Body&& inBody, ScopeCounter* ioScopes)
 	{
 		runStatic(ioSite, inMode, inCount, inTeam, [](unsigned int) { }, inBody, [](unsigned int) { }, ioScopes);
 	}
@@ -336,7 +402,7 @@ public:
 	                      Enter&&       inEnter,
 	                      Body&&        inBody,
 	                      Leave&&       inLeave,
-	                      unsigned int* ioScopes)
+	                      ScopeCounter* ioScopes)
 	{
 		if(inCount <= 0) return;
 #ifdef BEAGLE_HAVE_OPENMP
@@ -398,21 +464,21 @@ private:
 		 *  \brief Increments the counter.
 		 *  \param ioCounter Counter, or NULL for none.
 		 */
-		explicit ScopeCount(unsigned int* ioCounter) :
+		explicit ScopeCount(ScopeCounter* ioCounter) :
 			mCounter(ioCounter)
 		{
-			if(mCounter != NULL) ++(*mCounter);
+			if(mCounter != NULL) mCounter->increment();
 		}
 		//! Decrements the counter.
 		~ScopeCount()
 		{
-			if(mCounter != NULL) --(*mCounter);
+			if(mCounter != NULL) mCounter->decrement();
 		}
 		ScopeCount(const ScopeCount&) = delete;
 		ScopeCount& operator=(const ScopeCount&) = delete;
 
 	private:
-		unsigned int* mCounter; //!< Counter incremented by the constructor, or NULL.
+		ScopeCounter* mCounter; //!< Counter incremented by the constructor, or NULL.
 	};
 
 	/*!
@@ -467,7 +533,7 @@ private:
 	 *  \param ioScopes Counter incremented for the duration, or NULL.
 	 */
 	template <class Enter, class Body, class Leave>
-	static void runSerial(int inCount, int inTeam, Enter& inEnter, Body& inBody, Leave& inLeave, unsigned int* ioScopes)
+	static void runSerial(int inCount, int inTeam, Enter& inEnter, Body& inBody, Leave& inLeave, ScopeCounter* ioScopes)
 	{
 		ScopeCount   lCount(ioScopes);
 		SerialRegion lSerial;
@@ -518,7 +584,7 @@ private:
 	 *  nothing: the results are still those of a team of \p inTeam threads.
 	 */
 	template <class Enter, class Body, class Leave>
-	static void runTeamBlocks(int inCount, int inTeam, Enter& inEnter, Body& inBody, Leave& inLeave, unsigned int* ioScopes)
+	static void runTeamBlocks(int inCount, int inTeam, Enter& inEnter, Body& inBody, Leave& inLeave, ScopeCounter* ioScopes)
 	{
 		const int lThread = omp_get_thread_num();
 		if(omp_get_num_threads() == inTeam) {
