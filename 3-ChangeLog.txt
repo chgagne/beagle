@@ -1,6 +1,6 @@
 Open BEAGLE Change Log
 
-4.1.0 (unreleased)
+4.1.0 (2026-12-22)
 
 Performance release. Programs written for 4.0.0 must be recompiled
 against 4.1.0 (same OpenMP mode): class layouts and virtual tables
