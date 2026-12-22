@@ -117,7 +117,7 @@ Christian Gagné and Marc Parizeau, [Genericity in Evolutionary Computation Soft
 
 ## Copyright
 
-Copyright © 1999-2015 by [Christian Gagné](https://christiangagne.net) and Marc Parizeau, with the contributions of many collaborators.
+Copyright © 1999-2026 by [Christian Gagné](https://christiangagne.net) and Marc Parizeau, with the contributions of many collaborators.
 
 This library is free software; you can redistribute it and/or modify it under the terms of the version 3 of the [GNU Lesser General Public License](http://www.gnu.org/licenses/lgpl.html) as published by the Free Software Foundation.
 
