@@ -53,7 +53,7 @@ set(BEAGLE_PACKAGE OpenBEAGLE)
 # version plus this suffix. The package version file stays numeric
 # (PROJECT_VERSION). "-dev" on devel; the
 # commits tagged for a release set the default ("-rc1", then empty).
-set(BEAGLE_VERSION_SUFFIX "-dev" CACHE STRING
+set(BEAGLE_VERSION_SUFFIX "" CACHE STRING
   "Text appended to the version number (-dev on devel, empty for a release)")
 set(BEAGLE_VERSION_STRING "${PROJECT_VERSION}${BEAGLE_VERSION_SUFFIX}")
 
