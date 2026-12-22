@@ -58,6 +58,7 @@ FORMULA_FONTSIZE       = 10
 # LaTeX packages loaded for the formulas (amsmath: cases, align, \text).
 EXTRA_PACKAGES         = amsmath amssymb
 HTML_OUTPUT            = html
+HTML_COLORSTYLE        = DARK
 GENERATE_LATEX         = NO
 HAVE_DOT               = NO
 SEARCHENGINE           = YES
