@@ -17,6 +17,9 @@ url: https://christiangagne.net
 baseurl: /beagle
 
 remote_theme: just-the-docs/just-the-docs@v0.10.1
+# Dark color scheme (12-22, maintainer's choice); the reference manual matches
+# it through HTML_COLORSTYLE = DARK in Doxyfile.in.
+color_scheme: dark
 search_enabled: true
 heading_anchors: true
 nav_external_links:
