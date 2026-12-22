@@ -4,6 +4,8 @@ Open BEAGLE is a C++ Evolutionary Computation (EC) framework. It provides a high
 
 The architecture is object oriented: abstractions are loosely coupled objects, and new representations, operators and algorithms are written by reusing and extending existing classes. Open BEAGLE is written in C++17, runs on Linux and macOS, and is free software (LGPL 3).
 
+**Project status.** Open BEAGLE 4.1.0 (December 2026) is the current release. Active development is paused: the code is stable and remains available, and bug reports and questions are still welcome in [Issues](https://github.com/chgagne/beagle/issues) and [Discussions](https://github.com/chgagne/beagle/discussions), but answers may be slow.
+
 ## Features
 
 ### General features
